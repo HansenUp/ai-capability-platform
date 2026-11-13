@@ -370,6 +370,25 @@ def _baseline_tools(previous: SchemaSyncRecord | None) -> list[dict[str, Any]]:
     return previous.tools if previous is not None else []
 
 
+def schema_sync_record(cv: ConnectorVersion, manifest: list[dict[str, Any]], history: list[SchemaSyncRecord]) -> SchemaSyncRecord:
+    """由一份真实拉取的 manifest 与既有快照历史构造一条新的 pending 不可变快照（只构造，不落库）。
+
+    手动同步端点（`POST /mcp/servers/{name}/schema-sync`）与 F4 定时轮询共用本函数：基线规则与 diff
+    实现只有一处，两条同步路径不会漂移。基线 = 最近一条快照（pending 或 confirmed），从未同步时为空。
+    """
+    baseline = _baseline_tools(history[-1] if history else None)
+    return SchemaSyncRecord(
+        id=uuid.uuid4().hex,
+        connector=cv.name,
+        connector_version=cv.version,
+        base_manifest_hash=cv.activated_manifest_hash,
+        tools=manifest,
+        tools_digest=manifest_hash(manifest),
+        diff=diff_tools(baseline, manifest),
+        created_at=time.time(),
+    )
+
+
 def _apply_confirmed_schema(rec: SchemaSyncRecord, caps: list[Capability]) -> list[str]:
     """评审确认后把快照中匹配到的工具 inputSchema 写回能力定义；返回被更新的能力 id。
 
@@ -422,17 +441,7 @@ async def create_schema_sync(name: str) -> SchemaSyncRecord:
     if bad:
         raise GatewayError(409, "tool_spec_violation", "; ".join(bad))
     history = await state.catalog.list_schema_syncs(name)
-    baseline = _baseline_tools(history[-1] if history else None)
-    record = SchemaSyncRecord(
-        id=uuid.uuid4().hex,
-        connector=name,
-        connector_version=cv.version,
-        base_manifest_hash=cv.activated_manifest_hash,
-        tools=manifest,
-        tools_digest=manifest_hash(manifest),
-        diff=diff_tools(baseline, manifest),
-        created_at=time.time(),
-    )
+    record = schema_sync_record(cv, manifest, history)
     await state.catalog.create_schema_sync(record)
     return record
 

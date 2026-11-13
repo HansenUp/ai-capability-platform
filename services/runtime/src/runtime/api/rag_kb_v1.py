@@ -662,6 +662,134 @@ async def rollback_version(kb_id: UUID, version: int, principal: Principal = Dep
         return {"kb_id": row.kb_id, "active_version": version, "retired": sorted(retired), "index_digest": target.index_digest}
 
 
+# ---- async reindex job queue (F4): enqueue -> worker -> immutable next version ----
+# 既有 POST /kbs/{kb_id}/index-versions 保持同步语义不变；本组端点只是把同一份配置异步化：
+# 入队（409 reindex_in_progress）、列表（最新在前）、单条查询（跨租户 404）。
+
+
+class EnqueueReindex(BaseModel):
+    """入队请求：与建索引版本相同的配置字段（chunking / embedding_source / neural_models / document_ids /
+    expected_kb_revision / request_id）；``confirm`` 与同步端点一致，要求显式确认。"""
+
+    model_config = ConfigDict(extra="forbid")
+    request_id: UUID
+    chunking: kb.ChunkingConfig | None = None
+    embedding_source: Literal[EMBEDDING_SYNTHETIC, EMBEDDING_NEURAL] = EMBEDDING_SYNTHETIC
+    neural_models: dict[str, Any] | None = None
+    document_ids: list[str] | None = Field(default=None, max_length=KB_MAX_DOCUMENTS)
+    expected_kb_revision: int = Field(ge=1, strict=True)
+    confirm: Literal[True]
+
+    @field_validator("confirm", mode="before")
+    @classmethod
+    def explicit_confirm(cls, value: Any) -> bool:
+        if value is not True:
+            raise ValueError("explicit confirmation required before queueing a reindex job")
+        return True
+
+
+def _reindex_conflict(exc: KbError) -> HTTPException:
+    """稳定小写码放进 detail（如 ``reindex_in_progress``），大写码放 ``X-KB-Code`` 头。"""
+    code = exc.code
+    snake = code.lower().removeprefix("kb_")
+    return HTTPException(409, f"{snake}: {exc}", headers={"X-KB-Code": code})
+
+
+@router.post("/kbs/{kb_id}/reindex-jobs", status_code=202)
+async def enqueue_reindex_job(
+    kb_id: UUID, body: EnqueueReindex, principal: Principal = Depends(current_principal)
+) -> dict[str, Any]:
+    """入队一条异步重索引任务（202 Accepted；任务真正执行由 worker 完成）。
+
+    权限与同步建版本一致（owner）；同一 KB 已有 queued/running → 409 ``reindex_in_progress``
+    （数据库唯一约束兜底并发入队）；同一 request_id 逐字重放返回原任务（幂等）。
+    """
+    from runtime.rag import kb_reindex
+
+    current_human(principal)
+    async with db.SessionLocal() as session:
+        row = await owned_kb(session, principal, str(kb_id))
+        if row.revision != body.expected_kb_revision:
+            raise HTTPException(409, "knowledge base changed; reload and retry")
+        if body.embedding_source == EMBEDDING_NEURAL and body.neural_models is None:
+            raise HTTPException(422, "neural embedding choice requires the locked manifest digests")
+        documents = await load_documents(session, row.kb_id)
+        if body.document_ids is not None:
+            wanted = set(body.document_ids)
+            if not wanted.issubset({document.kb_doc_id for document in documents}):
+                raise HTTPException(404, "knowledge base document unavailable")
+        chunking = (body.chunking or kb.ChunkingConfig.model_validate(row.chunking)).model_dump()
+        digest = kb_reindex.request_digest(
+            body.model_dump(mode="json") | {"kb_id": row.kb_id, "tenant_id": principal.tenant_id, "subject": principal.subject}
+        )
+        try:
+            job, replay = await kb_reindex.enqueue(
+                session,
+                principal,
+                row,
+                request_id=str(body.request_id),
+                chunking=chunking,
+                embedding_model=body.embedding_source,
+                neural_models=body.neural_models,
+                document_ids=body.document_ids,
+                expected_kb_revision=body.expected_kb_revision,
+                digest=digest,
+            )
+        except KbError as exc:
+            raise _reindex_conflict(exc) from exc
+        if not replay:
+            session.add(
+                _audit(
+                    principal,
+                    "rag.kb.reindex.enqueue",
+                    f"ragkb:{row.kb_id}",
+                    "queued",
+                    {
+                        "job_id": job.id,
+                        "from_version": job.from_version,
+                        "embedding_model": job.embedding_model,
+                        "chunking_version": chunking_version_of(chunking),
+                        "document_count": len(body.document_ids) if body.document_ids is not None else len(documents),
+                    },
+                )
+            )
+        await session.commit()  # 任务行与入队审计同一事务提交（flush 已做过唯一约束判定）
+        return kb_reindex.job_view(job) | {"replayed": replay}
+
+
+@router.get("/kbs/{kb_id}/reindex-jobs")
+async def list_reindex_jobs(kb_id: UUID, principal: Principal = Depends(current_principal)) -> dict[str, Any]:
+    """某 KB 的重索引任务，最新在前（授权主体可读，与既有 KB 列表一致）。"""
+    from runtime.rag import kb_reindex
+
+    async with db.SessionLocal() as session:
+        row = await authorized_kb(session, principal, str(kb_id))
+        rows = list(
+            (
+                await session.scalars(
+                    select(kb_reindex.KbReindexJob)
+                    .where(kb_reindex.KbReindexJob.kb_id == row.kb_id)
+                    .order_by(kb_reindex.KbReindexJob.created_at.desc(), kb_reindex.KbReindexJob.id.desc())
+                    .limit(50)
+                )
+            ).all()
+        )
+        return {"kb_id": row.kb_id, "items": [kb_reindex.job_view(job) for job in rows]}
+
+
+@router.get("/reindex-jobs/{job_id}")
+async def reindex_job_detail(job_id: UUID, principal: Principal = Depends(current_principal)) -> dict[str, Any]:
+    """单条任务：跨租户或不可见 KB 一律 404（不泄露存在性）。"""
+    from runtime.rag import kb_reindex
+
+    async with db.SessionLocal() as session:
+        job = await session.get(kb_reindex.KbReindexJob, str(job_id), populate_existing=True)
+        if job is None or job.tenant_id != principal.tenant_id:
+            raise HTTPException(404, "knowledge base reindex job unavailable")
+        await authorized_kb(session, principal, job.kb_id)
+        return kb_reindex.job_view(job)
+
+
 # ---- recall workbench ----
 
 
@@ -684,6 +812,61 @@ async def recall(kb_id: UUID, body: kb.RecallRequest, principal: Principal = Dep
             return kb_recall(item, body)
         except KbError as exc:
             raise HTTPException(409, f"{exc.code}: {exc}") from exc
+
+
+@router.post("/kbs/{kb_id}/recall-compare")
+async def recall_compare(kb_id: UUID, body: kb.CompareRequest, principal: Principal = Depends(current_principal)) -> dict[str, Any]:
+    """A/B 对比：同一 query、两套参数（可跨索引版本），并排返回真实召回结果与集合差异。
+
+    两侧各自走与单次召回完全相同的路径（ACL → 版本快照校验 → 确定性重算），
+    差异只做集合/位次比较，不重算分数；同版本时显式标注 same_version 与 same_params。
+    """
+    async with db.SessionLocal() as session:
+        row = await authorized_kb(session, principal, str(kb_id))
+        cache: dict[int, Any] = {}
+
+        async def version_payload(requested: int | None) -> Any:
+            version = requested or row.active_version
+            if version is None:
+                raise HTTPException(409, "knowledge base has no index version yet; build one first")
+            if version in cache:
+                return cache[version]
+            item = await load_version(session, row.kb_id, version)
+            documents = await load_documents(session, row.kb_id)
+            member_documents = [
+                document for document in documents if document.kb_doc_id in {snapshot["kb_doc_id"] for snapshot in item.documents}
+            ]
+            if len(member_documents) != len(item.documents):
+                raise HTTPException(409, "knowledge base index version references removed documents")
+            verify_version(item, member_documents)
+            cache[version] = item
+            return item
+
+        left_item = await version_payload(body.left.version)
+        right_item = await version_payload(body.right.version)
+        try:
+            left = kb.recall(left_item, kb.recall_request_of(body.query, body.left))
+            right = kb.recall(right_item, kb.recall_request_of(body.query, body.right))
+        except KbError as exc:
+            raise HTTPException(409, f"{exc.code}: {exc}") from exc
+        same_version = left["version"] == right["version"]
+        same_params = (
+            body.left.mode == body.right.mode
+            and body.left.k == body.right.k
+            and body.left.threshold == body.right.threshold
+            and body.left.rrf_k == body.right.rrf_k
+        )
+        return {
+            "schema": "local-synthetic-kb-recall-compare-v1",
+            "kb_id": row.kb_id,
+            "query_sha256": left["query_sha256"],
+            "left": left,
+            "right": right,
+            "diff": kb.recall_diff(left, right),
+            "same_version": same_version,
+            "same_params": same_params,
+            "note": "same_version=true 表示两侧命中同一不可变索引版本；否则为跨版本对比（各自 digest 见 left/right）。",
+        }
 
 
 # ---- EvalSet: save -> freeze (materialize into the existing dataset mechanism) -> one-click regression ----

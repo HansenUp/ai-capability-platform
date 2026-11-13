@@ -197,7 +197,12 @@ export function parseKbRecall(value:unknown,expected:KbRecallParams):KbRecall{
  if(row.schema!=='local-synthetic-kb-search-v1'||kbId===null||version===null||digest===null||querySha===null||typeof row.matched!=='boolean'||!Array.isArray(row.results)||!object(row.algorithm))throw new Error('KB召回响应字段无效');
  const paramsRow=object(row.params);
  if(!paramsRow)throw new Error('KB召回参数回显无效');
- const mode=oneOf(paramsRow.mode,['keyword','vector','hybrid','rerank'] as const),k=int(paramsRow.k,1,8),rrfK=int(paramsRow.rrf_k,1,1000);
+ // 服务端契约（runtime/rag/kb.py recall）：mode 在顶层，params 只含 k/threshold/rrf_k。
+ // 兼容读取 params.mode（历史 fixture），但两者同时出现且不一致时拒绝——防契约漂移被静默吞掉。
+ const topMode=oneOf(row.mode,['keyword','vector','hybrid','rerank'] as const);
+ const nestedMode=oneOf(paramsRow.mode,['keyword','vector','hybrid','rerank'] as const);
+ if(topMode!==null&&nestedMode!==null&&topMode!==nestedMode)throw new Error('KB召回mode在顶层与params中不一致');
+ const mode=topMode??nestedMode,k=int(paramsRow.k,1,8),rrfK=int(paramsRow.rrf_k,1,1000);
  const threshold=typeof paramsRow.threshold==='number'&&Number.isFinite(paramsRow.threshold)&&paramsRow.threshold>=0&&paramsRow.threshold<=1?paramsRow.threshold:null;
  if(mode!==expected.mode||k!==expected.k||rrfK!==expected.rrf_k||threshold===null||Math.abs(threshold-expected.threshold)>1e-12)throw new Error('KB召回模式或参数与本次请求不一致');
  const results=row.results.map(parseKbRecallHit);
@@ -425,6 +430,52 @@ export function recallKb(kbId:string,params:KbRecallParams&{query:string;version
  const body:{query:string;mode:KbRecallParams['mode'];k:number;threshold:number;rrf_k:number;version?:number}={query,mode:params.mode,k:params.k,threshold:params.threshold,rrf_k:params.rrf_k};
  if(params.version!==undefined)body.version=params.version;
  return kbRead('/kbs/'+kbId+'/recall',context,(raw:unknown)=>parseKbRecall(raw,{mode:params.mode,k:params.k,threshold:params.threshold,rrf_k:params.rrf_k}),'POST',body,120000);
+}
+/** A/B 对比中的一侧差异条目（服务端 recall_diff 的投影）。 */
+export interface KbCompareDiffEntry{chunk_id:string;filename:string;ordinal:number;left_rank?:number;right_rank?:number;left_score?:number;right_score?:number;rank_delta?:number;rank?:number;score?:number}
+export interface KbCompareDiff{overlap:KbCompareDiffEntry[];only_left:KbCompareDiffEntry[];only_right:KbCompareDiffEntry[];counts:{left:number;right:number;overlap:number;only_left:number;only_right:number}}
+export interface KbRecallCompare{
+ schema:'local-synthetic-kb-recall-compare-v1';kb_id:string;query_sha256:string;
+ left:KbRecall;right:KbRecall;diff:KbCompareDiff;same_version:boolean;same_params:boolean;note:string;
+}
+const compareEntry=(raw:unknown):KbCompareDiffEntry=>{
+ const row=object(raw);const chunkId=row?text(row.chunk_id,128):null;const filename=row?text(row.filename,128):null;
+ const ordinal=row?int(row.ordinal,0,1e6):null;
+ if(!row||!chunkId||!filename||ordinal===null)throw new Error('对比差异条目无效');
+ const rankOf=(v:unknown)=>(typeof v==='number'&&Number.isSafeInteger(v)&&v>=1?v:undefined);
+ const scoreOf=(v:unknown)=>(typeof v==='number'&&Number.isFinite(v)?v:undefined);
+ return {chunk_id:chunkId,filename,ordinal,left_rank:rankOf(row.left_rank),right_rank:rankOf(row.right_rank),
+  left_score:scoreOf(row.left_score),right_score:scoreOf(row.right_score),rank_delta:scoreOf(row.rank_delta),
+  rank:rankOf(row.rank),score:scoreOf(row.score)};
+};
+export function parseKbRecallCompare(raw:unknown,expected:{left:KbRecallParams;right:KbRecallParams}):KbRecallCompare{
+ const row=object(raw);if(!row)throw new Error('A/B对比响应格式无效');
+ if(row.schema!=='local-synthetic-kb-recall-compare-v1')throw new Error('A/B对比响应schema不符');
+ const kbId=uuid(row.kb_id),querySha=hash64(row.query_sha256);
+ if(!kbId||!querySha||typeof row.same_version!=='boolean'||typeof row.same_params!=='boolean')throw new Error('A/B对比响应字段无效');
+ const left=parseKbRecall(row.left,expected.left),right=parseKbRecall(row.right,expected.right);
+ if(left.kb_id!==kbId||right.kb_id!==kbId||left.query_sha256!==querySha||right.query_sha256!==querySha)throw new Error('A/B对比两侧与请求不一致');
+ const diffRow=object(row.diff);if(!diffRow)throw new Error('A/B对比差异无效');
+ const countsRow=object(diffRow.counts);if(!countsRow)throw new Error('A/B对比差异计数无效');
+ const count=(v:unknown,label:string)=>{const n=int(v,0,1e6);if(n===null)throw new Error('A/B对比计数无效：'+label);return n;};
+ const counts={left:count(countsRow.left,'left'),right:count(countsRow.right,'right'),overlap:count(countsRow.overlap,'overlap'),only_left:count(countsRow.only_left,'only_left'),only_right:count(countsRow.only_right,'only_right')};
+ if(counts.left!==left.results.length||counts.right!==right.results.length)throw new Error('A/B对比计数与两侧结果不一致');
+ const list=(value:unknown,label:string)=>{if(!Array.isArray(value))throw new Error('A/B对比差异列表无效：'+label);return value.map(compareEntry);};
+ return {schema:'local-synthetic-kb-recall-compare-v1',kb_id:kbId,query_sha256:querySha,left,right,
+  diff:{overlap:list(diffRow.overlap,'overlap'),only_left:list(diffRow.only_left,'only_left'),only_right:list(diffRow.only_right,'only_right'),counts},
+  same_version:row.same_version,same_params:row.same_params,note:text(row.note,512)??''};
+}
+/** A/B 召回对比：同一 query 两套参数（可跨版本）并排真实召回 + 集合差异。 */
+export function recallKbCompare(kbId:string,query:string,left:KbRecallParams&{version?:number},right:KbRecallParams&{version?:number},context:KbRequestContext):Promise<KbRead<KbRecallCompare>>{
+ if(!uuid(kbId))throw new Error('KB标识无效');
+ const q=query.trim();
+ if(!q||q.length>2000)throw new Error('检索问题须为1-2000字符');
+ const side=(params:KbRecallParams&{version?:number})=>
+  ({mode:params.mode,k:params.k,threshold:params.threshold,rrf_k:params.rrf_k,...(params.version!==undefined?{version:params.version}:{})});
+ const body={query:q,left:side(left),right:side(right)};
+ return kbRead('/kbs/'+kbId+'/recall-compare',context,
+  (raw:unknown)=>parseKbRecallCompare(raw,{left:{mode:left.mode,k:left.k,threshold:left.threshold,rrf_k:left.rrf_k},right:{mode:right.mode,k:right.k,threshold:right.threshold,rrf_k:right.rrf_k}}),
+  'POST',body,120000);
 }
 /** EvalSet列表（经KB详情权威读回；B2未设独立列表端点）。 */
 export async function fetchKbEvalSets(kbId:string,context:KbRequestContext):Promise<KbRead<KbEvalSet[]>>{

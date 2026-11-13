@@ -963,7 +963,7 @@
    "not_claimed": "full weekly/R2/selected execution quality"
   }
  },
- "updated_at": "2026-11-13T03:00:00+00:00",
+ "updated_at": "2026-11-13T04:30:00+00:00",
  "integration_history_checkpoints": [
   {
    "archived_at": "2026-11-10T07:19:41.873896+00:00",
@@ -1746,6 +1746,28 @@
     "F3-SKL-03 Skill 真实全链（eval回放/异人审批/listed/挂载/运行行为差异/revoke）——需 Runtime+模型 lane",
     "F3-MCP-04 准入侧 SCHEMA_STALE 产品级可达性（Runtime 单测覆盖）",
     "页面级 PASS_PRODUCT（浏览器操作取证）"
+   ]
+  },
+  {
+   "id": "F4",
+   "owner": "primary B（A/B）+ 子agent（定时轮询/重索引队列、runbook）",
+   "title": "F4批：能力工厂完善（A/B召回对比 + 定时Schema轮询 + KB重索引队列 + runbook升级）",
+   "source": "用户指示（2026-11-13）：进行下一批工作，最好并行执行",
+   "baseline_candidate": "fixed-candidate-16 + F3 commit a51f74d",
+   "status": "accepted_bounded",
+   "accepted_at": "2026-11-13T04:30:00+00:00",
+   "result": "三路并行全部完成：A/B对比（端点+adapter+前端视图，服务端4/adapter7测）、定时Schema轮询（env默认0、幂等、两层分离实证）、KB重索引队列（迁移0025+3端点+并发409+worker复用build_version_index）、runbook升级（202行，路线E/F/G）",
+   "defects_fixed": [
+    "parseKbRecall 从 params.mode 读模式而服务端 mode 在顶层→真实响应下召回必失败（契约缺陷）",
+    "gitignore docs/* 把 docs/runbooks 忽略导致 runbook 不入库",
+    "reindex worker 跨事件循环 stop（子agent自查）"
+   ],
+   "tests": "网关284 passed/3 skipped；runtime KB三套件26 passed；console-web 1209/1209+build；冷迁移 runtime 0025",
+   "existing_failures": "test_runtime_contract_openapi/test_contract_v1_runtime 12 failed（stash对照证明既有，与本次无关）",
+   "not_covered": [
+    "PDF/OCR 多格式摄取",
+    "定时轮询UI展示",
+    "重索引前端进度视图"
    ]
   }
  ]

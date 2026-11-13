@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "updated_at": "2026-11-13T03:00:00+00:00",
- "phase": "capability_factory_f3_bounded_accepted",
+ "updated_at": "2026-11-13T04:30:00+00:00",
+ "phase": "capability_factory_f4_bounded_accepted",
  "execution_policy": "主agent＋最多3子agent；定向作者实现、交叉独立审查、集中回归与固定候选复现",
  "design_baseline": {
   "path": "docs/design/V1.2企业级AI能力平台原型-2版.html",
@@ -2945,6 +2945,26 @@
    "F4（多格式/A-B对比/重索引/定时轮询）",
    "候选17",
    "演示runbook升级"
+  ]
+ },
+ "f4_status": {
+  "batch": "F4（A/B召回对比 / 定时Schema轮询 / KB重索引队列 / runbook升级）",
+  "status": "ACCEPTED_BOUNDED（三路并行）",
+  "a_b_compare": "POST /v1/rag/kb/kbs/{id}/recall-compare（跨版本、集合差异、前端并排视图）",
+  "schema_poller": "GATEWAY_SCHEMA_SYNC_INTERVAL_S 默认0；最小60s；幂等；探活两层分离",
+  "reindex_queue": "迁移0025 t_rag_kb_reindex_job；3端点；并发409；worker复用build_version_index",
+  "runbook": "docs/runbooks/weekly-builder-demo-20261113.md 202行（路线A-H）；已纳入 git 跟踪",
+  "contract_defect_fixed": "parseKbRecall mode 位置（params→顶层）",
+  "tests": "gateway 284p/3s; runtime KB 26p; console-web 1209p; head runtime 0025 / gateway 0006",
+  "existing_failures": [
+   "test_runtime_contract_openapi 12 failed（stash对照既有）"
+  ],
+  "next": [
+   "F3-SKL-03 Skill真实全链（需Runtime+模型lane）",
+   "PDF/OCR多格式",
+   "定时轮询UI/重索引进度UI",
+   "页面PASS_PRODUCT取证",
+   "推送远端（待用户）"
   ]
  }
 }

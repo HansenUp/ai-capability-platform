@@ -27,6 +27,7 @@
 | ``SKILL_EVAL_MIN_PASS_RATE`` / ``SKILL_EVAL_MIN_CASES`` | 评测复核下限（实际阈值取 max(包内声明, 本值)） | 0.8 / 10 |
 | ``SKILL_URL_ALLOWLIST`` | Skill 文本中允许出现的 URL 主机（逗号分隔，精确匹配） | 无 |
 | ``DATA_CLASS_MATRIX_FILE`` | 数据分级矩阵；检索向量化按 ``allows("embedding", 等级, provider)`` 判定 | 开发矩阵（services/runtime） |
+| ``GATEWAY_SCHEMA_SYNC_INTERVAL_S`` | F4 MCP Schema 定时轮询周期（秒）；0=关闭，启用时最小 60 | 0 |
 """
 
 from __future__ import annotations
@@ -82,6 +83,9 @@ INVOKE_TIMEOUT_S = float(os.environ.get("INVOKE_TIMEOUT_S", "30"))
 PROBE_INTERVAL_S = float(os.environ.get("GATEWAY_PROBE_INTERVAL_S", "30"))  # 连接器探活周期
 PROBE_FAIL_THRESHOLD = int(os.environ.get("GATEWAY_PROBE_FAIL_THRESHOLD", "3"))  # 连续失败次数达到即 down
 PROBE_TIMEOUT_S = float(os.environ.get("GATEWAY_PROBE_TIMEOUT_S", "5"))
+# F4 切片1：MCP Schema 定时轮询周期（秒）。0 = 关闭（默认：生产/测试不启用）；启用时最小 60 秒。
+# 定时轮询只读 manifest，在 tools_digest 变化时建 pending 评审快照；不写探活健康字段（与探活两层分离）。
+SCHEMA_SYNC_INTERVAL_S = float(os.environ.get("GATEWAY_SCHEMA_SYNC_INTERVAL_S", "0"))
 
 # ---- Skill 商店（S9） ----
 SKILL_SIGNING_KEY_FILE = os.environ.get("SKILL_SIGNING_KEY_FILE") or None

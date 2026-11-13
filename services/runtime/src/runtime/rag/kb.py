@@ -509,6 +509,81 @@ class RecallRequest(BaseModel):
     rrf_k: int = Field(default=60, ge=1, le=1000)
 
 
+class RecallParams(BaseModel):
+    """A/B 对比中的一侧参数（不含 query：同一次比对共用一个 query）。"""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    version: int | None = Field(default=None, ge=1)
+    mode: Literal["keyword", "vector", "hybrid", "rerank"] = "keyword"
+    k: int = Field(default=DEFAULT_TOP_K, ge=1, le=RECALL_K_MAX)
+    threshold: float = Field(default=0.0, ge=0.0, le=1.0)
+    rrf_k: int = Field(default=60, ge=1, le=1000)
+
+
+class CompareRequest(BaseModel):
+    """A/B 对比请求：同一 query、两套参数（可跨索引版本）。"""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    query: str = Field(min_length=1, max_length=2000)
+    left: RecallParams = Field(default_factory=RecallParams)
+    right: RecallParams = Field(default_factory=RecallParams)
+
+
+def recall_request_of(query: str, params: RecallParams) -> RecallRequest:
+    """把一侧参数展开成完整的 RecallRequest（query 共享，version 由调用方单独处理）。"""
+    return RecallRequest(
+        query=query, mode=params.mode, k=params.k, threshold=params.threshold, rrf_k=params.rrf_k
+    )
+
+
+def recall_diff(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
+    """两次真实召回结果的差异（overlap / only_left / only_right）。
+
+    只做集合与位次比较，不重新计算分数：分数一律以各自 payload 为准（服务端真实打分）。
+    """
+    def index(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
+        return {hit["chunk_id"]: hit for hit in payload.get("results") or []}
+
+    lmap, rmap = index(left), index(right)
+    common = [cid for cid in lmap if cid in rmap]
+    common.sort(key=lambda cid: lmap[cid]["rank"])
+    overlap = [
+        {
+            "chunk_id": cid,
+            "filename": lmap[cid]["filename"],
+            "ordinal": lmap[cid]["ordinal"],
+            "left_rank": lmap[cid]["rank"],
+            "right_rank": rmap[cid]["rank"],
+            "left_score": lmap[cid]["score"],
+            "right_score": rmap[cid]["score"],
+            "rank_delta": lmap[cid]["rank"] - rmap[cid]["rank"],
+        }
+        for cid in common
+    ]
+    only_left = [
+        {"chunk_id": cid, "filename": h["filename"], "ordinal": h["ordinal"], "rank": h["rank"], "score": h["score"]}
+        for cid, h in sorted(lmap.items(), key=lambda item: item[1]["rank"])
+        if cid not in rmap
+    ]
+    only_right = [
+        {"chunk_id": cid, "filename": h["filename"], "ordinal": h["ordinal"], "rank": h["rank"], "score": h["score"]}
+        for cid, h in sorted(rmap.items(), key=lambda item: item[1]["rank"])
+        if cid not in lmap
+    ]
+    return {
+        "overlap": overlap,
+        "only_left": only_left,
+        "only_right": only_right,
+        "counts": {
+            "left": len(lmap),
+            "right": len(rmap),
+            "overlap": len(overlap),
+            "only_left": len(only_left),
+            "only_right": len(only_right),
+        },
+    }
+
+
 def rrf_fuse(lexical: list[dict[str, Any]], vector: list[dict[str, Any]], rrf_k: int) -> list[dict[str, Any]]:
     """Parameterized RRF with the exact ``ranking.fuse`` formula; rrf_k=60 reproduces it byte-for-byte."""
     from runtime.rag.ranking import ordered

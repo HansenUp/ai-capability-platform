@@ -50,6 +50,7 @@ from runtime.harness import registry
 from runtime.node import agent as node_agent_mod
 from runtime.node.lifecycle import AdmissionMiddleware, NodeLifecycle
 from runtime.observe import tracing
+from runtime.rag import kb_reindex
 from runtime.state import db
 from runtime.state.db import init_db
 from runtime.state.eventlog import RunNotFound, StaleWriter
@@ -75,11 +76,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     node_agent = await node_agent_mod.start(app)  # 未配置 CONSOLE_URL（单机开发）时为 None
     await run_inspector.start_scheduler()
+    await kb_reindex.start_worker()  # F4：KB 重索引 worker（RUNTIME_REINDEX_POLL_S=0 时不启动，任务停在 queued）
     try:
         yield
     finally:
         try:
             await run_inspector.stop_scheduler()
+            await kb_reindex.stop_worker()
             if node_agent is not None:
                 await node_agent.stop()
             await bg.stop()

@@ -41,6 +41,7 @@ from capability_gateway import (
     errors,
     invoke_test,
     policy,
+    schema_poller,
     search,
     skill_sandbox,
     skill_sign,
@@ -60,7 +61,7 @@ config.check_prod()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """启动：目录初始化（MySQL 迁移）、加载 act 与 Skill 签名密钥、后台 outbox 同步与连接器探活。"""
+    """启动：目录初始化（MySQL 迁移）、加载 act 与 Skill 签名密钥、后台 outbox 同步、连接器探活与（启用的）Schema 定时轮询。"""
     await state.catalog.init()
     act.load_key()
     skill_sign.load_key()
@@ -69,6 +70,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         asyncio.create_task(indexer.run(config.INDEXER_INTERVAL_S)),
         asyncio.create_task(connectors.run_prober(config.PROBE_INTERVAL_S)),
     ]
+    if schema_poller.enabled():  # F4 切片1：GATEWAY_SCHEMA_SYNC_INTERVAL_S=0（默认）时不启动，行为与仅手动同步一致
+        tasks.append(asyncio.create_task(schema_poller.run_poller(config.SCHEMA_SYNC_INTERVAL_S)))
     try:
         yield
     finally:

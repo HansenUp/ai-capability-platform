@@ -2,10 +2,12 @@
      （关键词/向量/混合/重排）+参数面板（k/阈值/RRF k）+「保存为测试用例」（query+单一期望命中块逐字引用）→
      创建/编辑draft EvalSet→冻结（物化既有QualityDataset）→「跑质量回归」（镜像既有quality_regressions.Start，
      显式consent+agent版本+配置摘要，跳既有报告视图）。打分/高亮/参数回显全部以服务端响应为准并经
-     parseKbRecall 严格回验；无命中/低分如实展示，不伪造；未冻结发起回归由服务端拒绝并如实呈现。 -->
+     parseKbRecall 严格回验；无命中/低分如实展示，不伪造；未冻结发起回归由服务端拒绝并如实呈现。
+     F4：新增 A/B 对比区（同一 query 两套参数/可跨索引版本并排真实召回 + 服务端集合差异），
+     两侧结果均经 parseKbRecallCompare 严格回验，差异计数与两侧结果条数必须一致（否则判形状无效）。 -->
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue';
-import {createKbEvalSet,editKbEvalSet,fetchKbEvalSets,freezeKbEvalSet,highlightSegments,kbEvalCaseInput,kbRegressionHref,recallKb,startKbEvalRegression,type KbEvalCaseInput,type KbEvalSet,type KbIndexVersion,type KbRecall,type KbRecallHit,type KbRecallParams,type KbSummary} from '../rag-kb';
+import {createKbEvalSet,editKbEvalSet,fetchKbEvalSets,freezeKbEvalSet,highlightSegments,kbEvalCaseInput,kbRegressionHref,recallKb,recallKbCompare,startKbEvalRegression,type KbEvalCaseInput,type KbEvalSet,type KbIndexVersion,type KbRecall,type KbRecallCompare,type KbRecallHit,type KbRecallParams,type KbSummary} from '../rag-kb';
 
 interface PendingCase extends KbEvalCaseInput{filename:string}
 const props=defineProps<{token:string;kb:KbSummary;versions:KbIndexVersion[]}>();
@@ -33,6 +35,22 @@ async function runRecall(){
  if(read.kind!=='ok'){error.value=read.message;return;}
  recall.value=read.value;
  message.value=read.value.matched?'检索完成：'+read.value.results.length+'条真实命中（分数/高亮来自服务端）。':'本次查询没有命中（如实展示，不伪造结果）。';
+}
+/** A/B 对比（F4）：右侧参数与结果；差异计数由服务端给出并经严格回验。 */
+const cmpMode=ref<KbRecallParams['mode']>('hybrid'),cmpK=ref(3),cmpThreshold=ref(0),cmpRrfK=ref(60),cmpVersion=ref<number|''>('');
+const cmp=ref<KbRecallCompare|null>(null),cmpBusy=ref(false),cmpError=ref('');
+const cmpParams=computed<KbRecallParams>(()=>({mode:cmpMode.value,k:cmpK.value,threshold:cmpThreshold.value,rrf_k:cmpRrfK.value}));
+watch([cmpMode,cmpK,cmpThreshold,cmpRrfK,cmpVersion],()=>{cmp.value=null;});
+async function runCompare(){
+ const text=query.value.trim();
+ if(cmpBusy.value||!text)return;
+ cmpBusy.value=true;cmpError.value='';
+ const leftVersion=effectiveVersion.value!==null?effectiveVersion.value:undefined;
+ const rightVersion=cmpVersion.value===''?leftVersion:cmpVersion.value;
+ const read=await recallKbCompare(props.kb.kb_id,text,{...recallParams.value,...(leftVersion!==undefined?{version:leftVersion}:{})},{...cmpParams.value,...(rightVersion!==undefined?{version:rightVersion}:{})},{token:props.token});
+ cmpBusy.value=false;
+ if(read.kind!=='ok'){cmpError.value=read.message;return;}
+ cmp.value=read.value;
 }
 function addCase(hit:KbRecallHit){
  try{
@@ -121,6 +139,47 @@ async function runRegression(evalset:KbEvalSet){
     <p v-if="!recall.matched" class="muted">没有满足阈值的结果；如实展示，不伪造命中。</p>
    </section>
   </fieldset>
+  <section aria-label="A/B 召回对比">
+   <div class="section-heading"><h3>A/B 对比（同 query · 两套参数/可跨版本）</h3></div>
+   <p class="muted">左侧使用上方参数（模式/k/阈值/RRF k/版本），右侧在此单独设置。两侧均走服务端真实重算；差异为服务端集合比较（重叠 / 仅左侧 / 仅右侧），计数必须与两侧结果条数一致，否则响应判为形状无效。</p>
+   <p v-if="cmpError" role="alert" class="error">{{cmpError}}</p>
+   <fieldset :disabled="cmpBusy">
+    <div class="form-grid">
+     <label>右侧检索模式<select v-model="cmpMode"><option value="keyword">关键词</option><option value="vector">向量</option><option value="hybrid">混合（BM25+RRF）</option><option value="rerank">混合+重排</option></select></label>
+     <label>右侧 top-k（1–8）<input v-model.number="cmpK" type="number" min="1" max="8" /></label>
+     <label>右侧阈值（0–1）<input v-model.number="cmpThreshold" type="number" min="0" max="1" step="0.05" /></label>
+     <label>右侧 RRF k（1–1000）<input v-model.number="cmpRrfK" type="number" min="1" max="1000" /></label>
+     <label>右侧索引版本<select v-model="cmpVersion"><option value="">与左侧相同（v{{effectiveVersion??'—'}}）</option><option v-for="row in activeVersions" :key="'cmp'+row.version" :value="row.version">v{{row.version}} · {{row.chunking_version}}</option></select></label>
+    </div>
+    <button class="primary" type="button" :disabled="cmpBusy||!query.trim()" @click="runCompare">{{cmpBusy?'对比中…':'对比（左=上方参数 / 右=本组参数）'}}</button>
+   </fieldset>
+   <section v-if="cmp" aria-label="A/B 对比结果">
+    <p class="mono">{{cmp.same_version?'同一索引版本':'跨索引版本'}} · {{cmp.same_params?'参数相同（结果应一致）':'参数不同'}} · 重叠 {{cmp.diff.counts.overlap}} / 仅左 {{cmp.diff.counts.only_left}} / 仅右 {{cmp.diff.counts.only_right}}</p>
+    <div class="kb-ab-grid">
+     <div>
+      <h5>左 · v{{cmp.left.version}} · {{cmp.left.params.mode}} · k={{cmp.left.params.k}}</h5>
+      <p class="mono">digest {{cmp.left.index_digest.slice(0,16)}}… · 算法 {{JSON.stringify(cmp.left.algorithm)}}</p>
+      <ul class="kb-ab-list"><li v-for="hit in cmp.left.results" :key="'l'+hit.chunk_id">#{{hit.rank}} · {{hit.score.toFixed(6)}} · {{hit.filename}}#{{hit.ordinal}}</li></ul>
+      <p v-if="!cmp.left.results.length" class="muted">左侧无命中（如实展示）。</p>
+     </div>
+     <div>
+      <h5>右 · v{{cmp.right.version}} · {{cmp.right.params.mode}} · k={{cmp.right.params.k}}</h5>
+      <p class="mono">digest {{cmp.right.index_digest.slice(0,16)}}… · 算法 {{JSON.stringify(cmp.right.algorithm)}}</p>
+      <ul class="kb-ab-list"><li v-for="hit in cmp.right.results" :key="'r'+hit.chunk_id">#{{hit.rank}} · {{hit.score.toFixed(6)}} · {{hit.filename}}#{{hit.ordinal}}</li></ul>
+      <p v-if="!cmp.right.results.length" class="muted">右侧无命中（如实展示）。</p>
+     </div>
+    </div>
+    <details v-if="cmp.diff.overlap.length"><summary>重叠命中（{{cmp.diff.overlap.length}}）</summary>
+     <ul class="kb-ab-list"><li v-for="item in cmp.diff.overlap" :key="'o'+item.chunk_id">{{item.filename}}#{{item.ordinal}} · 左#{{item.left_rank}}({{item.left_score?.toFixed(6)}}) → 右#{{item.right_rank}}({{item.right_score?.toFixed(6)}}) · 位次差 {{item.rank_delta}}</li></ul>
+    </details>
+    <details v-if="cmp.diff.only_left.length"><summary>仅左侧命中（{{cmp.diff.only_left.length}}）</summary>
+     <ul class="kb-ab-list"><li v-for="item in cmp.diff.only_left" :key="'ol'+item.chunk_id">{{item.filename}}#{{item.ordinal}} · 左#{{item.rank}} 分数 {{item.score?.toFixed(6)}}</li></ul>
+    </details>
+    <details v-if="cmp.diff.only_right.length"><summary>仅右侧命中（{{cmp.diff.only_right.length}}）</summary>
+     <ul class="kb-ab-list"><li v-for="item in cmp.diff.only_right" :key="'or'+item.chunk_id">{{item.filename}}#{{item.ordinal}} · 右#{{item.rank}} 分数 {{item.score?.toFixed(6)}}</li></ul>
+    </details>
+   </section>
+  </section>
   <section aria-label="待保存用例">
    <h4>待保存用例（{{pendingCases.length}}）</h4>
    <p v-if="!pendingCases.length" class="muted">从召回结果逐块保存：每条用例=query+单一期望命中块（逐字引用，服务端校验）。</p>
@@ -165,5 +224,5 @@ async function runRegression(evalset:KbEvalSet){
  </section>
 </template>
 <style scoped>
-.kb-hit h5{margin:0 0 6px}.kb-hit-text{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--border,#dfe3e8);border-radius:6px;padding:8px}.kb-case-list{list-style:none;padding:0;margin:8px 0}.kb-case-list li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border,#dfe3e8)}.kb-regression-form{border:1px solid var(--border,#dfe3e8);border-radius:8px;padding:10px;margin-top:10px}.mono{font-family:monospace;font-size:12px;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.kb-hit h5{margin:0 0 6px}.kb-hit-text{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--border,#dfe3e8);border-radius:6px;padding:8px}.kb-case-list{list-style:none;padding:0;margin:8px 0}.kb-case-list li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border,#dfe3e8)}.kb-regression-form{border:1px solid var(--border,#dfe3e8);border-radius:8px;padding:10px;margin-top:10px}.mono{font-family:monospace;font-size:12px;overflow-wrap:anywhere}.kb-ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.kb-ab-list{list-style:none;padding:0;margin:4px 0;font-size:13px}.kb-ab-list li{padding:2px 0;border-bottom:1px solid var(--border,#dfe3e8)}@media (max-width:720px){.kb-ab-grid{grid-template-columns:1fr}}pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>

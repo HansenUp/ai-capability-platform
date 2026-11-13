@@ -30,6 +30,7 @@ docs/*
 !docs/design/
 !docs/architecture/
 !docs/api/
+!docs/runbooks/
 
 # Downloaded local pretrained RAG weights; immutable lock stays in docs/models.
 .local/
