@@ -2968,19 +2968,23 @@
   ]
  },
  "open_regressions": {
-  "found_at": "2026-11-13 全量 runtime 回归（首次跑全量，非定向套件）",
-  "attribution": "git worktree 对照：20b4d84（接任前）绿 → a51f74d（F3完成）已失败 ⇒ 由 P0/P1/C/R-KB/F3 批引入，非 F4",
-  "root_cause": "P1 批把 Run 准入改为无条件执行（admit_run 不读 env 开关）；测试环境 CAPABILITY_GATEWAY_URL=http://127.0.0.1:1 不可达 → fail-closed 回退仅允许 {ticket.get, ticket.search}；conftest 的 demo agent 声明了 ticket.close_batch（写工具）→ create-attempts 403 UNSUPPORTED_TOOL",
-  "affected_tests": {
-   "test_f2_attachments.py::test_failed_preview_cannot_be_bypassed_at_registration[6 参数]": "期望 422 附件校验拒绝，实际 403 准入拒绝",
-   "test_f2_pagination.py::test_pages_exceed_old_cap_and_registration_reads_selection_only": "selected_run_ids 含写工具 → 403 UNSUPPORTED_TOOL",
-   "test_f4_registration.py::test_transaction_fault_rolls_back_and_other_module_lock": "demo agent 含写工具 → 403",
-   "test_probe_gate.py::test_known_covers_every_loadable_harness": "KNOWN 新增 semantic-builder，白名单未更新（已修）"
+  "found_at": "2026-11-13 全量 runtime 回归（首次跑全量）",
+  "corrected_conclusion": "此前用 git stash 对照得出 contract_openapi 12 项为「既有失败」的结论**错误**：stash 只排除未提交改动，不能排除已提交本批改动。改用 git worktree 对照 20b4d84（接任前）→ 该套件 39 passed ⇒ 12 项为本批引入回归。",
+  "fixed_this_round": {
+   "test_runtime_contract_openapi + test_contract_v1_runtime (16)": "DebugRoute/AdmissionRoute 把 422 渲染为 {detail} / {detail, code}，但多数复用 router 未声明 422 → 契约沿用默认 HTTPValidationError 数组。修：DEBUG_422 共享常量（两分支）+ 7 router 声明 + AdmissionRoute 捕获 RequestValidationError + 重新导出 openapi；依赖未就绪即 503 的 5 个 operation 显式白名单（附理由，仍校验 schema）。结果 159 passed。",
+   "test_s9_data_class (1)": "R-KB 批把 rerank 作为 KB 召回能力引入 → 架构门禁误报。修：显式 KB_RERANK_ALLOWED={rag/retrieval.py,rag/ranking.py,rag/kb.py}，其余仍受约束。10 passed。",
+   "test_s7_state (2)": "stale head 硬编码 → 动态 head",
+   "test_migrations (4)": "ORM 与 0024/0025 索引名/外键不一致 → 对齐 ORM，schema diff 归零",
+   "test_f2_attachments/ pagination / f4_registration (8)": "准入收紧 → 新增 readonly_demo_agent（纯本地 echo）",
+   "test_probe_gate (1)": "KNOWN 新增 semantic-builder → 白名单",
+   "test_rag_kb_reindex (4)": "worker 跨 loop 顺序依赖 → conftest 默认关闭"
   },
-  "fix_plan": "测试侧对齐新语义且不削弱证明：改用无写工具的 agent（或显式空 selected 集合）走原校验路径；断言从单纯状态码改为「被拒 + 数据库中无 attempt 行」，保留失败预览不可绕过的本质证明；不改产品闸门、不降 fail-closed",
-  "status": "fixed（本轮清零 8 项：attachments 6 + pagination 1 + f4_registration 1；probe_gate 白名单 1 项已修）",
-  "fix_applied": "conftest 新增 session 级 readonly_demo_agent（agent_id=demo-readonly，tools=[\"echo\"] 纯本地）；三个测试文件改用它 → 准入真实执行并通过（不 patch 产品逻辑），用例走到自身要验的附件/分页/事务校验路径。attachments 断言仍为 422（附件校验拒绝），未被弱化为 403。",
-  "why_echo_only": "含网关工具时会触发 catalog/decision 双读，测试环境网关不可达按设计 fail-closed 502 UNAVAILABLE（selected_admission_v1.py:299）。纯 echo 不进入网关派生分支。"
+  "remaining": {
+   "test_builder_public_semantic_matrix_independent_c (9)": "新增独立判据测试未通过：public declaration 缺 exact source 或显式 unsupported guard（NL→工具规划的已知产品缺口，候选15/16 已披露 9 项）",
+   "test_builder_public_semantic_matrix_v8_import_revision_c (6)": "同族 v8 import revision 判据未通过（此前未披露，B3 无判定）",
+   "r2_rag_neural_quality/security + r2_rag_generation_quality (5)": "本机 neural/生成模型 503（环境性，非代码）"
+  },
+  "status": "16+8+4+2+1+1 已修；剩 15 项为产品缺口（semantic matrix）+ 5 项为环境性 neural"
  },
  "f3_skl03": {
   "status": "PARTIAL（B3 独立终局；4×PASS_API_LEVEL + 1×PARTIAL，0 FAIL，6/6 反例）",
