@@ -1,0 +1,148 @@
+{
+ "protocol": "capability-catalog-c-cap02-05-08-rejudgment-addendum-b3-v1",
+ "batch": "F3批B3独立判据lane——C-CAP-02(高档)/05/08 由F3-SKL-03同对象新证复核addendum（只读证据，本文件+同名md为唯一产出）",
+ "date": "2026-11-13",
+ "rejudgment_timestamp": "2026-11-13T13:55:45+08:00",
+ "verdict_lane": "B3独立终局判定addendum（只读源与证据文件本身，不做任何运行）",
+ "base_verdict": "docs/evidence/weekly-builder-delivery-20261113/capability-catalog/b3-final-verdict.json（2026-11-12：C-CAP-02/05/08 均 PARTIAL）",
+ "criteria": "docs/status/capability-catalog-criteria-b3-20261112.json（C-CAP-02/05/08 冻结文本，不改写）",
+ "authority": "docs/design/capability-factory-f3-three-agent-plan-20261113.md §1.4：'Skill真实全链证据（解锁C-CAP-02高档/05/08）：录入→沙箱试跑→eval回放→双人审批→listed→挂载→运行生效→revoke阴性，一条端到端'",
+ "evidence_base": [
+  "docs/evidence/weekly-builder-delivery-20261113/capability-factory-f3/skill-fullchain/parent-e2e/live.json（父单lane E2E，F3-S10）",
+  "docs/evidence/weekly-builder-delivery-20261113/capability-factory-f3/skill-fullchain/parent-e2e/api/00a-00b、01-34（39份）",
+  "scripts/verify_skill_fullchain_e2e.py（证据生成脚本，只读核对）",
+  "docs/status/capability-factory-f3-skl03-final-verdict-20261113.json（本轮 F3-SKL-03 逐条判定，同lane先出）"
+ ],
+ "independent_checks": {
+  "object_identity": {
+   "result": "PASS——全链对象 skl03-fullchain@1.0.0，manifest_sha256=8c22259ba8eba0fbc5c95b273ffca94cc3099e2befbae1f278b1b6247f238c2a，提交人 alice、审批人 bob（异人）；八处同源绑定见 api/34"
+  },
+  "skill_upload_scan_signed_state": {
+   "result": "PASS——api/01 multipart 201 scanned；02 409 version_exists；03 服务端 scan_report passed、rules_version=2026.10-1、逐文件 sha256、submitted_by=alice；14 200 listed 带 reviewed_by/signed_at/manifest_sha256；31 cg_skill_version 权威行同 sha、cg_skill_event 六事件全序实读"
+  },
+  "eval_step_substance": {
+   "result": "PARTIAL——网关复核真实（10 覆盖、rate 重算、阈值、409 eval_inconsistent），但 items.passed 由脚本硬编码全 true，链上零用例执行/零模型回放；GATEWAY_ENV=dev 关闭了 run_ref 必须 'langfuse:' 的生产强校验。故'评测回放'未发生，只能记'回执一致性门通过'"
+  },
+  "builder_skill_selection": {
+   "result": "NOT_COVERED——39 份证据无 console-api GET /agents/{agent_id}/versions/{version}/skill-catalog（或 /capabilities/skills）调用；挂载由 Runtime admin POST /admin/agents 直写 config.skills（18/19）。该端点存在（capability_catalog.py:294-345，源=网关 status=listed）但本链未用；对象在 listed 后约 1s 被 revoke，事后无法用同对象补查"
+  },
+  "runtime_effect_and_revoke": {
+   "result": "PASS——resolve lock 8c22259b…（17）→ Runtime 发布冻结（20/32）→ 运行期差异（22 vs 23：tools 面、skills 分区 51/0、load_skill 正文 vs unknown tool、SKILL.md 文件 sha256 1cd0ad03… 与清单同源）→ revoke 后 410+吊销列表+新 Run run.error SKILL_REVOKED/state failed 且无 tool.result（25-29）"
+  },
+  "tenant_isolation": {
+   "result": "NOT_COVERED——本批无跨租户不可见注入（同租户 default 单点）"
+  },
+  "tier_cap_check": {
+   "result": "两批（C批、F3批）均为 API/网关级真实HTTP+SQLite，无浏览器页面操作；C-CAP-02 的 PASS_API_LEVEL 字面要求'经Console真实HTTP'，本链直连能力网关（127.0.0.1:56065）并未经 console-api 转发——按冻结档位规则最高只能给到有界结论，不能给 PASS_PRODUCT"
+  }
+ },
+ "rejudgments": [
+  {
+   "id": "C-CAP-02",
+   "title": "产品页上传Skill包→服务端扫描→评测复核→复用S9 approve/revoke审核流入目录",
+   "previous_verdict": "PARTIAL（2026-11-12）",
+   "previous_gaps": [
+    "评测回放→evaluated未跑",
+    "异人approve→listed未跑（禁自批403未活证）",
+    "revoke→410未跑",
+    "状态机事件序列submitted→…→listed无本批新证"
+   ],
+   "new_verdict": "PARTIAL",
+   "upgrade_decision": "维持 PARTIAL（缺口窄化：4项旧gap中3项已闭、第1项部分闭；高档 PASS_PRODUCT 明确不成立；PASS_API_LEVEL 亦不予给，理由见 tier_ruling）",
+   "gaps_closed": [
+    "异人 approve→listed 已跑：api/13 alice 自批 403 self_approval_forbidden；14 bob 200 listed（reviewed_by=bob/signed_at/manifest_sha256=8c22259b…）——'含异人审批身份'与'禁自批'均有实测",
+    "revoke→410 已跑：api/25 revoked、26 包下载 410 skill_revoked、27 吊销列表含同 sha",
+    "状态机事件序列有本批新证：api/31 实读 cg_skill_event=[submitted,scanned,evaluated,approved,listed,revoked]（同一 name@version）",
+    "评测门已跑：api/10 409 eval_inconsistent（覆盖/重算口径真实）、11 200 evaluated"
+   ],
+   "residual_gaps": [
+    "R1 真实评测回放未做：items.passed 为脚本硬编码全 true，无 skill_eval/模型按 cases 执行，判据2 的'触发评测回放'实质未满足（仅'网关 eval-result 复核'满足）",
+    "R2 跨租户不可见（判据4后半）本批未注入，仍无新证",
+    "R3 档位上限：PASS_API_LEVEL 字面要求'经Console真实HTTP'，本链直连能力网关，未经 console-api 转发；PASS_PRODUCT 需页面，未做",
+    "R4 manifest 签名对象（kid）未在任何证据读回，治理字段仅正向证明（请求体不含自报字段、签名服务端 ES256 生成）"
+   ],
+   "criterion_map": {
+    "1_上传与扫描": "PASS_API_LEVEL（01/02/03）",
+    "2_评测链": "PARTIAL（网关复核真实；回放未做）",
+    "3_审核复用S9": "PASS_API_LEVEL（13/14/15/25/26/31）",
+    "4_版本不可变与租户隔离": "半（409 version_exists 已证；跨租户未测）",
+    "5_治理字段服务端产生": "PASS（正向；无负向注入）"
+   },
+   "tier_ruling": "**高档（PASS_PRODUCT）不得判**：无浏览器页面取证。**PASS_API_LEVEL 亦不判**：冻结档位规则明确'经Console真实HTTP完成全状态机链'，而本证据是直连 capability-gateway 的真实 HTTP（非 console-api 转发），且评测实质为合成回执。若父流程欲按'真实HTTP等价'口径记 PASS_API_LEVEL，必须先补 R1（真实回放）与 R2（跨租户）并在记录中写明未含 Console/页面；B3 本lane不代父放宽档位。",
+   "deviation_notes": [
+    "评测回执 run_ref='local-synthetic:skl03-run-0001'：生产网关（GATEWAY_ENV=prod）会以 eval_evidence_required 拒绝非 langfuse: 引用——该生产强校验本身是正向机制，但不构成本批'真实评测'证据",
+    "评测/签名链的 stage 语义保持 S9 原样（submitted→scanned→evaluated→approved→listed→revoked），沙箱不进状态机（cg_skill_event 无沙箱事件，cg_skill_sandbox=2）"
+   ],
+   "unchanged": ["C-CAP-02 冻结文本不改；其余 C-CAP 行判定不受本addendum影响"]
+  },
+  {
+   "id": "C-CAP-05",
+   "title": "Builder第3步从目录选取工具/Skill/知识库；保存回读一致；准入覆盖目录工具",
+   "previous_verdict": "PARTIAL（2026-11-12）",
+   "previous_gaps": [
+    "三类自建能力同一版本共存未证（skill止步scanned未listed可选；知识库未重跑）",
+    "浏览器页面勾选操作未做（页面逻辑单测覆盖）"
+   ],
+   "new_verdict": "PARTIAL",
+   "upgrade_decision": "维持 PARTIAL（工具维度维持既有 PASS 质量；Skill/知识维度与页面维度均未闭合）",
+   "what_new_evidence_gives": [
+    "自上传 Skill 已可 listed 且可被 resolve/lock/挂载运行（17/20/22）——比'止步scanned'前进了一步，证明'listed 后可消费'",
+    "挂载配置 config.skills 写入后读回一致（32 t_agent_version 行）"
+   ],
+   "residual_gaps": [
+    "R1 判据2 的'listed skill 出现在 Skill 可选集并可勾选'未证：未调用 console-api skill-catalog/capabilities.skills，无选择集读回；且对象已 terminal revoked，无法用同对象补查",
+    "R2 判据2 的'三类自建能力（工具+Skill+知识库）同一 Agent 版本共存'未证（知识库 leg 本批未跑）",
+    "R3 判据1/3/4 的页面与 Console 保存链未证：本批挂载走 Runtime admin API，非 Builder 保存（无 revision 前进/四字段等值/确认卡证据）",
+    "R4 PASS 档位：PASS_PRODUCT 需页面；PASS_API_LEVEL 亦未达（Console 保存与准入读回未走）"
+   ],
+   "tier_cap": "维持 PARTIAL。新证只覆盖'listed skill 可被运行期消费'，不覆盖本条'从目录选取并保存、准入覆盖'的核心维度；不得因 F3-SKL-03 走通而升级 C-CAP-05。",
+   "closure_hint": "需新 listed 对象（revoke 前）调用 GET /agents/{id}/versions/{v}/skill-catalog 读回 + Console 保存回读 config.skills + 三类共存同版本 + 页面勾选",
+   "unchanged": ["C-CAP-05 冻结文本不改；工具维度既有 PASS 质量依据不动"]
+  },
+  {
+   "id": "C-CAP-08",
+   "title": "挂自建Skill的Agent运行生效（按S9语义：lock冻结/内容生效/吊销即时）",
+   "previous_verdict": "PARTIAL（2026-11-12，零新证：skill止步scanned）",
+   "previous_gaps": [
+    "评测→异人approve→listed未走完（阻断本条全部下游）",
+    "行为差异oracle/吊销SKILL_REVOKED/越权409 capability_not_granted均无本批新证"
+   ],
+   "new_verdict": "PASS_API_LEVEL",
+   "upgrade_decision": "**PARTIAL → PASS_API_LEVEL（有界升级）**；PASS_PRODUCT 不成立（无页面）",
+   "criterion_map": {
+    "1_lock冻结+内容生效+可观测行为差异": "PASS_API_LEVEL——resolve lock（17）与 Runtime 冻结（20/32）同 sha 8c22259b…；运行期差异为工具面（load_skill/read_skill_file/run_skill_script 出现）、skills 分区 51 vs 0、load_skill 返回验签正文且 SKILL.md sha256=1cd0ad03… == 清单条目；对照 Agent 同问 unknown tool。**非 config 字段冒称**，判据反例'配置冒称生效'未命中",
+    "2_绑定 name@version+manifest_sha256、发布链生效": "PASS_API_LEVEL——发布链（非调试链）完成；Run context.assembled.skills_lock 与 tool.result.skill 均带 name@version+manifest_sha256",
+    "3_吊销即时性": "PASS_API_LEVEL（有条件）——revoke 后 410、吊销列表含同 sha、新 Run run.error SKILL_REVOKED + state failed 且无 tool.result；revoke 前 Run 事件可读",
+    "4_越权声明409": "PASS_API_LEVEL——16 409 capability_not_granted"
+   },
+   "limits": [
+    "L1 行为差异类型：MockHarness（HARNESS=mock，cost=0，model='mock'）下，差异是'技能工具面+验签正文可用性+分区预算'，**不是**'模型按 SKILL.md 指令改变输出结构/使用其声明能力'；回答文本为 '工具结果已收到：{…}' 的 mock 回显，未出现 SKILL.md 要求的 问题/处理 结构。判据原文举例为'如按SKILL.md指令改变输出结构'，本条以既有运行期差异达到档位，但不得转述为'指令跟随生效'或'生成式生效'",
+    "L2 即时性条件：脚本注入 SKILL_REVOCATION_TTL_S=0（每检必拉），live.json environment 未披露；默认 30s TTL 窗口内已挂 Agent 的运行行为未测，不得表述为'任意配置下即时吊销'",
+    "L3 挂载来源：Agent 由 Runtime admin POST 直建（config.skills 预置），非 Builder 第3步保存；C-CAP-05 的 skill 选择 leg 仍未闭合，本条的'挂载'是运行期事实而非产品页路径",
+    "L4 无页面：PASS_PRODUCT 不成立"
+   ],
+   "tier_ruling": "PASS_API_LEVEL 成立（真实 HTTP + 真实 Run + 真实验签 + 真实失败关闭），但必须同时带 L1-L4 限制表述；若父流程要求'指令跟随/模型侧生效'，则本条应退回 PARTIAL（判据原文以运行期可观测差异为准，B3 按此判档）。",
+   "unchanged": ["C-CAP-08 冻结文本不改；S9 历史证据仍不计入本条（本条全部结论只用本批同对象新证）"]
+  }
+ ],
+ "verdict_distribution_after": {
+  "note": "C批九项中本addendum只动 C-CAP-08：C-CAP-02/05 维持 PARTIAL",
+  "changed": {"C-CAP-08": "PARTIAL → PASS_API_LEVEL"},
+  "held": {"C-CAP-02": "PARTIAL（窄化）", "C-CAP-05": "PARTIAL"},
+  "c_batch_blocker_effect": "blocker②（Skill链级联/止步scanned）在 API+运行级已实质解除（C-CAP-08 升级为其直接结果）；C-CAP-02 的页面/真实评测与 C-CAP-05 的选择面仍为该 blocker 的剩余面"
+ },
+ "cross_consistency_notes": [
+  "F3-SKL-03 判据2 判 PARTIAL 与 C-CAP-08 升级 PASS_API_LEVEL 不矛盾：前者要求'Builder可选集出现并勾选保存'（产品路径），后者要求'挂载后运行生效'（运行期语义）；同一组证据对两个判据给出不同结论是判据文本差异所致，非同源矛盾",
+  "C-CAP-05 不升级与 C-CAP-08 升级同理：'能选择'未证，'挂上后生效'已证"
+ ],
+ "open_punches": [
+  "P1 真实评测回放（skill_eval/模型按 cases）：C-CAP-02 判据2 的唯一实质缺口",
+  "P2 console-api skill-catalog 可选集读回 + Console 保存回读（revoke 前）：C-CAP-05 与 F3-SKL-03 判据2 的共同缺口",
+  "P3 跨租户不可见注入：C-CAP-02 判据4 后半",
+  "P4 默认 TTL(30s) 吊销窗口行为与 gateway 不可达时 fail-closed（SKILL_REVOCATION_MAX_STALE_S）",
+  "P5 manifest.sig/kid 读回与'签名治理字段'负向注入",
+  "P6 浏览器页面级全链取证（PASS_PRODUCT 唯一路径）"
+ ],
+ "boundary": "仅依据证据文件与源码独立核实；未做任何运行；不改冻结判据、不改 b3-final-verdict.json、不改 live.json 与证据目录；仅本地合成；不扩 R3+；不提交推送。",
+ "conclusion_one_line": "C-CAP-02 维持 PARTIAL（高档不得判，PASS_API_LEVEL 亦不判：评测回执合成+跨租户未测+未经Console）；C-CAP-05 维持 PARTIAL（可选集/勾选/三类共存未证）；C-CAP-08 由 PARTIAL 有界升级 PASS_API_LEVEL（lock+运行期差异+吊销失败关闭+越权409 四项齐；限制为 MockHarness 差异类型、TTL=0、非Builder路径、无页面）。"
+}
