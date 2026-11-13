@@ -963,7 +963,7 @@
    "not_claimed": "full weekly/R2/selected execution quality"
   }
  },
- "updated_at": "2026-11-13T04:30:00+00:00",
+ "updated_at": "2026-11-13T06:30:00+00:00",
  "integration_history_checkpoints": [
   {
    "archived_at": "2026-11-10T07:19:41.873896+00:00",
@@ -1770,5 +1770,18 @@
     "重索引前端进度视图"
    ]
   }
- ]
+ ],
+ "open_regressions": {
+  "found_at": "2026-11-13 全量 runtime 回归（首次跑全量，非定向套件）",
+  "attribution": "git worktree 对照：20b4d84（接任前）绿 → a51f74d（F3完成）已失败 ⇒ 由 P0/P1/C/R-KB/F3 批引入，非 F4",
+  "root_cause": "P1 批把 Run 准入改为无条件执行（admit_run 不读 env 开关）；测试环境 CAPABILITY_GATEWAY_URL=http://127.0.0.1:1 不可达 → fail-closed 回退仅允许 {ticket.get, ticket.search}；conftest 的 demo agent 声明了 ticket.close_batch（写工具）→ create-attempts 403 UNSUPPORTED_TOOL",
+  "affected_tests": {
+   "test_f2_attachments.py::test_failed_preview_cannot_be_bypassed_at_registration[6 参数]": "期望 422 附件校验拒绝，实际 403 准入拒绝",
+   "test_f2_pagination.py::test_pages_exceed_old_cap_and_registration_reads_selection_only": "selected_run_ids 含写工具 → 403 UNSUPPORTED_TOOL",
+   "test_f4_registration.py::test_transaction_fault_rolls_back_and_other_module_lock": "demo agent 含写工具 → 403",
+   "test_probe_gate.py::test_known_covers_every_loadable_harness": "KNOWN 新增 semantic-builder，白名单未更新（已修）"
+  },
+  "fix_plan": "测试侧对齐新语义且不削弱证明：改用无写工具的 agent（或显式空 selected 集合）走原校验路径；断言从单纯状态码改为「被拒 + 数据库中无 attempt 行」，保留失败预览不可绕过的本质证明；不改产品闸门、不降 fail-closed",
+  "status": "open（1/4 已修）"
+ }
 }

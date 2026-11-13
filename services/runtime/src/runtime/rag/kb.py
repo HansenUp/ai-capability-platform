@@ -26,7 +26,7 @@ from typing import Any, Literal
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import JSON, Boolean, ForeignKey, Integer, String, Text, UniqueConstraint, select
+from sqlalchemy import JSON, Boolean, ForeignKey, Index, Integer, String, Text, UniqueConstraint, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -191,7 +191,7 @@ def chunk_inventory(documents: list[Any], chunking: ChunkingConfig) -> list[Chun
 class RagKb(Base):
     __tablename__ = "t_rag_kb"
     kb_id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    tenant_id: Mapped[str] = mapped_column(String(64))
     owner: Mapped[str] = mapped_column(String(128))
     name: Mapped[str] = mapped_column(String(128))
     chunking: Mapped[dict[str, Any]] = mapped_column(JSON)
@@ -204,13 +204,17 @@ class RagKb(Base):
     request_id: Mapped[str] = mapped_column(String(36))
     request_digest: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=lambda: datetime.now(UTC))
-    __table_args__ = (UniqueConstraint("tenant_id", "owner", "request_id", name="uq_rag_kb_request"),)
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "owner", "request_id", name="uq_rag_kb_request"),
+        # 索引名与迁移 0024 一致（迁移是既成事实；ORM 侧显式命名避免自动命名漂移）
+        Index("ix_t_rag_kb_tenant", "tenant_id"),
+    )
 
 
 class RagKbDocument(db.Base):
     __tablename__ = "t_rag_kb_document"
     kb_doc_id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    kb_id: Mapped[str] = mapped_column(String(36), ForeignKey("t_rag_kb.kb_id"), index=True)
+    kb_id: Mapped[str] = mapped_column(String(36), ForeignKey("t_rag_kb.kb_id"))
     tenant_id: Mapped[str] = mapped_column(String(64))
     owner: Mapped[str] = mapped_column(String(128))
     filename: Mapped[str] = mapped_column(String(128))
@@ -222,6 +226,7 @@ class RagKbDocument(db.Base):
     request_digest: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=lambda: datetime.now(UTC))
     __table_args__ = (
+        Index("ix_t_rag_kb_document_kb", "kb_id"),
         UniqueConstraint("kb_id", "filename", name="uq_rag_kb_document_filename"),
         UniqueConstraint("kb_id", "request_id", name="uq_rag_kb_document_request"),
     )
@@ -252,7 +257,7 @@ class RagKbIndexVersion(db.Base):
 class RagKbEvalSet(db.Base):
     __tablename__ = "t_rag_kb_evalset"
     evalset_id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    kb_id: Mapped[str] = mapped_column(String(36), index=True)
+    kb_id: Mapped[str] = mapped_column(String(36), ForeignKey("t_rag_kb.kb_id"))
     tenant_id: Mapped[str] = mapped_column(String(64))
     owner: Mapped[str] = mapped_column(String(128))
     agent_id: Mapped[str] = mapped_column(String(64))
@@ -265,6 +270,7 @@ class RagKbEvalSet(db.Base):
     evalset_digest: Mapped[str | None] = mapped_column(String(64), nullable=True)
     dataset_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=lambda: datetime.now(UTC))
+    __table_args__ = (Index("ix_t_rag_kb_evalset_kb", "kb_id"),)
 
 
 class RagKbEvalSetOperation(db.Base):

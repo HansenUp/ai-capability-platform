@@ -25,7 +25,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
-from sqlalchemy import JSON, ForeignKey, Integer, String, UniqueConstraint, select, update
+from sqlalchemy import JSON, ForeignKey, Index, Integer, String, UniqueConstraint, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
@@ -51,7 +51,7 @@ class KbReindexJob(Base):
 
     __tablename__ = "t_rag_kb_reindex_job"
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    kb_id: Mapped[str] = mapped_column(String(36), ForeignKey("t_rag_kb.kb_id"), index=True)
+    kb_id: Mapped[str] = mapped_column(String(36), ForeignKey("t_rag_kb.kb_id"))
     tenant_id: Mapped[str] = mapped_column(String(64))
     requested_by: Mapped[str] = mapped_column(String(128))
     status: Mapped[str] = mapped_column(String(16), default=STATUS_QUEUED)
@@ -72,6 +72,9 @@ class KbReindexJob(Base):
     __table_args__ = (
         UniqueConstraint("tenant_id", "requested_by", "request_id", name="uq_rag_kb_reindex_request"),
         UniqueConstraint("open_key", name="uq_rag_kb_reindex_open"),
+        # 与迁移 0025 同名（迁移是既成事实；复合索引覆盖按 KB 列任务 + 新兴优先）
+        Index("ix_t_rag_kb_reindex_job_kb", "kb_id", "created_at"),
+        Index("ix_t_rag_kb_reindex_job_status", "status"),
     )
 
 
