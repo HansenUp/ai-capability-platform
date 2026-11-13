@@ -8,12 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from ai_contract.builder_context_transport import HEADER, ContextProofUnavailable, verify_context_header
 from runtime.api import auth, workbench
 from runtime.api.auth import Principal, current_principal
-from runtime.api.draft_debug import DebugRoute
+from runtime.api.draft_debug import DebugRoute, DEBUG_422
 from runtime.execution import builder_planner as planner
 from runtime.execution.builder_failure import FailureCode, RejectedPlanEvidence
 from runtime.execution.builder_local_diagnostics import verified_request_scope
 
-router = APIRouter(prefix="/v1/builder", tags=["Builder planning"], route_class=DebugRoute)
+router = APIRouter(prefix="/v1/builder", tags=["Builder planning"], route_class=DebugRoute, responses={422: DEBUG_422})
 
 
 def failure_detail(exc, body, scope, principal, claims):

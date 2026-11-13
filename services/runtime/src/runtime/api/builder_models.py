@@ -6,12 +6,12 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from runtime.api import auth, workbench
 from runtime.api.auth import Principal, current_principal
-from runtime.api.draft_debug import DebugRoute
+from runtime.api.draft_debug import DebugRoute, DEBUG_422
 from runtime.execution import local_generation
 from runtime.rag import generative_model
 from runtime.state.db import AgentVersion
 
-router = APIRouter(prefix='/v1/builder', route_class=DebugRoute)
+router = APIRouter(prefix='/v1/builder', route_class=DebugRoute, responses={422: DEBUG_422})
 
 
 def verified_profiles():

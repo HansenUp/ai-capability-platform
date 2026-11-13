@@ -22,7 +22,7 @@ from ai_contract.builder_context_transport import ContextProofUnavailable
 from ai_contract.builder_managed_transport import HEADER, verify_packet
 from runtime.api import auth, messages, workbench
 from runtime.api.auth import Principal, current_principal
-from runtime.api.draft_debug import DebugRoute
+from runtime.api.draft_debug import DebugRoute, DEBUG_422
 from runtime.execution import builder_managed_bridge as bridge
 from runtime.execution import builder_managed_definition as definition
 from runtime.execution import builder_managed_profiles as profiles
@@ -33,7 +33,7 @@ from runtime.loop import runner
 from runtime.run import invariant
 from runtime.state import db
 
-router = APIRouter(prefix="/v1/builder", tags=["Private managed Builder"], route_class=DebugRoute)
+router = APIRouter(prefix="/v1/builder", tags=["Private managed Builder"], route_class=DebugRoute, responses={422: DEBUG_422})
 _jobs: dict[str, asyncio.Task] = {}
 _admission_lock = asyncio.Lock()
 _HASH = re.compile(r"[a-f0-9]{64}")

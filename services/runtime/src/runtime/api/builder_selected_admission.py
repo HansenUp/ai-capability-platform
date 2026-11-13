@@ -17,7 +17,9 @@ this profile has no attempt/Run lease and its recovery is a read-only reconcile.
 from collections.abc import Callable, Coroutine
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 
@@ -41,6 +43,10 @@ class AdmissionRoute(APIRoute):
                     status_code=exc.status_code,
                     headers=exc.headers,
                 )
+            except RequestValidationError:
+                # 与 DebugRoute 同口径：私有、脱敏的 422（契约声明 {detail} / {detail, code}，
+                # 不放宽为包含 loc/msg 的标准数组）。
+                response = JSONResponse({"detail": "invalid selected admission request"}, status_code=422)
             response.headers["Cache-Control"] = "no-store"
             response.headers["Vary"] = "Authorization"
             return response
@@ -48,7 +54,16 @@ class AdmissionRoute(APIRoute):
         return handle
 
 
-router = APIRouter(prefix="/v1/builder", tags=["Builder selected admission"], route_class=AdmissionRoute)
+from runtime.api.draft_debug import DEBUG_422
+
+router = APIRouter(
+    prefix="/v1/builder",
+    tags=["Builder selected admission"],
+    route_class=AdmissionRoute,
+    # AdmissionRoute 把拒绝渲染为 {detail} / {detail, code}（保留稳定码），不是 FastAPI 默认
+    # 的 HTTPValidationError 数组；契约需按此声明，否则属性测试因形状不符失败。
+    responses={422: DEBUG_422},
+)
 
 
 @router.post("/selected-admission")

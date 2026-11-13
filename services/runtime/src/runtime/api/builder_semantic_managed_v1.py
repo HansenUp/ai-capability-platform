@@ -16,13 +16,13 @@ from ai_contract import builder_human_sources_v1 as sources
 from ai_contract.builder_managed_transport import HEADER, sign_packet, verify_packet
 from runtime.api import auth, workbench
 from runtime.api.auth import Principal, current_principal
-from runtime.api.draft_debug import DebugRoute
+from runtime.api.draft_debug import DebugRoute, DEBUG_422
 from runtime.execution import builder_semantic_managed_v1 as managed
 from runtime.loop import runner
 from runtime.run import invariant
 from runtime.state import db
 
-router = APIRouter(prefix="/v1/builder", route_class=DebugRoute)
+router = APIRouter(prefix="/v1/builder", route_class=DebugRoute, responses={422: DEBUG_422})
 _jobs = {}
 _admission = asyncio.Lock()
 

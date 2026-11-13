@@ -7,12 +7,12 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer, model_validator
 
 from runtime.api.auth import Principal, current_principal
-from runtime.api.draft_debug import DebugRoute
+from runtime.api.draft_debug import DebugRoute, DEBUG_422
 from runtime.api.workbench import user_scope
 from runtime.execution import builder_rag_profile as factory
 from runtime.state import db
 
-router = APIRouter(prefix="/v1/builder/rag", tags=["Builder RAG templates"], route_class=DebugRoute)
+router = APIRouter(prefix="/v1/builder/rag", tags=["Builder RAG templates"], route_class=DebugRoute, responses={422: DEBUG_422})
 
 
 class Selection(BaseModel):

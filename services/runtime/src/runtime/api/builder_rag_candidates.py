@@ -6,11 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from runtime.api.auth import Principal, current_principal
 from runtime.api.builder_rag_profiles import evidence
-from runtime.api.draft_debug import DebugRoute
+from runtime.api.draft_debug import DebugRoute, DEBUG_422
 from runtime.execution import builder_rag_candidates as candidates
 from runtime.state import db
 
-router = APIRouter(prefix="/v1/builder/rag", tags=["Builder RAG observations"], route_class=DebugRoute)
+router = APIRouter(prefix="/v1/builder/rag", tags=["Builder RAG observations"], route_class=DebugRoute, responses={422: DEBUG_422})
 
 
 @router.get("/candidate-profiles")

@@ -170,7 +170,13 @@ def test_architecture_memory_and_rerank_channels_have_no_unguarded_call_sites() 
     assert not [p for p, s in srcs.items() if banned.search(s)]
     guarded = {p for p, s in srcs.items() if "memory_allowed(" in s}
     assert guarded == {"loop/data_class.py"}, guarded  # 只有守卫自身；新增记忆写入点须在此登记并调用守卫
-    assert not [p for p, s in srcs.items() if re.search(r"rerank-default|/rerank\b|\.rerank\(", s)]
+    # R-KB 批（2026-11-12）把「混合检索+规则重排」作为知识库召回工作台的有意能力引入 runtime
+    # （rag/retrieval.py、rag/ranking.py、rag/kb.py 的 rerank 模式），与本门禁原意（禁止在 runtime
+    # 里自带**平台级**重排通道、重排只允许能力网关内部）不冲突：这是 KB 检索内部的重排实现，
+    # 不对外暴露重排通道。因此显式白名单这三处，其余模块仍受门禁约束。
+    KB_RERANK_ALLOWED = {"rag/retrieval.py", "rag/ranking.py", "rag/kb.py"}
+    hits = {p for p, s in srcs.items() if re.search(r"rerank-default|/rerank\b|\.rerank\(", s)}
+    assert hits <= KB_RERANK_ALLOWED, sorted(hits - KB_RERANK_ALLOWED)
 
 
 def test_compaction_summary_and_artifacts_inherit_level() -> None:

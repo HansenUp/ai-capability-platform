@@ -58,29 +58,40 @@ class DebugRoute(APIRoute):
         return handle
 
 
+# 复用 DebugRoute 的 router 必须声明与之一致的 422 契约：DebugRoute 把 RequestValidationError
+# 与 HTTPException 统一渲染为「私有、脱敏」的 {detail} / {detail, code}（不是 FastAPI 默认的
+# HTTPValidationError 数组）。未声明 422 的 router 会沿用默认数组 schema，实测导致
+# test_runtime_contract_openapi 12 项失败。
+DEBUG_422 = {
+    "description": "Invalid request: validation errors or a private, sanitized rejection.",
+    "content": {
+        "application/json": {
+            "schema": {
+                "anyOf": [
+                    {
+                        "type": "object",
+                        "properties": {"detail": {"type": "string"}},
+                        "required": ["detail"],
+                        "additionalProperties": False,
+                    },
+                    {
+                        "type": "object",
+                        "properties": {"detail": {"type": "string"}, "code": {"type": "string"}},
+                        "required": ["detail", "code"],
+                        "additionalProperties": False,
+                    },
+                ]
+            }
+        }
+    },
+}
+
+
 router = APIRouter(
     prefix="/v1/draft-debug",
     tags=["Isolated draft debug"],
     route_class=DebugRoute,
-    responses={
-        422: {
-            "description": "Invalid request: validation errors or a private, sanitized rejection.",
-            "content": {
-                "application/json": {
-                    "schema": {
-                        "anyOf": [
-                            {
-                                "type": "object",
-                                "properties": {"detail": {"type": "string"}},
-                                "required": ["detail"],
-                                "additionalProperties": False,
-                            }
-                        ]
-                    }
-                }
-            },
-        }
-    },
+    responses={422: DEBUG_422},
 )
 
 
