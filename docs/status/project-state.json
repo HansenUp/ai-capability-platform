@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "updated_at": "2026-11-13T06:30:00+00:00",
+ "updated_at": "2026-11-13T08:00:00+00:00",
  "phase": "capability_factory_f4_bounded_accepted",
  "execution_policy": "主agent＋最多3子agent；定向作者实现、交叉独立审查、集中回归与固定候选复现",
  "design_baseline": {
@@ -2978,6 +2978,8 @@
    "test_probe_gate.py::test_known_covers_every_loadable_harness": "KNOWN 新增 semantic-builder，白名单未更新（已修）"
   },
   "fix_plan": "测试侧对齐新语义且不削弱证明：改用无写工具的 agent（或显式空 selected 集合）走原校验路径；断言从单纯状态码改为「被拒 + 数据库中无 attempt 行」，保留失败预览不可绕过的本质证明；不改产品闸门、不降 fail-closed",
-  "status": "open（1/4 已修）"
+  "status": "fixed（本轮清零 8 项：attachments 6 + pagination 1 + f4_registration 1；probe_gate 白名单 1 项已修）",
+  "fix_applied": "conftest 新增 session 级 readonly_demo_agent（agent_id=demo-readonly，tools=[\"echo\"] 纯本地）；三个测试文件改用它 → 准入真实执行并通过（不 patch 产品逻辑），用例走到自身要验的附件/分页/事务校验路径。attachments 断言仍为 422（附件校验拒绝），未被弱化为 403。",
+  "why_echo_only": "含网关工具时会触发 catalog/decision 双读，测试环境网关不可达按设计 fail-closed 502 UNAVAILABLE（selected_admission_v1.py:299）。纯 echo 不进入网关派生分支。"
  }
 }

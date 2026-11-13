@@ -20,7 +20,7 @@ from runtime.state import db
         ({"name": "a.txt", "text": "中" * 350000}, "TOO_LARGE"),
     ],
 )
-def test_failed_preview_cannot_be_bypassed_at_registration(client, idp, item, reason):
+def test_failed_preview_cannot_be_bypassed_at_registration(client, idp, readonly_demo_agent, item, reason):
     user = _user(idp, "attachment-" + uuid4().hex)
     preview = client.post("/v1/workbench/attachment-preview", headers=user, json={"attachments": [item]})
     assert preview.status_code == 200
@@ -28,7 +28,7 @@ def test_failed_preview_cannot_be_bypassed_at_registration(client, idp, item, re
     assert "text" not in preview.json()["items"][0]
     body = {
         "attempt_id": str(uuid4()),
-        "agent_id": "demo",
+        "agent_id": readonly_demo_agent,
         "text": "question",
         "conversation_id": str(uuid4()),
         "synthetic_attachments": [item],

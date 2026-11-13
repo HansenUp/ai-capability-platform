@@ -128,6 +128,34 @@ def demo_agent(client):
     return "demo"
 
 
+@pytest.fixture(scope="session")
+def readonly_demo_agent(client, demo_agent):
+    """只读工具版示例 Agent（agent_id=demo-readonly）。
+
+    用于不关心工具准入、但会经过 Run 准入闸的用例：demo 声明了写工具 ticket.close_batch，
+    而测试环境 CAPABILITY_GATEWAY_URL 不可达时准入 fail-closed 仅允许 {ticket.get, ticket.search}
+    （见 P1 批 admit_run 无条件执行），会让这些用例在附件/分页等校验之前先被 403 拦下。
+    本 fixture 提供一个只声明只读工具与本地 echo 的同构 Agent，使用例走到自己要验的校验路径，
+    同时**不 patch 产品准入逻辑**（准入仍真实执行并通过）。
+    """
+    r = client.post(
+        "/admin/agents",
+        json={
+            "agent_id": "demo-readonly",
+            "version": "1",
+            "system_prompt": "你是工单只读助手。",
+            # 纯本地 echo：不触发网关目录派生与 catalog/decision 双读（测试环境网关不可达时
+            # 含网关工具的 Agent 会按设计 fail-closed 502 UNAVAILABLE，见 selected_admission_v1.py）。
+            "config": {"tools": ["echo"], "skills": []},
+        },
+    )
+    if r.status_code not in (201, 409):  # 409：会话内已存在
+        raise AssertionError(r.text)
+    published = client.post("/admin/agents/demo-readonly/versions/1/publish", json={"eval_passed": True})
+    assert published.status_code in (200, 409), published.text
+    return "demo-readonly"
+
+
 def pytest_configure(config):
     config.addinivalue_line("markers", "auto_resume: 保留审批通过后自动入队续跑（D108），见 _manual_resume_after_approval")
     config.addinivalue_line("markers", "failover: 进程级故障注入（API×1 + Worker×2 子进程），默认跳过，-m failover 时运行")

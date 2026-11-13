@@ -166,7 +166,7 @@ def test_source_change_rejected_without_effect(lab, idp, monkeypatch):
     assert not any(r["version"] == pending["command"]["proposal"]["version"] for r in lab.get(ROOT, headers=owner).json()["items"])
 
 
-def test_transaction_fault_rolls_back_and_other_module_lock(lab, idp, monkeypatch):
+def test_transaction_fault_rolls_back_and_other_module_lock(lab, idp, readonly_demo_agent, monkeypatch):
     owner = who(idp, "f4-fault", [views.MAINTAINER])
     pending = prepare(lab, owner, command("draft", proposal=proposal()))
 
@@ -183,7 +183,7 @@ def test_transaction_fault_rolls_back_and_other_module_lock(lab, idp, monkeypatc
     assert done["status"] == "COMMITTED"
     ack(lab, owner, done)
     prepared = lab.post(
-        "/v1/workbench/create-attempts", headers=owner, json={"attempt_id": str(uuid.uuid4()), "agent_id": "demo", "text": "synthetic"}
+        "/v1/workbench/create-attempts", headers=owner, json={"attempt_id": str(uuid.uuid4()), "agent_id": readonly_demo_agent, "text": "synthetic"}
     )
     assert prepared.status_code == 200
     assert lab.get(ROOT + "/ledger", headers=owner).json()["blocked_elsewhere"] is True

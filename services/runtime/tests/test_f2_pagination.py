@@ -8,7 +8,7 @@ from test_s7_run_api import idp as idp
 from runtime.state import db
 
 
-def seed(client, headers, count=205):
+def seed(client, headers, count=205, agent_id: str = "demo"):
     scope = client.get("/v1/workbench/identity", headers=headers).json()
     prefix = uuid4().int >> 32 << 32
     ids = [str(UUID(int=prefix + index)) for index in range(count)]
@@ -24,7 +24,7 @@ def seed(client, headers, count=205):
                         scope_id=scope["scope_id"],
                         tenant_id=scope["tenant_id"],
                         subject=scope["subject"],
-                        agent_id="demo",
+                        agent_id=agent_id,
                     )
                 )
             for rid in run_ids:
@@ -33,7 +33,7 @@ def seed(client, headers, count=205):
                         run_id=rid,
                         tenant_id=scope["tenant_id"],
                         subject=scope["subject"],
-                        agent_id="demo",
+                        agent_id=agent_id,
                         agent_version="1",
                         model_alias="default-chat",
                         session_id=ids[0],
@@ -59,15 +59,15 @@ def seed(client, headers, count=205):
     return ids, run_ids
 
 
-def test_pages_exceed_old_cap_and_registration_reads_selection_only(client, idp):
+def test_pages_exceed_old_cap_and_registration_reads_selection_only(client, idp, readonly_demo_agent):
     headers = _user(idp, "pagination-" + uuid4().hex)
-    ids, runs = seed(client, headers)
-    for path, expected in [("/v1/workbench/conversations?agent_id=demo", ids), (f"/v1/workbench/conversations/{ids[0]}?", runs)]:
+    ids, runs = seed(client, headers, agent_id=readonly_demo_agent)
+    for path, expected in [(f"/v1/workbench/conversations?agent_id={readonly_demo_agent}", ids), (f"/v1/workbench/conversations/{ids[0]}?", runs)]:
         found, cursor = [], None
         while True:
             params = {"limit": 20}
             if path.startswith("/v1/workbench/conversations?"):
-                params["agent_id"] = "demo"
+                params["agent_id"] = readonly_demo_agent
             if cursor is not None:
                 params["cursor"] = cursor
             response = client.get(path, headers=headers, params=params)
@@ -86,7 +86,7 @@ def test_pages_exceed_old_cap_and_registration_reads_selection_only(client, idp)
         headers=headers,
         json={
             "attempt_id": str(uuid4()),
-            "agent_id": "demo",
+            "agent_id": readonly_demo_agent,
             "text": "synthetic continuation",
             "conversation_id": ids[0],
             "selected_run_ids": [runs[-1]],
