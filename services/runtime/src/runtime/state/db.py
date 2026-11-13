@@ -56,6 +56,23 @@ class Base(DeclarativeBase):
     pass
 
 
+class AgentConcurrencyGuard(Base):
+    """Serialize run admission across processes for one tenant/Agent."""
+
+    __tablename__ = "t_agent_concurrency_guard"
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    agent_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+
+
+class RunConcurrencyPolicy(Base):
+    """Frozen admission policy; active occupancy is derived from Run state."""
+
+    __tablename__ = "t_run_concurrency_policy"
+    run_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    max_concurrent_runs: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
 class NodeModelRoute(Base):
     __tablename__ = "t_node_model_route"
     node_id: Mapped[str] = mapped_column(String(128), primary_key=True)
@@ -120,6 +137,8 @@ class AgentVersion(Base):
 
     __tablename__ = "t_agent_version"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    __mapper_args__ = {"version_id_col": revision}
     agent_id: Mapped[str] = mapped_column(String(64), index=True)  # Agent 标识
     version: Mapped[str] = mapped_column(String(32))  # 版本号
     tenant_id: Mapped[str] = mapped_column(String(64), default="default")  # 租户标识
@@ -193,6 +212,7 @@ class Run(Base):
     __table_args__ = (
         Index("ix_run_tenant_subject_created", "tenant_id", "subject", "created_at"),  # Run 列表：本人分页
         Index("ix_run_tenant_session_created", "tenant_id", "session_id", "created_at"),  # Run 列表：按会话过滤
+        Index("ix_run_tenant_agent_state", "tenant_id", "agent_id", "state"),
         Index("ix_run_durable_state", "durable", "state"),  # reaper 扫描
     )
 
@@ -260,6 +280,50 @@ class WorkbenchAttempt(Base):
     evidence_seq: Mapped[int | None] = mapped_column(Integer, nullable=True)
     rejection: Mapped[str | None] = mapped_column(String(64), nullable=True)
     acknowledged: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
+
+
+class DebugAttempt(Base):
+    """本机草稿调试不可变快照与写回执；不属于正式Run或发布版本。"""
+
+    __tablename__ = "t_draft_debug_attempt"
+    attempt_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    debug_id: Mapped[str] = mapped_column(String(40), unique=True)
+    scope_id: Mapped[str] = mapped_column(String(64), index=True)
+    tenant_id: Mapped[str] = mapped_column(String(64))
+    subject: Mapped[str] = mapped_column(String(128))
+    source_agent: Mapped[str] = mapped_column(String(64))
+    source_version: Mapped[str] = mapped_column(String(32))
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSON)
+    snapshot_digest: Mapped[str] = mapped_column(String(64))
+    input_text: Mapped[str] = mapped_column(Text)
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(32), default="PREPARED")
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    acknowledged: Mapped[bool] = mapped_column(Boolean, default=False)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    execution_started_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
+
+
+class DebugEvent(Base):
+    __tablename__ = "t_draft_debug_event"
+    debug_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    seq: Mapped[int] = mapped_column(Integer, primary_key=True)
+    type: Mapped[str] = mapped_column(String(40))
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON)
+    ts: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
+
+
+class DebugCase(Base):
+    __tablename__ = "t_draft_debug_case"
+    case_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    attempt_id: Mapped[str] = mapped_column(String(36), unique=True)
+    scope_id: Mapped[str] = mapped_column(String(64), index=True)
+    snapshot_digest: Mapped[str] = mapped_column(String(64))
+    label: Mapped[str] = mapped_column(String(128))
+    input_text: Mapped[str] = mapped_column(Text)
+    output_text: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
 
 

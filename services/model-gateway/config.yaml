@@ -1,5 +1,6 @@
 # LiteLLM Proxy 配置：平台统一模型出口（默认端口 4000）。
-# 别名规范见 ADR-0006：<family>-<yyyy-mm>；Agent 发布快照锁定别名，模型升级 = 新增别名 + 灰度切换。
+# 别名规范见 ADR-0006：<family>-<yyyy-mm>；本文件保留既有开发路由，不构成不可变发布证据。
+# 新正式真实模型发布另需 atomic-model-version-v1 原子准入契约；当前原生LiteLLM配置未宣称支持。
 # 所有密钥通过环境变量注入（os.environ/...），生产由 Vault 下发。
 
 model_list:

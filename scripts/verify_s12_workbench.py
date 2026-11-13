@@ -13,12 +13,35 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
+from local_validation_env import fixture_egress
 from verify_s10_node_control import port, wait_until
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--serve", action="store_true")
+    parser.add_argument("--serve-seconds", type=int, default=1800)
+    parser.add_argument("--token-ttl-seconds", type=int, default=1800)
+    parser.add_argument("--r2-console", action="store_true")
+    parser.add_argument("--r2-next", action="store_true")
+    parser.add_argument("--r2-rag-faithfulness", action="store_true", help="Explicit offline claim entailment quality profile")
+    parser.add_argument("--r2-rag-generative", action="store_true", help="Explicit offline generative RAG model profile")
+    parser.add_argument("--r2-rag-neural", action="store_true", help="Explicit offline pretrained RAG model profile")
+    parser.add_argument("--r2-rag", action="store_true", help="Explicit local synthetic indexed RAG profile")
+    parser.add_argument("--r2-mainline", action="store_true", help="Disposable formal-quality UI mainline profile")
+    parser.add_argument("--r2-governed-replay", action="store_true", help="Explicit local interactive/write quality replay")
+    parser.add_argument("--builder-conversation", action="store_true", help="Explicit offline Builder planner profile")
+    parser.add_argument("--builder-tools-profile", action="store_true", help="Opt-in real Gateway search with synthetic catalog/policy")
+    parser.add_argument("--builder-skills-profile", action="store_true", help="Opt-in signed local Skill configuration fixture")
+    parser.add_argument(
+        "--r2-governed-draft", action="store_true", help="Local generation, interactive and synthetic write draft profile"
+    )
+    parser.add_argument("--r2-isolated-quality", action="store_true", help="Local real draft, read-only tool and TXT quality profile")
+    parser.add_argument(
+        "--console-closeout",
+        action="store_true",
+        help="Attach synthetic F11 fixture tables after real migrations in private temporary SQLite",
+    )
     parser.add_argument("--browser-info", type=Path)
     parser.add_argument("--demo-no-migrations", action="store_true")
     parser.add_argument("--node-control-demo", action="store_true")
@@ -29,7 +52,60 @@ def main() -> None:
     parser.add_argument("--order-source-over-limit-demo", action="store_true")
     parser.add_argument("--order-daily-demo", action="store_true")
     parser.add_argument("--order-compare-demo", action="store_true")
+    parser.add_argument("--order-amount-compare-demo", action="store_true")
+    parser.add_argument("--section48-tools-profile", action="store_true")
+    parser.add_argument("--section48-tools-agent")
     args = parser.parse_args()
+    if not 60 <= args.serve_seconds <= 7320 or not 300 <= args.token_ttl_seconds <= 7620:
+        parser.error("bounded private fixture lifetime and synthetic token TTL required")
+    if args.serve and args.token_ttl_seconds < args.serve_seconds:
+        parser.error("synthetic tokens must cover the private fixture lifetime")
+    if args.builder_conversation:
+        if not args.r2_governed_replay:
+            parser.error("--builder-conversation requires --r2-governed-replay")
+        os.environ["RUNTIME_BUILDER_PLANNER"] = "1"
+    if args.builder_tools_profile and not args.builder_conversation:
+        parser.error("--builder-tools-profile requires --builder-conversation")
+    if args.section48_tools_profile and (not args.builder_tools_profile or not args.section48_tools_agent):
+        parser.error("--section48-tools-profile requires signed Builder tools and a fixed synthetic agent")
+    if args.builder_skills_profile and not args.builder_tools_profile:
+        parser.error("--builder-skills-profile requires --builder-tools-profile")
+    if args.r2_governed_replay:
+        if not args.r2_governed_draft:
+            parser.error("--r2-governed-replay requires --r2-governed-draft")
+        os.environ["RUNTIME_GOVERNED_QUALITY"] = "1"
+    if args.r2_governed_draft:
+        if not args.r2_isolated_quality:
+            parser.error("--r2-governed-draft requires --r2-isolated-quality")
+        os.environ.update(RUNTIME_LOCAL_GENERATION="1", RUNTIME_DRAFT_INTERACTIVE="1", RUNTIME_DRAFT_WRITE="1")
+    if args.r2_isolated_quality:
+        if not args.r2_mainline:
+            parser.error("--r2-isolated-quality requires --r2-mainline")
+        os.environ.update(RUNTIME_DRAFT_REAL="1", RUNTIME_SYNTHETIC_TOOL_QUALITY="1")
+    if args.r2_rag_faithfulness:
+        if not args.r2_rag_generative:
+            parser.error("--r2-rag-faithfulness requires --r2-rag-generative")
+        os.environ["RUNTIME_RAG_FAITHFULNESS"] = "1"
+    if args.r2_rag_generative:
+        if not args.r2_rag_neural:
+            parser.error("--r2-rag-generative requires --r2-rag-neural")
+        os.environ["RUNTIME_RAG_GENERATIVE"] = "1"
+    if args.r2_rag_neural:
+        if not args.r2_rag:
+            parser.error("--r2-rag-neural requires --r2-rag")
+        os.environ["RUNTIME_RAG_NEURAL"] = "1"
+    if args.r2_rag:
+        if not args.r2_mainline:
+            parser.error("--r2-rag requires --r2-mainline")
+        os.environ["RUNTIME_SYNTHETIC_RAG"] = "1"
+    if args.r2_mainline and not (args.serve and args.browser_info and args.r2_next and not args.demo_no_migrations):
+        parser.error("--r2-mainline requires --serve, --browser-info, --r2-next and real migrations")
+    if args.console_closeout and not (args.serve and args.browser_info and args.r2_next):
+        parser.error("--console-closeout requires --serve, --browser-info and --r2-next")
+    if args.r2_next:
+        args.r2_console = True
+    if args.order_amount_compare_demo and not args.order_compare_demo:
+        parser.error("amount comparison requires comparison profile")
     if args.order_compare_demo and not args.order_groups_demo:
         parser.error("comparison requires isolated grouping profile")
     if args.order_daily_demo and not args.order_groups_demo:
@@ -48,6 +124,18 @@ def main() -> None:
         parser.error("--ticket-readonly-demo requires --demo-no-migrations")
     if args.demo_no_migrations and not (args.serve and args.browser_info):
         parser.error("--demo-no-migrations requires --serve and --browser-info")
+    if args.r2_mainline:
+        # Explicit one-case synthetic acceptance policy, never a deployment default.
+        os.environ.update({"QUALITY_MIN_ITEMS": "1", "QUALITY_MIN_PASS_RATE": "1", "EVAL_MIN_ITEMS": "1", "EVAL_MIN_PASS_RATE": "1"})
+    cancel_fault_enabled = os.environ.get("R2_BUILDER_CANCEL_FAULT", "0")
+    if cancel_fault_enabled not in {"0", "1"}:
+        parser.error("Invalid private cancel fault fixture flag")
+    if cancel_fault_enabled == "1" and not (
+        args.serve and args.browser_info and args.builder_conversation
+        and os.environ.get("RUNTIME_BUILDER_MANAGED") == "1"
+        and os.environ.get("BUILDER_MANAGED_RUNTIME") == "1"
+    ):
+        parser.error("Cancel fault fixture requires explicit managed conversation serve profile")
     temporary = Path(tempfile.mkdtemp(prefix="s12-workbench-"))
     allowed_ports: set[int] = set()
     if args.demo_no_migrations:
@@ -80,7 +168,7 @@ def main() -> None:
         RUNTIME_ROLE="all",
         HARNESS="mock",
         CONFIDENTIAL_MODEL_ALIASES="f4-synthetic-only" if "--demo-no-migrations" in sys.argv else "",
-        ISOLATED_CONVERSATIONS="1" if "--demo-no-migrations" in sys.argv else "0",
+        ISOLATED_CONVERSATIONS="1" if args.demo_no_migrations or args.r2_isolated_quality else "0",
         AUTH_REQUIRED="true",
         RUNTIME_ADMIN_ENABLED="true",
         CONSOLE_URL="",
@@ -92,8 +180,23 @@ def main() -> None:
         JWKS_URL="http://idp.test/realms/ai-platform/protocol/openid-connect/certs",
         JWT_ISSUER="http://idp.test/realms/ai-platform",
         JWT_AUDIENCE="ai-runtime",
-        EGRESS_ALLOWLIST="http://idp.test",
+        EGRESS_ALLOWLIST=fixture_egress(os.environ),
     )
+    if args.r2_console:
+        import secrets
+
+        os.environ.update(
+            RUNTIME_DRAFT_DEBUG="1",
+            CONSOLE_DRAFT_DEBUG="1",
+            DRAFT_DEBUG_CONSOLE_SECRET=secrets.token_urlsafe(48),
+            CONSOLE_LIFECYCLE_BATCHES="1",
+            RUNTIME_AGENT_ACCESS="1",
+            CONSOLE_VISIBILITY_RUNTIME_SYNC="1",
+            RUNTIME_LOCAL_SCHEDULES="1",
+            RUNTIME_LOCAL_APPROVAL_WAIT_SECONDS="120",
+        )
+    if args.r2_next:
+        os.environ["RUNTIME_RESOURCE_MOUNTS"] = "1"
     if args.demo_no_migrations:
         os.environ["CONFIDENTIAL_MODEL_ALIASES"] = "synthetic-sales,synthetic-analytics,f4-synthetic-only"
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services/runtime/tests"))
@@ -203,20 +306,40 @@ def main() -> None:
         def __init__(self):
             super().__init__()
             self.runs = {}
+            self.specs = {}
 
         async def open_session(self, spec):
             session = await super().open_session(spec)
             self.runs[session.session_id] = spec.run_id
+            self.specs[session.session_id] = spec
             return session
 
         async def resume(self, spec, events):
             session = await super().resume(spec, events)
             self.runs[session.session_id] = spec.run_id
+            self.specs[session.session_id] = spec
             return session
 
         async def run_turn(self, session, turn, tools, skills, hooks):
             user_index = max((index for index, row in enumerate(turn.messages) if row.get("role") == "user"), default=-1)
             content = turn.messages[user_index].get("content") if user_index >= 0 else ""
+            if args.r2_next and content == "R2_RESOURCE_ASSERT_CONTEXT":
+                import hashlib
+
+                prompt = self.specs[session.session_id].system_prompt
+                yield TextEvent(
+                    delta=json.dumps(
+                        {
+                            "synthetic": True,
+                            "system_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+                            "knowledge_marker_seen": "R2_KNOWLEDGE_MARKER" in prompt,
+                            "dataset_marker_seen": "R2_DATASET_MARKER" in prompt,
+                        }
+                    )
+                )
+                yield UsageEvent(input_tokens=0, output_tokens=0)
+                yield DoneEvent(run_id=session.session_id, stop_reason="end_turn")
+                return
             if args.analytics_readonly_demo and content in {
                 "SYNTHETIC_ORDER_SUMMARY",
                 "SYNTHETIC_ORDER_INCOMPLETE",
@@ -318,13 +441,24 @@ def main() -> None:
             yield DoneEvent(run_id=session.session_id, stop_reason="tool_use" if len(results) < 2 else "end_turn")
 
     registry.register("mock", WorkbenchScenario())
+    if args.r2_isolated_quality:
+        # Only this explicit disposable profile changes synthetic catalog labels.
+        from runtime.assemble.assembler import LOCAL_TOOLS
 
+        for name in (("ticket.search", "ticket.get", "ticket.close_batch") if args.r2_governed_draft else ("ticket.search", "ticket.get")):
+            LOCAL_TOOLS[name] = LOCAL_TOOLS[name].model_copy(update={"data_class": "public"})
+
+    section48_tools_info = None
     provider = IdP()
     auth.set_transport_for_tests(provider.transport())
     gate.set_policy_transport_for_tests(runtime_policy_stub.transport())
     writes: list[str] = []
 
     async def synthetic(tool, arguments, dry_run=False):
+        if args.r2_isolated_quality and tool.name in {"ticket.search", "ticket.get"}:
+            if dry_run:
+                raise RuntimeError("Read-only quality fixture does not simulate writes")
+            return {"simulation": True, "external_effect": False, "tool": tool.name, "input": arguments}
         if args.ticket_readonly_demo:
             if tool.name != "ticket.get" or dry_run or arguments not in ({"id": "SYNTHETIC-1"}, {"id": "SYNTHETIC-FAIL"}):
                 raise RuntimeError("Readonly demo rejects non-allowlisted tools and arguments")
@@ -363,7 +497,9 @@ def main() -> None:
             except (ReadDenied, ReadUnavailable):
                 return {"error": "synthetic ticket unavailable"}
         if dry_run:
-            return {"impact_preview": {"simulation": True}}
+            return {
+                "impact_preview": {"objects": [{"id": str(i), "action": "close"} for i in arguments.get("ids", [])], "simulation": True}
+            }
         writes.append(tool.name)
         return {"simulation": True, "external_effect": False}
 
@@ -390,9 +526,15 @@ def main() -> None:
             source_over_limit=args.order_source_over_limit_demo,
             daily_demo=args.order_daily_demo,
             compare_demo=args.order_compare_demo,
+            amount_compare_demo=args.order_amount_compare_demo,
         )
     selected_port = port()
     allowed_ports.add(selected_port)
+    if args.console_closeout and not args.demo_no_migrations:
+        from runtime.api import isolated_datasets, isolated_evaluations
+
+        app.include_router(isolated_datasets.router)
+        app.include_router(isolated_evaluations.router)
     if args.demo_no_migrations:
         from runtime.api import isolated_policies, isolated_views
 
@@ -447,10 +589,14 @@ def main() -> None:
         app.include_router(isolated_im.router)
 
     tokens = {
-        name: provider.token({"sub": name, "exp": int(time.time()) + 1800})
+        name: provider.token({"sub": name, "exp": int(time.time()) + args.token_ttl_seconds})
         for name in ["alice", "bob", "pagination", "dataset_admin", "dataset_unassigned"]
     }
-    tokens["im_source"] = provider.token({"sub": "im-source", "client_id": "im-test", "exp": int(time.time()) + 1800})
+    if args.r2_next:
+        tokens["resource_admin"] = provider.token(
+            {"sub": "resource-admin", "realm_access": {"roles": ["platform-admin"]}, "exp": int(time.time()) + args.token_ttl_seconds}
+        )
+    tokens["im_source"] = provider.token({"sub": "im-source", "client_id": "im-test", "exp": int(time.time()) + args.token_ttl_seconds})
     # Browser expiry acceptance must precede the demo context's 28-minute reset.
     # These remain the same signed fixture subjects and permissions.
     tokens["im_source_short_lived"] = provider.token({"sub": "im-source", "client_id": "im-test", "exp": int(time.time()) + 120})
@@ -463,16 +609,16 @@ def main() -> None:
         ("view_reviewer_a", ["data-view-reviewer"]),
         ("view_reviewer_b", ["data-view-reviewer"]),
     ]:
-        tokens[name] = provider.token({"sub": name, "realm_access": {"roles": roles}, "exp": int(time.time()) + 1800})
-    tokens["alice_fresh"] = provider.token({"sub": "alice", "exp": int(time.time()) + 1800, "jti": uuid.uuid4().hex})
-    tokens["foreign"] = provider.token({"sub": "foreign", "tenant": "s12-foreign", "exp": int(time.time()) + 1800})
+        tokens[name] = provider.token({"sub": name, "realm_access": {"roles": roles}, "exp": int(time.time()) + args.token_ttl_seconds})
+    tokens["alice_fresh"] = provider.token({"sub": "alice", "exp": int(time.time()) + args.token_ttl_seconds, "jti": uuid.uuid4().hex})
+    tokens["foreign"] = provider.token({"sub": "foreign", "tenant": "s12-foreign", "exp": int(time.time()) + args.token_ttl_seconds})
     tokens["expired_alice"] = provider.token({"sub": "alice", "exp": int(time.time()) - 120})
     tokens["feedback_admin"] = provider.token(
-        {"sub": "feedback-reader", "realm_access": {"roles": ["platform-admin"]}, "exp": int(time.time()) + 1800}
+        {"sub": "feedback-reader", "realm_access": {"roles": ["platform-admin"]}, "exp": int(time.time()) + args.token_ttl_seconds}
     )
-    tokens["observe_reporter"] = provider.token({"sub": "reporter", "client_id": "observe-test", "exp": int(time.time()) + 1800})
+    tokens["observe_reporter"] = provider.token({"sub": "reporter", "client_id": "observe-test", "exp": int(time.time()) + args.token_ttl_seconds})
     tokens["observe_foreign_admin"] = provider.token(
-        {"sub": "reader", "tenant": "observe-foreign", "realm_access": {"roles": ["platform-admin"]}, "exp": int(time.time()) + 1800}
+        {"sub": "reader", "tenant": "observe-foreign", "realm_access": {"roles": ["platform-admin"]}, "exp": int(time.time()) + args.token_ttl_seconds}
     )
     if args.browser_info:
         import owner_browser_fixture
@@ -486,10 +632,49 @@ def main() -> None:
                     "azp": "console-test",
                     "identity_type": "user",
                     "nbf": int(time.time()) - 1,
-                    "exp": int(time.time()) + 1800,
+                    "exp": int(time.time()) + args.token_ttl_seconds,
                     "realm_access": {"roles": ["alert-admin"]},
                 }
             )
+    if args.r2_next:
+        # A local HTTP transport exercises the real LiteLLMHarness and atomic guard,
+        # with no provider calls or external model service.
+        from model_pin_fixture import PinFixture
+
+        from runtime import llm
+
+        model_fixture = PinFixture({"r2-fixed-model": "synthetic/model-version-1"})
+        tokens["r2_model_pin"] = model_fixture.pin("r2-fixed-model")
+
+        def model_contract(request):
+            if request.url.path == "/model/info":
+                return httpx.Response(200, json=model_fixture.info())
+            body = json.loads(request.content)
+            try:
+                captured = model_fixture.routes.capture(
+                    body, request.headers.get("X-Model-Version-Pin"), request.headers.get("X-Model-Version-Protocol")
+                )
+            except ValueError:
+                return httpx.Response(409, json={"error": "synthetic atomic model pin rejected"})
+            prompt = "\n".join(str(message.get("content", "")) for message in body.get("messages", []) if message.get("role") == "system")
+            content = json.dumps(
+                {
+                    "synthetic": True,
+                    "provider_model": captured.provider_model,
+                    "knowledge_marker_seen": "R2_KNOWLEDGE_MARKER" in prompt,
+                    "dataset_marker_seen": "R2_DATASET_MARKER" in prompt,
+                }
+            )
+            if body.get("stream"):
+                chunk = {"model": captured.provider_model, "choices": [{"delta": {"content": content}, "finish_reason": "stop"}]}
+                return httpx.Response(
+                    200, text="data: " + json.dumps(chunk) + "\n\ndata: [DONE]\n\n", headers={"Content-Type": "text/event-stream"}
+                )
+            return httpx.Response(
+                200, json={"model": captured.provider_model, "choices": [{"message": {"content": content}, "finish_reason": "stop"}]}
+            )
+
+        llm.set_transport_for_tests(httpx.MockTransport(model_contract), max_retries=0)
     token_file = temporary / "tokens.json"
     token_file.write_text(json.dumps(tokens))
     token_file.chmod(0o600)
@@ -505,6 +690,8 @@ def main() -> None:
     feedback_thread = None
     feedback_info = None
     feedback_methods = []
+    cancel_fault_gate = None
+    cancel_fault_info = None
     try:
         wait_until(lambda: httpx.get(f"{base}/healthz", trust_env=False).status_code == 200)
         if args.browser_info:
@@ -518,6 +705,39 @@ def main() -> None:
             )
             from console_api import runtime_client
             from console_api.main import app as console_app
+            if os.environ.get("RUNTIME_BUILDER_MANAGED") == "1":
+                import builder_managed_browser_fixture
+
+                builder_managed_browser_fixture.install(console_app)
+
+                if cancel_fault_enabled == "1":
+                    from builder_cancel_fault_fixture import FaultGate, PerRPCFaultTransport, create_owner_directory
+                    from builder_cancel_owner_control_fixture import OWNER_HEADER, OWNER_PATH, install as install_cancel_owner
+                    from console_api import builder_managed_client
+
+                    owner_directory = temporary.resolve() / "builder-cancel-fault-owner"
+                    create_owner_directory(owner_directory)
+                    cancel_fault_gate = FaultGate(owner_directory, fixture_opt_in=True)
+                    install_cancel_owner(console_app, cancel_fault_gate, fixture_opt_in=True)
+                    builder_managed_client._transport = PerRPCFaultTransport(cancel_fault_gate)
+                    cancel_fault_info = {
+                        "enabled": True, "owner_directory": str(owner_directory),
+                        "owner_path": OWNER_PATH, "owner_header": OWNER_HEADER,
+                        "purpose": "one exact original cancel nondelivery; never a fake Runtime reply",
+                    }
+
+            if args.builder_tools_profile:
+                import builder_tools_browser_fixture
+
+                builder_tools_browser_fixture.install(provider, args.token_ttl_seconds)
+                if args.section48_tools_profile:
+                    import section48_tools_browser_fixture
+
+                    section48_tools_info = section48_tools_browser_fixture.install(console_app, provider, args.token_ttl_seconds, args.section48_tools_agent)
+                if args.builder_skills_profile:
+                    import builder_skills_browser_fixture
+
+                    builder_skills_browser_fixture.install(temporary)
 
             if args.demo_no_migrations:
                 import console_api.main as console_main
@@ -544,15 +764,17 @@ def main() -> None:
                     "client_id": "console-api",
                     "preferred_username": "service-account-console-api",
                     "realm_access": {"roles": ["platform-admin"]},
-                    "exp": int(time.time()) + 1800,
+                    "exp": int(time.time()) + args.token_ttl_seconds,
                 }
             )
             runtime_client.RUNTIME_ADMIN_URL = base
-            runtime_client.TOKEN_URL = os.environ["CONSOLE_OIDC_TOKEN_URL"]
-            runtime_client._token = (service_token, time.monotonic() + 1700)
+            runtime_client.TOKEN_URL = base + "/__unused_fixture_token" if args.r2_console else os.environ["CONSOLE_OIDC_TOKEN_URL"]
+            runtime_client._token = (service_token, time.monotonic() + args.token_ttl_seconds - 100)
             console_port = port()
             allowed_ports.add(console_port)
             console_base = f"http://127.0.0.1:{console_port}"
+            if os.environ.get("RUNTIME_BUILDER_MANAGED") == "1":
+                os.environ["BUILDER_CONSOLE_CALLBACK_BASE_URL"] = console_base
             console_server = uvicorn.Server(uvicorn.Config(console_app, host="127.0.0.1", port=console_port, log_level="warning"))
             console_thread = threading.Thread(target=console_server.run, daemon=True)
             console_thread.start()
@@ -569,11 +791,34 @@ def main() -> None:
                 asyncio.run(admit_f7())
             if not args.ticket_readonly_demo:
                 owner_browser_fixture.seed(console_base)
-            if args.demo_no_migrations:
+            if section48_tools_info is not None:
+                # Bind the catalog user identity to the Console operator and save the
+                # fixed synthetic target as a real Console draft via the product API.
+                import section48_tools_browser_fixture
+
+                section48_tools_info.update(
+                    section48_tools_browser_fixture.seed_console(console_base, section48_tools_info)
+                )
+            if args.console_closeout and not args.demo_no_migrations:
+                # Fixture-only tables are deliberately separate from migrated production schema.
+                # Never install this synthetic surface into any caller-provided database.
+                from sqlalchemy import create_engine
+
+                from runtime.api import isolated_datasets, isolated_evaluations  # register shared fixture metadata
+
+                target = temporary / "runtime.db"
+                if db.engine.url.get_backend_name() != "sqlite" or db.engine.url.database != str(target) or not target.is_file():
+                    raise RuntimeError("Console closeout fixture requires migrated private temporary SQLite")
+                fixture_engine = create_engine("sqlite:///" + str(target))
+                try:
+                    isolated_datasets.Base.metadata.create_all(fixture_engine)
+                finally:
+                    fixture_engine.dispose()
+            if args.demo_no_migrations or args.console_closeout:
                 import f11_dataset_fixture
 
                 f11_dataset_fixture.seed(console_base)
-                f11_dataset_fixture.install(app, auth_settings.jwt_issuer)
+                f11_dataset_fixture.install(app, auth.settings.jwt_issuer)
                 import f11_evaluation_fixture
 
                 f11_evaluation_fixture.install(app)
@@ -637,12 +882,43 @@ def main() -> None:
                         == 201
                     )
                     assert seed.post("/admin/agents/f10-order-compare/versions/1/publish", json={"eval_passed": True}).status_code == 200
+                    assert (
+                        seed.post(
+                            "/admin/agents",
+                            json={
+                                "agent_id": "f10-order-amount-compare",
+                                "version": "1",
+                                "harness": "mock",
+                                "model_alias": "synthetic-analytics",
+                                "system_prompt": "合成已完成订单分币种双窗金额对比",
+                                "config": {"tools": ["analytics.order_amount_compare"]},
+                            },
+                        ).status_code
+                        == 201
+                    )
+                    assert (
+                        seed.post("/admin/agents/f10-order-amount-compare/versions/1/publish", json={"eval_passed": True}).status_code
+                        == 200
+                    )
+
+        if args.analytics_readonly_demo:
+            # 固定合成场景仅在可销毁只读profile中预置；不使用生产发布通道。
+            with httpx.Client(base_url=base, headers={"Authorization": f"Bearer {admin}"}, trust_env=False) as seed:
+                for name, filename in (
+                    ("experience-ticket", "ticket-readonly.json"),
+                    ("experience-sales", "sales-readonly.json"),
+                    ("experience-orders", "order-metrics.json"),
+                ):
+                    pack = json.loads((Path(__file__).resolve().parents[1] / "apps/console-web/src/scenarios" / filename).read_text())
+                    assert seed.post("/admin/agents", json={"agent_id": name, "version": "1", **pack["agent"]}).status_code == 201
+                    assert seed.post(f"/admin/agents/{name}/versions/1/publish", json={"eval_passed": True}).status_code == 200
 
         if args.ticket_readonly_demo:
-            args.browser_info.write_text(json.dumps({"runtime": base, "console": console_base, "tokens": str(token_file)}))
+            args.browser_info.write_text(json.dumps({"runtime": base, "console": console_base, "tokens": str(token_file),
+                **({"builder_cancel_fault": cancel_fault_info} if cancel_fault_info else {})}))
             args.browser_info.chmod(0o600)
             print("PROFILE readonly-ticket mock-model mock-tool; no external effects", flush=True)
-            threading.Event().wait(1800)
+            threading.Event().wait(args.serve_seconds)
             return
         with httpx.Client(base_url=base, trust_env=False, timeout=10) as client:
             wait_until(lambda: client.get("/healthz").status_code == 200)
@@ -918,21 +1194,54 @@ def main() -> None:
                 os.environ["EGRESS_ALLOWLIST"] = os.environ.get("EGRESS_ALLOWLIST", "") + ",http://127.0.0.1:1"
                 feedback_protocol._transport = httpx.MockTransport(trusted_source)
                 feedback_writes._transport = httpx.ASGITransport(app=observe_app)
+                if args.r2_mainline:
+                    # Only initialization fixtures were seeded under the legacy flag profile.
+                    # All subsequent browser-created business Agents face the real formal gates.
+                    from console_api import eval_gate
+
+                    eval_gate.MODE = "formal"
+                    os.environ["CONSOLE_EVAL_GATE"] = "formal"
+                    os.environ["RUNTIME_QUALITY_GATE"] = "1"
+                owner_descriptor_preflight = None
+                semantic_provider_preflight = None
+                if os.environ.get("RUNTIME_EXTERNAL_SEMANTIC_VALIDATION") == "1":
+                    from builder_semantic_owner_preflight import preflight as semantic_preflight
+                    semantic_provider_preflight = semantic_preflight(base, tokens["alice"])
+                if args.builder_conversation and os.environ.get("BUILDER_MANAGED_RUNTIME") == "1":
+                    from builder_descriptor_owner_preflight import preflight
+                    owner_descriptor_preflight = preflight(base, tokens["alice"])
                 args.browser_info.write_text(
                     json.dumps(
                         {
+                            **({"builder_descriptor_preflight": owner_descriptor_preflight} if owner_descriptor_preflight else {}),
+                            **({"semantic_provider_preflight": semantic_provider_preflight} if semantic_provider_preflight else {}),
+                            **({"section48_tools": section48_tools_info} if section48_tools_info else {}),
+                            "mainline_profile": {
+                                "enabled": args.r2_mainline,
+                                "synthetic_rag": args.r2_rag,
+                                "pretrained_rag": args.r2_rag_neural,
+                                "generative_rag": args.r2_rag_generative,
+                                "faithfulness_rag": args.r2_rag_faithfulness,
+                                "isolated_quality": args.r2_isolated_quality,
+                                "governed_draft": args.r2_governed_draft,
+                                "governed_replay": args.r2_governed_replay,
+                                "builder_conversation": args.builder_conversation,
+                                "gate": "formal" if args.r2_mainline else "flag",
+                                "synthetic_min_items": 1 if args.r2_mainline else None,
+                            },
                             "runtime": base,
                             "console": console_base,
                             "tokens": str(token_file),
                             "jwt_leeway_s": auth.settings.jwt_leeway_s,
                             "credential_runs": credential_runs,
                             "feedback": feedback_info,
+                            **({"builder_cancel_fault": cancel_fault_info} if cancel_fault_info else {}),
                         }
                     )
                 )
                 args.browser_info.chmod(0o600)
             if args.serve:
-                threading.Event().wait(1800)
+                threading.Event().wait(args.serve_seconds)
     except KeyboardInterrupt:
         print("STOP isolated workbench fixture requested", flush=True)
     finally:
@@ -940,6 +1249,8 @@ def main() -> None:
         import signal
 
         signal.signal(signal.SIGINT, signal.SIG_IGN)
+        if cancel_fault_gate is not None:
+            cancel_fault_gate.disarm()
         if console_server is not None:
             console_server.should_exit = True
         if console_thread is not None:

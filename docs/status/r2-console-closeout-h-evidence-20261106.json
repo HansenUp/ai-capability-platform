@@ -1,0 +1,808 @@
+{
+  "scope": "H independent screenshot inspection and evidence plan; no complete requirement acceptance claim",
+  "items": [
+    {
+      "id": "console.agents.01",
+      "implementation_owner": "B/C",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "列表筛选/排序/分页与显式版本批次发布、下线已接真实逐项执行/只读恢复/本人ACK；调用趋势、错误率、更新时间计量仍缺；批次非事务且UNKNOWN不重投。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.agents.02",
+      "implementation_owner": "B/C",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "人设、提示词、禁止工具红线与config.presentation可编辑保存；模板输出要求为提示词约束，非强制Schema验证。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.agents.03",
+      "implementation_owner": "B/C",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "已补独立知识/数据授权版本目录与显式保存、发布/运行重验和撤权；仅本机dev/SQLite合成源，不等于完整知识平台/生产连接器。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.agents.04",
+      "implementation_owner": "B/C",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "新真实模型发布需显式不可变pin及原子请求协议；旧版只读盘点/漂移拒绝已落；完整模型版本配置/漂移管理UI和真实厂商证明仍缺。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.agents.05",
+      "implementation_owner": "B/C",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "groups/roles/allowlist实际配置与Runtime新Run访问判定、批次范围变更已接；完整组织树选择器/正式IdP组织同步仍缺，治理分组不自动授予Runtime权限。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.agents.06",
+      "implementation_owner": "B/C",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "Agent跨版本并发、七分区/总量预算、严格Schema配置和服务端约束已接；原型完整高级滑杆/双区视觉、MySQL真实竞争及物理provider并发未验。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.agents.07",
+      "implementation_owner": "B/C",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "未保存提示/离开保护与真实版本配置diff已实现；原型草稿/发布双区并排布局尚需视觉验收。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.builder.01",
+      "implementation_owner": "B",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "名称、图标标识、部门、业务Owner保存；实际admins变更已有独立治理/生命周期确认，业务Owner描述不自动授予管理权限；完整组织树仍缺。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.builder.02",
+      "implementation_owner": "B",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "人设模板、输出提示/红线保留；严格Schema服务端验证最终JSON且失败拦截已实现；有限安全子集，native内部循环不支持时拒绝，未自动注入格式提示。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.builder.03",
+      "implementation_owner": "B",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "授权能力与资源固定引用保留；实际上下文分区预算可编辑并调用前拒绝，静态表单不冒充最终Token占用；完整实时原型占用布局待复核。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.builder.04",
+      "implementation_owner": "B",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "组织/角色/白名单与灰度比例保存为意向，发布页显式应用实际访问范围与灰度；完整组织树、四步同屏正式发布仍未等价。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.builder.05",
+      "implementation_owner": "B",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "非法数字/Schema原文跨步骤保留并阻止保存；高级配置同步、扩展保留和服务端拒绝交互已验；配置预览不证明实际模型输出。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.debug.01",
+      "implementation_owner": "D/F",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs",
+        "apps/console-web/tests/browser/r2-console-closeout-f.test.mjs (author actual filename to be confirmed by main)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "严格模式整轮验证后才交付最终输出，不实时流出未验证文本；普通模式保留原流；隔离Echo草稿明确拒绝本批正式执行约束。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.debug.02",
+      "implementation_owner": "D/F",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs",
+        "apps/console-web/tests/browser/r2-console-closeout-f.test.mjs (author actual filename to be confirmed by main)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "正式Run与独立草稿持久工具事件及授权负载可展开；不披露原始thinking或越权数据；草稿仅本机echo工具。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.debug.03",
+      "implementation_owner": "D/F",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs",
+        "apps/console-web/tests/browser/r2-console-closeout-f.test.mjs (author actual filename to be confirmed by main)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "正式实际逻辑输入分区估算、当前请求限额、未知和预算拒绝展示；原生隐藏/媒体/provider精确计量及完整原型视觉未收口。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.debug.04",
+      "implementation_owner": "D/F",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs",
+        "apps/console-web/tests/browser/r2-console-closeout-f.test.mjs (author actual filename to be confirmed by main)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "保留实际逻辑输入估算/耗时及真实Usage来源；预算超限不伪零，严格输出拒绝不抹去已报告Usage；成本/精确provider仍未知。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.debug.05",
+      "implementation_owner": "D/F",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs",
+        "apps/console-web/tests/browser/r2-console-closeout-f.test.mjs (author actual filename to be confirmed by main)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "正式本人Run可显式预览清洗并固化私有用例，来源/输入/事件/权限重验；当前仅public/model-free单条纯文本，无工具附件或隐藏上下文；共享成员权限、通用DLP与真实模型样例仍缺。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.release.01",
+      "implementation_owner": "C",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "已补持久化冻结数据集→真实本机model-free子Run回归→权威报告→两端发布/放量重验，绑定配置/执行/数据集/规则摘要；完整规范/红线与真实模型语义评分仍缺，formal模式不替代生产Langfuse门槛。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.release.02",
+      "implementation_owner": "C",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "完整配置diff含模型pin/资源引用；Runtime与Console乐观revision阻止迟到覆盖；CAS冲突不代表远端回滚，须只读核对两端，不能盲重投。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.release.03",
+      "implementation_owner": "C",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "发布页已增加0–100灰度滑杆并保留数值/白名单；后端0%必须有明确白名单，实际下线使用独立offline而非0%空名单。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.release.04",
+      "implementation_owner": "C",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "回滚影响说明、显式二次确认和服务端状态刷新保留；发布/灰度/回滚等写入口受持久Agent claim保护，未知先核对不重投。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.release.05",
+      "implementation_owner": "C",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "已补版本化私有评测集、固定分母精确文本回归与质量引用；未知/部分/取消/证据缺失拒绝发布，恢复只读不重派；共享评测成员、通用评分与真实业务回归仍缺。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation."
+    },
+    {
+      "id": "console.runs.01",
+      "implementation_owner": "D",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "真实筛选/分页、事件/计量；实际逻辑输入分区估算来源可查，可信费用及完整列表原型布局仍待。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/run-console-diagnostic.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.runs.02",
+      "implementation_owner": "D",
+      "baseline_state": "有界已实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "七种真实RunState与14条合法转移完整SVG及可访问文字图；真实inspector.state_path高亮已走状态/相邻边，事件不完整显式提示且不补猜路径。仅当前主体获完整历史授权后显式读取诊断；不替代模型原生checkpoint。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/run-console-diagnostic.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.runs.03",
+      "implementation_owner": "D",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "真实授权事件表含seq/type/可展开payload/幂等或回执键/时间戳及增量读取；不完整诊断不推算全量统计。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/run-console-diagnostic.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.runs.04",
+      "implementation_owner": "D",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "事件重放检查点列表与发起人当前最后检查点显式恢复已接原resume；禁止回退旧序号/重执历史写，不是任意历史或模型原生会话checkpoint恢复。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/run-console-diagnostic.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.runs.05",
+      "implementation_owner": "D",
+      "baseline_state": "已实现（本机隔离演练）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "真实双Worker+独立Redis+临时SQLite演练SIGKILL后3.485秒接管，epoch1→2/seq1..15/工具调用及效果各1；已加显式Console触发/读取入口，页面集成由主agent验收；只证明工具结果已落账后的崩溃窗口。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/run-console-diagnostic.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.runs.06",
+      "implementation_owner": "D",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_FULLPAGE_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "异步Run及本机mock/echo定时登记/历史/取消/观察/ACK已实现；默认显式执行，可有限JWT内存授权到期自动执行；重启需本人重新授权，非生产无人值守持久调度。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/run-console-diagnostic.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-390.png"
+      ],
+      "h_visual_limit": "FullPage 1440/390 synthetic HTTP contract evidence only. Run unknown recovery lock visible with disabled writes; diagram/events require local horizontal scroll; narrow checkpoint restore button wraps vertically. Draft recovered COMMITTED output and long hash visible/wrapped; saved-draft selection is empty so no claim normal draft execution."
+    },
+    {
+      "id": "console.approval.01",
+      "implementation_owner": "F",
+      "baseline_state": "已实现（本机显式策略）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-f.test.mjs (author actual filename to be confirmed by main)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_APPROVAL_CARD_REGION_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "同租户受限待批队列/分页与真实持久截止倒计时已接；仅dev显式配置等待时限，读取过期不自动变更Run；无正式生产等待SLA。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-card-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-card-closeout-390.png"
+      ],
+      "h_visual_limit": "Explicit card region1440/390 inspected after invalid fullPage capture retired. Long hash wraps, mock arguments/unknown impact/expiry notice and preview controls visible. Viewport images cover partial summary only; no whole-page full-flow or completed approval effect claim."
+    },
+    {
+      "id": "console.approval.02",
+      "implementation_owner": "F",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-f.test.mjs (author actual filename to be confirmed by main)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_APPROVAL_CARD_REGION_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "支持结构化dry-run工具的逐对象预演持久化并绑定call/参数指纹，最多20对象含计数/截断；不支持/失败/旧Run保持未知，不从入参猜影响，不保证任意真实工具预演。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-card-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-card-closeout-390.png"
+      ],
+      "h_visual_limit": "Explicit card region1440/390 inspected after invalid fullPage capture retired. Long hash wraps, mock arguments/unknown impact/expiry notice and preview controls visible. Viewport images cover partial summary only; no whole-page full-flow or completed approval effect claim."
+    },
+    {
+      "id": "console.approval.03",
+      "implementation_owner": "F",
+      "baseline_state": "已实现（本机显式策略）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-f.test.mjs (author actual filename to be confirmed by main)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_APPROVAL_CARD_REGION_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "批准/驳回复用原执行；过期批准拒绝，显式expire可记录拒绝并收口Run，禁止静默重试；不配置后台自动超时任务。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-card-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-card-closeout-390.png"
+      ],
+      "h_visual_limit": "Explicit card region1440/390 inspected after invalid fullPage capture retired. Long hash wraps, mock arguments/unknown impact/expiry notice and preview controls visible. Viewport images cover partial summary only; no whole-page full-flow or completed approval effect claim."
+    },
+    {
+      "id": "console.approval.04",
+      "implementation_owner": "F",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "apps/console-web/tests/browser/r2-console-closeout-f.test.mjs (author actual filename to be confirmed by main)"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "BOUNDED_HTTP_FIXTURE_APPROVAL_CARD_REGION_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "本人发起/处理历史与租户管理员最小投影分页、Run事件及审计回执已实现；历史权限/游标实时重验，不宣称全域无限历史或正式审计保留SLA。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-card-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-card-closeout-390.png"
+      ],
+      "h_visual_limit": "Explicit card region1440/390 inspected after invalid fullPage capture retired. Long hash wraps, mock arguments/unknown impact/expiry notice and preview controls visible. Viewport images cover partial summary only; no whole-page full-flow or completed approval effect claim."
+    },
+    {
+      "id": "console.audit-ops.01",
+      "implementation_owner": "G",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "时间/操作者/动作/对象筛选与同租户分页已实现；详情重新验当前管理归属，无跨域全量审计聚合。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-audit-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-audit-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/audit-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation. Supplemental 390px image shows authorized populated fixture; wide table content remains inside local region, no claim all columns visible at once."
+    },
+    {
+      "id": "console.audit-ops.02",
+      "implementation_owner": "G",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "授权详情与before/after并排已实现，新治理写记录摘要；旧审计无前后值时明确未记录，其他历史动作不能反推补全。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-audit-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-audit-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/audit-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation. Supplemental 390px image shows authorized populated fixture; wide table content remains inside local region, no claim all columns visible at once."
+    },
+    {
+      "id": "console.audit-ops.03",
+      "implementation_owner": "G",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "当前已授权页元信息CSV导出及公式转义、保留期说明已实现；非全量日志导出，未承诺固定留存天数或自动删除。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-audit-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-audit-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/audit-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation. Supplemental 390px image shows authorized populated fixture; wide table content remains inside local region, no claim all columns visible at once."
+    },
+    {
+      "id": "console.tenant.01",
+      "implementation_owner": "G",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "租户名称/说明与Agent数量配额持久化，同事务创建入口执行限额；未实现模型/Token/存储等全资源配额与生产计量。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/tenant-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation. Supplemental 390px image shows authorized populated fixture; wide table content remains inside local region, no claim all columns visible at once."
+    },
+    {
+      "id": "console.tenant.02",
+      "implementation_owner": "G",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "当前租户治理组及已有目录成员选择/增删改已实现；不修改真实IdP组织/成员生命周期，治理组不等于签名令牌groups。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/tenant-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation. Supplemental 390px image shows authorized populated fixture; wide table content remains inside local region, no claim all columns visible at once."
+    },
+    {
+      "id": "console.tenant.03",
+      "implementation_owner": "G",
+      "baseline_state": "部分实现",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "实际Agent admins读取/替换与批次归属操作生效，Owner描述和ACL分离；正式IdP角色绑定仍未实现，不伪造角色授予成功。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/tenant-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation. Supplemental 390px image shows authorized populated fixture; wide table content remains inside local region, no claim all columns visible at once."
+    },
+    {
+      "id": "console.tenant.04",
+      "implementation_owner": "G",
+      "baseline_state": "已实现（有界范围）",
+      "planned_evidence": [
+        "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs (module entry, denied/unverified, keyboard and 390px only)",
+        "services/console-api/tests/test_console_closeout_authz.py",
+        "services/console-api/tests/test_console_closeout_h.py"
+      ],
+      "h_independent_browser_status": "H_SHARED_ENTRY_SCOPE_PASSED_NOT_FULL_SUBVIEW",
+      "h_final_visual_status": "ENTRY_DENIED_OR_UNVERIFIED_INSPECTED_FINAL_SUBVIEW_NOT_RUN",
+      "overall_requirement_complete": false,
+      "functional_gap_to_retain": "真实set_visibility批次冻结groups/roles/allowlist并逐项执行/重验/观察/ACK，Runtime新Run访问控制已接；非跨Agent原子事务，不将治理组自动映射IdP范围。",
+      "h_visual_evidence": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/tenant-390.png"
+      ],
+      "h_visual_limit": "Shared entry layout only; not proof of this requirement subview, populated data, or completed operation. Supplemental 390px image shows authorized populated fixture; wide table content remains inside local region, no claim all columns visible at once."
+    }
+  ],
+  "total": 39,
+  "product_complete": false,
+  "h_screenshots_actually_viewed": [
+    "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-audit-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/h-audit-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/run-console-diagnostic.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/tenant-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/audit-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/d-runs-diagnostic-unknown-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/d-draft-loaded-output-390.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/approval-card-closeout-1440.png",
+    "docs/evidence/r2-console-closeout-20261106/shots/approval-card-closeout-390.png"
+  ],
+  "h_visual_review_boundary": "21 images actually viewed via view_image. 16 module images show denied/unverified entry states only. Five supplemental images show bounded populated fixture data or scrolled partial panels. Browser outcomes pending root; no normal full-flow/39-item final acceptance.",
+  "h_fullpage_review_update": "D bounded fullPage fixture images inspected. Approval invalid stitched390 capture archived by root as approval-fullpage-capture-invalid-390.png and excluded from acceptance. H re-viewed replacement mobile viewport and explicit approval-card region1440/390: hash wraps, parameters/deadline/expiry and preview buttons visible. Region evidence closes mobile card visibility gap; does not prove entire page or actual approval execution. Final combination test counts owned by root.",
+  "root_final_browser": {
+    "status": "PASS",
+    "passed": 109,
+    "failed": 0,
+    "files": 22,
+    "h_cases": 11,
+    "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+  }
+}

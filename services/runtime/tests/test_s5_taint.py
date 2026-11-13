@@ -34,16 +34,18 @@ from ai_contract import (
     UsageEvent,
 )
 from runtime.harness import registry
+from runtime.harness.mock import MockHarness
 from runtime.loop import runner, toolbroker
 from runtime.loop.toolbroker import taint_of
 from runtime.state.db import AgentVersion, Audit, SessionLocal
 from runtime.state.eventlog import EventLog
 
 
-class ScriptedHarness:
+class ScriptedHarness(MockHarness):
     """按脚本产出事件的平台循环 harness（每次 run_turn 弹出一段脚本）。"""
 
     def __init__(self, name: str, turns: list[list[Event]]) -> None:
+        super().__init__()  # Script events only; no hidden/native model calls.
         self._name = name
         self._turns = turns
 
@@ -203,7 +205,12 @@ async def test_create_run_writes_attachments_and_inherited_taint(client, attachm
 async def test_create_run_without_attachments_keeps_payload(client):
     agent = await _agent("demo")
     run_id = await runner.create_run(agent, "human:alice", None)
-    assert set((await _events(run_id))[0].payload) == {"agent_id", "agent_version", "model_alias", "subject", "actor", "rollout"}
+    from runtime.quality.common import source_binding
+
+    payload = (await _events(run_id))[0].payload
+    assert set(payload) == {"agent_id", "agent_version", "model_alias", "subject", "actor", "rollout", "quality_source"}
+    assert payload["quality_source"] == source_binding(agent)
+    assert "attachments" not in payload and "inherited_taint" not in payload
 
 
 async def test_inherited_taint_applies_from_first_drive(client, monkeypatch):

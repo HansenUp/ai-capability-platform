@@ -71,7 +71,13 @@ class MessagesRequest(BaseModel):
 
 
 async def _load_agent(
-    agent_id: str, version: str | None, tenant_id: str, subject: str | None = None, *, allow_unpublished: bool = False
+    agent_id: str,
+    version: str | None,
+    tenant_id: str,
+    subject: str | None = None,
+    *,
+    allow_unpublished: bool = False,
+    principal: Principal | None = None,
 ) -> tuple[AgentVersion, str]:
     """加载调用方租户内的 Agent 版本快照，返回（版本，选版原因）。
 
@@ -80,6 +86,13 @@ async def _load_agent(
       续跑（resume）固定原 Run 的版本，传 allow_unpublished=True，不受该版本之后被回滚 / 白名单变化的影响；
     - 未指定：在已发布版本中按主体做哈希灰度选版（stable / canary / allowlist / only，见 runtime.api.rollout）。
     其他租户的 Agent 与不存在同样返回 404，不泄露存在性。"""
+    if agent_id.startswith("platform-builder-"):
+        raise HTTPException(404, "Agent unavailable for current identity")
+    if not allow_unpublished and principal is not None:
+        from runtime.api.agent_access import allowed
+
+        if not await allowed(agent_id, principal):
+            raise HTTPException(404, "Agent unavailable for current identity")
     async with SessionLocal() as s:
         q = select(AgentVersion).where(AgentVersion.agent_id == agent_id, AgentVersion.tenant_id == tenant_id)
         if version:
@@ -104,7 +117,7 @@ async def _load_agent(
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
         if selected is not None and selected != agent.version:
-            selected_agent, _ = await _load_agent(agent_id, selected, tenant_id, subject)
+            selected_agent, _ = await _load_agent(agent_id, selected, tenant_id, subject, principal=principal)
             return selected_agent, "node_model_switch"
     return agent, reason
 
@@ -115,6 +128,8 @@ async def run_in_tenant(run_id: str, request: Request, principal: Principal = De
         run = await s.get(Run, run_id)
     if run is None or run.tenant_id != principal.tenant_id:
         raise HTTPException(404, f"run '{run_id}' not found")
+    if run.agent_id.startswith("platform-builder-"):
+        raise HTTPException(404, "Managed Builder Run requires its owned Console turn")
     request.state.audit_object = f"run:{run_id}"
 
 
@@ -143,6 +158,9 @@ APPROVAL_VIEW_EVENTS = frozenset(
 APPROVAL_VIEW_FIELDS: dict[RunEventType, frozenset[str]] = {
     RunEventType.RUN_CREATED: frozenset({"agent_id", "agent_version", "model_alias", "subject", "actor", "rollout"}),
     RunEventType.TOOL_REQUESTED: frozenset({"call_id", "tool", "input", "effective_input", "risk_level"}),
+    RunEventType.TOOL_DECISION: frozenset(
+        {"call_id", "decision", "reason", "policy_decision_id", "sandbox_level", "params_hash", "impact_preview", "pending_deadline"}
+    ),
 }
 RunAccess = Literal["full", "approval"]
 
@@ -168,6 +186,68 @@ def _approval_view(events: list[RunEvent]) -> list[RunEvent]:
     return out
 
 
+async def authorize_rag_read(run_id: str, principal: Principal) -> None:
+    """Content reads require current document permission, including existing streams."""
+    async with SessionLocal() as session:
+        run = await session.get(Run, run_id)
+        original_created = await session.get(RunEventRow, (run_id, 1))
+        declared_governed = original_created is not None and original_created.payload.get("governed_quality") is True
+        if run is None or run.tenant_id != principal.tenant_id:
+            raise HTTPException(404, "RAG Run unavailable")
+        agent = await session.scalar(
+            select(AgentVersion).where(
+                AgentVersion.tenant_id == run.tenant_id,
+                AgentVersion.agent_id == run.agent_id,
+                AgentVersion.version == run.agent_version,
+            )
+        )
+    from runtime import draft_execution
+    from runtime.rag.retrieval import RagError
+
+    try:
+        isolated = await draft_execution.load_for_run(run, principal, approval=principal.subject != run.subject)
+    except RagError as exc:
+        raise HTTPException(404, "isolated draft source unavailable") from exc
+    if isolated is not None:
+        agent = isolated
+    from runtime.execution import quality_access
+
+    quality_agent = await quality_access.resolve(run, principal, approval=principal.subject != run.subject)
+    if quality_agent is not None:
+        agent = quality_agent
+    from runtime.execution import governed_profile
+
+    if declared_governed and (agent is None or not governed_profile.enabled(agent)):
+        raise HTTPException(404, "governed source configuration changed")
+    if agent is not None and governed_profile.enabled(agent):
+        from runtime.api import agent_access
+        from runtime.quality import common
+        from runtime.quality.report import _owner_access
+        from runtime.rag.execution import current_principal as signed_current
+
+        try:
+            current = await signed_current(agent, principal.token, principal.subject)
+        except RagError as exc:
+            raise HTTPException(401, "governed source identity unavailable") from exc
+        if not await agent_access.allowed(agent.agent_id, current):
+            raise HTTPException(404, "governed source permission unavailable")
+        async with SessionLocal() as session:
+            first = await session.get(RunEventRow, (run_id, 1))
+            source = first.payload.get("quality_source") if first else None
+            if (not isinstance(source, dict) or source.get("config_digest") != common.config_digest(agent)
+                    or source.get("snapshot_digest") != common.snapshot_digest(agent)
+                    or not await _owner_access(session, run, current if current.subject == run.subject else None)):
+                raise HTTPException(404, "governed source snapshot or owner permission unavailable")
+    if agent is not None and "synthetic_rag" in (agent.config or {}):
+        from runtime.rag import execution
+        from runtime.rag.retrieval import RagError
+
+        try:
+            await execution.validate(agent, principal.token, principal.subject)
+        except RagError as exc:
+            raise HTTPException(404, "RAG Run unavailable") from exc
+
+
 async def run_reader(run_id: str, request: Request, principal: Principal = Depends(current_principal)) -> RunAccess:
     """Run 读取权限（D90）：其他租户与不存在一样 404；发起人、本 Run 已记录的审批人（批准或拒绝过）、
     平台管理员（platform-admin，开发态不检查角色）可读全部（"full"）。审批人在审批前尚未记录：Run 处于
@@ -177,11 +257,24 @@ async def run_reader(run_id: str, request: Request, principal: Principal = Depen
         run = await s.get(Run, run_id)
         if run is None or run.tenant_id != principal.tenant_id:
             raise HTTPException(404, f"run '{run_id}' not found")
+        if run.agent_id.startswith("platform-builder-"):
+            raise HTTPException(404, "Managed Builder Run requires its owned Console turn")
         request.state.audit_object = f"run:{run_id}"
+        await authorize_rag_read(run_id, principal)
         if (
             run.agent_id == "f4-data-query" or run.model_alias in {"synthetic-sales", "synthetic-analytics"}
         ) and principal.subject != run.subject:
             raise _forbid(request, "only the query initiator can read this run")
+        from runtime import draft_execution
+
+        private = await draft_execution.load_for_run(run, principal, approval=principal.subject != run.subject)
+        from runtime.execution import quality_access
+
+        quality_agent = await quality_access.resolve(run, principal, approval=principal.subject != run.subject)
+        if quality_agent is not None and principal.subject != run.subject:
+            return "approval"
+        if private is not None and principal.subject != run.subject:
+            return "approval"  # A private draft never grants a second identity its model transcript.
         if principal.subject == run.subject or is_admin(principal):
             return "full"
         if principal.subject in await _approvers(s, run_id, (RunEventType.TOOL_APPROVED, RunEventType.TOOL_REJECTED)):
@@ -407,7 +500,13 @@ def _final_stop_reason(state: RunState, last_done: str | None) -> Literal["end_t
 
 
 async def tail_run(
-    run_id: str, access: RunAccess = "full", since_seq: int = 0, *, until_suspended: bool = False, retry_after: int | None = None
+    run_id: str,
+    access: RunAccess = "full",
+    since_seq: int = 0,
+    *,
+    until_suspended: bool = False,
+    retry_after: int | None = None,
+    principal: Principal | None = None,
 ) -> AsyncIterator[RunEvent | DoneEvent]:
     """尾随 Run 的事件日志（GET /v1/runs/{id}/stream 与 /resume 抢不到租约时共用）：逐条产出 seq > since_seq 的事件，
     Run 进入终态（until_suspended=True 时挂起等人也算）后再产出一条 done（停止原因由状态推出、带 trace_id）并结束。
@@ -441,6 +540,12 @@ async def tail_run(
                 payload = (await s.execute(q)).scalar_one_or_none()
                 last_done = payload.get("stop_reason") if isinstance(payload, dict) else None
         for e in events:
+            if principal is not None:
+                try:
+                    await authorize_rag_read(run_id, principal)
+                except HTTPException:
+                    yield DoneEvent(run_id=run_id, stop_reason="error")
+                    return
             seq = max(seq, e.seq)
             yield e
         last = events[-1] if events else None
@@ -495,6 +600,7 @@ async def run_or_tail(
     since_seq: int = 0,
     owner: str | None = None,
     epoch: int | None = None,
+    principal: Principal | None = None,
 ) -> AsyncGenerator[Event | RunEvent | DoneEvent, None]:
     """持租约内联执行，抢不到则尾随（D108）。
 
@@ -528,6 +634,12 @@ async def run_or_tail(
             return
         if acquired.result():
             async for ev in _drain(buffer, producer):
+                if principal is not None:
+                    try:
+                        await authorize_rag_read(run_id, principal)
+                    except HTTPException:
+                        yield DoneEvent(run_id=run_id, stop_reason="error")
+                        return
                 yield ev
             exc = producer.exception()
             if exc is None:
@@ -538,7 +650,7 @@ async def run_or_tail(
             await _requeue(run_id, "takeover")
             if holder:
                 since_seq = max(since_seq, holder[0].writes.last_seq)
-        async for item in tail_run(run_id, "full", since_seq, until_suspended=True):
+        async for item in tail_run(run_id, "full", since_seq, until_suspended=True, principal=principal):
             yield item
     finally:
         if not producer.done():
@@ -569,6 +681,7 @@ async def _prepare_input(
         400: {"model": ErrorDetail},
         403: {"model": ErrorDetail},
         404: {"model": ErrorDetail},
+        409: {"model": ErrorDetail, "description": "Agent concurrency or workbench conflict; AGENT_CONCURRENCY_LIMIT creates no Run."},
         413: {"model": ErrorDetail},
         503: {"model": ErrorDetail},
     },
@@ -589,7 +702,7 @@ async def messages(req: MessagesRequest, request: Request, principal: Principal 
     持久化（S7，D108 / D109）：Run 以 durable=1 创建，初始消息（图片只存规范化引用）与发起人令牌（加密）同事务入库，
     本节点持租约内联执行（不进队列）。节点死亡后租约过期，由 Worker 接管异步续跑，客户端可用
     `GET /v1/runs/{run_id}/stream` 续读；挂起审批通过后由系统自动续跑。"""
-    agent, reason = await _load_agent(req.agent_id, req.agent_version, principal.tenant_id, principal.subject)
+    agent, reason = await _load_agent(req.agent_id, req.agent_version, principal.tenant_id, principal.subject, principal=principal)
     messages, sources, images, attachments = await _prepare_input(agent, req.messages, req.attachments, principal)
     owner = lease.new_owner()
     run_id = await runner.create_run(
@@ -611,7 +724,7 @@ async def messages(req: MessagesRequest, request: Request, principal: Principal 
     def drive() -> AsyncIterator[Event]:
         return runner.drive(run_id, agent, principal.subject, messages, credential=principal.token, credential_expires_at=expires_at)
 
-    gen = run_or_tail(run_id, drive, owner=owner, epoch=runner.FIRST_LEASE_EPOCH)
+    gen = run_or_tail(run_id, drive, owner=owner, epoch=runner.FIRST_LEASE_EPOCH, principal=principal)
     if req.stream:
 
         async def stream() -> AsyncIterator[dict[str, str]]:
@@ -624,6 +737,7 @@ async def messages(req: MessagesRequest, request: Request, principal: Principal 
         return EventSourceResponse(stream(), headers={"X-Run-Id": run_id})
     async with aclosing(gen) as items:  # 非流式：先消费完整个生成器，再聚合返回
         collected = [ev async for ev in items if isinstance(ev, RunEvent) or _client_visible(ev)]
+    await authorize_rag_read(run_id, principal)
     events = [e for e in collected if not isinstance(e, RunEvent)]
     exhausted = next((e for e in events if isinstance(e, ErrorEvent) and e.code == runner.POOL_EXHAUSTED), None)
     if exhausted is not None:
@@ -648,6 +762,10 @@ async def list_my_agents(principal: Principal = Depends(current_principal)) -> l
         by_agent.setdefault(v.agent_id, []).append(v)
     out = []
     for agent_id in sorted(by_agent):
+        from runtime.api.agent_access import allowed
+
+        if not await allowed(agent_id, principal):
+            continue
         chosen, reason = rollout.choose(by_agent[agent_id], principal.subject)
         if chosen is not None:
             out.append({"agent_id": agent_id, "version": chosen.version, "rollout": reason})
@@ -672,15 +790,25 @@ class RunCreate(BaseModel):
     "/v1/runs",
     status_code=202,
     response_model=RunStateView,
-    responses={400: {"model": ErrorDetail}, 403: {"model": ErrorDetail}, 404: {"model": ErrorDetail}, 413: {"model": ErrorDetail}},
+    responses={
+        400: {"model": ErrorDetail},
+        403: {"model": ErrorDetail},
+        404: {"model": ErrorDetail},
+        409: {
+            "model": ErrorDetail,
+            "description": "Agent concurrency conflict; constraint contains limit and active counts; no Run created.",
+        },
+        413: {"model": ErrorDetail},
+    },
 )
 async def create_run(req: RunCreate, request: Request, principal: Principal = Depends(current_principal)) -> dict[str, Any]:
     """创建一个持久化 Run 并入队，立即返回 202（已接受），由 Worker 抢租约后执行（S7，D105）。
+    Agent并发准入失败返回409 AGENT_CONCURRENCY_LIMIT（constraint含limit/active），不创建Run或入队；挂起Run仍占槽。
     t_run（durable=1、session_id）、t_run_input（初始消息，附件只存规范化引用）与发起人令牌（加密）同一事务写入后才入队；
     入队失败（如 Redis 暂不可用）仍返回 202，由 reaper 兜底重投。
     input 的 content 与 attachments 规则同 /v1/messages：content 只能是字符串或纯文本块列表，否则 400
     `INLINE_CONTENT_UNSUPPORTED`；他人的工件 403。"""
-    agent, reason = await _load_agent(req.agent_id, req.agent_version, principal.tenant_id, principal.subject)
+    agent, reason = await _load_agent(req.agent_id, req.agent_version, principal.tenant_id, principal.subject, principal=principal)
     messages, sources, images, attachments = await _prepare_input(agent, req.input, req.attachments, principal)
     run_id = await runner.create_run(
         agent,
@@ -807,6 +935,12 @@ async def _check_pending_approval(s: AsyncSession, run_id: str, body: ApprovalBo
     run = await s.get(Run, run_id)
     if run is None:
         raise HTTPException(404, f"run '{run_id}' not found")
+    from runtime import draft_execution
+
+    await draft_execution.load_for_run(run, principal, approval=True)
+    from runtime.execution import quality_access
+
+    await quality_access.resolve(run, principal, approval=True)
     if run.state != RunState.AUTH_REQUIRED:
         raise HTTPException(409, "run is not awaiting approval")
     check_approver(request, principal, run.subject)  # 强制鉴权时：只有人员能审批，且不能审批自己发起的 Run
@@ -821,6 +955,9 @@ async def _check_pending_approval(s: AsyncSession, run_id: str, body: ApprovalBo
         if not decided or decided[-1] != item.params_hash:
             # 参数指纹对不上：说明待审批的参数已经变化（或审批人拿的是过期卡片），必须重新走审批。
             raise HTTPException(409, "params_hash does not match the pending call; re-approval required（参数已变化，需重新审批）")
+    from runtime.api.approval_evidence import check_pending_deadline
+
+    check_pending_deadline(events, body.items())
     return log
 
 
@@ -954,6 +1091,24 @@ async def resume(run_id: str, request: Request, body: ResumeBody | None = None, 
         if not follow and run.state != RunState.WORKING:
             raise HTTPException(409, f"run state is {run.state}")
         stored = await s.get(RunInput, run_id)
+    from runtime.execution import draft_lifecycle, quality_access
+
+    await authorize_rag_read(run_id, principal)
+    if await quality_access.resolve(run, principal) is not None:
+        raise HTTPException(409, "governed quality children continue only through their bound regression")
+    private_plan = await draft_lifecycle.prepare_resume(run_id, principal, given)
+    if private_plan is not None:
+        def private_drive() -> AsyncIterator[Event]:
+            return draft_lifecycle.drive_resume(private_plan, principal)
+
+        async def private_stream() -> AsyncIterator[dict[str, str]]:
+            async with aclosing(run_or_tail(run_id, private_drive, since_seq=private_plan.since_seq, principal=principal)) as items:
+                async for item in items:
+                    frame = _frame(item)
+                    if frame is not None:
+                        yield frame
+
+        return EventSourceResponse(private_stream())
     if given is not None:
         try:
             invariant.check_initial(log, given)
@@ -974,7 +1129,9 @@ async def resume(run_id: str, request: Request, body: ResumeBody | None = None, 
         async def follow_stream() -> AsyncIterator[dict[str, str]]:
             tail = cast(
                 AsyncGenerator[RunEvent | DoneEvent, None],
-                tail_run(run_id, "full", _resume_since(log), until_suspended=True, retry_after=log[-1].seq if log else 0),
+                tail_run(
+                    run_id, "full", _resume_since(log), until_suspended=True, retry_after=log[-1].seq if log else 0, principal=principal
+                ),
             )
             async with aclosing(tail) as items:
                 async for ev in items:
@@ -999,7 +1156,7 @@ async def resume(run_id: str, request: Request, body: ResumeBody | None = None, 
         )
 
     async def stream() -> AsyncIterator[dict[str, str]]:
-        async with aclosing(run_or_tail(run_id, drive, since_seq=_resume_since(log))) as items:
+        async with aclosing(run_or_tail(run_id, drive, since_seq=_resume_since(log), principal=principal)) as items:
             async for ev in items:
                 frame = _frame(ev)
                 if frame is not None:
@@ -1070,6 +1227,15 @@ async def provide_input(
 
     错误：其他租户 / 不存在 404；非发起人或令牌主体不是发起人 403；Run 不在 input-required 或没有匹配的待补充输入 409；
     回答不符 schema、action 不合规、令牌剩余有效期不足 400（INPUT_INVALID）；并发写冲突 409（可重试）。"""
+    from runtime.execution import draft_lifecycle
+
+    await draft_lifecycle.authorize(run_id, principal)
+    from runtime.execution import quality_access
+
+    async with SessionLocal() as session:
+        source_run = await session.get(Run, run_id)
+    if source_run is not None and await quality_access.resolve(source_run, principal) is not None:
+        raise HTTPException(409, "governed quality input is bound to the frozen case; use the regression workflow")
     value = principal.token if body.kind == user_input.KIND_CREDENTIAL else body.value
     try:
         out = await user_input.provide_input(

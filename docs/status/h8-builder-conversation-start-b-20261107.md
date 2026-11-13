@@ -1,0 +1,21 @@
+# B：自然语言直接开始的持久启动入口
+
+新增builder_conversation_start.py及专项tests，父接main与0015启动意图字段。POST /builder/conversation-starts仅接UUID request_id、非空message（最多2000），当前ADMIN与本次签名human绑定；不接受客户端target、Owner、权限或tenant。
+
+session_id由protocol/tenant/user/UUID的canonical SHA256确定，自动agent_id为agent-加sid前32位，version=1；同UUID不同user/tenant派生隔离目标namespace。只创建持久session并原子保存startup_request_id/startup_message/startup_input_digest，不写Agent/AgentVersion，也不改原Agent配额策略；实际保存仍由共享保存服务检查配额/权限/CAS。
+
+只有成功插入session的creator调用一次既有conversation.plan（request_id=start-UUID、expected_revision=0），复用真实planner、冻结提案及后续人类确认，不另建规划或保存状态机。并发重复或同UUID同意图只读既有session/initialturn；不同内容409。若session已存在但初始turn尚未落地，显式unknown且仍提供可读sid，绝不自动重新规划。模型失败保留已有turn/session，未提供可靠提案不假成功。启动自动目标已存在时拒绝，不把自然语言新建悄变已有Agent编辑。
+
+GET /builder/conversation-starts/{UUID}同身份导出sid，只读恢复；不存在404不能当no-effect结论或换UUID自动重投。响应builder-conversation-start-v1，含request_id/session_id/tenant_id/user_id/agent_id/version/state/session/turn/replayed；state取completed/planning/failed/unknown，已取消turn外层failed、原turn.state保留cancelled，可进入session只读核对。每次当前session归属再验，401/403/404不转空成功。
+
+7项实际Console HTTP/DB合同通过，1条旧Starlettewarning：同意图防重/不同意图拒绝、缺初始turn未知不重规划、跨用户namespace与不可读、两并发同nonce仅调用一次规划、三类客户端范围覆盖拒绝；确认整个启动不写Agent。测试planner使用定向替代并持久模拟澄清turn，只证明启动协调、持久意图与调用次数，不证明真实NLP或模型质量。真实模型+用户入口需C/父组合验收。
+
+源码UTF8/NUL clean；不修改共享main/db/已有conversation或父持有组件。没有模型自行确认或发布工具。
+
+## 未落初始turn的显式取消出口
+
+新增POST /builder/conversation-starts/{UUID}/cancel。当前human/tenant/user、自动target namespace、原startup意图摘要均重验。尚无初始turn时，先以Session.revision CAS领取，再原子插入原初始request_id和TurnInput摘要的cancelled tombstone；相同unique键竞争只观察，或对已出现planning/unknown明确调用原cancel_turn，不重规划、不新建状态机。completed/failed/cancelled只返回原回执；返回与GET相同startup协议，cancelled的外层state为failed。取消不声称已派模型推理物理停止。
+
+父另在conversation.plan阻止初始turn缺失时使用其他request_id打开新规划，本模块不抢改父代码。迟到原creator会命中同request的cancelled回执，不再调模型。
+
+最终10项通过/1条既有warning（原7项包含其内）：补缺turn取消及重复取消/POST不重派，真实SQLite并发暂停creator在conversation.plan首次身份await→读取unknown→插cancelled初始turn→放行迟到creator；原conversation.plan读回cancelled，Runtime模型transport调用0。另验证completed结果取消请求只读原记录，不改已完成结果。上述是真DB/真实plan shortcut协调证明，未以新模型输出或生产数据库保证替代。

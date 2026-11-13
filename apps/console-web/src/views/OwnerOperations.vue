@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LocalIdentityPicker from "../components/LocalIdentityPicker.vue";
 import { inject, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { metric } from "../operations";
 import { ownerSessionKey } from "../owner-session";
@@ -114,7 +115,9 @@ async function load(key: "summary" | "traces") {
   <h2>Owner单Agent只读运营</h2>
   <p>仅本机隔离测试profile；不包含反馈或原始Trace详情，不增加现有管理员权限。未配置profile时不可用。</p>
   <p v-if="!development">生产环境不启用此本机入口。</p>
-  <section v-if="connection"><h3>OIDC隔离会话（纯替身）</h3>
+  <LocalIdentityPicker channel="owner" @apply="draft = $event; apply()" @invalidate="draft = ''; apply()" />
+  <section v-if="connection">
+<h3>OIDC隔离会话（纯替身）</h3>
     <button @click="login">发起Owner测试登录</button><button @click="logout">退出Owner测试会话</button>
     <p role="status">{{ loginStatus }}</p>
     <p v-if="sessionIdentity">测试登录主体 {{ sessionIdentity.subject }} · 租户 {{ sessionIdentity.tenant }}；API仍须服务端验签和分配。</p>

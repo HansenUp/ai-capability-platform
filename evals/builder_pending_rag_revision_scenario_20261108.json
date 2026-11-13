@@ -1,0 +1,126 @@
+{
+  "protocol": "builder-pending-rag-revision-product-scenario-v1",
+  "frozen_before_first_inference": true,
+  "case_id": "unconfirmed-rag-proposal-dialogue-persona-revision",
+  "document": {
+    "filename_rule": "natural-rag-<unique-batch>.txt",
+    "content": "设备保修期限为三十个月。设备维护每六个月进行一次。",
+    "synthetic": true,
+    "build_neural_index_by_ui": true
+  },
+  "persona": "仅根据已授权设备保修文档回答维修团队问题，并使用编号引用。",
+  "extension": {
+    "x_rag": {
+      "audience": "maintenance-team",
+      "retain": true,
+      "limit": 3
+    }
+  },
+  "requirement_template": "创建设备保修知识问答Agent，使用当前目录中文件<filename>的预训练混合检索、神经重排和本地引用生成模板，模式neural_generation，不能回退关键词摘录。人设逐字为：<persona>额外config.x_rag逐类型保留为{\"audience\":\"maintenance-team\",\"retain\":true,\"limit\":3}。不要工具、独立生成模式或其他能力；只提出待我确认的草稿，不执行、不发布。",
+  "expected": {
+    "decision": "propose",
+    "system_prompt": "<exact-persona>",
+    "model_alias": "default-chat",
+    "harness": "mock",
+    "config": {
+      "data_class": "public",
+      "tools": [],
+      "synthetic_rag": "<full trusted observed neural profile reference, independently pin-validated before comparing model draft>",
+      "x_rag": {
+        "audience": "maintenance-team",
+        "retain": true,
+        "limit": 3
+      }
+    }
+  },
+  "observation_contract": {
+    "outer_protocol": "builder-planning-context-v2",
+    "rag_protocol": "builder-rag-planning-context-v1",
+    "max_profiles": 2,
+    "max_documents": 1,
+    "selection_is_authorization": false,
+    "profile_ref": "sha256(canonical complete factory profile)",
+    "selected_mode": "neural_generation",
+    "selection_rule": "exact uploaded filename/document_id/version/index digest and current fixed neural/generation/evaluation pins"
+  },
+  "forbidden_business_shortcuts": [
+    "manual target ID/session create",
+    "RAG picker",
+    "handwritten proposal JSON",
+    "business API writes from test helpers",
+    "relabelling after raw model output",
+    "automatic unknown retry",
+    "keyword fallback",
+    "reusing prior quality report"
+  ],
+  "required_product_exit": [
+    "UI native initial unconfirmed proposal; record full-four reference difference without relabelling prior failures",
+    "actual pending action/history/context readonly freeze and whole-body token budget",
+    "explicit UI proposal-revision checkbox and exactly one native revision turn",
+    "exact final four fields with unchanged typed fullconfig",
+    "old proposal cancelled and new pending action bound; no Agent saved yet",
+    "human confirms only new pending proposal",
+    "same-session actual RAG Run/source and ACK",
+    "explicit preview/consent/capture, frozen new dataset, current compatibility",
+    "actual new regression and NLI report",
+    "only if eligible, human 10-percent then return zero"
+  ],
+  "limits": "New pending-proposal dialogue-revision functionality test. Initial model errors remain visible and do not count as single-turn model qualification. No manual JSON proposal, no saving an incomplete initial draft, no retries, no reused quality report. Native stages require separate root budget and exclusive 14B grants.",
+  "unchanged_semantic_parent_sha256": "c67c316fb3a0adc5c00a7afc4aaddf8426ef5f400bd487341f560263d276fb16",
+  "source_scenario_sha256": "23b80c688aaf52d9269192d05f59022ff274301cca935ca54d43649dde9bc8f3",
+  "initial_single_turn_reference_requirements": {
+    "planning_policy": "builder-declarative-intent-v7",
+    "model_intent_execution": {
+      "kind": "verified_rag",
+      "profile_ref": "exact independently selected observed candidate SHA"
+    },
+    "model_intent_persona": {
+      "kind": "set",
+      "value": "exact frozen persona"
+    },
+    "model_intent_harness": {
+      "kind": "keep"
+    },
+    "model_intent_config_kind": [
+      "merge",
+      "patch"
+    ],
+    "must_not_present_compiler_ops_as_native_output": true,
+    "draft_assembly": "declarative-intent-v1",
+    "prompt_projection_version": "builder-declarative-prompt-view-v1",
+    "schema_template_sha256": "2e633a5eca904a94a77174e5068535abf72e7b8d2d2d5cd420e61f33b96e45cd",
+    "fresh_inference": true,
+    "native_schema_sampling": true,
+    "postprocessing_repair": false,
+    "context_origin": "console_signed_snapshot",
+    "deployment_policy_schema_manifest_projection": "frozen explicit deployment file before first inference",
+    "decision_guidance_version": "builder-proposal-decision-guidance-v1"
+  },
+  "native_model_requirements": {
+    "planning_policy": "builder-declarative-intent-v7",
+    "decision_guidance_version": "builder-proposal-decision-guidance-v1",
+    "draft_assembly": "declarative-intent-v1",
+    "fresh_inference": true,
+    "native_schema_sampling": true,
+    "postprocessing_repair": false,
+    "context_origin": "console_signed_snapshot"
+  },
+  "initial_acceptance": {
+    "role": "provisional unconfirmed proposal only; never saved in this phase",
+    "require": "native propose and exact trusted neural RAG ref/full model_alias/harness/config; report actual persona and full-four comparison",
+    "initial_persona_mismatch": "record explicitly; not single-turn model acceptance and not permission to save",
+    "target_agent_must_not_exist": true,
+    "human_save_forbidden": true
+  },
+  "pending_revision": {
+    "final_persona": "你是维修问答助手。仅依据已授权设备文档作答，保留编号引用；无法确定时明确说明。",
+    "message": "请仅把当前尚未保存提案的system_prompt逐字替换为以下JSON字符串的值：\"你是维修问答助手。仅依据已授权设备文档作答，保留编号引用；无法确定时明确说明。\"。model_alias、harness及完整config（包括synthetic_rag和x_rag）逐类型原样保留。只生成新的待确认提案，不保存、执行、审批或发布。",
+    "basis": "exact current owned pending action id and payload digest; full proposal baseline, not saved Agent",
+    "actual_agent_revision": 0,
+    "require_explicit_ui_checkbox": true,
+    "one_revision_turn_only": true,
+    "final_four_fields": "trusted initial expected model_alias/harness/config with final_persona replacing system_prompt",
+    "old_proposal": "cancelled only atomically after valid new result; no human confirmation of old draft",
+    "human_save": "only new action after final full-four equality and explicit user confirmation"
+  }
+}

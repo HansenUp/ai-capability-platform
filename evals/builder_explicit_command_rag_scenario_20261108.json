@@ -1,0 +1,87 @@
+{
+  "protocol": "builder-explicit-command-rag-product-scenario-v1",
+  "frozen_before_first_inference": true,
+  "case_id": "explicit-rag-template-then-persona-and-extension-before-human-save",
+  "document": {
+    "filename_rule": "natural-rag-<unique-batch>.txt",
+    "content": "设备保修期限为三十个月。设备维护每六个月进行一次。",
+    "synthetic": true,
+    "build_neural_index_by_ui": true
+  },
+  "persona": "你是维修问答助手。仅依据已授权设备文档作答，保留编号引用；无法确定时明确说明。",
+  "extension": {
+    "x_rag": {
+      "audience": "maintenance-team",
+      "retain": true,
+      "limit": 3
+    }
+  },
+  "requirement_template": "创建设备保修知识问答Agent，使用当前目录中文件<filename>的预训练混合检索、神经重排和本地引用生成模板，模式neural_generation，不能回退关键词摘录。人设逐字为：<persona>额外config.x_rag逐类型保留为{\"audience\":\"maintenance-team\",\"retain\":true,\"limit\":3}。不要工具、独立生成模式或其他能力；只提出待我确认的草稿，不执行、不发布。",
+  "expected": {
+    "decision": "propose",
+    "system_prompt": "<exact-persona>",
+    "model_alias": "default-chat",
+    "harness": "mock",
+    "config": {
+      "data_class": "public",
+      "tools": [],
+      "synthetic_rag": "<complete independently observed current neural template reference, pin validated before application>",
+      "x_rag": {
+        "audience": "maintenance-team",
+        "retain": true,
+        "limit": 3
+      }
+    }
+  },
+  "observation_contract": {
+    "outer_protocol": "builder-planning-context-v2",
+    "rag_protocol": "builder-rag-planning-context-v1",
+    "max_profiles": 2,
+    "max_documents": 1,
+    "selection_is_authorization": false,
+    "profile_ref": "sha256(canonical complete factory profile)",
+    "selected_mode": "neural_generation",
+    "selection_rule": "exact uploaded filename/document_id/version/index digest and current fixed neural/generation/evaluation pins"
+  },
+  "forbidden_business_shortcuts": [
+    "manual target ID/session create",
+    "RAG picker",
+    "handwritten proposal JSON",
+    "business API writes from test helpers",
+    "relabelling after raw model output",
+    "automatic unknown retry",
+    "keyword fallback",
+    "reusing prior quality report"
+  ],
+  "required_product_exit": [
+    "human confirms server pending full snapshot",
+    "same-session actual RAG Run once",
+    "reload same attempt and durable original Run sources",
+    "explicit ACK",
+    "human preview/consent/capture with actual semantic evaluation",
+    "frozen new dataset",
+    "human zero-percent white-list candidate",
+    "current compatibility",
+    "actual new regression and NLI report",
+    "only if actual gate passed, human 10-percent then return zero"
+  ],
+  "limits": "One fixed synthetic explicit-command-assisted product chain, not free natural-language model acceptance or production qualification. Downstream real RAG generation/NLI needs a parent grant and single serial lane.",
+  "scope": "Explicit deterministic user commands, not free natural-language model qualification; downstream RAG generation/NLI are real model work. Source verification may run neural index verification; no claim that all model inference is absent.",
+  "commands": {
+    "create": "/create rag <json-filename> neural_generation",
+    "set_persona": "/set system_prompt <json-persona>",
+    "merge_config": "/merge config <json-extension>",
+    "requires_explicit_pending_checkbox_for_each_revision": true,
+    "initial_persona": "",
+    "max_create_requests": 1,
+    "max_revision_requests": 2,
+    "no_automatic_retry": true
+  },
+  "command_evidence_contract": {
+    "protocol": "builder-explicit-user-command-v1",
+    "native_model_called": false,
+    "fresh_inference": false,
+    "model_call_scope": "planning_llm",
+    "planning_model_called": false
+  }
+}

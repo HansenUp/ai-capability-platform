@@ -1,0 +1,9 @@
+# 原Run来源界面只读交叉审
+
+仅修改BuilderModelProfiles.vue的一行说明：规划模型与目标Agent执行模型独立，当前目录仅提供已核验本地独立生成模板，选择后保存与执行仍重验。去除具体7B称谓，不改接口、规划prompt/schema、模型资格或冻结源。
+
+只读审BuilderSessionDebug.vue、builder-session-debug.ts及A Runtime run-evidence源。当前context绑定tenant/user/role/session/agent/version，迟到响应先检查sequence/scope，parser再核session/tenant/user/attempt/debug/source/snapshot/run。historical rag_reference来自原snapshot，完整证据的search/generation/evaluation与历史ref逐项核对，没有将当前草稿pin替换进历史来源。Runtime原created.rollout、当前load_for_run前后授权、原rag.retrieved来源pin及私密字段过滤和Console二次核验形成完整链。
+
+发现可达隐私清理缺口并报C/父：先读调试text.delta输出后撤回来源权限，再读取原Run来源得到401/403/404时，readRunEvidence只清runEvidence却保留events，旧派生答案或来源片段仍显示在“会话草稿实际输出”。建议同时清events，保留attempt/recovery/fingerprint/revision以允许原inspect和显式ACK收口，不调用clear或authorization-lost卸载账本。此审查没有改C源码，修复和定向验证由C/父记录。
+
+未重跑全套HTTP、未创建文档、未运行原生成或模型资格样本。模板与来源checks均不作实际生成或质量通过证据。

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LocalIdentityPicker from "../components/LocalIdentityPicker.vue";
 import { ref, onBeforeUnmount } from "vue";
 interface NodeState { http_concurrency_limit?: number | null; id: string; generation: number; state: string; desired: string; control_busy: boolean; can_resume: boolean; recovery_attempt?: string | null }
 interface Operation { limit?: number; id: string; node: string; actor: string; action: string; status: string; version: number; acknowledged: boolean }
@@ -75,7 +76,8 @@ async function act(op: Operation, action: string) {
 }
 </script>
 <template>
-<section><h2>独立排空／恢复 · 隔离实验</h2>
+<section>
+<LocalIdentityPicker channel="node" @apply="draft = $event; changeIdentity()" @invalidate="draft = ''; changeIdentity()" /><h2>独立排空／恢复 · 隔离实验</h2>
 <p>仅签名测试管理员与合成节点。排空停止新准入，不终止在途任务；超时保持关闭。ACK不恢复节点。</p>
 <RouterLink to="/manage/nodes">返回节点历史与诊断</RouterLink>
 <form @submit.prevent="changeIdentity"><label>测试用户令牌 <input v-model="draft" type="password" autocomplete="off" /></label><button>应用身份</button></form>

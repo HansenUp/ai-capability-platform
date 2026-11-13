@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const source=await readFile(new URL('./browser/weekly-builder-nl-multiturn-mt02-live.test.mjs',import.meta.url),'utf8');
+const start=source.indexOf('async function finishResponseArchives('),end=source.indexOf('function validateNlCriteria(',start);
+const finish=Function(source.slice(start,end)+';return finishResponseArchives;')();
+test('aborted and never-ending incidental bodies drain within bound; completed critical archive stays complete',async()=>{const critical={},aborted={},pending={},set=new WeakSet([critical]),before=performance.now();const result=await finish([{response:critical,pending:Promise.resolve()},{response:aborted,pending:Promise.reject(new Error('body aborted'))},{response:pending,pending:new Promise(()=>{})}],set,20);assert.ok(performance.now()-before<500);assert.deepEqual(result.map(r=>[r.critical,r.status]),[[true,'fulfilled'],[false,'rejected'],[false,'pending']]);assert.equal(result.filter(r=>r.critical&&r.status!=='fulfilled').length,0);});
+test('required raw archives never silently become optional when rejected or unresolved',async()=>{const failed={},pending={},set=new WeakSet([failed,pending]);const result=await finish([{response:failed,pending:Promise.reject(new Error('required raw failed'))},{response:pending,pending:new Promise(()=>{})}],set,20);assert.equal(result.filter(r=>r.critical&&r.status!=='fulfilled').length,2);});
+test('empty or fully settled drain returns promptly and does not wait for deadline',async()=>{const before=performance.now();assert.deepEqual(await finish([],new WeakSet(),10000),[]);assert.ok(performance.now()-before<500);});
+test('deadline returns immutable state snapshot even if a late optional body later resolves',async()=>{let resolve;const response={},promise=new Promise(r=>{resolve=r;}),result=await finish([{response,pending:promise}],new WeakSet(),10);assert.equal(result[0].status,'pending');resolve();await Promise.resolve();assert.equal(result[0].status,'pending');});

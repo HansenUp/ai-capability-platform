@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LocalIdentityPicker from "../components/LocalIdentityPicker.vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { a2aFailure } from "../a2a-guidance";
@@ -123,6 +124,7 @@ watch(()=>props.mcp,()=>{reset();bearer="";token.value="";applied.value=false;})
 onBeforeUnmount(()=>{reset();bearer="";token.value="";});
 </script>
 <template><section>
+<LocalIdentityPicker channel="user" @apply="token = $event; apply()" @invalidate="token = ''; apply()" />
 <h1>{{props.mcp?"MCP 隔离协议宿主":"A2A 隔离协议宿主"}}</h1>
 <p v-if="props.mcp">平台显式回执扩展；与E2共用登记，不代表通用客户端全协议兼容。恢复查询使用MCP只读工具，HTTP POST不代表执行业务写。</p>
 <router-link :to="props.mcp?'/a2a-host':'/mcp-host'">{{props.mcp?"切换A2A宿主":"打开MCP隔离宿主"}}</router-link><p>测试身份和替身专用。先核对身份与主体锁；不会自动执行、重试或ACK。</p>

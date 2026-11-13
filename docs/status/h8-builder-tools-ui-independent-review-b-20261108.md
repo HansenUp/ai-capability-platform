@@ -1,0 +1,11 @@
+# Builder工具选择与公开composer接口独审
+
+只读BuilderTools.vue、builder-tools.ts、BuilderConversation.prepareMessage及BuilderAssistant接线，当前未发现新增可达阻断；没有修改源或重复运行父已执行的类型/全量检查。
+
+工具目录仅GET，使用当前用户token且发送后清空，不引入写nonce或自动执行。response采用前检查sequence及tenant/user/role/session/agent/version/config完整scope，query、身份或配置变更清目录/选择并取消旧读取。目录parser核当前scope、query、来源、create-context null基线摘要/session revision、完整性false及真实risk_level；父后端仍以实际owned target及Gateway Policy过滤，不把目录观察当执行授权。
+
+仅read风险可在此入口选择；require_approval不会被改为允许或自行批准。生成内容只有显式/merge config的tools数组，保留已有工具，不复制/重写opaque扩展；RAG、standalone及其他检索pipeline键存在则明确拒绝，不静默删冲突配置。工具上限、未知名、重复选择、过长指令和无效现配置均拒绝。
+
+apply只emit prepare-command，父检查身份、可变目标、dirty/pending/unknown；公开prepareMessage又检查locked/allowed/当前身份与长度，有未发送原文则拒绝覆盖。成功只填composer、清token并聚焦，不调用send或fetch。实际用户点击发送后才生成UUID并走已有exact command→server proposal→人类确认；规划/unknown及其他面板busy、会话切换均由原父子guard约束。没有模型自confirm入口。
+
+首次真实工具UI脚本因期待debug.done而服务实际debug.completed失败，原FAIL不能隐去。该事实不证明工具未运行；也不能在没有收口证据时称整个原test已通过。按root说明，C将只读恢复同一个实际Run/attempt并ACK，不新建或重新执行Run；恢复出口须独立记录并与原ID关联。本审查只给源码边界结论，不替代该实际恢复或整个工具闭环验收。

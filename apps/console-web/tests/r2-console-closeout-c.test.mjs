@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {moduleUrl} from './support/compile-query-modules.mjs';
+const {mutationObserved,definiteLifecycleRejection,requiresReleaseEvidence}=await import(moduleUrl(new URL('../src/lifecycle-receipt.ts',import.meta.url)));
+test('仅可证明前置拒绝的HTTP状态可解锁，跨服务409和传输未知保留锁',()=>{for(const s of [401,403,404,422])assert.equal(definiteLifecycleRejection(s),true);for(const s of [400,408,409,500,502,503,504])assert.equal(definiteLifecycleRejection(s),false);});
+test('formal或quality引用每次正比例放量都重验，0%预发布与回滚语义保留',()=>{assert.equal(requiresReleaseEvidence('canary','formal',20,40,'quality:a'),true);assert.equal(requiresReleaseEvidence('canary','flag',20,40,'quality:a'),true);assert.equal(requiresReleaseEvidence('canary','langfuse',20,40,'langfuse:x/y'),false);assert.equal(requiresReleaseEvidence('canary','langfuse',0,40,'langfuse:x/y'),true);assert.equal(requiresReleaseEvidence('publish','formal',0,0,''),false);assert.equal(requiresReleaseEvidence('rollback','formal',20,100,'quality:a'),false);});
+test('质量灰度只读核对必须匹配原请求报告引用，不能以比例相同解除未知锁',()=>{const intent={method:'PUT',path:'/agents/a/versions/1/canary',description:'灰度',body:{percent:40,allowlist:[],eval_run_ref:'quality:original'}};const row={agent_id:'a',version:'1',status:'published',system_prompt:'p',model_alias:'m',harness:'mock',config:{},eval_run_ref:'quality:other',canary:{percent:40,allowlist:[]}};assert.equal(mutationObserved(intent,[row]),false);assert.equal(mutationObserved(intent,[{...row,eval_run_ref:'quality:original'}]),true);});

@@ -41,3 +41,48 @@ monotonic, non-replayable generations for revocation to be observable; this
 package does not implement that persistence. Schema pins do not prove that source
 rows are truthfully labelled. The configured gate timeout does not enforce a
 whole-query SQLite deadline or forcibly stop a non-cooperative provider.
+
+## Completed-order amount comparison (isolated)
+
+`order_amount_compare.py` compares two explicit, equal-duration, non-overlapping
+creation windows over one complete authorized source. The baseline precedes the
+current window; both use `[since, until)` and are limited to 31 elapsed days each.
+The shared `status` must be `completed`, meaning the status at read time, not a
+historical status snapshot. No implicit calendar period or arbitrary SQL is accepted.
+
+```json
+{
+  "baseline_since": "2026-10-01T00:00:00Z",
+  "baseline_until": "2026-10-02T00:00:00Z",
+  "current_since": "2026-10-02T00:00:00Z",
+  "current_until": "2026-10-03T00:00:00Z",
+  "status": "completed"
+}
+```
+
+CNY and USD are returned separately, without conversion or a combined total.
+Amounts and signed differences are integer strings in minor units; relative
+change is the exact difference/baseline fraction. A zero baseline amount retains
+the amounts and difference but has no relative change. An empty currency window
+or an invalid/missing amount in either window makes that currency's two amounts,
+difference and ratio unknown. Counts of completed orders and valid amounts remain
+available to explain completeness. Actual zero amounts are retained.
+
+Truncation, more than 100 source rows, conflicting duplicate IDs, invalid creation
+facts/statuses, or an unsupported currency in the selected completed cohort
+invalidate the whole comparison. `collect_amount_compare` reads through the
+authorization boundary again and rejects source or authority changes, including
+changes between equal-valued Python numeric types. It does not promise a database
+snapshot or retry an operation.
+
+The dedicated `analytics.order_amount_compare` tool and fixed
+`f10-order-amount-compare` Agent are registered only by the disposable comparison
+fixture. Console `/manage/order-amount-compare` and Portal `/queries` reuse the
+owner's prepare/execute/read-only recovery/ACK protocol. This does not enable a
+production endpoint, connector, model call, or permission for existing count tools.
+
+Run the deterministic contract tests from the repository root:
+
+```shell
+.venv/bin/python -m pytest services/data-hub/tests/test_order_amount_compare.py -q
+```

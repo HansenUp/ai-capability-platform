@@ -1,0 +1,96 @@
+{
+  "protocol": "capability-catalog-c-cap03-07-rejudgment-addendum-b3-v1",
+  "batch": "F3批B3独立判据lane——C-CAP-03/07知识复用口径重判addendum（只读证据，本文件+同名md为唯一产出）",
+  "date": "2026-11-13",
+  "rejudgment_timestamp": "2026-11-13T09:04:53+08:00",
+  "verdict_lane": "B3独立终局判定addendum（只读源与证据文件本身，不做任何运行）",
+  "base_verdict": "docs/evidence/weekly-builder-delivery-20261113/capability-catalog/b3-final-verdict.json（2026-11-12，C-CAP-03/07均PARTIAL）",
+  "criteria": "docs/status/capability-catalog-criteria-b3-20261112.json（C-CAP-03/07冻结文本，不改）",
+  "authority": "docs/design/capability-factory-f3-three-agent-plan-20261113.md §5：'C-CAP-03/07重判：B3以R-KB批新KB对象证据（rag-factory/parent-e2e S12：回答带引用+span逐字回溯）重判知识复用口径两项，输出addendum'——父预裁决接受R-KB批全新对象作为'本场景首次上传'新证口径的满足载体（旧PARTIAL的复用口径gap由此解除）",
+  "evidence_base": [
+    "docs/evidence/weekly-builder-delivery-20261113/rag-factory/parent-e2e/live.json（R-KB批父单lane E2E，S1-S12逐请求留痕，对象kb d9f3defc-84ad-436c-9df4-a7ab94fb32ba为2026-11-12场景内全新创建）",
+    "docs/status/rag-factory-b3-final-verdict-20261112.md 与 rag-factory-b3-final-verdict-20261112.json（R-KB-01..12全数PASS_API_LEVEL判定）",
+    "本addendum独立抽查的api证据文件（逐份读回核对，见independent_checks）"
+  ],
+  "independent_checks": {
+    "s1_fresh_upload_chain": {
+      "files": [
+        "parent-e2e/api/s1-01-create-kb.json（KB场景内首次创建：名称+chunking配置显式提交）",
+        "parent-e2e/api/s1-02-upload-policy-gw200.txt.json（POST /v1/rag/kb/kbs/{kb_id}/documents 201：parse_status=parsed、content_sha256=51efaf40…、request_id幂等）",
+        "parent-e2e/api/s1-05-kb-detail.json（3成员文档+owner human:alice+chunking配置+失败后无半写对照）",
+        "parent-e2e/api/s1-06-bad-format.json / s1-07-oversize.json / s1-08-dup-filename.json（三类失败出口）",
+        "parent-e2e/api/s1-10-tenant-isolation.json / s1-11-stranger-404.json（异租户404+未授权主体404 code=NOT_FOUND）",
+        "parent-e2e/api/s11-01-legacy-upload.json（旧单文档链POST /v1/rag/documents 201：document_id/version/sha256/parser_version=旧口径/chunk_count/status=indexed——C-CAP-03判据字面端点的直接新证，同产品代码直接fixture）"
+      ],
+      "result": "PASS——R-KB批全部为场景内用户动作新上传（非夹具预置、非旧文档复用）；KB链与旧单文档链均有真实新证"
+    },
+    "s2_index_and_chunks_readback": {
+      "files": ["parent-e2e/api/s2-04-build-v1.json", "parent-e2e/api/s2-05-v1-detail.json（chunks逐条text/sha256/start/end读回；chunking_version+embedding指纹+index_digest入版本行）", "parent-e2e/api/s5-01-v2-chunks.json（v2快照同chunk sha256）"],
+      "result": "PASS——解析片段真实可读回且索引摘要与版本行绑定（R-KB-02/03判定支撑）"
+    },
+    "builder_optional_set_and_authz": {
+      "files": [
+        "parent-e2e/api/s09-05-match-clean.json（✅mountable=true+version_fingerprint=859269ea…+kb-mount-contract-v1契约回读）",
+        "parent-e2e/api/s09-10-match-stranger.json（stranger同租户无ACL→❌KB_UNAUTHORIZED'去授权'）",
+        "parent-e2e/api/s09-11-grant-bob.json / s09-12-match-stranger-after-grant.json（授权→转✅修复闭环）"
+      ],
+      "result": "PASS——'成为可挂载+按当前身份授权核验'在KB产品形态下双向可证（授权加✅/撤❌+恢复✅）"
+    },
+    "s12_run_citation_verbatim_trace": {
+      "files": [
+        "parent-e2e/api/s12-01-create-run.json（POST /v1/runs 202→run_2b818da801434565b84e，agent rkb-e2e-agent-85084）",
+        "parent-e2e/api/s12-03-run-events.json（seq4 rag.retrieved：schema=local-synthetic-kb-search-v1、kb_id=d9f3defc…、version=2、index_digest=859269ea…==v2权威digest、matched=true、top-1 chunk_id=8f94de62…:0、chunk_sha256=51efaf40…、stages bm25/vector/fusion+algorithm bm25-cosine-rrf-v1；seq6 model.response text逐字==top-1 chunk text；run completed）",
+        "对照s1-02上传内容sha256=51efaf40…与s2-05/s5-01 chunks text逐字一致"
+      ],
+      "result": "PASS——回答引用可三段回溯：上传内容sha256→版本chunks sha256→Run引用chunk_sha256→回答文本逐字；检索阶段真实（stage_scores/stages）且绑定挂载版本digest"
+    },
+    "s12_negatives": {
+      "files": [
+        "parent-e2e/api/s12-11-revoke-alice.json（access PUT subjects=[]撤权，updated=true）",
+        "parent-e2e/api/s12-12-agent2-run-denied.json + s12-13-denied-run-events.json（撤权后Run：run.error code=KB_UNAUTHORIZED+state→failed 'resource authorization'——非静默降级）",
+        "parent-e2e/api/s12-14-rollback-v1.json + s12-16-drifted-run-events.json（回滚制造漂移：旧指纹Run run.error code=KB_VERSION_RETIRED'重新固定版本'，不静默切版本）",
+        "parent-e2e/api/s12-01-deny-unauthorized.json（保存侧/v1/rag/kb/validate对未授权KB 404）"
+      ],
+      "result": "PASS——撤权与漂移双阴性均为显式失败+留痕（run.error持久事件），无静默无来源继续运行"
+    },
+    "tier_cap_check": {
+      "result": "两批证据均为产品API级（真实fixture进程HTTP+SQLite+真实Run），无浏览器页面操作——按C-CAP-03/07各自pass_tier_rules，最高PASS_API_LEVEL，不冒称PASS_PRODUCT（R-KB live.json pass_tier_note同口径）"
+    }
+  },
+  "rejudgments": [
+    {
+      "id": "C-CAP-03",
+      "title": "产品页上传TXT→解析/切分/索引状态可见→成为可挂载知识库（含授权）",
+      "previous_verdict": "PARTIAL（2026-11-12：'本场景首次上传'新证缺失+active=false阴性缺失）",
+      "new_verdict": "PASS_API_LEVEL",
+      "rationale": "原PARTIAL唯一阻断是知识复用口径（punch list：'用本批对象重跑知识上传→挂载→Run引用新链（解除复用口径）'）。R-KB批（2026-11-12，同日后续批次）以全新KB对象kb d9f3defc…完成该新链且全部为场景内用户动作：①上传真实（s1-01/02/03/04新建KB+3文档，request_id/parse_status/content_sha256，非夹具预置）；②解析片段/索引状态可读回（s1-05/s2-05：chunks text+sha256、chunking_version、embedding指纹、index_digest版本行）；③成为可挂载+授权核验（s09-05 match ✅带指纹契约；stranger ❌KB_UNAUTHORIZED；grant bob后转✅）；④失败出口三类+无半写（s1-06/07/08/09）；⑤租户隔离（s1-10/s1-11）。C-CAP-03 tier规则PASS_API_LEVEL='真实HTTP+持久化完成上传/索引/授权链，无页面则最高此档'——全链满足，无浏览器操作故封顶API档。",
+      "deviation_notes": [
+        "字面端点：主链走新KB摄取API（POST /v1/rag/kb/kbs/{id}/documents，R-KB产品化后继形态）；C-CAP-03冻结文本点名的旧单文档链POST /v1/rag/documents另有直接新证（s11-01，同产品代码直接fixture 201 indexed含document_id/parser_version旧口径）——两链均真实，不构成缺口",
+        "挂载引用形态：为KB级kb_id@version+index_digest（synthetic_rag_kb契约，AgentBuilder.vue:298/302父接线），非旧document_id@version+sha256——意图（固定指纹+授权核验）等价满足，形态为升级",
+        "授权阴性字面：'active=false立即不可选'未按字面注入；实证为subjects撤权（s12-11 subjects=[]→Run KB_UNAUTHORIZED）+stranger可选集❌（s09-10）+授权恢复✅（s09-11/12）——授权变化→可选集与消费双向变化语义已证，active开关字面阴性保留为后续punch（不影响API档）"
+      ],
+      "unchanged": ["其余C-CAP行（01/02/04/05/06/08/09）判定不变", "本addendum不改C-CAP-03冻结文本与旧verdict文件，仅追加判定记录"]
+    },
+    {
+      "id": "C-CAP-07",
+      "title": "挂自建知识库的Agent回答带真实来源引用（引用可回溯上传原文）",
+      "previous_verdict": "PARTIAL（2026-11-12：自建文档新链'上传→挂载→Run引用逐字回溯chunks'未跑，旧文档证据不计）",
+      "new_verdict": "PASS_API_LEVEL",
+      "rationale": "R-KB批S12以同批全新对象完成整条新链：KB挂载Agent（rkb-e2e-agent-85084，S10带终端用户令牌保存/发布）真实Run run_2b818da801434565b84e回答带来源引用且逐字可回溯——①Run真实（/v1/runs 202→completed，事件序列完整）；②检索真实执行（rag.retrieved含mode=hybrid/params/stage_scores(bm25 4.353/vector 0.4629/fusion)/stages/algorithm=bm25-cosine-rrf-v1，与挂载synthetic_rag_kb配置同源）；③来源绑定（kb_id+version=2+index_digest 859269ea…==该版本权威行digest；top-1 chunk_id/kb_doc_id/filename/chunk_sha256 51efaf40…）；④引用逐字回溯（model.response文本==检索chunk文本==上传文档原文（s1-02 content逐字）==版本chunks（s2-05/s5-01），sha256三段一致）；⑤授权正链（human:alice授权主体运行）；⑥撤权/漂移阴性（KB_UNAUTHORIZED/KB_VERSION_RETIRED run.error显式失败+留痕，无静默继续）。tier规则PASS_API_LEVEL='真实Run HTTP回答含引用且服务端chunks可回溯，无页面则最高此档'——满足，无浏览器操作故封顶API档。",
+      "deviation_notes": [
+        "绑定形态：引用绑定kb_doc_id+KB版本index_digest（升级契约），非旧document_id@version+sha256字面——意图（固定索引指纹+逐字回溯）等价满足",
+        "回答模型：local-synthetic-extractive-v1抽取式（回答=top-1块原文）——与冻结判据'摘录或生成式'口径一致，如实标注非生成式LLM",
+        "run级'无命中如实回答'对照未单独构造（工作台级无命中matched=false如实已有s4-11）；判据正文未要求run级对照，保留为说明不降档"
+      ],
+      "unchanged": ["C-CAP-07反例（偷换语料/伪造引用/无检索引用）在R-KB证中均不可复现（sha256三段绑定+检索事件在先）", "检索质量/忠实度不属本条（归既有质量链），维持原边界"]
+    }
+  ],
+  "overall": {
+    "summary": "C-CAP-03/07均由PARTIAL改判PASS_API_LEVEL（同源新对象新证：R-KB批kb d9f3defc…+run_2b818da801434565b84e，父预裁决指定的重判证据基）。C批verdict_distribution更新为PASS_API_LEVEL=3（01/03/07）、PARTIAL=6（02/04/05/06/08/09）；C批整体PASS_WITH_PARTIAL结论与blockers③（知识复用口径）随之解除；blockers①（真实执行器通道）由F3-MCP-05、②（Skill链级联）由F3-SKL-03另行收口（不在本addendum）。",
+    "punch_list_update": [
+      "C批punch'C-CAP-03/07: 用本批对象重跑知识上传→挂载→Run引用逐字回溯新链'——已解除（以R-KB批全新对象满足，本addendum）",
+      "新增保留：active=false字面阴性（可选，subjects撤权已证等价语义）；浏览器页面操作取证仍为PASS_PRODUCT通用punch"
+    ],
+    "boundary": "仅依据证据文件本身独立核实（digests/事件序列/HTTP请求响应逐份读回），未做任何运行；仅本地合成边界；不改冻结判据文本/旧verdict文件/生产代码/账本；不提交推送。"
+  }
+}

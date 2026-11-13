@@ -1,5 +1,7 @@
 # AI Capability Platform
 
+> 当前状态与后续顺序见 [项目全局状态](PROJECT_STATUS.md) 和 [V2实施计划评审稿](docs/design/implementation-plan.md)。R0–R2已获用户授权，首批六子agent增量已验，完整原型仍有缺口；真实业务接入与生产部署暂不执行。
+
 **English** | [简体中文](README.zh-CN.md)
 
 An open-source, enterprise-grade **AI capability platform**: one place to build, run, govern and observe AI Agents, and to expose enterprise capabilities (business systems, data, knowledge, Skills, models) to those Agents in a discoverable, authorized and auditable way.

@@ -1,4 +1,4 @@
-"""目录存储：MemoryCatalog 与 SqlCatalog（Alembic 0001～0003 建表）行为一致——CRUD、同租户重名冲突、绑定、outbox、连接器版本与探活；
+"""目录存储：MemoryCatalog 与 SqlCatalog（网关 Alembic 链建表）行为一致——CRUD、同租户重名冲突、绑定、outbox、连接器版本与探活；
 Skill 仓储（MemorySkillRepo 与 SqlSkillRepo）：名称归属、版本不可变、row_version 比较并交换、事件。
 
 SQL 后端默认用 SQLite 文件跑；设置 GATEWAY_TEST_DATABASE_URL（如 mysql+asyncmy://root:root@localhost:3316/ai_gateway_test，
@@ -13,11 +13,12 @@ from pathlib import Path
 
 import pytest
 from alembic.autogenerate import compare_metadata
+from alembic.script import ScriptDirectory
 from alembic.migration import MigrationContext
 from sqlalchemy import text
 
 from capability_gateway.catalog import Catalog, CatalogConflict, ConnectorTool, ConnectorVersion, MemoryCatalog
-from capability_gateway.db import VERSION_TABLE, Base, SqlCatalog, SqlSkillRepo
+from capability_gateway.db import VERSION_TABLE, Base, SqlCatalog, SqlSkillRepo, alembic_config
 from capability_gateway.registry import Binding, Capability
 from capability_gateway.skill_repo import MemorySkillRepo, SkillConflict, SkillEvent, SkillRepo, SkillVersion
 
@@ -109,7 +110,7 @@ async def test_connector_versions_and_probe_state(cat: Catalog) -> None:
 
 
 async def test_migration_matches_models(tmp_path: Path) -> None:
-    """0001～0003 迁移建出的 schema 与 ORM 模型一致（autogenerate 无差异），版本表为 cg_alembic_version。"""
+    """迁移建出的 schema 与 ORM 模型一致（autogenerate 无差异），版本表为 cg_alembic_version 且到达脚本 head。"""
     cat = await _sql(f"sqlite+aiosqlite:///{tmp_path / 'm.db'}")
     try:
         async with cat.engine.connect() as conn:
@@ -120,7 +121,8 @@ async def test_migration_matches_models(tmp_path: Path) -> None:
 
             assert await conn.run_sync(diff) == []
             q = text(f"SELECT version_num FROM {VERSION_TABLE}")  # noqa: S608 —— 常量表名
-            assert (await conn.execute(q)).scalar() == "0003"
+            head = ScriptDirectory.from_config(alembic_config()).get_current_head()
+            assert (await conn.execute(q)).scalar() == head
     finally:
         await cat.close()
 

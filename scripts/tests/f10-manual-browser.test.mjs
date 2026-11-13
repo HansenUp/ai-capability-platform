@@ -11,6 +11,7 @@ const samples=[
  ...['已完成订单金额，按币种分组','已完成订单平均金额，按币种分组','订单状态占比','全部订单数量，按日分组，时区UTC+08:00','全部订单数量，按日和状态分组，时区UTC','订单按日状态占比，时区UTC','已完成订单金额，按日和币种分组，时区UTC+08:00','已完成订单平均金额，按日和币种分组，时区UTC'].map(t=>({q:prefix+t,tool:'analytics.order_groups',panel:'订单分组结果',draft:'填入订单分组草稿（不创建）'})),
  {q:'统计创建时间从“2026-10-02T00:00:00Z”到“2026-10-03T00:00:00Z”的已完成订单金额，按币种分组',tool:'analytics.order_groups',panel:'订单分组结果',draft:'填入订单分组草稿（不创建）',missing:true},
  {q:'统计创建时间从“2026-10-03T00:00:00Z”到“2026-10-04T00:00:00Z”的订单状态占比',tool:'analytics.order_groups',panel:'订单分组结果',draft:'填入订单分组草稿（不创建）',empty:true},
+ {q:compare.replace('全部订单数量','已完成订单金额，按币种分别比较'),tool:'analytics.order_amount_compare',panel:'订单金额双窗对比结果',draft:'填入金额对比草稿（不创建）'},
  {q:compare,tool:'analytics.order_compare',panel:'订单双窗对比结果',draft:'填入订单对比草稿（不创建）'},
 ];
 async function ack(page){await page.getByRole('button',{name:'预览本人确认收口',exact:true}).click();await page.getByRole('button',{name:'确认收口此回执',exact:true}).click();await page.waitForFunction(()=>![...document.querySelectorAll('button')].find(b=>b.textContent==='登记新 Run（尚未创建）')?.disabled);}
@@ -29,12 +30,12 @@ async function execute(page,token,sample,denied=false){
  if(denied)assert.equal(await panel.count(),0);else{await panel.waitFor();const out=results[0].payload.output;assert.equal(out.complete,true);if(sample.tool==='analytics.order_count')assert.equal(out.order_count,6);if(sample.tool==='analytics.order_compare'){assert.equal(out.baseline_count,6);assert.equal(out.current_count,1);assert.equal(out.delta_count,-5);assert.equal(out.relative_numerator,-5);assert.equal(out.relative_denominator,6);}if(sample.missing){assert.ok(out.groups.some(g=>g.total_minor===null&&!g.amount_complete));assert.match(await panel.innerText(),/正式总额未知/);}if(sample.empty){assert.equal(out.total_order_count,0);assert.match(await panel.innerText(),/空窗口占比未知/);}assert.equal(JSON.stringify(out).includes('order_id'),false);}
  await ack(page);return prepared.run_id;
 }
-test('F10真实手动启动profile：入口、Portal十二种查询、Console对比、Bob拒绝与同Run恢复',async()=>{
+test('F10真实手动启动profile：入口、Portal十三种查询、Console对比、Bob拒绝与同Run恢复',async()=>{
  assert.ok(portal&&evidence);const engine=await browser(),context=await engine.newContext(),page=await context.newPage();page.setDefaultTimeout(5000);page.on('pageerror',e=>console.error('F10_PAGE_ERROR',e.message));const origins=new Set([new URL(profile.url).origin,new URL(portal).origin]);const outside=[];
  await context.route('**/*',r=>{if(origins.has(new URL(r.request().url()).origin))return r.continue();outside.push(r.request().url());return r.abort();});
  const report={profile:'f10-readonly-v1',queries:[],model:'mock',production:false};
  try{
-  await page.goto(profile.url+'/demo');await page.getByRole('status').filter({hasText:'本轮F10环境已启用'}).waitFor();const info=await(await page.request.get(profile.url+'/__demo/info')).json();assert.equal(info.profile,report.profile);assert.deepEqual(Object.keys(info.tokens).sort(),['alice','bob']);assert.deepEqual(info.tools,['analytics.order_count','analytics.order_groups','analytics.order_compare']);assert.equal(Object.hasOwn(info,'policy_tokens'),false);
+  await page.goto(profile.url+'/demo');await page.getByRole('status').filter({hasText:'本轮F10环境已启用'}).waitFor();const info=await(await page.request.get(profile.url+'/__demo/info')).json();assert.equal(info.profile,report.profile);assert.deepEqual(Object.keys(info.tokens).sort(),['alice','bob']);assert.deepEqual(info.tools,['analytics.order_count','analytics.order_groups','analytics.order_compare','analytics.order_amount_compare']);assert.equal(Object.hasOwn(info,'policy_tokens'),false);
   assert.equal((await page.request.get(profile.url+'/__demo/info',{headers:{Origin:'https://outside.invalid'}})).status(),403);
   await page.getByRole('link',{name:'Portal 受限查询',exact:true}).click();await page.getByRole('heading',{name:'Portal 受限查询',exact:true}).waitFor();
   for(const sample of samples){

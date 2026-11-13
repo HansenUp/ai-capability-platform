@@ -86,7 +86,11 @@ test("发布组件：真实模式引用校验、只读评测未知不补零、�
 
 test("发布组件：已发布快照只能复制新版本，USER 不可保存或发布", async () => mount(engine, "agents", async ({ page, writes, handle }) => {
   handle(async (route, row) => {
-    if (row.path === "/agents") { await route.fulfill({ json: [{ ...version, status: "published" }] }); return true; }
+    if (row.path === "/agents") {
+      if (row.headers["x-console-role"] === "USER") await route.fulfill({ status: 403, json: { detail: "management role required" } });
+      else await route.fulfill({ json: [{ ...version, status: "published" }] });
+      return true;
+    }
     return false;
   });
   await page.getByRole("button", { name: "刷新版本", exact: true }).click();
@@ -94,9 +98,17 @@ test("发布组件：已发布快照只能复制新版本，USER 不可保存或
   assert.equal(await page.getByLabel("版本", { exact: true }).inputValue(), "");
   assert.deepEqual(JSON.parse(await page.getByLabel("完整 config JSON（高级编辑，保留扩展字段）", { exact: true }).inputValue()), version.config);
   await page.getByRole("combobox", { name: /^角色/ }).selectOption("USER");
+  // Copying a published snapshot creates dirty local draft state. Explicitly
+  // accept the existing discard guard before changing identity.
+  let discarded = false;
+  page.once("dialog", async dialog => { assert.match(dialog.message(), /未保存草稿/); discarded = true; await dialog.accept(); });
   await page.getByRole("button", { name: "应用开发身份", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "HTTP 403" }).waitFor();
+  assert.equal(discarded, true);
   assert.equal(await page.getByRole("button", { name: "仅保存草稿", exact: true }).isDisabled(), true);
-  assert.equal(await page.getByRole("button", { name: "评测与发布", exact: true }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "评测与发布", exact: true }).count(), 0);
+  assert.equal(await page.getByRole("row").filter({ hasText: version.agent_id }).count(), 0);
+  assert.equal(await page.getByLabel("完整 config JSON（高级编辑，保留扩展字段）", { exact: true }).inputValue(), "{}");
   assert.equal(writes().length, 0);
 }));
 

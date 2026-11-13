@@ -135,7 +135,13 @@ def test_requests_after_internal_result_disable_fallbacks_and_mask(client: Any) 
     set_transport_for_tests(httpx.MockTransport(gw), max_retries=0, backoff_s=0)
     try:
         name = f"s9-dc-{uuid.uuid4().hex[:6]}"
-        body = {"agent_id": name, "version": "1", "harness": "litellm", "model_alias": ALIAS, "config": {"tools": ["echo"]}}
+        body = {
+            "agent_id": name,
+            "version": "1",
+            "harness": "litellm",
+            "model_alias": ALIAS,
+            "config": {"tools": ["echo"], **gw.pin_fixture.config()},
+        }
         assert client.post("/admin/agents", json=body).status_code == 201
         assert client.post(f"/admin/agents/{name}/versions/1/publish", json={"eval_passed": True}).status_code == 200
         with client.stream("POST", "/v1/messages", json={"agent_id": name, "messages": [{"role": "user", "content": "回显"}]}) as r:
@@ -144,7 +150,7 @@ def test_requests_after_internal_result_disable_fallbacks_and_mask(client: Any) 
     finally:
         set_transport_for_tests(None)
     first, second = gw.requests
-    assert "disable_fallbacks" not in first and "metadata" not in first  # 尚无污点（public）：请求体不变
+    assert first["disable_fallbacks"] is True and "metadata" not in first  # 正式模型版本锁在public阶段也禁止换模型回退
     assert second["disable_fallbacks"] is True and second["metadata"]["data_class"] == "internal"
     assert second["metadata"]["mask_input"] is True and second["metadata"]["mask_output"] is True
     log = client.get(f"/v1/runs/{run_id}/events").json()

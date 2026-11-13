@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {moduleUrl} from './support/compile-query-modules.mjs';const {constraintInteger,constraintSchema}=await import(moduleUrl(new URL('../src/execution-constraints.ts',import.meta.url)));
+test('约束整数拒绝隐式转换和越界',()=>{for(const v of ['0','-1','1e2','1.1','1001'])assert.throws(()=>constraintInteger(v,1000));assert.equal(constraintInteger('',1000),undefined);assert.equal(constraintInteger('1000',1000),1000);});
+test('Schema区分显式移除与非法JSON',()=>{assert.equal(constraintSchema(''),undefined);for(const v of ['null','[]','{'])assert.throws(()=>constraintSchema(v));assert.deepEqual(constraintSchema('{"type":"object"}'),{type:'object'});});
+
+test('其他字段更新不能清除非法原文对应保存阻塞',async()=>{const {constraintError}=await import(moduleUrl(new URL('../src/execution-constraints.ts',import.meta.url)));const first=constraintError({},'schema','非法JSON');const next=constraintError(first.errors,'budget','');assert.equal(next.valid,false);assert.equal(first.errors.schema,'非法JSON');const fixed=constraintError(next.errors,'schema','');assert.equal(fixed.valid,true);});
+
+test('已有预算拒绝未知字段及错误类型',async()=>{const {existingConstraintError:f}=await import(moduleUrl(new URL('../src/execution-constraints.ts',import.meta.url)));for(const context_metering of [null,[],{limits:[]},{limits:{unknown:1}},{max_input_tokens:0},{require_complete:'yes'}])assert.ok(f({context_metering}));assert.equal(f({context_metering:{limits:{history:1},require_complete:false}}),'');});

@@ -1,0 +1,97 @@
+{
+  "protocol": "local-pretrained-onnx-lock-v1",
+  "embedding": {
+    "model_id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "license": "apache-2.0",
+    "source": "https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "quantization": "qint8-arm64",
+    "format": "onnx",
+    "max_length": 128,
+    "truncation": "right-longest-first",
+    "pad_token_id": 0,
+    "pad_token": "[PAD]",
+    "runtime": "onnxruntime-cpu",
+    "runtime_version": "1.31.0",
+    "tokenizers_version": "0.23.3",
+    "numpy_version": "2.5.4",
+    "threads": 1,
+    "output_round_decimals": 8,
+    "files": {
+      "onnx/model_qint8_arm64.onnx": {
+        "sha256": "783fea82d71a58179b830a4dbd2d58447e640609e98eedf9ffa12622d375a672",
+        "size": 118412398
+      },
+      "tokenizer.json": {
+        "sha256": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8",
+        "size": 9081518
+      },
+      "config.json": {
+        "sha256": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e",
+        "size": 645
+      },
+      "tokenizer_config.json": {
+        "sha256": "5036ea374ffedd706e3bef33e2e0d6953cb868ef8a490e76e32ba0faa37a6b9b",
+        "size": 526
+      },
+      "README.md": {
+        "sha256": "1e98ea05b0de579fcaad3d625b62ea55647142ed674d5f5ebf1440e4bbbb6f23",
+        "size": 3888
+      },
+      "1_Pooling/config.json": {
+        "sha256": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+        "size": 190
+      },
+      "sentence_bert_config.json": {
+        "sha256": "70f4448f31320443fe3557cacea5abf2dcc4915dda8c80646bec9f3bb0aa5a1f",
+        "size": 53
+      }
+    },
+    "dimensions": 384,
+    "pooling": "attention-mask-mean-l2",
+    "manifest_digest": "d84a17f8b7552015cfdf450290ac7c5d4eb09936a5c7cd176a583733fc6a0501"
+  },
+  "reranker": {
+    "model_id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+    "license": "apache-2.0",
+    "source": "https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "quantization": "qint8-arm64",
+    "format": "onnx",
+    "max_length": 512,
+    "truncation": "right-longest-first",
+    "pad_token_id": 1,
+    "pad_token": "<pad>",
+    "runtime": "onnxruntime-cpu",
+    "runtime_version": "1.31.0",
+    "tokenizers_version": "0.23.3",
+    "numpy_version": "2.5.4",
+    "threads": 1,
+    "output_round_decimals": 8,
+    "files": {
+      "onnx/model_qint8_arm64.onnx": {
+        "sha256": "1825907d6c1a9001ff78124780bbde20a614a8c3df3b63409cf3c72c6fe5c8b4",
+        "size": 118620017
+      },
+      "tokenizer.json": {
+        "sha256": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+        "size": 17082660
+      },
+      "config.json": {
+        "sha256": "cc2cfe51aa3fd759d21d21acf5dfd6994aa67a3c9210636d22e143699d336c77",
+        "size": 891
+      },
+      "tokenizer_config.json": {
+        "sha256": "e7fbfbfa6347b4e414c1cee50d142e2c2f9a895dad68b068ae83a8b564c3837e",
+        "size": 435
+      },
+      "README.md": {
+        "sha256": "474736a65d6393a060119a8dc304563af67af4d8d86ccfee4a05dd0df107fc11",
+        "size": 2278
+      }
+    },
+    "score": "raw-logit",
+    "neural_cross_encoder": true,
+    "manifest_digest": "8d628ca82e7e29cdfea93dd07eda9f8421b5550fad1bbad9ecbcfcdfc625d672"
+  }
+}

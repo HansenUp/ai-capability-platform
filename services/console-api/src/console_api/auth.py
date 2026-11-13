@@ -6,10 +6,13 @@
 
 from __future__ import annotations
 
+import unicodedata
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import Any
 
-from fastapi import Depends, Header, HTTPException
+from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -35,18 +38,32 @@ class Operator:
 
 
 async def operator(
+    request: Request,
     x_console_user: str = Header(default="dev"),
     x_console_role: str = Header(default="TENANT_ADMIN"),
     x_console_tenant: str = Header(default="default"),
 ) -> Operator:
     """从请求头解析操作者（开发态）；未知角色名返回 401。"""
+    # Reject ambiguous/invalid explicit identities before they reach DB-sized
+    # columns. Missing headers retain the documented local development defaults;
+    # this parser does not authenticate headers or grant new production trust.
+    names = ("x-console-user", "x-console-role", "x-console-tenant")
+    values = ((x_console_user, 128), (x_console_role, 32), (x_console_tenant, 64))
+    if any(len(request.headers.getlist(name)) > 1 for name in names) or any(
+        not value
+        or value != value.strip()
+        or len(value) > limit
+        or any(unicodedata.category(character).startswith("C") for character in value)
+        for value, limit in values
+    ):
+        raise HTTPException(401, "invalid Console identity", headers={"Cache-Control": "no-store"})
     try:
         return Operator(x_console_user, x_console_tenant, Role[x_console_role])
     except KeyError as e:
-        raise HTTPException(401, "unknown role") from e
+        raise HTTPException(401, "unknown role", headers={"Cache-Control": "no-store"}) from e
 
 
-def require(min_role: Role):
+def require(min_role: Role) -> Callable[..., Coroutine[Any, Any, Operator]]:
     """生成一个 FastAPI 依赖：要求操作者角色不低于 min_role，否则 403。"""
 
     async def dep(op: Operator = Depends(operator)) -> Operator:

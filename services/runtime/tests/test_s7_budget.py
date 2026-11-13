@@ -32,6 +32,7 @@ from ai_contract import (
     UsageEvent,
 )
 from runtime.harness import registry
+from runtime.harness.mock import MockHarness
 from runtime.loop import runner
 from runtime.run import invariant
 from runtime.state import db
@@ -41,10 +42,11 @@ from runtime.state.eventlog import EventLog
 SUBJECT = "u-budget"
 
 
-class _Harness:
+class _Harness(MockHarness):
     """每轮按脚本产出事件；记录被调用的轮数。"""
 
     def __init__(self, name: str, turns: list[list[Event]]) -> None:
+        super().__init__()  # Synthetic event source, not an unverified external model path.
         self.name, self.turns, self.calls = name, turns, 0
 
     def capabilities(self) -> HarnessCapabilities:

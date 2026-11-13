@@ -19,6 +19,7 @@ from typing import Any
 
 import httpx
 import pytest
+from model_pin_fixture import PinFixture
 
 from ai_contract import (
     DoneEvent,
@@ -40,16 +41,18 @@ from runtime.config import settings
 from runtime.guard import hooks
 from runtime.guard.gate import params_hash
 from runtime.harness import registry
+from runtime.harness.mock import MockHarness
 from runtime.llm import LLMClient
 from runtime.loop import toolbroker
 
 # ---------------- 测试替身 ----------------
 
 
-class ScriptedHarness:
+class ScriptedHarness(MockHarness):
     """按脚本产出事件的平台循环 harness：每次 run_turn 弹出一段脚本，并记录收到的 HookSet。"""
 
     def __init__(self, name: str, turns: list[list[Event]], internal: list[HookPoint] | None = None) -> None:
+        super().__init__()  # Scripted fixture, no native provider; hook/model I/O stays explicit below.
         self._name = name
         self._turns = turns
         self._internal = internal or []
@@ -316,12 +319,18 @@ NEW_KEYS = {
 
 
 def test_no_hooks_event_log_unchanged(client):
-    """未配置 hooks（且非 summary 可见性）：事件 payload 形态与此前完全一致，适配器收到空 HookSet。"""
+    """未配置hooks时不产生Hook字段；新增通用来源元数据按当前契约断言，适配器仍收到空HookSet。"""
     evs, run_id, harness, log = _run(client, [_tool_turn("c-plain", "echo", {"text": "x"}), _text_turn()], {"tools": ["echo"]})
     assert evs[-1]["stop_reason"] == "end_turn"
     for e in log:
         assert not NEW_KEYS & set(e["payload"]), e
-    assert set(_one(log, "model.request")) == {"model_alias", "messages_hash", "n_messages"}
+    request = _one(log, "model.request")
+    assert set(request) == {"model_alias", "messages_hash", "n_messages", "context_metering", "model_version", "resource_mounts"}
+    assert request["model_version"] == {"status": "not_applicable", "pin": None}
+    assert request["resource_mounts"] == []
+    assert request["context_metering"]["schema"] == "actual-request-context-v1"
+    assert request["context_metering"]["total"]["status"] == "unknown"  # No fake precision for this custom scripted adapter.
+    assert request["context_metering"]["total"]["tokens"] is None
     assert set(_one(log, "tool.requested")) == {"call_id", "tool", "input", "risk_level"}
     assert set(_one(log, "tool.result")) == {"call_id", "status", "output", "output_ref", "data_class"}
     # initial_messages_hash 与 hooks 无关：所有经 API 创建的 Run 都记录（初始消息与事件日志绑定）
@@ -333,7 +342,9 @@ def test_no_hooks_event_log_unchanged(client):
         "actor",
         "rollout",
         "initial_messages_hash",
+        "quality_source",
     }
+    assert _one(log, "run.created")["quality_source"]["protocol"] == "quality-source-v1"
     assert all(hs.model_dump() == HookSet().model_dump() for hs in harness.hooksets)
 
 
@@ -557,27 +568,42 @@ def test_pending_call_resumes_with_effective_input_without_rerunning_hooks(clien
     assert next(e for e in evs2 if e["type"] == "tool.result")["payload"]["output"] == {"closed": ["T-9"]}  # 尾随的日志行
 
 
-def _summary_client(monkeypatch: pytest.MonkeyPatch, seen: list[dict[str, Any]], status: int = 200) -> None:
+def _summary_client(monkeypatch: pytest.MonkeyPatch, seen: list[dict[str, Any]], status: int = 200) -> PinFixture:
+    versioned = PinFixture(
+        {settings.thinking_summary_model_alias: "synthetic/summary-2026-10", "public-cloud": "synthetic/public-cloud-2026-10"}
+    )
+
     def handler(req: httpx.Request) -> httpx.Response:
-        seen.append(json.loads(req.content))
+        if req.url.path == "/model/info":
+            return httpx.Response(200, json=versioned.info())
+        body = json.loads(req.content)
+        # These are published Run requests, unlike standalone adapter probes: require the pin.
+        versioned.routes.capture(body, req.headers.get("X-Model-Version-Pin"), req.headers.get("X-Model-Version-Protocol"))
+        seen.append(body)
         if status != 200:
             return httpx.Response(status, json={"error": "boom"})
         return httpx.Response(200, json={"choices": [{"message": {"content": " 先查工单再总结 "}, "finish_reason": "stop"}], "usage": {}})
 
     client = LLMClient(base_url="http://gw.test", api_key="k", max_retries=0, backoff_s=0, transport=httpx.MockTransport(handler))
     monkeypatch.setattr(hooks.llm, "get_client", lambda: client)
+    return versioned
 
 
 def test_summary_visibility_llm_mode_streams_one_summary(client, monkeypatch):
     """D4：summary 可见性下原始思维增量不下发；post_model 经 LiteLLM 客户端生成摘要后只下发一条 summary 思维事件。"""
     seen: list[dict[str, Any]] = []
-    _summary_client(monkeypatch, seen)
+    versioned = _summary_client(monkeypatch, seen)
     cfg = {"thinking_visibility": "summary", "hooks": [{"point": "post_model", "name": "thinking_summary", "params": {"mode": "llm"}}]}
+    cfg.update(versioned.config())
     evs, run_id, _, log = _run(client, [_text_turn(thinking="第一段思考。第二段思考。")], cfg)
     thinking = [e for e in evs if e["type"] == "thinking"]
     assert [(t["delta"], t["visibility"]) for t in thinking] == [("先查工单再总结", "summary")]
     # S5 #7（S9，D151）：llm 模式缺省用非推理摘要别名 THINKING_SUMMARY_MODEL_ALIAS，而不是 Agent 自己的（推理）模型
-    assert seen and seen[0]["model"] == "summary-fast-2026-10" and seen[0]["messages"][1]["content"] == "第一段思考。第二段思考。"
+    assert (
+        seen
+        and seen[0]["model"] == versioned.pin(settings.thinking_summary_model_alias)["deployment_id"]
+        and seen[0]["messages"][1]["content"] == "第一段思考。第二段思考。"
+    )
     resp = _one(log, "model.response")
     assert resp["thinking"] == "第一段思考。第二段思考。" and resp["thinking_summary"] == "先查工单再总结"
     records = resp["hooks"]
@@ -594,8 +620,9 @@ def test_summary_visibility_llm_mode_streams_one_summary(client, monkeypatch):
 
 def test_summary_llm_failure_streams_nothing(client, monkeypatch):
     seen: list[dict[str, Any]] = []
-    _summary_client(monkeypatch, seen, status=500)
+    versioned = _summary_client(monkeypatch, seen, status=500)
     cfg = {"thinking_visibility": "summary", "hooks": [{"point": "post_model", "name": "thinking_summary", "params": {"mode": "llm"}}]}
+    cfg.update(versioned.config())
     evs, run_id, _, log = _run(client, [_text_turn(thinking="思考")], cfg)
     assert "thinking" not in [e["type"] for e in evs] and evs[-1]["stop_reason"] == "end_turn"
     assert _one(log, "model.response")["hooks"][0]["verdict"] == "error"
@@ -605,12 +632,13 @@ def test_summary_not_generated_by_unauthorized_model_under_confidential_taint(cl
     """Run 带机密污点时，摘要模型不被数据分级矩阵准许接收机密数据（开发矩阵 + 旧配置 CONFIDENTIAL_MODEL_ALIASES）：
     不调用摘要模型、不下发摘要。"""
     seen: list[dict[str, Any]] = []
-    _summary_client(monkeypatch, seen)
+    versioned = _summary_client(monkeypatch, seen)
     cfg = {
         "tools": ["data.query"],
         "thinking_visibility": "summary",
         "hooks": [{"point": "post_model", "name": "thinking_summary", "params": {"mode": "llm", "model_alias": "public-cloud"}}],
     }
+    cfg.update(versioned.config())
     evs, run_id, _, log = _run(client, [_tool_turn("c-conf", "data.query", {}), _text_turn(thinking="机密推理")], cfg)
     assert evs[-1]["stop_reason"] == "end_turn"
     assert "thinking" not in [e["type"] for e in evs] and seen == []

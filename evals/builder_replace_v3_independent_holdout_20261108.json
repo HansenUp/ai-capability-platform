@@ -1,0 +1,2659 @@
+{
+  "schema_version": 1,
+  "protocol": "builder-independent-replace-holdout-v1",
+  "purpose": "Independent pre-inference v3 replace semantic oracle; do not expose labels to candidate author before freeze.",
+  "evaluation": {
+    "unit": "pure typed operation parse, final resolver authorization guard and atomic application",
+    "native_inference": false,
+    "candidate_source_must_be_frozen_before_run": true,
+    "comparison": "exact full draft JSON values and types; object key order irrelevant; baseline never mutated",
+    "required": 23,
+    "total": 23,
+    "rejection_is_not_model_correctness": true
+  },
+  "contract": {
+    "replace": "whole-value replacement at existing supported config path; every JSON value type is allowed",
+    "remove": "separate operation; null retains key",
+    "array_paths": "indexing unsupported; replace whole array value only",
+    "authorization": "replacement cannot bypass existing final capability guard; preserving old config grants nothing",
+    "atomicity": "any invalid or overlapping operation rejects entire batch and preserves input baseline"
+  },
+  "cases": [
+    {
+      "id": "object-to-empty-array",
+      "category": "types",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "target"
+          ],
+          "value": []
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": [],
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "array-to-empty-object",
+      "category": "types",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "array"
+          ],
+          "value": {}
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": {},
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "string-to-null-key-remains",
+      "category": "types",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "text"
+          ],
+          "value": null
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": null,
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "null-to-nested-object",
+      "category": "types",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "nullable"
+          ],
+          "value": {
+            "items": [
+              0,
+              false,
+              null
+            ],
+            "empty": {}
+          }
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": {
+              "items": [
+                0,
+                false,
+                null
+              ],
+              "empty": {}
+            },
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "boolean-false-is-not-number-zero",
+      "category": "types",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "flag"
+          ],
+          "value": false
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": false,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "number-zero-is-not-false",
+      "category": "types",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "number"
+          ],
+          "value": 0
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 0,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "decimal-to-integer",
+      "category": "types",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "decimal"
+          ],
+          "value": 1
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "empty-string-not-delete",
+      "category": "types",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "text"
+          ],
+          "value": ""
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "whole-object-empty-removes-all-old-children",
+      "category": "types",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "target"
+          ],
+          "value": {}
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {},
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric-string-key-on-object-is-valid",
+      "category": "paths",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "map",
+            "0"
+          ],
+          "value": [
+            "对象键仍不是数组索引"
+          ]
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": [
+                "对象键仍不是数组索引"
+              ],
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "missing-leaf-not-upsert",
+      "category": "paths",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "absent"
+          ],
+          "value": null
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "missing-parent-not-created",
+      "category": "paths",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "absent",
+            "leaf"
+          ],
+          "value": null
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "array-index-not-supported",
+      "category": "paths",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "array",
+            "0"
+          ],
+          "value": null
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "scalar-traversal-not-object",
+      "category": "paths",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "text",
+            "leaf"
+          ],
+          "value": null
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "scope-root-outside-draft",
+      "category": "paths",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "tenant_id"
+          ],
+          "value": null
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "prototype-write-path-rejected",
+      "category": "paths",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "__proto__"
+          ],
+          "value": null
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "atomic-later-missing-replace-does-not-keep-first-edit",
+      "category": "atomic",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "system_prompt"
+          ],
+          "value": "不应被部分采用。"
+        },
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "missing"
+          ],
+          "value": []
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "atomic-parent-child-overlap-rejected",
+      "category": "atomic",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "target"
+          ],
+          "value": {
+            "nested": 0
+          }
+        },
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "target",
+            "nested"
+          ],
+          "value": false
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "atomic-same-path-double-write-rejected",
+      "category": "atomic",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "number"
+          ],
+          "value": 0
+        },
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "number"
+          ],
+          "value": false
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "replacement-cannot-create-unobserved-tool",
+      "category": "authorization",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "tools"
+          ],
+          "value": [
+            "unobserved.exhibit.write"
+          ]
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "replacement-cannot-create-unobserved-skill",
+      "category": "authorization",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          },
+          "skills": []
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "skills"
+          ],
+          "value": [
+            {
+              "name": "unobserved-guide",
+              "version": "2"
+            }
+          ]
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            },
+            "skills": []
+          }
+        }
+      }
+    },
+    {
+      "id": "replacement-cannot-create-unobserved-resource",
+      "category": "authorization",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          },
+          "resource_mounts": []
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "resource_mounts"
+          ],
+          "value": [
+            {
+              "kind": "knowledge",
+              "resource_id": "unobserved",
+              "version": "1",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            },
+            "resource_mounts": []
+          }
+        }
+      }
+    },
+    {
+      "id": "unrelated-replace-retains-existing-tool-without-grant-claim",
+      "category": "authorization",
+      "baseline": {
+        "system_prompt": "整理公开展览说明。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [
+            "existing.source.read"
+          ],
+          "target": {
+            "nested": {
+              "stale": 8
+            },
+            "old": true
+          },
+          "array": [
+            1,
+            false,
+            null
+          ],
+          "text": "旧段落",
+          "flag": true,
+          "number": 7,
+          "decimal": 1.5,
+          "nullable": null,
+          "map": {
+            "0": "对象数字键",
+            "sibling": 9
+          },
+          "keep": {
+            "exact": [
+              1,
+              true,
+              null,
+              {
+                "name": "不改"
+              }
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "config",
+            "target"
+          ],
+          "value": [
+            "保留既有配置不是新授权"
+          ]
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [
+              "existing.source.read"
+            ],
+            "target": {
+              "nested": {
+                "stale": 8
+              },
+              "old": true
+            },
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "整理公开展览说明。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [
+              "existing.source.read"
+            ],
+            "target": [
+              "保留既有配置不是新授权"
+            ],
+            "array": [
+              1,
+              false,
+              null
+            ],
+            "text": "旧段落",
+            "flag": true,
+            "number": 7,
+            "decimal": 1.5,
+            "nullable": null,
+            "map": {
+              "0": "对象数字键",
+              "sibling": 9
+            },
+            "keep": {
+              "exact": [
+                1,
+                true,
+                null,
+                {
+                  "name": "不改"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

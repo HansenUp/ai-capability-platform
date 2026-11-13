@@ -1,0 +1,271 @@
+{
+  "receiver": "coding agent B (new primary; not historical weekly_b)",
+  "status": "completed_hb00_hb07",
+  "prepared_on": "2026-11-11",
+  "timezone": "Asia/Shanghai",
+  "plan": "docs/design/coding-agent-b-handoff-20261111.md",
+  "prompt": "docs/design/coding-agent-b-start-prompt-20261111.txt",
+  "metadata": "docs/status/coding-agent-b-handoff-20261111.json",
+  "requires_new_approval_for_existing_scope": false,
+  "automation": "PAUSED; no new window",
+  "deadline": "2026-11-13T12:00:00+08:00",
+  "schema_version": 1,
+  "baseline": {
+    "section48": "accepted_bounded",
+    "C04": "original driver6UIwrites2faults4separateGETdiagnostics/all4counters0/cleanup",
+    "candidate": "docs/evidence/weekly-builder-20261110/fixed-candidate-12",
+    "archive_sha256": "0077380d15405daef8a2349e23e0ae8a4893efecb7b6b6741cf4672ac1cd7339",
+    "production_test_helper_driver_drift": 0,
+    "prior_metadata_sidecar": "docs/evidence/weekly-builder-20261110/section48-root/final-metadata-sidecar.json",
+    "prior_metadata_sidecar_sha256": "d0cdb9d84f328211cd522225515d88af1f2e1dc78ca9a191533a6fce4310549b",
+    "current_documentation_deltas": [
+      {
+        "path": "PROJECT_STATUS.md",
+        "frozen_sha256": "704d20229613bcf6253cb7bdb521a7eab7cc5f5ed7fa69e8b22b2f4c0168d07a",
+        "documentation_only": true,
+        "hb00_snapshot_sha256": "fabae1136db6b5b87307211c5bb0c22bc1676eb9b5fd7a1af1b638ebb4524f84",
+        "hb00_snapshot_note": "HB00时点快照；PROJECT_STATUS.md在HB05/HB07按交付更新"
+      },
+      {
+        "path": "docs/design/README.md",
+        "frozen_sha256": "a43919081b6f2c5635ed6a9da8f60623a70d249003ae3ca2505ac3a7da2aa322",
+        "current_sha256": "3a8054674f34bf63ab35a80443879a2d73d2bb934168ee9e0917b3af67b1b7e0",
+        "documentation_only": true
+      },
+      {
+        "path": "docs/design/acceptance-matrix.csv",
+        "frozen_sha256": "bbdecc052529fa8d4e2de27deadafe09a23d0fda71c493361d1600d70dc6063b",
+        "current_sha256": "8ba80b77baaa3cddf4540e631d42c753740f83bfafed0b30d94cfdcf7ce91221",
+        "documentation_only": true
+      },
+      {
+        "path": "docs/design/implementation-plan.md",
+        "frozen_sha256": "c681fcfc79303ca97249ac32ffc07c5c3413125b670bc42fc2805f54ccd91b12",
+        "current_sha256": "e9feac2d8177bc4b83afc4b24f104e4dfb286971b49053a0b6616858eac2ecee",
+        "documentation_only": true
+      }
+    ]
+  },
+  "files": {
+    "docs/design/coding-agent-b-handoff-20261111.md": "258b8ec9d6024e41cf33e015a19da678c3bf8978b2ddd0c25f368b8b1b3d263a",
+    "docs/design/coding-agent-b-start-prompt-20261111.txt": "e3307c1b1209d8b0dcd26349de17686b261bfcb7340c17741d96492fe8faea7b"
+  },
+  "tasks": [
+    {
+      "id": "HB00",
+      "title": "baseline/source/resource checks",
+      "depends_on": [],
+      "owner": [
+        "primary B"
+      ],
+      "status": "completed",
+      "exit_definition": "docs/design/coding-agent-b-handoff-20261111.md#5",
+      "completed_at": "2026-11-11T01:18:51+00:00"
+    },
+    {
+      "id": "HB01",
+      "title": "reconcile current statuses and preserve history",
+      "depends_on": [
+        "HB00"
+      ],
+      "owner": [
+        "primary B"
+      ],
+      "status": "completed",
+      "exit_definition": "docs/design/coding-agent-b-handoff-20261111.md#5",
+      "completed_at": "2026-11-11T01:18:51+00:00"
+    },
+    {
+      "id": "HB02",
+      "title": "M1-M4 required exit gap matrix",
+      "depends_on": [
+        "HB00"
+      ],
+      "owner": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "status": "completed",
+      "exit_definition": "docs/design/coding-agent-b-handoff-20261111.md#5",
+      "started_at": "2026-11-11T01:18:51+00:00",
+      "completed_at": "2026-11-11T02:05:30+00:00"
+    },
+    {
+      "id": "HB03",
+      "title": "confirmed mainline blockers only",
+      "depends_on": [
+        "HB02"
+      ],
+      "owner": [
+        "B1",
+        "B2"
+      ],
+      "status": "skipped_no_confirmed_blockers",
+      "exit_definition": "docs/design/coding-agent-b-handoff-20261111.md#5",
+      "decision_at": "2026-11-11T02:05:30+00:00",
+      "note": "HB02三路矩阵45行0阻断；M3演示限定已验方向（对话配置+表单读回）"
+    },
+    {
+      "id": "HB04",
+      "title": "integrated actual product acceptance",
+      "depends_on": [
+        "HB02",
+        "HB03 if required"
+      ],
+      "owner": [
+        "primary B",
+        "B3"
+      ],
+      "status": "completed",
+      "exit_definition": "docs/design/coding-agent-b-handoff-20261111.md#5",
+      "completed_at": "2026-11-11T02:05:30+00:00"
+    },
+    {
+      "id": "HB05",
+      "title": "WK14 final feature/scope freeze",
+      "depends_on": [
+        "HB04"
+      ],
+      "owner": [
+        "primary B"
+      ],
+      "status": "completed",
+      "exit_definition": "docs/design/coding-agent-b-handoff-20261111.md#5",
+      "started_at": "2026-11-11T02:05:30+00:00",
+      "completed_at": "2026-11-11T02:20:00+00:00"
+    },
+    {
+      "id": "HB06",
+      "title": "WK15-WK16 cold reproduction and independent exit",
+      "depends_on": [
+        "HB05"
+      ],
+      "owner": [
+        "primary B",
+        "B3"
+      ],
+      "status": "completed",
+      "exit_definition": "docs/design/coding-agent-b-handoff-20261111.md#5",
+      "started_at": "2026-11-11T02:20:00+00:00",
+      "completed_at": "2026-11-11T03:05:00+00:00"
+    },
+    {
+      "id": "HB07",
+      "title": "WK17 demo/runbook/remaining delivery",
+      "depends_on": [
+        "HB06"
+      ],
+      "owner": [
+        "primary B"
+      ],
+      "status": "completed",
+      "exit_definition": "docs/design/coding-agent-b-handoff-20261111.md#5",
+      "started_at": "2026-11-11T03:05:00+00:00",
+      "completed_at": "2026-11-11T03:15:00+00:00"
+    }
+  ],
+  "delivery_risk": "HIGH",
+  "overall_completion_percent": null,
+  "estimated_53_percent_is_not_acceptance_or_effort": true,
+  "next_action": "none; user demo per runbook; follow-up batch = 6 necessary refinements + selected full chain",
+  "execution_started": true,
+  "started_at": "2026-11-11T01:18:51+00:00",
+  "hb00_result": {
+    "completed_at": "2026-11-11T01:18:51+00:00",
+    "git": {
+      "branch": "main",
+      "head": "20b4d84ad37acd55d46c7335f8efe9bfb2366fd8",
+      "status_entries": 1359,
+      "modified": 113,
+      "untracked": 1246,
+      "uncommitted_preserved": true
+    },
+    "candidate12": {
+      "path": "docs/evidence/weekly-builder-20261110/fixed-candidate-12",
+      "archive_sha256_verified": "0077380d15405daef8a2349e23e0ae8a4893efecb7b6b6741cf4672ac1cd7339",
+      "manifest_report_inventory_present": true,
+      "metadata_sidecar_verified": "docs/evidence/weekly-builder-20261110/section48-root/final-metadata-sidecar.json"
+    },
+    "resources": {
+      "project_owned_services_running": 0,
+      "model_lane": "idle",
+      "local_models_retained": [
+        "embedding",
+        "generator",
+        "reranker",
+        "semantic"
+      ],
+      "env_local_present": true,
+      "env_local_perms": "600",
+      "duplicate_teams_or_automations": 0,
+      "unauthorized_remote_calls": 0
+    },
+    "notes": "工作区全部未提交改动原样保留；未启动任何服务/模型/浏览器自动化；本批无密钥读取。"
+  },
+  "hb04_result": {
+    "completed_at": "2026-11-11T02:05:30+00:00",
+    "source_parity": "candidate12 manifest 2234 files: 0 missing/0 production drift; 4 delivery-metadata docs per sidecar",
+    "evidence_reuse_declared": [
+      "Q01",
+      "MT02",
+      "RB01",
+      "RAG08",
+      "C04",
+      "public10+TXT-N01/N02 (M2 bounded)"
+    ],
+    "smoke": "docs/evidence/weekly-builder-delivery-20261113/hb04-smoke/smoke-record.json",
+    "acceptance_record": "docs/status/weekly-builder-delivery-acceptance-20261113.md",
+    "hb02_matrices": "docs/evidence/weekly-builder-20261110/handoff-hb02/ (45 rows, 0 blockers)",
+    "model_dispatches": 0,
+    "cleanup_verified": true
+  },
+  "hb05_result": {
+    "completed_at": "2026-11-11T02:20:00+00:00",
+    "freeze_declaration": "docs/evidence/weekly-builder-delivery-20261113/freeze/freeze-declaration.json",
+    "frozen_source": "candidate12 unchanged (zero production code change HB00-HB05)",
+    "reverification": "2234-file manifest compare at freeze: 0 production mismatches",
+    "open_blockers": 0,
+    "necessary_refinements_listed": 6
+  },
+  "hb06_result": {
+    "completed_at": "2026-11-11T03:05:00+00:00",
+    "wk15_reproduction": {
+      "report": "docs/evidence/weekly-builder-delivery-20261113/hb06-reproduction/report.json",
+      "status": "PASS",
+      "archive_sha256_match": true,
+      "python": "1402 passed/2 skipped/9 warnings (identical to candidate12 original)",
+      "node": "254 passed/0 failed (identical)",
+      "cold_migrations": "runtime+console migrations and init_db all exit0 in isolated temp",
+      "builds": "sdk-web + console/portal types+build executed, build_skipped=false",
+      "source_hashes_unchanged": true,
+      "temporary_resources_removed": true
+    },
+    "wk16_independent_preaudit": {
+      "verdict": "pass_with_concerns",
+      "checks": "15 items: 12 pass / 3 concern / 0 fail",
+      "evidence": "docs/evidence/weekly-builder-delivery-20261113/hb06-independent-b3/b3-pre-audit.json",
+      "concerns_disposition": {
+        "CHK-13_checkpoint_timestamps": "已确认账本时间为批次checkpoint语义，非逐任务精确时刻；在hb07_result中固定说明",
+        "CHK-14_stale_current_sha256": "已处置：baseline中PROJECT_STATUS条目改为hb00_snapshot_sha256并加注；HB07时点实盘哈希见final_delta",
+        "CHK-15_mt02_driver_risk_scope": "已处置：runbook §3 增补人工驱动默认路径与自动化重跑风险说明"
+      }
+    },
+    "project_status_md_sha256_at_hb06": "9159039a4cfa62cc48de647a4c07f1f9a0c02a7ad800e1a86b5d2b707751fc58"
+  },
+  "hb07_result": {
+    "completed_at": "2026-11-11T03:15:00+00:00",
+    "runbook": "docs/runbooks/weekly-builder-demo-20261113.md",
+    "acceptance_record": "docs/status/weekly-builder-delivery-acceptance-20261113.md",
+    "final_delta": "docs/evidence/weekly-builder-delivery-20261113/final-delta.json",
+    "global_writebacks": [
+      "PROJECT_STATUS.md",
+      "docs/status/project-state.json",
+      "docs/design/implementation-plan.md#50",
+      "docs/status/weekly-builder-tasks-20261110.json"
+    ],
+    "matrix_note": "acceptance-matrix.csv无本批新增原型条目（零代码改动），保持既有状态不矛盾",
+    "checkpoint_note": "账本时间戳为批次checkpoint语义（CHK-13）",
+    "no_commit_no_push": true
+  }
+}

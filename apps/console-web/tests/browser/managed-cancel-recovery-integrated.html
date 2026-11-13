@@ -1,0 +1,4 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>停止未知显式恢复staging</title><body><main id="component"></main><script type="module">
+import {createApp,h} from 'vue';import Process from '../../src/components/BuilderToolProcess.vue';
+createApp({render:()=>h(Process,{operator:{tenant:'default',user:'alice',role:'ADMIN'},requestId:'original-nonce',sessionId:'original-session',agentId:'original-target',version:'1',turnId:'original-turn'})}).mount('#component');
+</script></body></html>

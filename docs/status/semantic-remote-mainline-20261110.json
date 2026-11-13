@@ -1,0 +1,215 @@
+{
+  "status": "ACCEPTED_BOUNDED_TEXT_CHAIN_SOFTWARE_PASS_CLEANED",
+  "authorization": "User resumed three parallel lanes and explicitly authorized supplied remote chat/embedding/rerank services for synthetic feature validation",
+  "automation": "ai-8-2 remains PAUSED; no new time window",
+  "agents": {
+    "A": "/root/semantic_a",
+    "B": "/root/provider_b",
+    "C": "/root/independent_c"
+  },
+  "model_lane": {
+    "owner": null,
+    "active_jobs": []
+  },
+  "remote_services": {
+    "origin": "http://112.49.20.157:8085",
+    "chat": {
+      "base_path": "/v1",
+      "model": "Qwen/Qwen3.8-27B",
+      "smoke": "HTTP200"
+    },
+    "embedding": {
+      "base_path": "/qwen3embedding8b/v1",
+      "model": "Qwen/Qwen3-Embedding-8B",
+      "smoke": "HTTP200,4096dimensions"
+    },
+    "rerank": {
+      "base_path": "/qwen3rerank8b/v1",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "smoke": "HTTP200; models route404"
+    }
+  },
+  "credential": "user-authorized .env.local, Git ignored, mode0600; loaded only into owned verification processes",
+  "evidence": "docs/evidence/remote-validation-20261110/endpoint-smoke.json",
+  "quality_gates": "unchanged",
+  "new_product_chain_complete": true,
+  "old_failures": "preserved",
+  "next": "No active background/model job. Next batch: true clarification/multiturn, tool permission/schema drift and remote RAG binding; no new automation window",
+  "actual_adapter": {
+    "chat": "PASS",
+    "embedding": "PASS explicit response identity",
+    "rerank": "PASS",
+    "first_embedding_identity_mismatch": "FAIL preserved"
+  },
+  "semantic_engineering_original": {
+    "status": "FAIL",
+    "attempts": 1,
+    "input_unchanged": true,
+    "output_repair": false
+  },
+  "independent_s04": {
+    "status": "FAIL_REQUIRED_COMPLETE_PREVIEW",
+    "actual_model_attempts": 1,
+    "earlier_review_rejection_network_attempts": 0,
+    "same_action_approved_after_synthetic_provenance_check": true,
+    "original_values": "all four exact; literal quote=value verified",
+    "blocker": "model_alias/harness/config role classified data; conservative clarify, no candidate",
+    "output_repaired": false,
+    "input_or_oracle_changed": false,
+    "report": "docs/evidence/core-semantic-c-20261110/semantic-only-s04/independent-original-final-safe.json"
+  },
+  "combined_targeted": {
+    "passed": 100,
+    "warnings": 1,
+    "scope": "contracts/provider/strict preview only; not product chain",
+    "evidence": "docs/evidence/remote-validation-20261110/combined-observer-targeted.log"
+  },
+  "updated_at": "2026-11-10T02:03:39.853474+00:00",
+  "remaining_blockers": [
+    "General NL/multiturn/selected-tools and generic Runtime-managed Builder admission not established by one text case",
+    "Remote embedding/rerank/target version and index/report binding not integrated into this text proof",
+    "Arbitrary long configuration expressiveness at512 output not qualified"
+  ],
+  "owned_services_started": 3,
+  "commits_or_pushes": 0,
+  "plan": "docs/design/semantic-save-three-agent-20261110.md",
+  "current_owned_jobs": [],
+  "integrated_targeted": {
+    "passed": 95,
+    "warnings": 1,
+    "scope": "new API/semantic save service and affected legacy sources; controlled providers, no real model"
+  },
+  "r01_actual": {
+    "semantic_ui_post": 1,
+    "actual_remote_model_requests": 0,
+    "status": "FAIL_EGRESS_DENIED_BEFORE_MODEL",
+    "real_unknown_logical_cancel": "PASS original retained",
+    "target_save": 0,
+    "target_run": 0,
+    "old_fixture_cleaned": true
+  },
+  "r02_provider_preflight": {
+    "protocol": "builder-semantic-provider-v1",
+    "semantic_protocol": "builder-semantic-extract-v3",
+    "semantic_contract_digest": "d3a78891711e2ab56cf0cb127713ec2267c480e0b56e7b29068e039ee6987cfe",
+    "requested_model": "Qwen/Qwen3.8-27B",
+    "expected_response_model": "Qwen/Qwen3.8-27B",
+    "egress_allowed": true,
+    "max_output_tokens": 512,
+    "provider_request_sent": false,
+    "read_only": true
+  },
+  "r02_actual": {
+    "status": "FAIL_LENGTH_AND_WIRE_SHAPE",
+    "semantic_ui_post": 1,
+    "actual_remote_model_requests": 1,
+    "prompt_tokens": 4524,
+    "completion_tokens": 512,
+    "finish_reason": "length",
+    "fields_type": "string not required array; not reparsed",
+    "target_save": 0,
+    "target_run": 0,
+    "real_original_logical_cancel": "PASS",
+    "old_fixture_owner_cleanup": "EXIT0",
+    "input_and_original_response_preserved": true
+  },
+  "r03_provider_preflight": {
+    "protocol": "builder-semantic-provider-v1",
+    "semantic_protocol": "builder-semantic-extract-v4",
+    "semantic_contract_digest": "86315241e9e89671a236c969f4fd950f6094d3a113a01e17f482a6abd7736af8",
+    "requested_model": "Qwen/Qwen3.8-27B",
+    "expected_response_model": "Qwen/Qwen3.8-27B",
+    "egress_allowed": true,
+    "max_output_tokens": 512,
+    "provider_request_sent": false,
+    "read_only": true
+  },
+  "candidate2": {
+    "files": 1945,
+    "archive_sha256": "0db13cd8c7f9ff1652bea8beacb96ddbf7d000ae9748958b738b6367a9e2f844",
+    "path": "docs/evidence/semantic-save-20261110/candidate2"
+  },
+  "r03_actual": {
+    "original_remote_requests": 1,
+    "prompt_tokens": 1941,
+    "completion_tokens": 469,
+    "finish_reason": "tool_calls",
+    "selectors_and_roles": "independently verified",
+    "derived_full4": "exact original typed values; not model direct values",
+    "human_intent": "PASS",
+    "actual_draft_save": "PASS revision1",
+    "first_ui_driver": "FAIL debug mode accessible-name locator; no Run created",
+    "accessibility_fix": "select aria-label added, no business data changed",
+    "oracle_or_input_changed": false
+  },
+  "r03_target_run": {
+    "run_id": "run_c865e65df82340bab2e9",
+    "original_first_run": "PASS",
+    "answer_exact": true,
+    "fresh_local_inference": true,
+    "human_ACK": true,
+    "receipt": "docs/evidence/core-semantic-c-20261110/product-r03-first-run-continuation/live.json",
+    "receipt_sha256": "1a382bfc3f298347c727da8be759bd39ce026b03b20768d5ad7949cde1028487"
+  },
+  "r03_quality_first": {
+    "status": "FAIL driver expected obsolete source-read notice",
+    "writes": 0,
+    "model_calls": 0,
+    "source_run_unchanged": true,
+    "receipt": "docs/evidence/core-semantic-c-20261110/product-r03-quality-live/quality-live.json"
+  },
+  "r03_quality": {
+    "status": "PASS_BOUNDED_R03_COMPLETE_CHAIN",
+    "source_run": "run_c865e65df82340bab2e9",
+    "child_run": "run_995beb0965b84ae3aa13",
+    "regression_id": "b953d103-a35f-4a4e-a44a-8f989885e528",
+    "report_id": "quality:b953d103-a35f-4a4e-a44a-8f989885e528",
+    "selected": 1,
+    "verified": 1,
+    "passed": 1,
+    "publish_eligible": true,
+    "human_canary": [
+      10,
+      0
+    ],
+    "final_agent_status": "published",
+    "final_agent_revision": 4,
+    "scope": "one local synthetic text reference-consistency case, not fact/NLI/general Builder admission",
+    "receipt": "docs/evidence/core-semantic-c-20261110/product-r03-quality-continuation-live/quality-live.json",
+    "receipt_sha256": "2bf748032f3ebe2fd71edf830c5bcc207478adf5bd9dc45480ef9c23eaf0ba01"
+  },
+  "scope": "R03 one local synthetic text source-bound semantic helper chain",
+  "overall_complete": false,
+  "general_natural_language_admission": false,
+  "all_builder_capabilities_complete": false,
+  "acceptance_report": "docs/status/semantic-save-mainline-acceptance-20261110.md",
+  "next_plan": "docs/design/semantic-mainline-next-20261110.md",
+  "all_owned_services_cleaned": true,
+  "temporary_credentials_removed": true,
+  "local_env": {
+    "path": ".env.local",
+    "retained_per_user_request": true,
+    "git_ignored": true,
+    "mode": "0600",
+    "values_never_archived_or_logged": true
+  },
+  "final_software": {
+    "candidate": 4,
+    "archive_sha256": "1fd10dbf17880feaaa46294510bb5bbc2c9acab00ff13929abc66d0e4846a8f9",
+    "files": 1947,
+    "production_files": 734,
+    "passed": 263,
+    "warnings": 1,
+    "candidate_modules": 222,
+    "source_escapes": 0,
+    "production_drift": 0,
+    "cold": "Runtime0023/Console0017_builder_capture_request PASS",
+    "sdk_console_portal_types_build": "PASS",
+    "report": "docs/evidence/semantic-save-20261110/candidate4/reproduction.json"
+  },
+  "independent_complete_chain_audit": {
+    "path": "docs/evidence/core-semantic-c-20261110/product-r03-quality-continuation-live/independent-complete-chain-audit-safe.json",
+    "sha256": "f5bfca906c8875b0dcf3d60a13688f6608fbeb711c45c4ef8fd04cefb660c4cc"
+  },
+  "cleanup_evidence": "docs/evidence/semantic-save-20261110/final-owned-cleanup.json"
+}

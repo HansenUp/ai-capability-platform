@@ -64,7 +64,7 @@ def snapshot(agent: AgentVersion, reason: str) -> str:
 async def selected_agent(session: AsyncSession, agent_id: str, principal: Principal) -> tuple[AgentVersion, str]:
     from runtime.api import messages
 
-    selected, reason = await messages._load_agent(agent_id, None, principal.tenant_id, principal.subject)
+    selected, reason = await messages._load_agent(agent_id, None, principal.tenant_id, principal.subject, principal=principal)
     locked = (await session.execute(select(AgentVersion).where(AgentVersion.id == selected.id).with_for_update())).scalar_one_or_none()
     if locked is None or not hmac.compare_digest(snapshot(selected, reason), snapshot(locked, reason)):
         raise HTTPException(409, "agent snapshot changed during admission")
@@ -110,6 +110,14 @@ async def prepare(body: CreateBody, request: Request, principal: Principal) -> d
         if scope.active_attempt is not None:
             raise HTTPException(409, "WORKBENCH_LOCKED")
         agent, reason = await selected_agent(session, body.agent_id, principal)
+        # Fresh selected admission before the write-intent attempt exists (frozen
+        # C-SEL-11). names come from the authenticated AgentVersion row, never
+        # from the request body. A rejection creates no attempt (the session is
+        # rolled back), no Run, no event, no operation and no model dispatch;
+        # the caller can retry once authorization is restored.
+        from runtime.execution import selected_admission_v1
+
+        await selected_admission_v1.admit_run(agent, principal)
         row = WorkbenchAttempt(
             attempt_id=attempt_id,
             scope_id=scope_id,
@@ -156,6 +164,13 @@ async def apply(
     agent, reason = await selected_agent(session, row.create_agent, principal)
     if agent.version != row.create_version or not hmac.compare_digest(snapshot(agent, reason), row.create_snapshot):
         raise HTTPException(409, "prepared agent selection or snapshot changed")
+    # Fresh re-admission immediately before the formal Run is dispatched: a
+    # revocation (or schema drift) between prepare and execute must not create a
+    # Run (frozen C-SEL-11). Runs before any conversation/RunInput write and
+    # before ``runner.persist_run``.
+    from runtime.execution import selected_admission_v1
+
+    await selected_admission_v1.admit_run(agent, principal)
     from runtime.api import conversations
 
     if independent_a2a:

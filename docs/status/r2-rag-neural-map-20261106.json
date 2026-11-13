@@ -1,0 +1,61 @@
+{
+  "scope": "local offline pretrained ONNX CPU retrieval and neural cross-encoder; extractive answers",
+  "items": [
+    {
+      "step": 1,
+      "description": "固定revision/文件SHA下载并保留官方Embedding/CrossEncoder",
+      "status": "PASS_REAL_UI_LOCAL_PRETRAINED_FINAL",
+      "evidence": "docs/evidence/r2-rag-neural-20261106/rag-neural-mainline-ui.json"
+    },
+    {
+      "step": 2,
+      "description": "显式构建不可变预训练向量索引",
+      "status": "PASS_REAL_UI_LOCAL_PRETRAINED_FINAL",
+      "evidence": "docs/evidence/r2-rag-neural-20261106/rag-neural-mainline-ui.json"
+    },
+    {
+      "step": 3,
+      "description": "vector/hybrid/神经rerank实际阶段与模型来源",
+      "status": "PASS_REAL_UI_LOCAL_PRETRAINED_FINAL",
+      "evidence": "docs/evidence/r2-rag-neural-20261106/rag-neural-mainline-ui.json"
+    },
+    {
+      "step": 4,
+      "description": "当前授权固定模型/索引挂载",
+      "status": "PASS_REAL_UI_LOCAL_PRETRAINED_FINAL",
+      "evidence": "docs/evidence/r2-rag-neural-20261106/rag-neural-mainline-ui.json"
+    },
+    {
+      "step": 5,
+      "description": "正式Run实际本地模型检索与摘录",
+      "status": "PASS_REAL_UI_LOCAL_PRETRAINED_FINAL",
+      "evidence": "docs/evidence/r2-rag-neural-20261106/rag-neural-mainline-ui.json"
+    },
+    {
+      "step": 6,
+      "description": "来源/模型摘要预览与显式固化冻结",
+      "status": "PASS_REAL_UI_LOCAL_PRETRAINED_FINAL",
+      "evidence": "docs/evidence/r2-rag-neural-20261106/rag-neural-mainline-ui.json"
+    },
+    {
+      "step": 7,
+      "description": "实际子Run回归及模型/阶段整条重算",
+      "status": "PASS_REAL_UI_LOCAL_PRETRAINED_FINAL",
+      "evidence": "docs/evidence/r2-rag-neural-20261106/rag-neural-mainline-ui.json"
+    },
+    {
+      "step": 8,
+      "description": "三模式独立报告重验并持久100%放量",
+      "status": "PASS_REAL_UI_LOCAL_PRETRAINED_FINAL",
+      "evidence": "docs/evidence/r2-rag-neural-20261106/rag-neural-mainline-ui.json"
+    },
+    {
+      "step": 9,
+      "description": "无命中/撤权旧Run与三报告阻断，旧模式兼容",
+      "status": "PASS_REAL_UI_LOCAL_PRETRAINED_FINAL",
+      "evidence": "docs/evidence/r2-rag-neural-20261106/rag-neural-mainline-ui.json"
+    }
+  ],
+  "final_acceptance": "docs/evidence/r2-rag-neural-20261106/acceptance.json",
+  "r2_overall_complete": false
+}

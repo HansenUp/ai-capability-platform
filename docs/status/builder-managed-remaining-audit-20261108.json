@@ -1,0 +1,588 @@
+{
+  "protocol": "builder-managed-remaining-audit-a-v1",
+  "date": "2026-11-08",
+  "created_at": "2026-11-08T11:16:17.045215+00:00",
+  "baseline": {
+    "candidate": "docs/evidence/builder-continuation-20261108/fixed-candidate3/final-candidate-acceptance.json",
+    "manifest": "docs/evidence/builder-continuation-20261108/fixed-candidate3/candidate-manifest.json",
+    "archive_sha256": "e9c3ec65396fb132855cc794b3004016faf2f6e872ac991320ada4823607f86a",
+    "source_files": 1883,
+    "source_drift_at_audit": [],
+    "qualification": "V10 NOT_QUALIFIED until parent independently accepts actual native/product evidence. This audit does not read Cinputs/labels/results.",
+    "software_evidence": "Candidate3 impacted1400PASS; candidate2 full2242Python/116Node/cold/types/builds retained by source identity as documented. Counts overlap and are not progress metrics."
+  },
+  "method": {
+    "source_review_only": true,
+    "native_model_calls": 0,
+    "tokenizer_calls": 0,
+    "new_tests_run": 0,
+    "blind_inputs_labels_results_read": false,
+    "global_status_or_source_modified": false,
+    "progress_percent": null,
+    "estimate_basis": "Dependency/exits only; no percentage or task-volume estimate derived from test counts."
+  },
+  "implemented_real_engine": [
+    {
+      "id": "ENG-01",
+      "title": "真实受管运行引擎",
+      "current_scope": "保护的canonical AgentVersion→真实Run/RunInput→原runner/Harness/ToolBroker→当前Console目录/候选工具；五工具而非Console循环替身。内部definition为draft，不冒发布或资格。",
+      "sources_or_evidence": [
+        "services/runtime/src/runtime/execution/builder_managed_definition.py",
+        "services/runtime/src/runtime/harness/builder_managed.py",
+        "services/runtime/src/runtime/execution/builder_managed_bridge.py",
+        "docs/evidence/builder-continuation-20261108/fixed-candidate3/final-candidate-acceptance.json"
+      ],
+      "remaining_acceptance_exit": "软件集成已验；真实模型自主选择与正确提案另验。",
+      "dependencies": []
+    },
+    {
+      "id": "ENG-02",
+      "title": "独立V10采样与完整校验",
+      "current_scope": "采样schema修JSON字符串pattern与大长度展开，full schema仍严格校验；三hash和适配policy绑定，无坏输出修补。V9/V1–8原失败/默认保留。",
+      "sources_or_evidence": [
+        "services/runtime/src/runtime/execution/builder_tool_decision_v10.py",
+        "docs/evidence/builder-continuation-20261108/v10-freeze/source-freeze.json",
+        "docs/evidence/builder-continuation-20261108/native-schema-enforcement-audit/root-cause-audit.json"
+      ],
+      "remaining_acceptance_exit": "实际新模型运行必须用冻结V10/对应protected版本；不能从纯grammar通过推断模型正确。",
+      "dependencies": []
+    },
+    {
+      "id": "ENG-03",
+      "title": "当前来源与预算",
+      "current_scope": "初始caps=null；真实read后发现目录；每原生回合前后验证human/tenant/target/session/Turn/基线。纯编译拒绝可真实反馈再决策；权限与schema错误硬停。8步/6native/累计32768token，单回合全输入上下文预算。",
+      "sources_or_evidence": [
+        "services/runtime/src/runtime/execution/builder_managed_loop.py",
+        "services/console-api/src/console_api/builder_managed_tools.py",
+        "docs/evidence/builder-continuation-20261108/boundary-review-a/boundary-review-final.json"
+      ],
+      "remaining_acceptance_exit": "独立实际撤权/取消/冲突/预算出口仍需产品验证，非生产SLO证明。",
+      "dependencies": []
+    },
+    {
+      "id": "ENG-04",
+      "title": "未知/取消/collect/确认分界",
+      "current_scope": "私有同人同Run inspect；旧Run不重drive。显式POST collect原已完成结果才建待确认提案；人工confirm保存。版本policy严格绑定，V2不能降级跳采样证据。",
+      "sources_or_evidence": [
+        "services/console-api/src/console_api/builder_managed_client.py",
+        "services/console-api/src/console_api/builder_conversation.py",
+        "services/console-api/src/console_api/builder_sessions.py",
+        "docs/evidence/builder-continuation-20261108/boundary-review-a/fixed-profile-positive-controls.json",
+        "docs/evidence/builder-continuation-20261108/boundary-review-a/late-cancel-cas-test.log"
+      ],
+      "remaining_acceptance_exit": "真实UI网络未知/取消与晚结果证明不能借用脚本合同冒模型闭环；保存后执行/发布仍是独立流程。",
+      "dependencies": []
+    },
+    {
+      "id": "ENG-05",
+      "title": "有界诊断",
+      "current_scope": "本地显式启用/已验签scope/私有目录与容量TTL；结构原因及脱敏原文只留本地，普通UI仅安全摘要；首真实失败已揭示工程根因。",
+      "sources_or_evidence": [
+        "services/runtime/src/runtime/execution/builder_local_diagnostics.py",
+        "services/runtime/src/runtime/execution/builder_plan_diagnostics.py",
+        "docs/evidence/builder-continuation-20261108/native-schema-enforcement-audit/root-cause-audit.json"
+      ],
+      "remaining_acceptance_exit": "保持清理与私有读取边界；不能用脱敏hash假称原文hash，不能把诊断文字当模型指令。",
+      "dependencies": []
+    }
+  ],
+  "pending_model_admission": [
+    {
+      "id": "QUAL-01",
+      "title": "自由NL提案意图正确性",
+      "current_scope": "V10仍NOT_QUALIFIED；candidate3是离线集成PASS，不包含模型运行或独立产品结果。",
+      "sources_or_evidence": [
+        "docs/design/builder-managed-mainline-plan-20261108.md",
+        "docs/evidence/builder-continuation-20261108/fixed-candidate3/final-candidate-acceptance.json"
+      ],
+      "remaining_acceptance_exit": "冻结独立新需求→真实多工具观察→原生intent/实际usage→正确完整四字段；保留opaque/逐字persona/真实profile及来源pin，无多余修改。",
+      "dependencies": [
+        "ENG-01",
+        "ENG-02",
+        "ENG-03"
+      ]
+    },
+    {
+      "id": "QUAL-02",
+      "title": "真正必要且可操作的澄清/安全拒绝",
+      "current_scope": "真实工具无匹配/多文档歧义/不兼容反馈可被下一模型回合观察；这只解决协议，不证明模型选择正确。",
+      "sources_or_evidence": [
+        "services/runtime/src/runtime/execution/builder_tool_decision_v10.py"
+      ],
+      "remaining_acceptance_exit": "明确需求不得冗余确认；真实缺参给可行下一步；越权拒绝；无虚构资源/授权/selector；失败不改旧标签或修补输出。",
+      "dependencies": [
+        "QUAL-01"
+      ]
+    },
+    {
+      "id": "QUAL-03",
+      "title": "循环行为与工具反馈利用",
+      "current_scope": "read首步mandatory；发现→propose→固定编译拒绝→新的模型回合→成功candidate→匹配finish已有软件合同。",
+      "sources_or_evidence": [
+        "services/runtime/src/runtime/execution/builder_tool_decision_v10.py",
+        "services/runtime/src/runtime/harness/builder_managed.py"
+      ],
+      "remaining_acceptance_exit": "独立真实trace验证工具次数/顺序/预算、最后candidate摘要绑定；不能用scripteddecider或首对象提取当自然NL成功。",
+      "dependencies": [
+        "QUAL-01"
+      ]
+    }
+  ],
+  "pending_ui_full_chain": [
+    {
+      "id": "UI-01",
+      "title": "V10自由NL正确候选到人工保存/真实目标Run",
+      "current_scope": "受管过程组件与原Proposal/confirm/Debug可接；历史V4代表场景/精确命令链只能证明各自旧范围。",
+      "sources_or_evidence": [
+        "apps/console-web/src/components/BuilderToolProcess.vue",
+        "apps/console-web/src/views/BuilderAssistant.vue",
+        "services/console-api/src/console_api/builder_sessions.py"
+      ],
+      "remaining_acceptance_exit": "本冻结V10 actual用户需求→真实观察/正确proposal→明确人工核对确认→同Agent真实目标Run/usage/ACK；失败不能人工picker或手写JSON替代后重标NL通过。",
+      "dependencies": [
+        "QUAL-01",
+        "QUAL-03"
+      ]
+    },
+    {
+      "id": "UI-02",
+      "title": "未知结果与取消只读恢复",
+      "current_scope": "读原请求/实际Run、显式collect、取消后候选CAS屏障已实现且离线验证。",
+      "sources_or_evidence": [
+        "apps/console-web/src/components/BuilderToolProcess.vue",
+        "docs/evidence/builder-continuation-20261108/boundary-review-a/boundary-review-final.json"
+      ],
+      "remaining_acceptance_exit": "独立真实UI断回执/同请求恢复、取消传播、不再native/不lateproposal、撤权清旧内容；逻辑cancel不能声称所有物理任务已停。",
+      "dependencies": [
+        "ENG-04"
+      ]
+    },
+    {
+      "id": "UI-03",
+      "title": "同对象质量/发布闭环",
+      "current_scope": "既有capture/dataset/regression/report/release入口存在，尚无这些model tools；历史有界产品证据不升级本轮NL资格。",
+      "sources_or_evidence": [
+        "apps/console-web/src/components/BuilderSessionDebug.vue",
+        "apps/console-web/src/components/BuilderSessionRelease.vue"
+      ],
+      "remaining_acceptance_exit": "在UI-01同对象明确采集→新冻结集/真实回归→匹配报告→人工10%→0%回读。独立生成reference一致性与RAGNLI质量分清；不能借旧报告/改对象。",
+      "dependencies": [
+        "UI-01"
+      ]
+    }
+  ],
+  "full_capability_gaps": [
+    {
+      "id": "GAP-01",
+      "title": "Skill模型发现/配置/实际执行",
+      "current_scope": "五工具无Skill工具；保存后人工真实签名目录/精确命令配置及依赖校验已具备，但Skill执行没有因此被证明。",
+      "sources_or_evidence": [
+        "services/console-api/src/console_api/builder_capabilities.py",
+        "services/console-api/src/console_api/builder_skill_save.py",
+        "scripts/builder_skills_browser_fixture.py"
+      ],
+      "remaining_acceptance_exit": "先打通当前target真实signedSkill执行/授权/依赖锁正负例，再增加受管Skill观察与编译工具；不把本地missing忽略或mock当成功。",
+      "dependencies": []
+    },
+    {
+      "id": "GAP-02",
+      "title": "debug/capture/quality工具循环",
+      "current_scope": "当前五工具不含preflight/debug/capture/dataset/regression/report工具。已有人工入口可复用，不代表模型会调用。",
+      "sources_or_evidence": [
+        "services/runtime/src/runtime/execution/builder_managed_loop.py",
+        "services/console-api/src/console_api/builder_sessions.py"
+      ],
+      "remaining_acceptance_exit": "按只读/候选/明确执行同意分工具，绑定目标snapshot/Run并沿原审批/质量门禁验证；不能新增一套绕过事务的保存器。",
+      "dependencies": []
+    },
+    {
+      "id": "GAP-03",
+      "title": "发布/灰度/回滚与管理权限",
+      "current_scope": "模型没有confirm/save/approve/ACL/publish/canary/rollback工具；原用户路径保留人工门禁。",
+      "sources_or_evidence": [
+        "services/runtime/src/runtime/execution/builder_managed_loop.py",
+        "services/console-api/src/console_api/builder_sessions.py"
+      ],
+      "remaining_acceptance_exit": "先做基于真实报告的操作建议/人工审核，任何未来执行工具仍需明确授权与原发布服务；不可借平台全部能力要求授管理员权限。",
+      "dependencies": []
+    },
+    {
+      "id": "GAP-04",
+      "title": "全配置语义覆盖",
+      "current_scope": "persona/execution/harness/config意图和有界工具/模型/RAG模板仅覆盖部分；展示、红线、一般资源、目标上下文/并发/分区/严格输出等没有完整专门发现/语义验收。",
+      "sources_or_evidence": [
+        "docs/design/builder-capability-coverage-20261107.json",
+        "docs/status/builder-managed-capability-boundaries-20261108.json"
+      ],
+      "remaining_acceptance_exit": "逐原22项增typed观察/编译与真实服务验收；能输入JSON/精确命令不等于自由NL全覆盖。",
+      "dependencies": []
+    },
+    {
+      "id": "GAP-05",
+      "title": "耐久运行与历史配置演进",
+      "current_scope": "当前managedRun非durable；重启后不自动重drive，inspect/cancel只读恢复已实现。canonical定义仍用当前wall预算重算。",
+      "sources_or_evidence": [
+        "services/runtime/src/runtime/api/builder_managed_runs.py",
+        "services/runtime/src/runtime/execution/builder_managed_definition.py",
+        "docs/evidence/builder-continuation-20261108/boundary-review-a/first-contract-witness.json"
+      ],
+      "remaining_acceptance_exit": "后续需受管耐久恢复/凭据再授权设计；预算变更应新definition版本或固定旧canonical预算，防900→1800导致旧digest不匹配。本批真实旧新均1800，不宣称当前被阻断。",
+      "dependencies": []
+    }
+  ],
+  "external_dependencies": [
+    {
+      "id": "EXT-01",
+      "title": "真实资源与权限依赖",
+      "current_scope": "本地合成、公有数据、既有signedhuman/target策略；Gateway目录与真实binding不是任意用户自动授权。",
+      "sources_or_evidence": [
+        "scripts/builder_tools_browser_fixture.py",
+        "services/console-api/src/console_api/capability_catalog.py"
+      ],
+      "remaining_acceptance_exit": "生产或其他tenant需真实Gateway/Policy/IAM/资产ACL及runner执行链就绪；不得临时造绑定把测试变授权。",
+      "dependencies": []
+    },
+    {
+      "id": "EXT-02",
+      "title": "本地模型/神经资产",
+      "current_scope": "锁定14B规划模型与既有0.5目标模型/embedding/reranker/NLI资产分开，当前只显式本地开发选择；无远程推理/新增权重。",
+      "sources_or_evidence": [
+        "services/runtime/src/runtime/execution/builder_model14.py",
+        "services/runtime/src/runtime/execution/builder_rag_profile.py"
+      ],
+      "remaining_acceptance_exit": "资产缺失/索引缺失/来源变化明示不可用；不自动fallback。性能与部署容量需另外实测，离线测试不证明生产并发/SLO。",
+      "dependencies": []
+    },
+    {
+      "id": "EXT-03",
+      "title": "原181原型的其他平台建设",
+      "current_scope": "原矩阵记录181稳定ID、22能力分类；R3–R9等平台差距不会因Builder本批引擎通过而消失。",
+      "sources_or_evidence": [
+        "docs/design/builder-capability-coverage-20261107.json",
+        "docs/design/V1.2企业级AI能力平台原型-2版.html"
+      ],
+      "remaining_acceptance_exit": "按全平台原计划单独建设/验收。没有总完成百分比或从测试数推算的剩余工量。",
+      "dependencies": []
+    }
+  ],
+  "original_22_capabilities": [
+    {
+      "id": "AB-C01",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "会话指定目标；最终人工确认走共享版本/CAS",
+      "primary_remaining_workstream": "UI-01",
+      "not_implemented_or_not_verified": "模型不可自行创建版本、确认或选任意目标",
+      "next_exit": "验证新建及编辑目标的原生工具链，再覆盖版本复制",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C02",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "四步表单/完整待确认配置中的 presentation",
+      "primary_remaining_workstream": "GAP-04",
+      "not_implemented_or_not_verified": "无专用展示字段发现或受管编辑工具",
+      "next_exit": "按真实表单约束增加声明式编辑与独立验证",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C03",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "propose_intent 的 persona，候选四字段展示",
+      "primary_remaining_workstream": "QUAL-01",
+      "not_implemented_or_not_verified": "V9 原生准确映射尚待独立实际验收；旧 persona 失败保留",
+      "next_exit": "先验原生逐字 persona 与续聊保持",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/natural-model-target-llm-proof-1794075338856.json"
+      ],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C04",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "discover_models 观察已核验本地目标模板",
+      "primary_remaining_workstream": "QUAL-01",
+      "not_implemented_or_not_verified": "仅有界本地模板；非完整模型网关/任意版本",
+      "next_exit": "验真实发现→选择→目标模型 Run，后补更多受管模板",
+      "source": "services/console-api/src/console_api/builder_managed_tools.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C05",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "声明式 execution/harness 编译及最终兼容守卫",
+      "primary_remaining_workstream": "QUAL-02",
+      "not_implemented_or_not_verified": "不是全部 Harness/执行模式；不能自动迁移不兼容配置",
+      "next_exit": "先验证可执行模板与冲突澄清",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C06",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "discover_tools 当前 human/target 的真实 Gateway 目录",
+      "primary_remaining_workstream": "QUAL-03",
+      "not_implemented_or_not_verified": "只发现工具；受管 Builder 不提供任意业务工具调用或权限授予",
+      "next_exit": "原生发现→精确配置→人类保存→目标 Run",
+      "source": "services/console-api/src/console_api/builder_managed_tools.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C07",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "保存后 Skill 目录/精确配置/共享保存依赖守卫",
+      "primary_remaining_workstream": "GAP-01",
+      "not_implemented_or_not_verified": "五工具无 discover/apply Skill；旧真实证据仅配置未执行",
+      "next_exit": "先实现并验证真实 signed Skill 的目标执行再接模型工具",
+      "source": "services/console-api/src/console_api/builder_skill_save.py",
+      "historical_specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/skills-first-1794086700/live.json"
+      ],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C08",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "完整配置与原共享校验路径",
+      "primary_remaining_workstream": "GAP-04",
+      "not_implemented_or_not_verified": "无专用红线编译/验证工具；JSON 可输入不等语义覆盖",
+      "next_exit": "冻结红线契约及保存/运行负例后接工具",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C09",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "discover_rag 当前授权合成 TXT 的冻结来源模板",
+      "primary_remaining_workstream": "QUAL-01",
+      "not_implemented_or_not_verified": "不含一般知识/数据资产治理或上传索引工具",
+      "next_exit": "先验已存在文档选择，再明确其他资源种类边界",
+      "source": "services/console-api/src/console_api/builder_managed_tools.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C10",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "RAG keyword/neural_generation 已验证模板候选",
+      "primary_remaining_workstream": "UI-03",
+      "not_implemented_or_not_verified": "模型循环不上传/建索引/生成答案/NLI评测；V9 NL 未验",
+      "next_exit": "真实 NL RAG 提案→保存→目标 Run→独立质量闭环",
+      "source": "services/console-api/src/console_api/builder_managed_tools.py",
+      "historical_specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/c-rag-neural_generation-explicit-rag-mainline-1794083800-live.json"
+      ],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C11",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "人工表单/配置与既有发布范围机制",
+      "primary_remaining_workstream": "GAP-03",
+      "not_implemented_or_not_verified": "模型没有发布范围授予工具",
+      "next_exit": "保留人工发布并覆盖可见范围的真实授权校验",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C12",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "既有当前 human/tenant/target 授权及撤权守卫",
+      "primary_remaining_workstream": "EXT-01",
+      "not_implemented_or_not_verified": "无 ACL 修改工具，Owner 展示不授管理权",
+      "next_exit": "保持授权外置，独立验撤权与跨身份拒绝",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C13",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "消息/history/baseline 完整输入；受管调用有硬预算",
+      "primary_remaining_workstream": "GAP-04",
+      "not_implemented_or_not_verified": "未实现所有目标上下文/压缩/历史策略的模型配置覆盖",
+      "next_exit": "目标策略显式 schema 与预算验收",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C14",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "原配置保留与共享守卫；循环自身预算受限",
+      "primary_remaining_workstream": "GAP-04",
+      "not_implemented_or_not_verified": "并发/分区/输出约束没有全套专用观察与语义编译",
+      "next_exit": "按平台真实配置协议逐项新增而非通用 JSON 冒覆盖",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C15",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "人类保存后现隔离调试 UI/API",
+      "primary_remaining_workstream": "GAP-02",
+      "not_implemented_or_not_verified": "受管五工具没有 debug/preflight；不自动执行目标",
+      "next_exit": "新增经明确同意的受管 debug 工具与真实 Run 绑定",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C16",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "现目标 Run 输入/显式审批/取消入口；受管 Run 可实际取消",
+      "primary_remaining_workstream": "UI-02",
+      "not_implemented_or_not_verified": "取消 Builder Run 不等于具备所有目标执行审批能力",
+      "next_exit": "先验当前受管取消/未知出口，再连接目标执行许可",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C17",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "现 UI 明确 preview/consent/capture/freeze",
+      "primary_remaining_workstream": "GAP-02",
+      "not_implemented_or_not_verified": "无 capture/dataset 工具；不自动把聊天/输出收为样本",
+      "next_exit": "保留明确采集同意并增受管候选/人工确认",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C18",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "既有真实回归/报告/取消路径",
+      "primary_remaining_workstream": "GAP-02",
+      "not_implemented_or_not_verified": "五工具不创建回归、不编造质量报告",
+      "next_exit": "连真实新报告并校验 agent/version/dataset 绑定",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C19",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "人工质量门禁/发布/10%灰度/0%回滚入口",
+      "primary_remaining_workstream": "GAP-03",
+      "not_implemented_or_not_verified": "无 publish/canary/rollback 模型工具，不能自动确认",
+      "next_exit": "报告绑定与人工发布优先，之后才考虑受管操作建议",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C20",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "真实 Runtime Run/ToolBroker 持久事件及私有安全 inspect",
+      "primary_remaining_workstream": "UI-02",
+      "not_implemented_or_not_verified": "安全摘要不是原始工具内容；模型资格与业务效果仍分验",
+      "next_exit": "用实际原生 Run 验事件/usage/工具结果与交接",
+      "source": "services/runtime/src/runtime/harness/builder_managed.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C21",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "深拷贝基线/未知扩展保持；旧 AB07 表单等价已实证",
+      "primary_remaining_workstream": "QUAL-01",
+      "not_implemented_or_not_verified": "旧场景等价不能证明 V9 所有自由 NL 配置等价",
+      "next_exit": "以新原生输出逐类型比较完整四字段与人工路径",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "historical_specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/manual-natural-equivalence-proof-1794075978237.json"
+      ],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    },
+    {
+      "id": "AB-C22",
+      "status_against_original_requirement": "partial",
+      "current_user_path": "受保护 canonical definition→Run/runner/Harness/ToolBroker→候选→原 Turn/Proposal；取消/恢复/CAS",
+      "primary_remaining_workstream": "QUAL-03",
+      "not_implemented_or_not_verified": "离线脚本真实引擎集成已验，V9 原生意图/完整产品闭环待验；非持久任务重启恢复",
+      "next_exit": "先完成独立原生资格及取消/撤权/未知集成出口",
+      "source": "services/runtime/src/runtime/api/builder_managed_runs.py",
+      "historical_specific_product_evidence": [],
+      "evidence_limit": "Historical/manual/explicit-command evidence does not qualify V10; no current independent Ccase verdict read or inferred."
+    }
+  ],
+  "next_three_batches": [
+    {
+      "batch": 1,
+      "goal": "冻结V10的原生受管主线准入与安全恢复",
+      "dependencies": [
+        "candidate3软件差异验收PASS",
+        "独立新场景与判据由C冻结，不交规划作者",
+        "父唯一native资源授权；现权限/资产可用"
+      ],
+      "assignments": {
+        "A": "只读诊断/grammar与严格来源审计，针对真实工程缺陷提供可复现证据；不根据盲测标签调提示。",
+        "B": "父授权唯一native/实际Run与ToolBroker跟踪，固定配置、原生意图、usage与受控工具反馈。",
+        "C": "独立真实UI提案/必要澄清/取消撤权未知出口；结果与判据独立，不人工改提案冒成功。",
+        "parent": "调度native及共享入口，统一准入判定/修复合并。"
+      },
+      "deliverable_exit": [
+        "代表原生正确四字段+真实工具trace+无repair。",
+        "取消/撤权/未知恢复无重派无lateproposal、collect仅同Run。",
+        "独立案例不足或失败即保持NOT_QUALIFIED，具体阻断进入下一功能修复而非改旧分。"
+      ]
+    },
+    {
+      "batch": 2,
+      "goal": "通过场景同对象端到端产品闭环并补真实Skill执行",
+      "dependencies": [
+        "batch1中正确可采用proposal",
+        "原目标Run/capture/质量/发布服务与当前授权"
+      ],
+      "assignments": {
+        "A": "模型意图/配置保持与签名Skill执行依赖合同审查，保留旧失败与边界。",
+        "B": "真实目标Run/Skill执行、现授权与锁校验；不把Builder候选当执行许可。",
+        "C": "人类确认→Run/ACK→明确采集/冻结→新报告→10%→0% UI证明，必要单列人工Skill链。",
+        "parent": "同对象/报告绑定与最终集成，处理真实缺口。"
+      },
+      "deliverable_exit": [
+        "实际目标生成与RAG质量种类明确、报告严格匹配本Agent/version。",
+        "人工发布/回滚可读回；没有模型selfconfirm。",
+        "Skill实际执行正负例完成后才具备接模型Skill工具的基础。"
+      ]
+    },
+    {
+      "batch": 3,
+      "goal": "单项受管能力扩展：先完成Skill真实执行前置，再接savedtarget Skill观察/候选配置",
+      "dependencies": [
+        "batch1模型准入范围已明确",
+        "batch2原服务闭环可复用",
+        "当前签名Skill/依赖tools的真实target执行正负例通过后才开放该模型工具",
+        "typed目录/manifest锁/来源/写集合同先冻结"
+      ],
+      "assignments": {
+        "A": "冻结Skill typed观察/编译/manifest依赖协议并审授权边界；历史definition预算演进作为独立小项，不改变旧版本。",
+        "B": "先补真实signedSkill目标执行证明，再接单项Skill目录/候选工具，复用现保存守卫与Runner；不同时堆debug/capture/release工具。",
+        "C": "每项独立用户场景、负例、完整四字段/实际效果验收。",
+        "parent": "确定下一功能优先级与共享服务接线；发布/ACL高权动作保持人类批准。"
+      },
+      "deliverable_exit": [
+        "同savedtarget已授权目录→原生选准确Skill name/version→依赖锁守卫→人工保存→真实目标执行；撤权/缺依赖失败关闭。",
+        "若真实Skill执行前置未满足，明确blocked并保留既有人工配置能力，不用mock或静默忽略算执行通过。",
+        "debug/capture/quality模型工具与其他配置语义仍留后续单项批次；发布/ACL继续人工门禁，22项无证据不升级。"
+      ]
+    }
+  ],
+  "unchanged_claims": [
+    "全部22项对原始全部能力要求仍partial。",
+    "精确聊天指令和人工picker不算自由NL；scripted真实Runner不算模型自主准入。",
+    "Skill配置不算Skill执行；Builder工具候选不授业务执行/发布权限。",
+    "旧V7NO_GO/V8失败/V9首失败不被V10软件通过覆盖。"
+  ]
+}

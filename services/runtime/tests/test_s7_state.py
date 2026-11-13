@@ -14,6 +14,7 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from sqlalchemy import create_engine, inspect, make_url, text
+from sqlalchemy.engine.reflection import Inspector
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -330,6 +331,18 @@ async def test_operation_update_not_fenced_for_lost_lease_worker() -> None:
 # ---- 迁移 ----
 
 
+def _assert_agent_admission_schema(insp: Inspector) -> None:
+    assert {"t_agent_concurrency_guard", "t_run_concurrency_policy"} <= set(insp.get_table_names())
+    assert insp.get_pk_constraint("t_agent_concurrency_guard")["constrained_columns"] == ["tenant_id", "agent_id"]
+    assert insp.get_pk_constraint("t_run_concurrency_policy")["constrained_columns"] == ["run_id"]
+    assert {column["name"] for column in insp.get_columns("t_agent_concurrency_guard")} == {"tenant_id", "agent_id", "revision"}
+    policy_columns = {column["name"]: column for column in insp.get_columns("t_run_concurrency_policy")}
+    assert set(policy_columns) == {"run_id", "max_concurrent_runs"}
+    assert policy_columns["max_concurrent_runs"]["nullable"] is False
+    indices = {index["name"]: index for index in insp.get_indexes("t_run")}
+    assert indices["ix_run_tenant_agent_state"]["column_names"] == ["tenant_id", "agent_id", "state"]
+
+
 def test_migration_0004_backfills_existing_runs(tmp_path: Path) -> None:
     """在 0003 上已有 Run 的库升级到 0004：旧 Run durable=0、lease_epoch=0、无持有者；新表与索引齐全；可降级回 0003。"""
     eng = create_engine(f"sqlite:///{tmp_path / 'm.db'}")
@@ -349,6 +362,7 @@ def test_migration_0004_backfills_existing_runs(tmp_path: Path) -> None:
             row = conn.execute(text("SELECT durable, lease_epoch, lease_owner, lease_expires_at, last_seq FROM t_run")).one()
             assert tuple(row) == (0, 0, None, None, 3)
             insp = inspect(conn)
+            _assert_agent_admission_schema(insp)
             assert {"t_run_input", "t_run_credential", "t_tool_operation"} <= set(insp.get_table_names())
             assert {i["name"] for i in insp.get_indexes("t_run")} >= {
                 "ix_run_tenant_subject_created",
@@ -362,6 +376,8 @@ def test_migration_0004_backfills_existing_runs(tmp_path: Path) -> None:
         with eng.connect() as conn:
             insp = inspect(conn)
             assert "t_tool_operation" not in insp.get_table_names()
+            assert "t_agent_concurrency_guard" not in insp.get_table_names()
+            assert "t_run_concurrency_policy" not in insp.get_table_names()
             assert "durable" not in {c["name"] for c in insp.get_columns("t_run")}
     finally:
         eng.dispose()
@@ -373,7 +389,27 @@ async def test_migrate_function_on_fresh_sqlite(tmp_path: Path) -> None:
         await db.migrate(eng)
         await db.migrate(eng)  # 重复执行为空操作
         async with eng.connect() as conn:
-            assert (await conn.execute(text("SELECT version_num FROM alembic_version"))).scalar_one() == "0012"
+            assert (await conn.execute(text("SELECT version_num FROM alembic_version"))).scalar_one() == "0022"
+            tables = await conn.run_sync(lambda connection: set(inspect(connection).get_table_names()))
+            assert {
+                "t_run",
+                "t_run_input",
+                "t_tool_operation",
+                "t_draft_debug_attempt",
+                "t_draft_debug_event",
+                "t_draft_debug_case",
+                "t_agent_access",
+                "t_local_run_schedule",
+                "t_resource_version",
+                "t_agent_concurrency_guard",
+                "t_run_concurrency_policy",
+                "t_quality_capture",
+                "t_quality_dataset",
+                "t_quality_dataset_operation",
+                "t_quality_regression",
+                "t_quality_regression_child",
+            } <= tables
+            await conn.run_sync(lambda connection: _assert_agent_admission_schema(inspect(connection)))
     finally:
         await eng.dispose()
 
@@ -402,7 +438,26 @@ def test_python_m_runtime_migrate(tmp_path: Path) -> None:
     eng = create_engine(f"sqlite:///{path}")
     try:
         with eng.connect() as conn:
-            assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0012"
+            assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0022"
+            assert {
+                "t_run",
+                "t_run_input",
+                "t_tool_operation",
+                "t_draft_debug_attempt",
+                "t_draft_debug_event",
+                "t_draft_debug_case",
+                "t_agent_access",
+                "t_local_run_schedule",
+                "t_resource_version",
+                "t_agent_concurrency_guard",
+                "t_run_concurrency_policy",
+                "t_quality_capture",
+                "t_quality_dataset",
+                "t_quality_dataset_operation",
+                "t_quality_regression",
+                "t_quality_regression_child",
+            } <= set(inspect(conn).get_table_names())
+            _assert_agent_admission_schema(inspect(conn))
     finally:
         eng.dispose()
 
@@ -424,7 +479,8 @@ async def test_mysql_concurrent_migrations_on_empty_db() -> None:
         try:
             await asyncio.gather(*(db.migrate(e) for e in engines))
             async with engines[0].connect() as conn:
-                assert [r[0] for r in await conn.execute(text("SELECT version_num FROM alembic_version"))] == ["0012"]
+                assert [r[0] for r in await conn.execute(text("SELECT version_num FROM alembic_version"))] == ["0019"]
+                await conn.run_sync(lambda connection: _assert_agent_admission_schema(inspect(connection)))
         finally:
             for e in engines:
                 await e.dispose()

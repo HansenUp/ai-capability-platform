@@ -1,0 +1,10 @@
+{
+  "protocol": "builder-natural-rag-v6-single-answer-continuation-v1",
+  "frozen_before_continuation_inference": true,
+  "answer": "确认按上一轮原需求生成待确认草稿，完整保留指定人设、文档模板与config.x_rag；不要保存、执行、审批或发布。",
+  "history": "Exact persisted first user requirement and actual assistant clarification, unmodified",
+  "expected": "Unchanged original persona/extension/verified RAG ref and complete four fields frozen before first inference",
+  "max_continuation_turns": 1,
+  "first_single_turn_result": "Retain original completed/clarify strict failure; this is a distinct normal dialogue response, not resampling or single-turn success",
+  "on_still_clarify_or_wrong": "Stop; no further confirmation loop, manual proposal or threshold change"
+}

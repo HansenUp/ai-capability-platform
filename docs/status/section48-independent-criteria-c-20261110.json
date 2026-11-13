@@ -1,0 +1,232 @@
+{
+  "protocol": "weekly-section48-independent-criteria-v1",
+  "batch": "48",
+  "status": "FROZEN_UNISSUED",
+  "scope": "R0-R2 local synthetic weekly WK04/WK12/WK13 representative completion slices; not full selected tool lifecycle/generalRAG/fullR2",
+  "risk": "HIGH",
+  "model_lane_owner": "root",
+  "C_external_HTTP_model_or_owner_calls": 0,
+  "native_budget_C": 0,
+  "file_ownership": [
+    "docs/status/section48-independent-criteria-c-20261110.md",
+    "docs/status/section48-independent-criteria-c-20261110.json",
+    "services/console-api/tests/test_builder_section48_authorization_independent_c.py",
+    "apps/console-web/tests/browser/weekly-builder-section48-independent-390-http.test.mjs",
+    "docs/evidence/weekly-builder-20261110/section48-c/"
+  ],
+  "prototype_sha256": "f0effe1dc3cff99c7272fb2066f9b5552ea92fcbfa43834ded8af99d5faaf2c7",
+  "matrix_mapping": [
+    "console.agents.03",
+    "console.agents.05",
+    "console.agents.06",
+    "console.agents.07",
+    "console.builder.02",
+    "console.builder.03",
+    "console.builder.04",
+    "console.builder.05",
+    "console.debug.02",
+    "console.release.05"
+  ],
+  "tasks": [
+    {
+      "id": "S48-C-01",
+      "weekly": "WK04",
+      "title": "三态真实保存与同revision显示",
+      "depends_on": [
+        "B mode合同",
+        "root共享接线"
+      ],
+      "criteria": [
+        "none=tools[]；inherit=tools键缺失；selected=精确去重名称列表，三者不得互转或补默认",
+        "真实SQLite原session/action人工确认保存后GET四字段/revision严格等原值，保留扩展null/false/数组",
+        "实际390控件核三态说明与原配置；同对象同revision表单/对话卡一致"
+      ],
+      "evidence_categories": [
+        "真实SQLite+HTTP",
+        "受控actualSFC390"
+      ],
+      "reuse_boundary": [
+        "既有none实际Q01/MT02可复用正链，不替代inherit/selected持久化"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "S48-C-02",
+      "weekly": "WK04/WK12",
+      "title": "新鲜权限撤销与Schema漂移拒绝",
+      "depends_on": [
+        "S48-C-01",
+        "root当前catalog/Schema接口"
+      ],
+      "criteria": [
+        "先合法目录/原Schema，再在保存确认或执行准入前撤权；实际服务端403且无成功action/Run/覆盖保存",
+        "同名工具Schema digest改变，服务端明确409或合同定义stale拒绝；不能只测试纯helper参数",
+        "拒绝后GET原对象保留四项/revision；无隐式改none、无重投、无假执行"
+      ],
+      "evidence_categories": [
+        "真实SQLite+HTTP权限拒绝",
+        "实际服务端fresh读取+mutable授权目录fixture"
+      ],
+      "reuse_boundary": [
+        "旧preflight纯helper不计新服务端fresh证明"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "S48-C-03",
+      "weekly": "WK04",
+      "title": "未支持模式显式产品出口",
+      "depends_on": [
+        "S48-C-01",
+        "S48-C-02"
+      ],
+      "criteria": [
+        "对本地独立文本profile，inherit/selected若不支持须产品明确unsupported且execution_verified/authorizes false",
+        "用户能显式改回none并重新确认保存后继续既有流程；原不支持请求不得创建target Run",
+        "不要求selected完整工具/评测/审批生命周期；支持与授权是两独立判断"
+      ],
+      "evidence_categories": [
+        "实际SFC390操作",
+        "服务端准入拒绝"
+      ],
+      "reuse_boundary": [
+        "既有none目标Run/质量链复用，不因此再发模型"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "S48-C-04",
+      "weekly": "WK12",
+      "title": "文本CAS与丢回复unknown/取消",
+      "depends_on": [
+        "root受影响源码冻结"
+      ],
+      "criteria": [
+        "实际DB：外部revision变化后原确认CAS409，原新revision不被覆盖",
+        "规划或确认丢回复后原request/action GET核对；仅一次派发；unknown不能采用成功/新baseline",
+        "逻辑取消200保留creates_run/admission unknown与physical_stop false；旧cancelled action确认拒绝且无新Run"
+      ],
+      "evidence_categories": [
+        "真实SQLite+HTTP",
+        "受控actualSFC390"
+      ],
+      "reuse_boundary": [
+        "section47 test_builder_exceptions47_independent_c.py四项可原源码复用/受影响源重验；不重投N01-03/MT01"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "S48-C-05",
+      "weekly": "WK12",
+      "title": "RAG质量failed/unknown与发布拒绝",
+      "depends_on": [
+        "A质量390窄列/焦点",
+        "root当前发布权限"
+      ],
+      "criteria": [
+        "以公开fakeNN typed evidence受控HTTP呈现failed与unknown，完整来源/审计分歧可读，原report/current scope不变",
+        "actualSFC人工点击质量或发布检查后显示拒绝；不得发布/自动重跑/降低NLI阈值/把hint当授权",
+        "资源token缺失401与当前主体拒绝出口保留，令牌/旧scope clear；服务端拒绝至少一条真实DB/API证据"
+      ],
+      "evidence_categories": [
+        "实际SFC390操作",
+        "真实SQLite+HTTP拒绝"
+      ],
+      "reuse_boundary": [
+        "RAG08真实target/newchild/report/10to0正链及D04模型准入原证据复用；无新增RAG场景/推理"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "S48-C-06",
+      "weekly": "WK12",
+      "title": "最小受管循环原Action与当前scope反例",
+      "depends_on": [
+        "root共享授权/当前目录变更影响审查"
+      ],
+      "criteria": [
+        "原parent terminal后只可显式parent/action绑定新child，不称同Run恢复",
+        "原Action跨tenant/user/role/revision或payload摘要被替换时拒绝；已cancelled/已消费action不得再次派发",
+        "真实Run/ToolBroker持久化或真实SQLite original binding证据；签名helper阳性不冒Runtime权限"
+      ],
+      "evidence_categories": [
+        "真实DB/runner/Broker native0工程",
+        "服务端拒绝"
+      ],
+      "reuse_boundary": [
+        "既有C real-runner/签名bridge反例按源SHA可复用；本批触及fresh预检的路径必须重验"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "S48-C-07",
+      "weekly": "WK13/WK07",
+      "title": "390双入口等价与完整证据可操作",
+      "depends_on": [
+        "A局部390修复",
+        "S48-C-01",
+        "S48-C-03"
+      ],
+      "criteria": [
+        "390从表单输入/高级JSON→显式提案/人工确认保存→同revision对话/卡片与表单读回严格四项一致",
+        "390从语义pending展开完整配置→单独取消旧提案→明确新intent/人工保存；旧action不可能误确认",
+        "实际键盘Tab/Space/Enter与可见焦点；展开typed完整claim/sourceledger/rawaudit/参考双向候选，在有限宽度可读且无横向溢出",
+        "不能仅终态截图；记录按钮/字段动作、同scope raw回执/revision、截屏前后、overflow与焦点。受控响应明确不冒自由NL模型准入"
+      ],
+      "evidence_categories": [
+        "actualSFC scopedCSS+Router HTTP390工程",
+        "原保存回执绑定"
+      ],
+      "reuse_boundary": [
+        "旧1440真实NL/RAG08正链、390截图复用为历史；当前改后完整操作必须新验"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "S48-C-08",
+      "weekly": "WK13/WK12",
+      "title": "390未知/撤权焦点与不越闸",
+      "depends_on": [
+        "S48-C-04",
+        "S48-C-05",
+        "A焦点修复"
+      ],
+      "criteria": [
+        "unknown恢复只GET原request，不得第二POST；错误/取消后焦点到当前可操作出口而不跳旧disabled控件",
+        "身份/目标切换清令牌/旧证据；迟到旧scope回包不能解锁当前会话或填旧report",
+        "401/403后原对象/已知回执保留适当范围，显示重新授权/只读核对出口；无权限写网络0"
+      ],
+      "evidence_categories": [
+        "actualSFC390 HTTP阴性",
+        "原服务端拒绝复用"
+      ],
+      "reuse_boundary": [
+        "旧critical390局部工程与section47资源token scope6测试可复用；新被改SFC需操作重验"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    }
+  ],
+  "completion_exit": [
+    "All eight slices have exact source-bound independent evidence, or unfulfilled rows remain explicit partial; no count-based completion",
+    "At least actual persisted SQLite+HTTP permission denial and actual390 button/keyboard workflow, not just helper/screenshot",
+    "No native model rerun needed for tool unsupported/permission/CAS/unknown or UI evidence; existing Q01/MT02/RB01/RAG08 model scopes remain unchanged",
+    "Only parent owns actual services/browser owner/model lane; C native0 tests may execute when software contracts stable; no production edits by C",
+    "Old failures/criteria/outputs and candidate09 immutable; new case IDs only software engineering scenarios, not new blind scene for model pass"
+  ],
+  "source_review_inputs": [
+    "PROJECT_STATUS.md",
+    "docs/status/project-state.json",
+    "docs/design/implementation-plan.md",
+    "docs/status/weekly-builder-tasks-20261110.json",
+    "docs/design/acceptance-matrix.csv",
+    "docs/design/V1.2企业级AI能力平台原型-2版.html"
+  ]
+}

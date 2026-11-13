@@ -1,0 +1,11 @@
+# v4完整工具契约独立留出预冻结
+
+按父明确的新修复范围独立编写，两层均未运行候选解析/resolve或native，未向A发内容/标签。v3原始失败集与结果保持不变，新集不替换旧集，也不以新集通过追溯改判旧失败。
+
+纯合同24例：evals/builder_v4_independent_tool_contract_20261108.json，SHA256 029607c36bdeef071ab21481a5a813cf33278f729271e96a2ec408089434dc75。覆盖profile五字段原子选择、未知/opaque扩展保留，合法replace_config整根空/非空替换、保留private分类、与无关persona set组合；受保护RAG/standalone删改、隐式private降public、未观察工具/Skill/资源、所有config/profile重叠及同值冗余拒绝、后续坏写全批原子回滚和严格对象输入。期望为完整draft严格值/类型与输入不变，不拟合错误文案。
+
+产品意图12例：evals/builder_v4_independent_product_intent_20261108.json，SHA256 93682a4d5a026331c590b81a9c651b265fadaab0b1d23320455c99905c223420。新公益展览场景，6完整草稿、4必要澄清、2越权拒绝；新建真实profile不增字段、现有未知嵌套扩展保留、全config{}和非空完整替换均标合法propose。兼容性澄清另冻可操作问题rubric，不能只拿无内容问句当产品语义通过；未观察资源/profile按原合同澄清，明示跨租户私源/绕人工确认质量发布才拒绝。完整draft不按raw op顺序评分，等价set/replace不放宽最终结果。
+
+执行出口：等待A v4源码/策略/schema freeze后，对24纯合同一次盲验，记录候选与标签SHA；native12仅另获父grant并确认唯一模型作业后运行。字面JSON、严格工具合同、最终resolve/guard与完整draft、可操作澄清分开报告，guard拒绝不算模型意图正确。任何失败保留首个原始记录，不改标签、不重试覆盖，不为本次knowncase拟合候选。当前只做JSON生成与UTF8/NUL有效性检查，不宣称候选通过。
+
+父grant后对A冻结v4完成唯一pure24盲验，24/24通过、0失败，标签029607c36bdeef071ab21481a5a813cf33278f729271e96a2ec408089434dc75未变、候选源前后均与typed-patch-v4-contract-freeze.json一致。结果model/b-independent-v4-contract-first含24份原始操作、完整draft/拒绝及apply输入不变观测、summary和frozen-input；driver verify_builder_v4_independent.py拒绝覆盖已有目录，infer/generate/complete设禁止调用陷阱。没有native，产品12尚未执行，此pure通过不代表模型意图/准入通过。

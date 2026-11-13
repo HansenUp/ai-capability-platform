@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LocalIdentityPicker from "../components/LocalIdentityPicker.vue";
 import { onBeforeUnmount, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { a2aFailure } from "../a2a-guidance";
@@ -58,6 +59,7 @@ onBeforeUnmount(() => { clear(); bearer = ""; draft.value = ""; });
 </script>
 <template>
   <section>
+<LocalIdentityPicker channel="user" @apply="draft = $event; apply()" @invalidate="draft = ''; apply()" />
     <h1>A2A Task 只读结果</h1>
     <router-link :to="{path:'/a2a-host',query:typeof route.query.attempt==='string'?{attempt:route.query.attempt}:{}}">返回宿主核对回执与本人ACK</router-link>
     <p>导航仅携带定位ID，不携带令牌或授权。重新应用本人身份，再显式只读查询；不会自动请求。</p>

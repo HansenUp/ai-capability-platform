@@ -17,6 +17,7 @@ from sqlalchemy import select
 from ai_contract import HarnessCapabilities, SessionHandle
 from runtime.api import admin
 from runtime.harness import registry
+from runtime.harness.mock import MockHarness
 from runtime.loop import toolbroker
 from runtime.state import db
 
@@ -130,8 +131,8 @@ def test_publish_fails_closed_when_gateway_unreachable(client: Any, monkeypatch:
     assert r.status_code == 409 and "unreachable" in r.json()["detail"]
 
 
-class _L0Harness:
-    """harness 自持循环、只有 advisory 拦截的适配器（L0）。"""
+class _L0Harness(MockHarness):
+    """仅用于发布能力判定的无模型夹具；保留自持循环/advisory的L0声明。"""
 
     def capabilities(self) -> HarnessCapabilities:
         return HarnessCapabilities(name="s9-l0", version="1", transport="in-process", loop_owner="harness", tool_interception="advisory")

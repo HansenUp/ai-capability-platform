@@ -15,6 +15,7 @@ from typing import Any
 
 import httpx
 import pytest
+from model_pin_fixture import PinFixture
 from test_harness_litellm import ALIAS, delta, sse, text_turn, usage
 from test_s9_parallel import assert_replay_same_shape
 
@@ -178,11 +179,13 @@ class _Gateway:
 
     def __init__(self, turns: list[bytes], aliases: list[str]) -> None:
         self.turns, self.requests = list(turns), []  # type: ignore[var-annotated]
-        self.info = {"data": [{"model_name": a, "litellm_params": {"model": f"x/{a}"}, "model_info": {}} for a in aliases]}
+        self.pin_fixture = PinFixture({a: f"x/{a}" for a in aliases})
+        self.info = self.pin_fixture.info()
 
     def __call__(self, req: httpx.Request) -> httpx.Response:
         if req.url.path == "/model/info":
             return httpx.Response(200, json=self.info)
+        self.pin_fixture.check(req)
         body = json.loads(req.content)
         self.requests.append(body)
         return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=self.turns.pop(0))
@@ -197,7 +200,7 @@ def test_compaction_is_event_sourced_and_resume_after_approval_is_consistent(cli
     set_transport_for_tests(httpx.MockTransport(gw), max_retries=0, backoff_s=0)
     try:
         name = f"s9-cmp-{uuid.uuid4().hex[:6]}"
-        cfg = {"tools": ["echo", "ticket.close_batch"], "context": {"history_budget_tokens": 256}}
+        cfg = {"tools": ["echo", "ticket.close_batch"], "context": {"history_budget_tokens": 256}, **gw.pin_fixture.config()}
         body = {"agent_id": name, "version": "1", "harness": "litellm", "model_alias": ALIAS, "system_prompt": "s9", "config": cfg}
         assert client.post("/admin/agents", json=body).status_code == 201
         assert client.post(f"/admin/agents/{name}/versions/1/publish", json={"eval_passed": True}).status_code == 200
@@ -234,7 +237,7 @@ def test_publish_checks_summary_alias_exists(client: Any) -> None:
         set_transport_for_tests(httpx.MockTransport(gw), max_retries=0, backoff_s=0)
         try:
             name = f"s9-alias-{uuid.uuid4().hex[:6]}"
-            cfg = {"tools": ["echo"], "context": {"compaction": "llm"}}
+            cfg = {"tools": ["echo"], "context": {"compaction": "llm"}, **gw.pin_fixture.config()}
             body = {"agent_id": name, "version": "1", "harness": "litellm", "model_alias": ALIAS, "config": cfg}
             assert client.post("/admin/agents", json=body).status_code == 201
             r = client.post(f"/admin/agents/{name}/versions/1/publish", json={"eval_passed": True})

@@ -1,0 +1,34 @@
+{
+  "mainline_alignment": "上批生成到发布已通，本批补质量闸门，未扩R3",
+  "max_active_children": 3,
+  "roles": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "model_lock": "docs/models/rag-semantic-model.json",
+  "policy_version": "cited-claims-nli-v1",
+  "chain": [
+    "显式选择固定事实评测模型/政策",
+    "实际生成与所引来源",
+    "逐事实NLI/主体/量极性/同关系冲突检查",
+    "真实相关信号和单主题问句目标",
+    "固化冻结包含评测证据与policy/model摘要",
+    "实际子Run及参考答案双向原子覆盖",
+    "权威报告all-cases闸门/Console放量",
+    "unknown/撤权/模型政策漂移/篡改阻断"
+  ],
+  "scope": "有限单主题合成场景，NLI可能误判/拒绝合法改写；非生产正确率",
+  "unified_result": "docs/status/r2-rag-faithfulness-acceptance-20261106.md",
+  "r2_overall_complete": false,
+  "console39": {
+    "bounded": 16,
+    "partial": 23
+  },
+  "prototype_ids": 181
+}

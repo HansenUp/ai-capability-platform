@@ -1,0 +1,62 @@
+{
+  "scope": "local signed synthetic model-free numeric vectors/BM25/RRF/rule-rerank",
+  "items": [
+    {
+      "id": "index",
+      "description": "合成TXT上传与文本/256维数值向量同事务持久化",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-search-20261106/rag-search-mainline-ui.json"
+    },
+    {
+      "id": "vector",
+      "description": "固定向量摘要、真实cosine及合成同义召回",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-search-20261106/rag-search-mainline-ui.json"
+    },
+    {
+      "id": "hybrid",
+      "description": "实际BM25/cosine候选与RRF融合",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-search-20261106/rag-search-mainline-ui.json"
+    },
+    {
+      "id": "rerank",
+      "description": "实际规则重排及阶段/分数/参数绑定",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-search-20261106/rag-search-mainline-ui.json"
+    },
+    {
+      "id": "mount",
+      "description": "产品选择模式、固定向量与search配置授权挂载",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-search-20261106/rag-search-mainline-ui.json"
+    },
+    {
+      "id": "sources",
+      "description": "正式Run展示持久阶段及最终问答来源",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-search-20261106/rag-search-mainline-ui.json"
+    },
+    {
+      "id": "quality",
+      "description": "显式来源固化/冻结、真实子Run及整条pipeline重算",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-search-20261106/rag-search-mainline-ui.json"
+    },
+    {
+      "id": "release",
+      "description": "三模式各权威报告重验与持久100%发布",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-search-20261106/rag-search-mainline-ui.json"
+    },
+    {
+      "id": "negative",
+      "description": "无命中、撤权、旧报告阻断与旧keyword/纯文本兼容",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-search-20261106/rag-search-mainline-ui.json"
+    }
+  ],
+  "rerank_reordering_evidence": "docs/evidence/r2-rag-search-20261106/b-ranking-tests-final.log",
+  "note": "UI sample has one candidate; ranking change proven by independent algorithm test, not screenshots.",
+  "r2_overall_complete": false
+}

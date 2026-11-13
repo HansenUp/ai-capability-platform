@@ -1,0 +1,11 @@
+# Declarative v6 Runtime integration
+
+New explicit policy builder-declarative-intent-v6 uses the already frozen declarative module without changing its instructions, schema factory, parser or compiler. It requires existing caps-v2; legacy typed policies1–5 retain their exact prompt/schema hashes and request behavior. PlanInput still has the original four top-level fields. Golden old canonical and new full-body HMAC tests remain passing.
+
+Inference formats the short SYSTEM and explicit builder-declarative-prompt-view-v1 projection. Message, history and baseline values are retained without truncation. Full original body alone determines input_digest, current context proof and compiler authority. Projection version/digest describe only the model view. Fixed schema_template_sha256 uses canonical sorted JSON; actual request schema_sha256 hashes exact engine JSON property order. The native engine runs once, with no fallback, second model or JSON repair.
+
+Successful evidence records model_intent as actual validated native semantic output and draft_assembly declarative-intent-v1. It never labels compiler-generated writes model_operations. The public full Plan draft/clarify/refuse contract and human pending-confirmation flow remain unchanged. Parse/compile rejection produces failed hash-only evidence and no proposal. Fixed INFERENCE_TIMEOUT/CANCELLED codes map to inference stage; API mapping belongs to root and does not reinterpret earlier unknown failures.
+
+Validation: all326 Runtime Builder tests passed; one additional legacy-v5/dynamic-schema golden test was added afterward and the focused8 tests passed. Ruff with E501 ignored passed. No native inference or fresh product holdout scoring was performed, and the independent A fresh14 was not used to adjust this candidate. Model locks/RAG policies/API/main were not modified by this integration.
+
+Freeze: docs/evidence/h8-mainline-20261107/model/declarative-v6-integration-freeze.json. Final real-product complete-request token budget and model quality require separate explicitly granted validation. A pure fixture adaptation of historical caps-v1 to explicit caps-v2 must retain original case hashes/labels and disclose the new full body; it is not a current authorization proof.

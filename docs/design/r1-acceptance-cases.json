@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "status": "contract_proposal_not_execution_evidence",
+  "date": "2026-11-05",
+  "case_count": 27,
+  "cases": [
+    {
+      "id": "C1-01",
+      "contract": "capability-search",
+      "scenario": "无终端用户令牌，但有Console管理员开发头",
+      "expected": "401；无Gateway目录成功响应",
+      "prototype_ids": [
+        "console.builder.03"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C1-02",
+      "contract": "capability-search",
+      "scenario": "ADMIN查询未分配Agent或另一租户Agent",
+      "expected": "403或不泄露存在性的404；不转发高权限目录",
+      "prototype_ids": [
+        "console.agents.03"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C1-03",
+      "contract": "capability-search",
+      "scenario": "Gateway返回allow/deny/require_approval混合",
+      "expected": "deny不出现；require_approval可识别且不宣称可直接执行",
+      "prototype_ids": [
+        "console.builder.03"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C1-04",
+      "contract": "capability-search",
+      "scenario": "Gateway/策略不可用、无效响应或混入异租户项目",
+      "expected": "失败/未知；不返回成功空目录，不混合部分可信结果",
+      "prototype_ids": [
+        "console.builder.03"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C1-05",
+      "contract": "capability-search",
+      "scenario": "草稿scope/版本被客户端替换",
+      "expected": "服务端以已校验快照构造查询，不接受扩权",
+      "prototype_ids": [
+        "console.agents.03"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C1-06",
+      "contract": "capability-search",
+      "scenario": "最多20条与降级搜索",
+      "expected": "标明非完整目录、非快照；不计算全量完成数",
+      "prototype_ids": [
+        "console.builder.03"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C1-07",
+      "contract": "owner",
+      "scenario": "仅编辑presentation.owner",
+      "expected": "展示字段保存，但ACL及可管理Agent集合不变",
+      "prototype_ids": [
+        "console.builder.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C1-08",
+      "contract": "skills",
+      "scenario": "上架Skill来源403/502或Skill已撤销",
+      "expected": "明确读取失败/引用待核验；不模拟可选项、不自动删除未知引用",
+      "prototype_ids": [
+        "console.builder.03"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C2-01",
+      "contract": "debug-readiness",
+      "scenario": "读已分配本租户草稿准备信息",
+      "expected": "精确版本/快照摘要；execution_supported=false；无写入/模型/工具调用",
+      "prototype_ids": [
+        "console.debug.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C2-02",
+      "contract": "debug-readiness",
+      "scenario": "发布版本、他人草稿或不存在版本",
+      "expected": "按准备接口契约拒绝；不能隐式复制或发布",
+      "prototype_ids": [
+        "console.debug.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C2-03",
+      "contract": "isolated-debug-future",
+      "scenario": "登记快照后草稿变化",
+      "expected": "执行409；不按新草稿执行、不修改正式rollout",
+      "prototype_ids": [
+        "console.debug.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C2-04",
+      "contract": "isolated-debug-future",
+      "scenario": "真实模型/Harness/工具混入mock profile",
+      "expected": "执行前拒绝，无真实调用与副作用",
+      "prototype_ids": [
+        "console.debug.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C2-05",
+      "contract": "isolated-debug-future",
+      "scenario": "断连、刷新、切换身份后恢复",
+      "expected": "复用精确回执和本人scope锁；不自动重发创建",
+      "prototype_ids": [
+        "console.debug.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C2-06",
+      "contract": "debug-metrics",
+      "scenario": "Token、上下文、费用缺失",
+      "expected": "保持未知；事件跟随不称Token流，原始thinking不默认下发",
+      "prototype_ids": [
+        "console.debug.01",
+        "console.debug.03",
+        "console.debug.04"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C2-07",
+      "contract": "eval-freeze-future",
+      "scenario": "固化调试样例",
+      "expected": "显式确认、脱敏、权限与快照归属；不自动写共享数据集",
+      "prototype_ids": [
+        "console.debug.05"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C3-01",
+      "contract": "approval-inbox",
+      "scenario": "同租户非发起人human查询待批",
+      "expected": "仅可处理的最小元信息；详情需重新授权",
+      "prototype_ids": [
+        "console.approval.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C3-02",
+      "contract": "approval-inbox",
+      "scenario": "自身Run、其他租户、应用令牌、特殊隔离查询profile",
+      "expected": "自身不待批、跨租户不泄露、应用不能审批；特殊profile仍保持原读取隔离",
+      "prototype_ids": [
+        "console.approval.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C3-03",
+      "contract": "approval-inbox",
+      "scenario": "分页包含无资格/已变化状态记录",
+      "expected": "过滤先于分页出口；游标稳定、不跳漏；无全租户总数泄露",
+      "prototype_ids": [
+        "console.approval.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C3-04",
+      "contract": "approval-inbox",
+      "scenario": "详情读取前Run离开auth-required或权限改变",
+      "expected": "重新run_reader判定；旧卡清空，不继续展现已失效审批视图",
+      "prototype_ids": [
+        "console.approval.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C3-05",
+      "contract": "approval-preview",
+      "scenario": "预演未持久化、不支持或失败",
+      "expected": "preview unavailable；不补零、不在浏览器重算或自动重跑dry-run",
+      "prototype_ids": [
+        "console.approval.02"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C3-06",
+      "contract": "approval-decision",
+      "scenario": "approve/reject提交错误call_id/params_hash或发起人自批",
+      "expected": "409/403；没有工具执行；既有账本与写锁不变",
+      "prototype_ids": [
+        "console.approval.03"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C3-07",
+      "contract": "approval-expiry",
+      "scenario": "队列尚无待审批deadline，approve默认TTL900",
+      "expected": "pending_deadline=null；900秒只解释为批准后授权有效期，不伪造待批倒计时",
+      "prototype_ids": [
+        "console.approval.01",
+        "console.approval.03"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C3-08",
+      "contract": "approval-recovery",
+      "scenario": "批准执行响应丢失后重载",
+      "expected": "只读恢复本人精确回执，单次批准/执行，ACK不得由其他主体收口",
+      "prototype_ids": [
+        "console.approval.04"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C4-01",
+      "contract": "batch-preflight",
+      "scenario": "多版本只读预检含无权限、失败闸门和未知来源",
+      "expected": "逐项真实结果；无publish/rollout/下线/ACL写入",
+      "prototype_ids": [
+        "console.agents.01",
+        "console.release.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C4-02",
+      "contract": "batch-mutation-future",
+      "scenario": "变更中部分成功/未知或取消",
+      "expected": "有明确每项回执与幂等；未知不重投；取消不伪称回滚已生效",
+      "prototype_ids": [
+        "console.agents.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C4-03",
+      "contract": "offline-future",
+      "scenario": "下线时仍有在途Run，尚无业务语义",
+      "expected": "不隐式终止、不用0%空白名单冒充下线；返回未支持",
+      "prototype_ids": [
+        "console.agents.01"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    },
+    {
+      "id": "C4-04",
+      "contract": "lifecycle",
+      "scenario": "发布闸门失败、预发布回滚、发布后修改快照",
+      "expected": "沿用服务端409；不能因批量入口绕过",
+      "prototype_ids": [
+        "console.release.01",
+        "console.release.04",
+        "console.release.05"
+      ],
+      "execution_status": "not_run_contract_proposal"
+    }
+  ]
+}

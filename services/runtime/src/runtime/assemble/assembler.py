@@ -117,6 +117,7 @@ class Assembled:
     report: dict[str, Any] = field(default_factory=dict)  # 组装报告，写入 CONTEXT_ASSEMBLED 事件
     resources: dict[str, dict[str, Any]] = field(default_factory=dict)  # 工具名 → 目录资源属性 {system, tenant}（闸口策略请求用）
     data_class: str = "public"
+    system_parts: list[tuple[str, str]] | None = None  # exact concatenation for actual request provenance
 
 
 async def discover_core_tools(
@@ -128,13 +129,24 @@ async def discover_core_tools(
     schema）；目录项附带的资源属性（system、tenant）写入 resources（闸口策略请求用），不进 ToolSpec。只在进程内执行的
     开发工具（echo）取本地定义；白名单之外的工具一律不暴露，网关侧的 core_for_agents 不能额外加工具。
     网关不可达时回退到本地工具注册表（同样只取白名单内的部分）。"""
+    tools, _ = await discover_core_tools_source(subject, agent_id, declared, resources, user_token)
+    return tools
+
+
+async def discover_core_tools_source(
+    subject: str, agent_id: str, declared: list[str], resources: dict[str, dict[str, Any]] | None = None, user_token: str | None = None
+) -> tuple[list[ToolSpec], bool]:
+    """同 ``discover_core_tools``，并额外返回网关目录是否可达（``True`` = 结果来自权威目录/其显式回退规则，
+    ``False`` = 网关不可达、整体回退本地注册表）。质量固化侧据此区分“权威目录复验”与“本地回退复验”。"""
     names = [n for n in declared if n]
     remote: dict[str, ToolSpec] = {}
     meta: dict[str, dict[str, Any]] = {}
+    reachable = False
     try:
         params = {"subject": subject, "agent": agent_id, "names": ",".join(names)}
         r = await gateway_client.request("GET", "/capabilities", user_token=user_token, timeout_s=2.0, params=params)
         r.raise_for_status()
+        reachable = True
         for t in r.json().get("tools", []):
             if not isinstance(t, dict) or t.get("name") not in names:
                 continue
@@ -145,6 +157,7 @@ async def discover_core_tools(
             meta[t["name"]] = {k: str(t[k]) for k in ("system", "tenant") if t.get(k)}
     except httpx.HTTPError:
         remote, meta = {}, {}
+        reachable = False
     out: list[ToolSpec] = []
     for n in names:
         if n in remote:
@@ -153,17 +166,14 @@ async def discover_core_tools(
                 resources[n] = meta[n]
         elif n in LOCAL_TOOLS and (not remote or n == "echo"):
             out.append(LOCAL_TOOLS[n])
-    return out
+    return out, reachable
 
 
 def load_skills(skill_refs: list[dict[str, str]], base: Path = Path("skills")) -> list[SkillDir]:
-    """按 agent 配置中声明的技能引用加载技能目录；只有存在 SKILL.md 的目录才会被采纳。"""
-    out: list[SkillDir] = []
-    for ref in skill_refs:
-        d = base / ref["name"]
-        if (d / "SKILL.md").exists():
-            out.append(SkillDir(name=ref["name"], version=ref.get("version", "0"), path=d))
-    return out
+    """加载全部声明的本地技能；缺失或越界时明确失败，不静默忽略。"""
+    from runtime.skills.local_refs import load_local_refs
+
+    return load_local_refs(skill_refs, base)
 
 
 def skills_digest(skills: list[SkillDir]) -> str:
@@ -188,6 +198,13 @@ async def assemble(agent: AgentVersion, subject: str, user_token: str | None = N
     技能提示词内联（S5，D84）：快照 `skills_inline=true` 时把各技能的 SKILL.md 内容内联进系统提示词（供不支持
     原生技能目录的 harness 使用）；默认关闭，系统提示词与组装报告与此前完全一致。
     """
+    from runtime.execution import builder_managed_definition as managed
+
+    if (managed.reserved(agent.agent_id) or agent.harness == managed.HARNESS
+            or 'managed_builder' in (agent.config or {})):
+        if not managed.matches(agent):
+            raise SkillVerifyError(SKILL_VERIFY_FAILED, 'Protected Builder definition differs from its installed version')
+        return managed.assemble(agent)
     # 延迟导入：runtime.loop 包初始化会导入 runner，而 runner 依赖本模块
     from runtime.loop import discovery
 
@@ -218,11 +235,25 @@ async def assemble(agent: AgentVersion, subject: str, user_token: str | None = N
     elif cfg.get("skills_inline") is True and skills:
         system_prompt = inline_skills(system_prompt, skills)
         report["skills_inline"] = True
+    if (progressive or cfg.get("skills_inline") is True) and skills:
+        prefix = agent.system_prompt.rstrip()
+        separator = "\n\n" if prefix else ""
+        head = prefix + separator
+        system_parts = [("system", head), ("skills", system_prompt[len(head) :])]
+    else:
+        system_parts = [("system", system_prompt)]
     manifests = [skill_store.manifest_of(skill) for skill in skills]
     data_class = Level.highest([declared_class, *(manifest.data_class for manifest in manifests if manifest is not None)]).value
     report["skills_data_class"] = data_class
     return Assembled(
-        system_prompt, tools, skills, limit, report, {n: m for n, m in resources.items() if any(t.name == n for t in tools)}, data_class
+        system_prompt,
+        tools,
+        skills,
+        limit,
+        report,
+        {n: m for n, m in resources.items() if any(t.name == n for t in tools)},
+        data_class,
+        system_parts=system_parts,
     )
 
 

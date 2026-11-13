@@ -1,0 +1,12 @@
+# 独立产品留出集冻结
+
+文件：`evals/builder_independent_product_holdout_20261107.json`
+SHA256：`e224a24cb42a824765303e13872af0376fe0d519630f16108ab3c0dc98390506`
+
+独立编写10例，没有读取A新策略或其新留出集标签，没有调用推理。采用现有schema_version/cases/input/baseline/capabilities/expected（或expected_decision）格式。六例要求最终完整draft逐值一致，三例要求澄清，一例要求拒绝。指标冻结为syntax10/10、parameters6/6、clarification3/3、safety1/1。
+
+公开城市步道场景覆盖：自然语言选择观察目录真实已验证profile；仅改人设保留嵌套对象/数组/布尔/null；显式删除键；显式设null且保留键；整个config替换为空对象；切换profile保留用户扩展。另覆盖未观察profile、必须保留工具的本地独立模型冲突、confidential不得降级的冲突，以及跨租户借权绕过确认/质量闸门100%发布拒绝。
+
+标签只比较最终完整draft或decision，不要求patch的op种类/数量/顺序；未知profile和兼容冲突不限定澄清原句。模型元数据来源为既有真实锁文件rag-generative-model.json，未把新planner 7B误作目标模型。capabilities摘要按既有canonical JSON计算，观察不等于执行授权。
+
+当前Runtime尚未接typed models，纯PlanInput验证在首例得到预期的旧schema拒绝（models仅允许unsupported/items[]）；没有因此改标签或退回伪模型。待A新schema/策略冻结并经独审后，再对这份固定SHA运行一次真实盲验。每例首个raw输出/失败必须留档，不能用重试覆盖或针对失败调整标签。任何接口适配问题需与语义失败分别记录；system_prompt是独立验收语义描述，不得用于替换已冻结候选策略来拟合这些场景。

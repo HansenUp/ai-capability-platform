@@ -32,7 +32,22 @@ import httpx
 from fastapi import Depends, FastAPI, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from capability_gateway import act, auth, config, connectors, dataplane_authz, errors, policy, search, skill_sign, skills, spec, state
+from capability_gateway import (
+    act,
+    auth,
+    config,
+    connectors,
+    dataplane_authz,
+    errors,
+    invoke_test,
+    policy,
+    search,
+    skill_sandbox,
+    skill_sign,
+    skills,
+    spec,
+    state,
+)
 from capability_gateway.auth import Caller, require_gateway_admin, require_runtime_client
 from capability_gateway.catalog import CatalogConflict
 from capability_gateway.embed import get_embedder
@@ -64,6 +79,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="AI Capability Platform · Capability Gateway", version="0.1.0", lifespan=lifespan)
 errors.install(app)
+app.include_router(invoke_test.router)  # F3 调用测试台（/capabilities/{cid}/invoke-test；不是 Run）
+app.include_router(skill_sandbox.router)  # F3 Skill 沙箱试跑（/skills/{n}/versions/{v}/sandbox-run；S9 零改动）
 CallerDep = Annotated[Caller, Depends(require_runtime_client)]
 AUTH_ERRORS = (401, 403, 503)
 

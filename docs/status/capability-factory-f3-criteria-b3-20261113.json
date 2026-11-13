@@ -1,0 +1,559 @@
+{
+  "protocol": "capability-factory-f3-independent-criteria-b3-v1",
+  "batch": "F3批-MCP Schema同步评审+调用测试台+Skill沙箱试跑（capability-factory-f3-three-agent-plan-20261113）",
+  "frozen_date": "2026-11-13",
+  "frozen_timestamp": "2026-11-13T09:04:53+08:00",
+  "status": "FROZEN_UNISSUED",
+  "author_lane": "B3-independent-criteria (read-only source review; writes only these two files)",
+  "plan": "docs/design/capability-factory-f3-three-agent-plan-20261113.md（含父预裁决Q1-Q6）",
+  "design": "docs/design/capability-factory-design-20261112.md（§2 MCP连接器补全：Schema同步评审/调用测试台；§3 Skill沙箱试跑；§8 D8契约）",
+  "style_reference": "docs/status/rag-factory-criteria-b3-20261112.json 与 docs/status/capability-catalog-criteria-b3-20261112.json（evidence_categories三档/pass_tier_rules/反例口径沿其样式）",
+  "numbering_contract": "新增 F3-MCP-01..07（7组）与 F3-SKL-01..03（3组），共10组连续编号，未调整。MCP：01手动同步真实拉取+不可变快照；02 diff三分类真实；03评审确认发布/拒绝保持旧版（无新状态机）；04漂移期间准入SCHEMA_STALE拒绝（含漂移阴性）；05调用测试台真实通道；06 test标记+write级dry_run防护+审计可读；07 D8衔接schema版本入挂载契约指纹。SKL：01沙箱真实隔离试跑；02沙箱边界（仅sandbox记录/审计可读/S9零改动）；03 Skill真实全链端到端（解锁C-CAP-02高档/05/08）。不改旧判据（C-CAP、C-SEL、R-KB、RAG系列、S48-C、weekly-builder系列、RB01已判记录）编号与判定",
+  "scope": "冻结F3三块（MCP Schema同步评审、MCP调用测试台、Skill沙箱试跑）+Skill真实全链+D8衔接的可证伪判据、证据分档与复用边界；不冻结实现方式；不冒称完整能力工厂/F4（定时轮询/A-B对比/多格式）/真实外部MCP生态/生产连接器或R3+",
+  "risk": "HIGH",
+  "model_lane_owner": "root",
+  "C_external_HTTP_model_or_owner_calls": 0,
+  "file_ownership": [
+    "docs/status/capability-factory-f3-criteria-b3-20261113.json",
+    "docs/status/capability-factory-f3-criteria-b3-20261113.md"
+  ],
+  "source_review_inputs": [
+    "services/capability-gateway/src/capability_gateway/connectors.py（连接器登记/版本/激活/探活：fetch_manifest经真实HTTP initialize→tools/list拉取manifest；manifest_hash=工具按名排序规范化JSON sha256；probe写回health/last_error/manifest_hash（TOFU基线）；require_compliant_tool在/invoke前检最近manifest存在503/漂移409 manifest_drift/不在manifest 409/不合规409——F3同步与漂移语义复用基线；注意探活健康字段可变与快照不可变是两层，见design_rulings R2）",
+    "services/capability-gateway/src/capability_gateway/main.py（POST /invoke：by_name只取published、写操作非dry_run缺幂等键409 idempotency_key_required、策略deny 403/require_approval非dry_run 403 approval_required、连接器down 503、require_compliant_tool漂移409、write级payload注入dry_run/idempotency_key、X-AI-Act-Assertion签名与X-AI-Run-Id/X-AI-Call-Id绑定头、MCP协议走_invoke_mcp真实tools/call——测试台真实通道与write防护的服务端先例）",
+    "services/capability-gateway/src/capability_gateway/registry.py（Capability模型：type含mcp_tool/skill/knowledge、status draft/published/retired仅published参与发现、risk_level read/write_low/write_high、supports_dry_run/requires_idempotency_key、row_version服务端维护——评审流转复用published/retired不新增状态机）",
+    "services/capability-gateway/src/capability_gateway/db.py 与 migrations/versions/0001_catalog.py..0003_skills.py（网关自带Alembic链cg_alembic_version：cg_capability/cg_connector/cg_connector_tool/cg_skill*——schema快照不可变版本表落位与编号见design_rulings R5）",
+    "services/capability-gateway/src/capability_gateway/skills.py 与 skill_repo.py（S9状态机submitted→scanned→evaluated→approved→listed→deprecated/revoked，scan_failed/eval_failed/revoked终态；上传multipart安全解包+frontmatter+静态扫描；eval-result服务端复核条数/用例覆盖/通过率；approve策略approve_skill+禁自批→签名→listed；revoke即时410；resolve校验listed+同租户+声明能力⊆tools∪discovery_scope→skills_lock含manifest_sha256；治理字段全服务端产生——沙箱必须零改动此状态机）",
+    "services/console-api/src/console_api/skill_eval.py（评测回放经runtime ask的既有正式链，沙箱不得进入或替代）",
+    "services/runtime/src/runtime/execution/builder_tool_compatibility_v1.py（digest=ToolSpec+tenant+system规范化JSON sha256=既有schema_digest口径；_catalog/_decisions fresh双读，双读漂移409'tool schema changed'+expected_catalog_digest不匹配409 stale——F3-MCP-07契约指纹扩展的既有语义基线）",
+    "services/runtime/src/runtime/execution/selected_admission_v1.py（准入拒绝码族UNAVAILABLE/REVOKED/SCHEMA_STALE/UNSUPPORTED_TOOL；admit_run在persist_run前safe-by-default；admitted scope从网关目录fresh派生——F3-MCP-04漂移准入阴性复用此码族）",
+    "services/console-api/src/console_api/builder_execution_preflight_v1.py（Console准入转发：回执逐工具{name,schema_digest,decision}64hex校验、catalog_digest校验、admitted_tools_source标注——schema_digest既有消费面）",
+    "docs/evidence/weekly-builder-delivery-20261113/capability-catalog/b3-final-verdict.json（C批blockers：①真实执行器通道——S1b Run内tool.result为TOOL_DISPATCH=local合成执行器、server侧tools/call=0，F3-MCP-05测试台真实通道为收口点；②Skill链级联止步scanned——F3-SKL-03为收口点；⑥manifest漂移409未注入——F3-MCP-04为收口点）",
+    "docs/evidence/weekly-builder-delivery-20261113/capability-catalog/b2-server-map.md（GW/CON/RT接线图与file:line基线，F3照此接线；注意B2实现期间行号可能漂移，以函数/路由名为锚）",
+    "services/runtime/migrations/versions/0024_rag_kb_v1.py（不可变版本冷迁移模式（KB索引版本）——schema快照版本表模式对齐对象）",
+    "docs/design/capability-factory-design-20261112.md §2（生命周期：注册→探活→Schema同步→Schema评审diff→激活→published→绑定挂载；试跑不产生业务写标记test invocation）、§3（上传→沙箱试跑→S9评测回放→审核上架复用）、§5（反例：绕过评审的Schema变更/测试台产生业务写）、§8（D8挂载契约版本指纹schema_digest）"
+  ],
+  "design_rulings": {
+    "note": "父预裁决Q1-Q6（计划文档'父预裁决'节）逐条适用；B3冻结时发现的新设计歧义自行裁决如下（R1-R6），不放松安全属性（不可绕过/留痕/不产生业务写）",
+    "parent_Q1_applied": "测试台'真实通道档'=网关真实HTTP transport到回环MCP server（本地合成边界内），如实标注不冒称外部生产连接器；TOOL_DISPATCH=local合成基线保留为Run执行器的回退路径，测试台证据不得以local基线冒充真实通道档。write级工具测试台默认拒绝除非工具声明支持dry_run（registry.supports_dry_run）",
+    "parent_Q2_applied": "同步产生pending快照+diff；确认→published新schema_version；拒绝→保持旧版；期间准入SCHEMA_STALE（复用）。无新状态机：能力status域保持draft/published/retired，快照版本状态对齐KB索引版本模式（active/retired等价）",
+    "parent_Q3_applied": "sandbox_execution仅审计记录；S9状态机零改动（skill_repo.TRANSITIONS与skills.py各端点语义不变）",
+    "parent_Q4_applied": "schema快照不可变版本表为纯增量迁移（计划称0025、模式对齐0024）；B2写迁移文件，父审批执行；落位链裁决见R5",
+    "parent_Q5_applied": "F3只做手动同步+漂移检测；定时轮询留F4（本批评据不含定时行为要求，若实现定时行为不作通过依据也不作失败依据）",
+    "B3_R1_test_invocation_marker": "test invocation标记必须服务端强制附加并随请求到达server侧可核验（header/字段或等价载体）；'不产生业务写'的验收口径=测试台调用后接收侧（回环server）无持久业务状态变化（请求日志/审计除外）+不创建Run/RunEvent/ToolOperation行；write级dry_run响应须可区分no-effect",
+    "B3_R2_probe_vs_snapshot_two_layers": "既有probe可变健康字段（health/last_error/manifest_hash/TOFU activated_manifest_hash）保持漂移检测职能不变；schema快照为独立不可变版本对象，能力定义绑定的schema版本只能经评审确认动作变更——探活/同步结果不得直接改写已发布快照或能力input_schema（否则即'绕评审静默更新'反例）",
+    "B3_R3_sandbox_boundary": "沙箱=本地合成隔离环境（受限执行器/独立进程域，不联网不付费不remote-code）执行声明样例（SKILL.md声明样例或包内evals样例的input→output观测）；沙箱失败/超时有明确出口不阻塞正式链；沙箱记录为append-only审计域对象，永不进入eval-result复核或S9状态迁移",
+    "B3_R4_test_bench_not_a_run": "测试台调用不是Run：不创建Run/RunEvent/ToolOperation（或不绑定run_id）；审计记录类型与Run工具调用可区分（test invocation标记）；经网关/invoke真实链时PDP判定与require_compliant_tool全部生效——测试台不是绕过闸口的旁路",
+    "B3_R5_migration_host": "计划称'迁移0025模式对齐0024'。网关自带Alembic链（0001-0003，cg_alembic_version）与runtime链（..0024）是两条链；快照表物理落位（网关链新编号或runtime链0025）由B2按接线摸底定、父审批执行——判据不固化迁移编号与宿主链，固化三属性：不可变版本表、纯增量（不改写/不删除既有行与既有迁移）、父审批执行",
+    "B3_R6_drift_rejection_semantics": "'漂移期间准入按既有SCHEMA_STALE拒绝'分两处各证：invoke侧=既有manifest_drift 409语义（connectors.require_compliant_tool）保持；准入侧=评审发布新schema_version后旧expected catalog_digest/schema_digest不匹配→SCHEMA_STALE 409族（selected_admission/compat双读语义）。两处至少各一条阴性，不要求新建拒绝码；漂移期间新快照未评审时执行面按旧基线拒绝而非静默用新schema"
+  },
+  "criteria_groups": [
+    {
+      "id": "F3-MCP-01",
+      "group": "MCP-Schema同步",
+      "title": "手动同步真实拉取server工具Schema→产生不可变schema快照版本（digest可对账，快照从不原地改写）",
+      "gap_source": "design §2.2/plan §1.1：现状探活读manifest但无schema快照版本对象、无同步动作（connectors.probe仅更新可变健康字段）；快照不可变为新维度（模式对齐KB索引版本/parent Q2/Q4）",
+      "depends_on": ["B2同步API+快照不可变版本表（迁移父审批）", "B1同步按钮/快照列表UI"],
+      "criteria": [
+        "手动同步动作由用户在产品页/API显式触发，服务端对目标连接器active版本经真实HTTP拉取工具Schema（initialize→tools/list或既有REST /tools链，fetch_manifest同路径），拉取结果（成功/失败原因）可读",
+        "每次成功同步产生一条不可变schema快照版本权威行：快照digest（工具集规范化哈希，口径与manifest_hash同源或显式声明的新口径）、逐工具schema（名称/input_schema/读写属性）、来源连接器版本、同步时间/操作者；同轮重复同步产生新版本行或幂等返回，不得改写既有快照",
+        "不可变真实生效：对已存在快照的改写/覆盖请求被真实拒绝（409族）或必然产生新版本行；快照行字段（digest/工具schema/操作者/时间）在生命周期内不变（对既有CAS先例'永不覆盖'语义对齐）",
+        "迁移纯增量：新增快照表/列不篡改既有cg_connector/cg_connector_tool/cg_capability行（迁移前后既有行读回零diff，R-KB-11口径）",
+        "失败出口：server不可达/manifest畸形时同步失败有明确原因，不产生半写快照行"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面点同步→快照版本出现→快照详情（digest/工具清单）可读；不可达server失败态",
+        "真实服务端SQLite+HTTP": "同步请求/响应HTTP、快照权威行读回（digest/逐工具schema/操作者）、改写请求409、迁移前后既有行零diff、失败态响应",
+        "受控工程": "快照不可变性契约测试（重复同步/并发）仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面同步+权威快照行+不可变拒绝+失败态",
+        "PASS_API_LEVEL": "真实HTTP+持久化完成同等链，无页面则最高此档",
+        "PARTIAL": "快照行存在但不可变未证（无409/无新版本证明）；或digest不可对账；或迁移篡改未核",
+        "FAIL": "假同步（未真实拉取server schema：快照由既有目录行/前端拼装）；快照原地突变（改写既有版本digest/工具schema）；夹具预置快照冒称用户同步"
+      },
+      "frozen_input": [
+        "目标连接器（本批注册的回环server）与一次真实schema变更序列（变更前后两次同步）",
+        "期望快照版本行字段（digest/逐工具schema/操作者/时间）与两次快照digest差异oracle",
+        "改写注入：对已存在快照的覆盖/修改请求与期望409（或必然新版本）",
+        "失败注入：不可达endpoint同步与期望失败出口",
+        "迁移前后既有连接器/能力/工具行快照比对清单（期望零diff）"
+      ],
+      "reuse_boundary": [
+        "connectors.fetch_manifest/mcp_call真实HTTP链复用为唯一拉取路径，不另建第二套transport（mock transport仅受控工程档辅助）",
+        "既有probe健康字段机制（manifest_drift检测）保持不动（R2两层裁决）；快照表为新增对象不混写cg_connector",
+        "t_resource_version/KB索引版本不可变模式作设计对照，不共用表"
+      ],
+      "risks_counterexamples": [
+        "假同步：快照内容非本次真实拉取（复制目录行/前端构造/回放旧manifest），判FAIL（必备反例）",
+        "快照原地突变：再次同步或评审动作改写既有快照行字段，判FAIL（必备反例）",
+        "迁移篡改：新增迁移改写既有连接器/能力行，判FAIL（对齐R-KB-11口径）",
+        "失败静默：不可达仍产出'成功'快照或半写行，判未达"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "F3-MCP-02",
+      "group": "MCP-Schema同步",
+      "title": "diff视图三分类真实：新增/变更/删除（参数级）由服务端对两次真实快照计算，非前端拼装",
+      "gap_source": "design §2.2'变更出diff视图（新增/变更/删除参数）'；现状无diff能力（探活仅哈希对比无分类）",
+      "depends_on": ["F3-MCP-01快照版本", "B2 diff计算API（服务端）", "B1 diff视图UI"],
+      "criteria": [
+        "diff由服务端对新快照与当前已发布（或激活基线）快照逐工具、逐参数计算：新增工具、删除工具、变更工具（参数新增/删除/类型或约束变化逐项列出）三分类完整，无第四类遗漏态",
+        "diff与快照同源可对账：diff引用的两个快照digest明确；diff结果可由两份快照独立重算验证（受控工程档可复核）",
+        "无变化同步明确输出空diff（no changes），不伪造变更也不漏报",
+        "diff页面/API可读，变更项含具体参数名与前后值/类型摘要（脱敏口径与测试台预览一致）",
+        "diff不产生任何状态变更副作用（纯读计算）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "同步后页面看diff三分类；无变化轮显示空diff",
+        "真实服务端SQLite+HTTP": "diff请求/响应（三分类明细+两快照digest）、独立重算比对、空diff响应",
+        "受控工程": "diff函数契约测试（构造新增/变更/删除参数各形态）仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面diff三分类+参数级明细+空diff如实",
+        "PASS_API_LEVEL": "真实HTTP完成同等diff证据，无页面则最高此档",
+        "PARTIAL": "diff真实但仅工具级无参数级；或分类缺一类；或空diff不可证",
+        "FAIL": "假diff（前端拼装/固定示例/非两快照真实计算）；分类错误（参数实际变更显示无变化）；diff带状态副作用"
+      },
+      "frozen_input": [
+        "schema变更序列（至少：新增1工具、删除1工具、既有工具参数新增/删除/类型变更各1）与期望三分类明细oracle",
+        "一次无变更同步与期望空diff",
+        "diff重算口径（由两快照JSON独立计算）"
+      ],
+      "reuse_boundary": [
+        "diff为纯读计算复用快照权威行，不落第二真相；不引入schema注册表外的新schema源",
+        "KB版本'配置diff摘要'（R-KB-03版本原因字段）作模式对照"
+      ],
+      "risks_counterexamples": [
+        "假diff：diff非服务端两快照计算（前端模板/写死/回放），判FAIL（必备反例）",
+        "漏报变更：参数类型/约束变化不计入diff（显示无变化），判FAIL",
+        "分类混淆：删除工具显示为变更、参数删除漏列，判PARTIAL以下",
+        "diff副作用：计算diff时改写快照/能力状态，判未达"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "F3-MCP-03",
+      "group": "MCP-Schema评审",
+      "title": "评审确认→published新schema_version更新能力定义；拒绝→保持旧版；无新状态机（复用registry published/retired+快照不可变）",
+      "gap_source": "design §2.2'评审确认后才更新能力定义（防静默漂移）'/parent Q2：现状能力input_schema在upsert时一次性写入，无评审流转；upsert仍是登记通道",
+      "depends_on": ["F3-MCP-01/02快照与diff", "B2评审确认/拒绝API", "B1评审视图（diff+确认/拒绝按钮）"],
+      "criteria": [
+        "同步产生的pending快照经显式评审动作处置：确认→新schema_version置为published并更新该连接器工具的能力定义绑定（能力input_schema/工具行与新快照一致可读回）；拒绝→旧published版本保持权威（能力定义不变），pending快照处置态可读且审计保留",
+        "评审动作身份归因（评审人principal写入行/事件），确认与拒绝均留痕（动作/时间/对象快照digest）",
+        "无新状态机证据：能力status域保持draft/published/retired（或文档等价声明）；快照版本状态沿KB索引版本模式（pending/active或published/retired等价最小集）；不出现S9式多级审核新状态机",
+        "确认后旧快照可读（版本历史），旧引用不悬空（与F3-MCP-07漂移语义衔接：旧指纹消费方显式拒绝而非静默迁移）",
+        "拒绝路径再确认：被拒快照再次走确认（或新同步覆盖pending）行为有定义且同样留痕"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面看diff→确认→能力定义更新读回；另一轮拒绝→旧版保持",
+        "真实服务端SQLite+HTTP": "确认/拒绝请求响应、快照与能力行前后读回（input_schema/绑定版本）、评审人归因与审计行、版本历史",
+        "受控工程": "评审流转契约测试（确认/拒绝/再确认）仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面评审双路径+权威行更新/保持+归因留痕",
+        "PASS_API_LEVEL": "真实HTTP完成同等双路径证据，无页面则最高此档",
+        "PARTIAL": "确认真实但拒绝路径未证；或无归因；或旧快照不可读",
+        "FAIL": "绕评审静默更新（同步/探活直接改能力定义或已发布快照，R2反例）；拒绝后新版本仍生效；评审无留痕且未标注"
+      },
+      "frozen_input": [
+        "一轮确认场景（变更快照→确认→期望能力定义=新快照、schema_version前进、审计行）",
+        "一轮拒绝场景（变更快照→拒绝→期望能力定义=旧published、pending处置态+审计）",
+        "评审人身份（human:*，至少一名非提交人）",
+        "绕过注入：直调同步/探活后能力input_schema是否变化的对照（期望不变，只有评审确认可变）"
+      ],
+      "reuse_boundary": [
+        "能力定义更新复用既有upsert/registry路径的校验语义（spec.validate_capability对快照manifest核验），评审动作是新增门不是第二套登记",
+        "published/retired语义与发现/invoke的published过滤（by_name/list_published）保持一致；不新建目录状态机",
+        "KB索引版本active/retired模式对齐（parent Q2），不复用S9 skill状态机"
+      ],
+      "risks_counterexamples": [
+        "绕评审静默更新：未经确认能力input_schema被同步/探活改写，判FAIL（必备反例）",
+        "拒绝失效：拒绝后能力定义仍切换到新schema，判FAIL",
+        "无归因留痕：评审动作无principal/无审计行，判PARTIAL以下（R3教训）",
+        "旧快照悬空：确认后旧版本行消失或不可读，判PARTIAL以下"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "F3-MCP-04",
+      "group": "MCP-漂移阴性",
+      "title": "漂移期间准入按既有语义拒绝：invoke侧manifest_drift 409保持+准入侧SCHEMA_STALE 409（评审发布后旧指纹拒绝），漂移阴性必含",
+      "gap_source": "plan §1.1'漂移期间准入按既有SCHEMA_STALE拒绝（复用语义，判据须含漂移阴性）'；C批punch'C-CAP-06 manifest漂移409未注入'为收口点",
+      "depends_on": ["F3-MCP-03评审流转", "既有connectors.require_compliant_tool与selected_admission码族", "父漂移场景注入（server端schema变更）"],
+      "criteria": [
+        "invoke侧漂移阴性：server端工具schema变更（未同步评审）后，经网关/invoke的调用被409 manifest_drift真实拒绝（既有require_compliant_tool语义保持），server侧无tools/call到达（或到达即被拒后无业务效果），拒绝留痕",
+        "准入侧漂移阴性：schema评审确认发布新schema_version后，携带旧catalog_digest/schema_digest的准入请求被409 SCHEMA_STALE族真实拒绝（compat双读/expected digest语义），不静默按新schema通过",
+        "漂移期间不静默切换：pending快照未评审时，执行面按旧基线拒绝（或按旧published执行但漂移409），任何路径不得用未评审新schema执行",
+        "漂移消除正链：评审确认发布后同调用按新版本放行（漂移前拒绝→评审→漂移后成功的行为对照，证明绑定的是冻结基线而非缓存放行）",
+        "拒绝码稳定可判别（manifest_drift/SCHEMA_STALE族），零副作用（拒绝不产生Run/ToolOperation/部分写，沿C-SEL-11口径）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面触发漂移场景调用→拒绝原因可见；评审确认后重试成功可见",
+        "真实服务端SQLite+HTTP": "漂移前后invoke 409/放行响应、准入409 SCHEMA_STALE响应、拒绝留痕行、零副作用计数（Run/ToolOperation）",
+        "受控工程": "漂移检测契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面漂移双阴性+消除正链+留痕",
+        "PASS_API_LEVEL": "真实HTTP完成invoke/准入双阴性+消除正链，无页面则最高此档",
+        "PARTIAL": "仅invoke侧或仅准入侧一處阴性；或无消除正链（无法排除误拒）",
+        "FAIL": "漂移不拒（schema变更后invoke/准入仍成功）；静默切换（未评审新schema被执行）；拒绝无痕且未标注"
+      },
+      "frozen_input": [
+        "漂移注入方式：server端manifest/schema变更（新增参数/新增工具各一）与期望409 manifest_drift",
+        "准入旧digest注入：评审发布后携带旧catalog_digest的准入与期望409 SCHEMA_STALE",
+        "消除正链脚本：漂移→409→评审确认→同调用成功",
+        "零副作用计数口径（Run/RunEvent/ToolOperation/模型派发）"
+      ],
+      "reuse_boundary": [
+        "connectors.require_compliant_tool的manifest_drift 409与selected_admission_v1的SCHEMA_STALE码族直接复用，不新建拒绝码（parent Q2/R6）",
+        "C-CAP-06'manifest漂移阴性'punch项由本条收口，但C-CAP-06判定升级归其verdict流程，本条只产F3新证",
+        "历史manifest_drift机制测试（gateway 261通过族）作机制对照，不替代本批server端真实变更新证"
+      ],
+      "risks_counterexamples": [
+        "漂移不拒：server schema变更后invoke或准入仍成功，判FAIL（必备反例）",
+        "静默切换：未评审pending schema被执行或准入悄然按新digest通过，判FAIL（必备反例）",
+        "拒绝无留痕：无稳定code/无审计行，判PARTIAL以下（R3教训）",
+        "误拒不消除：评审确认后仍全拒（无法证明绑定基线可更新），判PARTIAL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "F3-MCP-05",
+      "group": "MCP-调用测试台",
+      "title": "选工具→Schema生成表单→真实调用：经网关真实HTTP transport到达回环MCP server（tools/call≥1+响应回传+耗时），如实标注本地合成档",
+      "gap_source": "design §2.2调用测试台/parent Q1；C批blocker①：Run执行器为TOOL_DISPATCH=local合成基线、server侧tools/call=0——测试台为真实执行器通道收口点",
+      "depends_on": ["F3-MCP-03已发布schema（表单来源）", "B2测试台API（真实transport）", "B1测试台UI（表单/结果/耗时）", "父回环server fixture决策"],
+      "criteria": [
+        "表单由已发布schema生成：选定工具后表单字段/类型来自该工具当前published快照input_schema（服务端返回，前端不自行拼装）；schema评审发布新版本后表单随新schema变化",
+        "真实调用通道：提交后经网关/invoke真实链（PDP判定+require_compliant_tool+真实HTTP transport）到达回环MCP server执行tools/call≥1——server侧有该次请求到达记录（请求日志/计数/会话），响应内容经网关回传至测试台展示",
+        "耗时真实记录：调用耗时由服务端按真实请求计时回传（非前端估算），展示与响应内数值一致",
+        "真实失败出口：参数校验失败/server业务错误（isError/4xx）原样呈现（{ok,status_code,output}语义），不美化不吞错",
+        "档位如实：证据标注'真实通道档=网关真实HTTP transport到回环server（本地合成边界）'，不冒称外部生产连接器；TOOL_DISPATCH=local合成基线不得冒充本档（若测试台内部复用local执行器则判FAIL）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面选工具→表单→执行→原始结果/耗时/错误态展示",
+        "真实服务端SQLite+HTTP": "测试台调用请求/响应HTTP（含耗时）、server侧到达记录（tools/call计数/日志，C批raw/s1b-server-requests.jsonl同源取证方式）、网关审计行、错误态响应",
+        "受控工程": "gateway_testkit mock transport仅辅助，不得作为真实通道证据"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面全链+server到达+响应回传+耗时+错误态",
+        "PASS_API_LEVEL": "真实HTTP完成同等证据（server侧到达记录必备），无页面则最高此档",
+        "PARTIAL": "调用真实但无server到达记录（无法排除回放/伪造）；或无耗时；或表单非schema生成",
+        "FAIL": "假调用（未到真实server：mock transport/回放/前端构造结果）；local合成执行器冒充真实通道；错误被吞或美化"
+      },
+      "frozen_input": [
+        "目标工具（read级）与输入参数oracle、回环server期望返回内容（唯一可辨认）",
+        "期望server侧到达记录形态（tools/call≥1的请求日志/计数）与响应回传比对",
+        "write级工具样例（供06联动）与错误注入（非法参数/server业务错误）各1条",
+        "档位声明文本（本地合成回环，非外部生产连接器）"
+      ],
+      "reuse_boundary": [
+        "网关/invoke全链（PDP/dry_run语义/act断言/_invoke_mcp tools/call）复用为唯一执行通道，测试台不另建第二transport（parent Q1）",
+        "C批S1b raw/s1b-server-requests.jsonl取证方式复用为server到达证据形态",
+        "TOOL_DISPATCH=local保留为Run执行器回退路径，与本条真实通道档互不冒充"
+      ],
+      "risks_counterexamples": [
+        "假调用：server无tools/call到达记录而测试台显示'成功'（mock/回放/前端构造），判FAIL（必备反例）",
+        "local冒充：测试台经TOOL_DISPATCH=local合成执行器产出结果冒称真实通道，判FAIL（必备反例）",
+        "表单脱离schema：表单字段手工维护与published快照不一致，判PARTIAL以下",
+        "吞错：server业务错误被测试台改写为成功或隐藏，判PARTIAL以下"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "F3-MCP-06",
+      "group": "MCP-调用测试台",
+      "title": "test invocation强制标记（不产生业务写）+write级dry_run防护409+留痕；原始结果/脱敏预览/审计记录可读",
+      "gap_source": "design §2.2'试跑不产生业务写（标记test invocation）'+'write级工具须dry_run声明否则409拒绝+留痕'（plan §1.2）；现状/invoke写级仅有幂等键要求，无test标记体系",
+      "depends_on": ["F3-MCP-05真实通道", "B2 test标记+dry_run防护+审计", "B1脱敏预览/审计入口UI"],
+      "criteria": [
+        "test invocation标记服务端强制：测试台发起的调用一律携带服务端附加的test标记（R1口径：随请求到达server侧可核验），标记不可由前端豁免；测试台路径不可发起无标记调用",
+        "不产生业务写：测试台调用（含read级与dry_run的write级）后，接收侧无持久业务状态变化（server侧状态/计数对照），且不创建Run/RunEvent/ToolOperation行（R4口径，零副作用计数）",
+        "write级dry_run防护：对risk_level≠read且未声明supports_dry_run的write级工具，测试台执行请求被409真实拒绝（拒绝发生在派发前，server侧无到达或到达即dry_run无效果），拒绝留痕（code+操作者+工具+时间）；声明supports_dry_run的write级工具仅可dry_run执行，非dry_run执行请求同样409+留痕",
+        "留痕完整：每次测试台调用（成功/拒绝）产生审计记录（操作者/工具/参数摘要/结果状态/耗时/test标记），审计记录页面/API可读且与Run工具调用审计可区分",
+        "原始结果与脱敏预览双轨可读：原始结果（服务端返回原样）与脱敏预览（敏感字段遮蔽规则服务端产生）同页可读，预览不冒充原始结果"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面执行read级调用→结果/脱敏/审计入口可见；write级无dry_run→409出口可见",
+        "真实服务端SQLite+HTTP": "test标记到达server侧证据、write级409响应+留痕行、调用前后server业务状态对照（不变）、Run/ToolOperation计数=0、审计行读回、脱敏与原始双响应",
+        "受控工程": "脱敏规则与409防护契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面双态（成功/409）+审计/脱敏可读+server侧无业务写对照",
+        "PASS_API_LEVEL": "真实HTTP完成同等证据，无页面则最高此档",
+        "PARTIAL": "标记存在但server侧不可核验；或有审计但无409防护；或有409但无留痕",
+        "FAIL": "测试台产生业务写（server侧持久业务状态变化或创建Run族行）；write级无dry_run仍执行；无审计留痕；标记可被前端豁免"
+      },
+      "frozen_input": [
+        "read级与write级（supports_dry_run两态）工具各至少1个",
+        "write级无dry_run执行注入与期望409+留痕；dry_run执行注入与期望no-effect响应",
+        "测试台调用前后server侧业务状态快照对照（期望不变）",
+        "Run/RunEvent/ToolOperation计数口径与期望全0",
+        "脱敏规则样例（含敏感字段的结果）与期望遮蔽形态"
+      ],
+      "reuse_boundary": [
+        "/invoke既有幂等键/approval_required/dry_run注入payload语义复用，测试台防护是其上新增门（409拒绝码族可沿idempotency_key_required式命名但须稳定可判别）",
+        "审计复用网关/Console既有审计域（C批mcp.server.register/probe/capability.upsert审计同域），新增test invocation类型行，不建第二审计库",
+        "TOOL_DISPATCH写工具审批链（governed-replay）不受测试台影响：测试台永不进入审批流（不是Run）"
+      ],
+      "risks_counterexamples": [
+        "测试台产生业务写：调用导致server侧持久业务状态变化或产生Run/ToolOperation行，判FAIL（必备反例）",
+        "write无dry_run仍执行：未声明dry_run的write级调用到达server执行非dry_run路径，判FAIL（必备反例）",
+        "无审计留痕：调用或409拒绝无持久化审计行，判FAIL（必备反例，R3教训）",
+        "标记可豁免：前端/直调可发起无test标记的测试台调用，判FAIL",
+        "脱敏冒充原始：预览遮蔽结果冒称原始结果或原始不可读，判PARTIAL以下"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "F3-MCP-07",
+      "group": "MCP-D8衔接",
+      "title": "Schema新版本/评审状态入挂载契约指纹（schema_digest语义扩展或对齐）：契约与权威快照同源，旧指纹消费方漂移显式拒绝",
+      "gap_source": "design §8.1挂载契约版本指纹（Schema digest）/§8.3带指纹引用+漂移防护；任务书D8衔接'Schema新版本/评审状态入挂载契约指纹'；现状schema_digest=ToolSpec+tenant+system规范化哈希（compat.digest），不含快照版本/评审状态维度",
+      "depends_on": ["F3-MCP-03评审发布", "B2契约指纹扩展（schema_digest或等价字段含schema_version/评审态）", "既有admission catalog_digest消费面"],
+      "criteria": [
+        "契约指纹同源扩展：能力挂载契约/准入回执的工具指纹（schema_digest或显式新字段）绑定当前published schema快照版本（digest/版本号/评审态至少其一入指纹输入），指纹由服务端从权威快照行产生，请求体自报不采信",
+        "指纹可对账：回执指纹与快照权威行digest一致（抽对至少1工具核验）；评审发布新schema_version后指纹随之变化（前后对照diff）",
+        "旧指纹漂移拒绝：已保存Agent/已冻结expected digest携带旧schema指纹，在schema评审发布后：保存/发布准入被409 SCHEMA_STALE族拒绝或要求重新准入，不得静默按新schema通过（与F3-MCP-04准入侧阴性同源可并证）",
+        "契约含schema版本可读面：Builder/目录处能力契约可见当前schema版本指纹（✅口径沿R-KB-09模式，非本条必达，可见即计）",
+        "消费面不破坏：既有selected-admission/admission回执形状（name/schema_digest/decision 64hex校验）与ticket.*旧路径在新指纹语义下回归不破坏"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "评审发布后Builder/目录处指纹变化可见（可选）；准入拒绝出口可见",
+        "真实服务端SQLite+HTTP": "指纹与快照行比对、评审前后指纹diff、旧digest准入409 SCHEMA_STALE、自报指纹忽略/拒绝、ticket.*回归对照",
+        "受控工程": "指纹口径契约测试（digest输入构成稳定）仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面指纹可见+权威一致+旧指纹拒绝+回归对照",
+        "PASS_API_LEVEL": "真实HTTP完成指纹对账/漂移拒绝/回归，无页面则最高此档",
+        "PARTIAL": "指纹扩展但不可对账（与快照digest不一致）；或旧指纹不拒；或回归破坏未声明",
+        "FAIL": "指纹不含schema版本维度（schema更新指纹不变，旧引用静默通过）；指纹取自请求体/前端；静默迁移旧引用"
+      },
+      "frozen_input": [
+        "期望指纹构成声明（schema_version/评审态如何入digest输入——B2冻结口径后落frozen_input）",
+        "评审发布前后同一工具指纹对照（期望变化）与快照行digest对账",
+        "旧expected digest准入注入与期望409 SCHEMA_STALE",
+        "自报指纹注入（请求体携带指纹字段）与期望忽略/拒绝",
+        "ticket.*与notes.fetch回归对照各1条"
+      ],
+      "reuse_boundary": [
+        "compat.digest（ToolSpec+tenant+system）与admission catalog_digest消费面复用扩展，不另建第二指纹体系；扩展口径由B2冻结并书面声明（digest输入构成）",
+        "R-KB-08契约模式（指纹==权威digest+自报忽略）作对齐对象",
+        "C-SEL-15回执三字段与形状校验不破坏；旧判据不因指纹扩展改判"
+      ],
+      "risks_counterexamples": [
+        "指纹无schema维度：评审发布新schema后指纹不变、旧引用继续通过，判FAIL（必备反例）",
+        "指纹不同源：指纹与权威快照digest不一致或取自请求体，判FAIL",
+        "静默迁移：旧指纹Agent保存/准入悄然按新schema成功无提示，判FAIL（与F3-MCP-04并档）",
+        "回归破坏：ticket.*旧路径因指纹扩展失败，判PARTIAL以下并记阻断"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "F3-SKL-01",
+      "group": "Skill-沙箱试跑",
+      "title": "上传后/提交审核前隔离沙箱真实执行声明样例：input→output观测为真实执行产物，非模拟输出",
+      "gap_source": "design §3'沙箱试跑（上传后先在隔离环境跑声明样例，看输入输出再提交审核）'；现状S9链无沙箱环节（上传即scanned待评测）",
+      "depends_on": ["C-CAP-02上传scanned态对象", "B2沙箱执行API（隔离执行器）", "B1沙箱试跑UI（样例输入/输出/错误/耗时）", "父沙箱执行环境决策"],
+      "criteria": [
+        "沙箱触发时机正确：仅对已上传（scanned态）对象提供沙箱试跑，作为提交评测/审核前的可选步骤；不要求先沙箱才能评测（沙箱不阻塞正式链，R3裁决）",
+        "隔离真实执行：沙箱在本地合成隔离环境（受限执行器/独立进程域，不联网不付费不remote-code）真实执行声明样例——执行产出（输出文本/结构化结果）由执行器真实运行产生；声明样例来源（SKILL.md样例/包内evals样例）与input→output记录可读",
+        "观测完整：每次沙箱运行记录输入、输出、错误/超时、耗时、执行者身份/执行环境标识；失败/超时有明确出口（如实记录，不重试伪装成功）",
+        "可重复对照：同一包同一样例重复运行输出一致或差异如实记录（非确定性输出如实标注），不挑选性展示",
+        "沙箱范围有界：执行域不访问声明样例与包内容之外的能力面（无工具调用/无网络外发/无文件系统越界——按执行器能力声明核验至少一条边界证据）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面上传后进入沙箱试跑→样例执行→input/output/耗时可见→失败样例出口",
+        "真实服务端SQLite+HTTP": "沙箱运行请求/响应、sandbox记录权威行读回（input/output/错误/耗时/执行环境）、重复运行对照",
+        "受控工程": "隔离执行器边界契约测试（禁网/禁越界）仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面沙箱全链+权威记录+失败出口",
+        "PASS_API_LEVEL": "真实HTTP+持久化完成同等执行链，无页面则最高此档",
+        "PARTIAL": "执行真实但观测缺项（无耗时/无错误出口）；或边界证据缺失未声明",
+        "FAIL": "假沙箱（输出为模板/前端构造/静态回显包内期望而非执行产生）；沙箱越界（联网/调用工具/越权访问）；沙箱写业务"
+      },
+      "frozen_input": [
+        "自上传Skill包（含可观测指令的SKILL.md与至少2条声明样例：1成功+1失败/超时）",
+        "期望sandbox记录字段清单与input→output oracle（成功样例）",
+        "失败/超时样例注入与期望失败出口记录",
+        "重复运行对照（同输入两次）与输出一致性期望",
+        "执行器边界声明（禁网/禁工具/禁越界）与至少一条核验方式"
+      ],
+      "reuse_boundary": [
+        "沙箱执行器为新增隔离执行域，不复用skill_eval.py评测回放链（那是审核后正式链），也不复用Run/toolbroker（沙箱不是Run）",
+        "S9上传/扫描链（multipart+静态扫描+scanned态）直接复用为前置，不另建第二上传",
+        "本地合成边界：不联网/不付费/不remote-code（沿r2-rag-neural批模型纪律）"
+      ],
+      "risks_counterexamples": [
+        "假沙箱：输出非执行产生（模板/静态回显evals期望/前端构造），判FAIL（必备反例）",
+        "沙箱越界：执行域访问声明范围外资源（工具/网络/文件系统），判FAIL",
+        "沙箱写业务：执行产生业务侧持久写（含S9状态迁移与业务数据），判FAIL（必备反例，与02并档）",
+        "失败伪装成功：超时/错误被重试掩盖或改写为成功，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "F3-SKL-02",
+      "group": "Skill-沙箱边界",
+      "title": "沙箱仅产生sandbox记录（审计可读）：不进S9评测状态机、不产生评测结论；S9状态机零改动",
+      "gap_source": "plan §1.3/parent Q3：'sandbox_execution仅审计记录；S9状态机零改动'——防沙箱逃逸进正式链",
+      "depends_on": ["F3-SKL-01沙箱执行", "B2 sandbox记录模型（审计域）", "父S9零改动核对"],
+      "criteria": [
+        "记录性质：沙箱运行只产生sandbox记录（append-only审计域对象：skill name@version/样例/input/output/错误/耗时/操作者/时间），记录页面/API可读且明确标注sandbox（与评测结果可区分）",
+        "不进S9状态机：沙箱运行前后skill_versions.status不变（scanned保持scanned）；skill_events不产生evaluated/eval_failed/approved/listed类迁移事件（沙箱事件为独立类型或仅审计行）",
+        "不产生评测结论：沙箱记录不得作为eval-result提交依据——eval-result仍要求Console经runtime ask评测回放+网关复核（skills.py既有复核：条数/用例覆盖/通过率重算）产生evaluated/eval_failed；沙箱输出永不出现在评测复核输入中",
+        "S9零改动证据：skills.py/skill_repo.TRANSITIONS与既有评测回放链在本批实现后行为不变（既有S9回归测试全绿+状态机迁移表无新增边）",
+        "沙箱失败不影响正式链：沙箱错误/超时不改变对象状态、不阻断后续评测提交（正链可继续），无半写"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面沙箱运行后状态仍scanned、审计页可见sandbox记录；沙箱失败后仍可提交评测",
+        "真实服务端SQLite+HTTP": "沙箱前后skill_versions行读回（status不变）、事件序列读回（无S9迁移事件）、sandbox记录行、评测回放仍走既有链（eval-result复核证据）",
+        "受控工程": "S9状态机回归测试（迁移表无新边）+沙箱隔离契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面沙箱后状态不变+审计可读+正式链可续",
+        "PASS_API_LEVEL": "真实HTTP+存储完成同等证据（状态行前后对照必备），无页面则最高此档",
+        "PARTIAL": "记录可读但状态对照未证；或S9回归未跑；或与评测结论区分不可判",
+        "FAIL": "沙箱逃逸进S9状态机（沙箱运行触发状态迁移/事件）；沙箱产生评测通过结论（sandbox输出被当eval-result采信）；S9状态机被改动（新增迁移边）"
+      },
+      "frozen_input": [
+        "沙箱前后skill_versions行与事件序列oracle（期望零迁移）",
+        "sandbox记录期望形态（标注sandbox/与eval结果字段可区分）",
+        "沙箱失败后评测提交正链脚本（仍可evaluated）",
+        "S9回归测试清单（本批前后全绿对照）"
+      ],
+      "reuse_boundary": [
+        "skill_repo.TRANSITIONS与skills.py全链零改动（parent Q3）；沙箱记录为审计域新增不写skill_versions/skill_events业务列",
+        "审计域复用（沿test invocation审计同域原则），不建第二审计库",
+        "既有S9验收证据保持，本条需沙箱新对象新证"
+      ],
+      "risks_counterexamples": [
+        "沙箱逃逸进S9：沙箱运行导致status迁移或产生S9事件，判FAIL（必备反例）",
+        "沙箱产生评测结论：sandbox输出被eval-result采信或页面显示'评测通过'，判FAIL（必备反例）",
+        "S9被改动：本批实现给状态机加边/改语义，判FAIL（必备反例）",
+        "半写/阻断：沙箱失败留下状态残留或阻断评测提交，判PARTIAL以下"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "F3-SKL-03",
+      "group": "Skill-真实全链",
+      "title": "Skill端到端一条链：录入→沙箱试跑→eval回放→双人审批（禁自批）→listed→挂载→运行生效→revoke阴性（解锁C-CAP-02高档/05/08）",
+      "gap_source": "plan §1.4：C批blocker②'Skill链级联（止步scanned）'收口点；C-CAP-02/05/08的PARTIAL gaps（评测→异人approve→listed→挂载生效→吊销）以本条F3批同对象新证解锁",
+      "depends_on": ["F3-SKL-01/02沙箱", "既有S9 eval回放链/approve/revoke/resolve/revocations", "C-CAP-05 Builder选择面", "父单lane全链执行"],
+      "criteria": [
+        "同对象全链：同一自上传Skill name@version（本批用户上传，非夹具预置）依次完成——上传scanned→沙箱试跑（F3-SKL-01/02口径）→评测回放evaluated（既有链）→异人approve（策略approve_skill+禁自批，审批人≠提交人，403 self_approval_forbidden阴性实测）→签名listed（manifest_sha256读回）",
+        "挂载与运行生效：listed对象在Builder第3步Skill可选集出现并勾选保存（config.skills读回一致）→resolve冻结skills_lock（manifest_sha256绑定）→运行生效有可观测行为差异（挂/不挂同问输出对比oracle），不以'配置含skills字段'冒称生效",
+        "revoke阴性：revoke后包下载410、吊销列表含该对象、后续运行SKILL_REVOKED拒绝（或合同等价拒绝码），已挂Agent新Run不静默继续生效",
+        "越权阴性：声明能力不⊆Agent授权（tools∪discovery_scope）时resolve 409 capability_not_granted真实拒绝",
+        "全链证据同源可对账：各环节HTTP/权威行/事件序列绑定同一name@version+manifest_sha256；状态机事件序列submitted→scanned→(sandbox审计)→evaluated→approved→listed→revoked完整留痕可读"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面上传→沙箱→评测→异人审批→listed→Builder勾选保存→运行行为差异→revoke拒绝出口",
+        "真实服务端SQLite+HTTP": "全状态机HTTP与skill_versions/skill_events行、skills_lock行（manifest_sha256）、AgentVersion config.skills读回、行为差异对比、revocations列表+SKILL_REVOKED、403自批/409越权双阴性",
+        "受控工程": "skill_testkit打包与状态机契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面完成全链（含双阴性与行为差异）",
+        "PASS_API_LEVEL": "真实HTTP完成全链同等证据（异人身份真实），无页面则最高此档",
+        "PARTIAL": "链走到listed但挂载/运行生效缺行为差异；或revoke阴性缺；或环节换对象（沙箱与审批非同version）",
+        "FAIL": "自批通过；旁路直入listed（跳过eval/approve）；夹具预置listed冒称用户上传；revoked仍生效；无lock冒称S9语义"
+      },
+      "frozen_input": [
+        "自建Skill包（含可观测输出指令的SKILL.md+evals+阈值）、提交人/审批人双身份（必须异人）",
+        "期望状态机事件序列与各态HTTP响应、manifest_sha256",
+        "行为差异oracle（挂/不挂同问输出对比）与生效语义边界声明（发布链或调试链，沿C-CAP-08父冻结口径）",
+        "阴性注入：自批403、越权409、revoke后SKILL_REVOKED+410",
+        "Builder保存回读期望（config.skills name@version一致，沿C-CAP-05 full4口径）"
+      ],
+      "reuse_boundary": [
+        "S9全链（eval-result复核/approve禁自批/签名/resolve/revocations心跳）复用不另建；沙箱为新增前置可选步骤不进状态机（F3-SKL-02）",
+        "C-CAP-02/05/08判据编号与既有判定不改；本条通过后其verdict升级（含高档解锁）归父/后续verdict流程显式处理，不在本判据文件内改判",
+        "C批S6止步scanned的既有证据保持历史事实，本条为同链新走完证据"
+      ],
+      "risks_counterexamples": [
+        "自批：提交人=审批人仍listed，判FAIL（必备反例）",
+        "旁路直入listed：跳过评测/审批直改状态，判FAIL",
+        "夹具冒称：种子listed包冒用户上传链，判FAIL（必备反例）",
+        "revoked仍生效：revoke后新Run无SKILL_REVOKED拒绝，判FAIL（必备反例）",
+        "配置冒称生效：无行为差异仅凭config.skills宣称生效，判PARTIAL以下（沿C-CAP-08口径）",
+        "环节换对象：各步绑定不同name@version拼凑'全链'，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    }
+  ],
+  "minimal_scenarios": {
+    "note": "供父冻结执行；场景ID为本判据引用锚点，父可细化输入但不得删除覆盖项；单lane由父执行，B3不代跑",
+    "F3-S1": "F3-MCP-01 手动同步两轮（schema变更前后）→快照版本序列+digest差异+改写409+不可达失败态+迁移零diff",
+    "F3-S2": "F3-MCP-02 变更序列diff三分类（新增/删除/参数级变更）+空diff+独立重算对账",
+    "F3-S3": "F3-MCP-03 确认轮（能力定义=新快照+归因审计）+拒绝轮（旧版保持+pending处置）+绕过注入（同步后能力定义不变）",
+    "F3-S4": "F3-MCP-04 invoke漂移409+准入旧digest SCHEMA_STALE 409+评审后消除正链+零副作用计数",
+    "F3-S5": "F3-MCP-05 测试台read级真实调用：表单=schema生成+server侧tools/call≥1到达记录+响应回传+耗时+错误态",
+    "F3-S6": "F3-MCP-06 test标记到达server+write无dry_run 409+留痕+server业务状态不变对照+Run计数0+脱敏/原始双轨",
+    "F3-S7": "F3-MCP-07 评审前后指纹diff+快照digest对账+旧指纹准入409+自报忽略+ticket.*回归",
+    "F3-S8": "F3-SKL-01 沙箱成功/失败样例真实执行+input→output记录+重复对照+边界证据",
+    "F3-S9": "F3-SKL-02 沙箱前后status/事件零变化+审计可读+沙箱失败后评测正链可续+S9回归全绿",
+    "F3-S10": "F3-SKL-03 同对象全链：上传→沙箱→evaluated→异人approve→listed→Builder挂载保存回读→行为差异→revoke SKILL_REVOKED+410+自批403+越权409"
+  },
+  "must_new_evidence": [
+    "手动同步真实拉取+不可变快照版本+改写409（S1）",
+    "diff三分类参数级真实+空diff（S2）",
+    "评审确认发布/拒绝保持旧版双路径+归因留痕+绕过注入（S3）",
+    "漂移双阴性（invoke 409+准入SCHEMA_STALE）+消除正链（S4）",
+    "测试台真实通道（server到达+响应+耗时）+错误态（S5）",
+    "test标记+write级409防护+留痕+零业务写对照（S6）",
+    "契约指纹schema版本维度+旧指纹漂移拒绝+回归对照（S7）",
+    "沙箱真实隔离执行+观测+边界（S8）",
+    "沙箱零状态机影响+审计可读+S9零改动（S9）",
+    "Skill同对象端到端全链+四阴性（自批/越权/revoke/夹具）（S10）"
+  ],
+  "reuse_boundary_global": [
+    "既有探活/manifest_drift/SCHEMA_STALE码族、S9状态机、网关/invoke链、审计域、R-KB契约模式全部复用不另建；新增仅限快照对象/diff/评审门/测试台API/沙箱执行器与记录/契约指纹扩展",
+    "fixture seed连接器/能力/skill、脚本直调、DB直写、mock transport均不满足页面与真实通道类证据；判据三档按各条pass_tier_rules执行",
+    "C批b3-final-verdict（含blockers与punch list）、C-CAP/C-SEL/R-KB/RAG各批既有证据与判定保持原样；本批通过不自动改判旧条目（C-CAP-02/05/08解锁与C-CAP-06漂移punch收口由后续verdict显式处理）",
+    "安全属性不放松：test标记/409防护/审计留痕/S9零改动/沙箱有界/快照不可变均为服务端强制，任何前端或直调路径绕过即FAIL",
+    "本地合成边界保持：回环server、不联网不付费不remote-code、SQLite/本地存储；不宣称外部MCP生态/生产连接器/F4范围（定时轮询/A-B对比/多格式重索引队列）"
+  ],
+  "risks_and_dependencies": {
+    "note": "给B2的接线要点与父依赖；判据已按父预裁决Q1-Q6+B3裁决R1-R6冻结，B2答案落frozen_input后开工",
+    "B2_wiring_points": [
+      "同步API复用fetch_manifest/mcp_call真实HTTP；快照表不可变模式对齐0024（落位链见R5，父审批迁移）",
+      "测试台经网关/invoke真实链执行（不新建transport）；test标记服务端附加、write防护409拒绝码稳定命名、审计行类型可区分",
+      "沙箱执行器隔离域实现（禁网/禁工具/禁越界）与sandbox记录审计模型；S9链零改动回归",
+      "契约指纹扩展口径（schema_version/评审态入digest输入）书面冻结后落F3-MCP-07 frozen_input；admission/compat消费面形状不破坏",
+      "C批准入code透传复用核对（punch③同面）属B2既有职责，不在本判据组"
+    ],
+    "other_risks": [
+      "回环MCP server fixture归属与write级工具（supports_dry_run两态）供给由父冻结（C批同源环境，不干扰体验fixture）",
+      "沙箱执行器若复用进程内执行，须有隔离边界证据（禁网/禁工具至少一条），否则F3-SKL-01边界项降PARTIAL并记依赖",
+      "并发lane文件改动致行号漂移：source_review_inputs以函数/路由名为锚（b2-server-map为基线），行号以B2摸底当日实测为准",
+      "双身份（提交人/审批人异人）矩阵由父冻结（沿C批other_risks口径）",
+      "每条页面证据依赖父单lane真实浏览器与服务端；B3不代跑、不改生产代码/账本"
+    ]
+  },
+  "completion_exit": [
+    "F3-MCP-01..07与F3-SKL-01..03共十条均有源绑定独立证据，或未达项保持显式PARTIAL/FAIL并记阻断；不以测试数量/控件数宣称完成",
+    "必备反例全覆盖：假同步/假diff/绕评审静默更新/快照原地突变/漂移不拒/静默切换/假调用/local冒充/测试台业务写/write无dry_run仍执行/无审计留痕/指纹无schema维度/假沙箱/沙箱逃逸进S9/沙箱评测结论/S9被改动/自批/旁路listed/revoked仍生效/夹具冒称——分布于各条risks_counterexamples，验收时逐条有对应阴性或对照证据",
+    "MCP链与Skill链各至少一条端到端证据（MCP：同步→diff→评审→漂移→测试台→指纹；Skill：F3-S10全链），允许分条取证但对象同源可对账",
+    "S9状态机零改动与旧路径回归（ticket.*/notes.fetch/旧RAG链）为先决条件；迁移策略答案（R5）落frozen_input并父审批后方可实施",
+    "旧判据/旧判定/账本/生产代码不被本判据文件修改；仅本地合成；不冒称F4/完整能力工厂/真实MCP生态；不提交推送"
+  ],
+  "scope_boundary": [
+    "仅本地合成：回环MCP server、SQLite/本地存储、沙箱禁网禁remote-code；不接真实业务/付费/生产/通知/提交推送",
+    "复用优先：探活/漂移码族/S9状态机//invoke链/审计/R-KB契约模式不另建；新增仅限快照/diff/评审门/测试台/沙箱/指纹扩展",
+    "不修改旧判据编号与判定；不把本批通过表述为完整能力工厂、F4或R2全部完成",
+    "定时Schema轮询、A/B对比视图、多格式路线为F4，不在本批评据范围（parent Q5）"
+  ]
+}

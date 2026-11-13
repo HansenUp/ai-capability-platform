@@ -22,6 +22,7 @@ from runtime.api import isolated_discovery as discovery
 from runtime.api import workbench, workbench_create
 from runtime.api.auth import Principal, current_principal, verify_jwt
 from runtime.config import settings
+from runtime.execution.concurrency import ConcurrencyLimitExceeded
 from runtime.loop.toolbroker import hmac_json
 from runtime.state import db
 
@@ -318,12 +319,12 @@ async def send(body: Send, request: Request, principal: Principal = Depends(acce
                     raise RuntimeError("create evidence missing")
                 row.evidence_seq = 1
                 row.status = "COMMITTED"
-        except HTTPException as error:
+        except (HTTPException, ConcurrencyLimitExceeded) as error:
             # Unavailable evidence is unknown, never a fabricated no-effect terminal receipt.
-            if error.status_code >= 500:
+            if isinstance(error, HTTPException) and error.status_code >= 500:
                 raise
             row.status = "REJECTED_NO_EFFECT"
-            row.rejection = "VALIDATION_REJECTED"
+            row.rejection = "AGENT_CONCURRENCY_LIMIT" if isinstance(error, ConcurrencyLimitExceeded) else "VALIDATION_REJECTED"
         row.revision += 1
         await session.commit()
         result = receipt(row, mapping)
@@ -462,7 +463,7 @@ async def acknowledge(body: Evidence, principal: Principal = Depends(access)) ->
             await committed_evidence(session, row, principal)
         elif row.status == "REJECTED_NO_EFFECT" and row.rejection == "OWNER_WITHDRAWN":
             await withdrawal_evidence(session, row, mapping)
-        elif row.status != "REJECTED_NO_EFFECT" or row.rejection != "VALIDATION_REJECTED":
+        elif row.status != "REJECTED_NO_EFFECT" or row.rejection not in ("VALIDATION_REJECTED", "AGENT_CONCURRENCY_LIMIT"):
             raise HTTPException(409, "no terminal receipt")
         row.acknowledged = True
         row.revision += 1

@@ -1,5 +1,7 @@
 # AI Capability Platform（企业级 AI 能力平台）
 
+> 当前状态与后续顺序见 [项目全局状态](PROJECT_STATUS.md) 和 [V2实施计划评审稿](docs/design/implementation-plan.md)。R0–R2已获用户授权，首批六子agent增量已验，完整原型仍有缺口；真实业务接入与生产部署暂不执行。
+
 [English](README.md) | **简体中文**
 
 一个开源的企业级 **AI 能力平台**：在一个地方构建、运行、治理和观测 AI Agent，并把企业能力（业务系统、数据、知识、Skill、模型）以可发现、可授权、可审计的方式开放给 Agent。
@@ -157,6 +159,23 @@ make compose-down
 .venv/bin/python scripts/dev_stack.py stop
 ```
 
+### 通过前端体验已完成功能
+
+```bash
+node scripts/start_platform_experience.mjs
+```
+
+使用已有本机依赖启动，输出 `PLATFORM_EXPERIENCE_READY` 后打开该地址。首页可搜索与分类浏览功能，并切换三个独立环境：平台管理与治理、经营查询与对比、工单／销售／经营三个业务场景。每个环境的身份、数据和任务独立，跨环境链接不携带令牌或任务正文。
+
+- 经营查询工作台提供数量、金额、均值、占比、按日分组及数量／金额双窗口对比表单；预览后本人登记、显式执行、查看同 Run 结果并确认收口。
+- 业务场景工作台选择场景和样例即可打开固定任务，无须导入配置 JSON 或手写工具命令。
+- 数据集与评测中心通过勾选用例，复用已有保存、冻结、执行、历史与差异功能；不授予发布资格。
+- 节点、Owner、A2A／MCP、观测与反馈页面提供本页测试角色的显式加载与应用；令牌仅保留内存，服务端仍核验权限。
+
+三个环境只使用临时 SQLite、合成身份和模型／业务替身；外部来源不可用时保持未知，不把页面入口当作真实接入完成。现有 Skill、运营等页面仍要求相应服务和可信来源，桌面原生分发、真实业务、正式通知及生产部署不由此命令启用。
+
+按 Ctrl+C 或约 28 分钟到期会停止本轮环境并清理。若找不到 Playwright，可显式设置 `PLAYWRIGHT_MODULE` 为已有本机模块路径；不会自动安装浏览器或依赖。自动验证并立即退出使用 `node scripts/start_platform_experience.mjs --verify-only`。
+
 ### Runtime 关键环境变量
 
 | 变量 | 默认值 | 说明 |
@@ -205,3 +224,13 @@ make security                    # Bandit、依赖审计、出网审计、安全
 ## 许可证
 
 [MIT](LICENSE) © HansenUp
+
+
+## V1.2 原型设计与后续实施基线
+
+后续工作以 [归档原型与设计约定](docs/design/README.md) 为强指导，原始 HTML 已原样保存。完整范围为 8 个产品域、44 个模块、181 个子视图。
+
+- [完整功能差异](docs/design/functional-gaps.md) 与 [逐项验收清单](docs/design/acceptance-matrix.csv)
+- [按原型推进的实施计划](docs/design/implementation-plan.md)
+- 首批产品入口：`/manage/agents`、`/manage/builder`、`/manage/debug`、`/manage/releases`、`/manage/approvals`、`/manage/audit`。原高级工具页保留在 `/manage/advanced-agent`，不替代原型产品页面。
+- 功能仍存在清单中明确登记的差异；不把入口、mock 数据或独立设计文件计为完整原型落地。真实业务接入与生产部署暂不执行。

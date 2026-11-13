@@ -13,7 +13,7 @@ test("经营包→发布→订单聚合→失败/空结果→ACK与身份隔离"
  page.on("request",r=>{if(r.method()==="POST"&&new URL(r.url()).pathname.startsWith("/v1/"))apiWrites.push(r.url());});
  const agent="analytics-"+Date.now();
  try {
-    await page.goto(`${profile.url}/manage/agents`);
+    await page.goto(`${profile.url}/manage/advanced-agent`);
     await page.getByLabel("Agent ID", { exact: true }).fill(agent);
     await page.getByLabel("版本", { exact: true }).fill("1");
     const beforeImport=apiWrites.length;

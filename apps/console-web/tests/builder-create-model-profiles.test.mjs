@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {moduleUrl} from './support/compile-query-modules.mjs';
+const {parseCreateLocalProfiles}=await import(moduleUrl(new URL('../src/builder-model-profiles.ts',import.meta.url)));
+const op={user:'alice',tenant:'default',role:'ADMIN'},raw=()=>({protocol:'builder-create-model-profiles-v1',tenant_id:'default',user_id:'alice',available:true,metadata:{model_id:'locked-local',revision:'a'.repeat(40),manifest_digest:'b'.repeat(64)},profiles:[{profile_id:'local-standalone-generation-v1',model_alias:'local-qwen',harness:'mock',config:{data_class:'public',tools:[],local_generation:{policy:'locked-local-chat-v1',model_digest:'b'.repeat(64)}}}],complete:false,selection_is_execution_permission:false});
+test('create-only current-human catalog requires no fake Agent/session and exact pin',()=>assert.equal(parseCreateLocalProfiles(raw(),op).profiles[0].model_alias,'local-qwen'));
+test('session/target spoofing or other current actor cannot project into create-context',()=>{for(const change of [{protocol:'builder-session-model-profiles-v1'},{session_id:'s'},{agent_id:'a'},{version:'1'},{tenant_id:'other'},{user_id:'bob'},{selection_is_execution_permission:true}])assert.throws(()=>parseCreateLocalProfiles({...raw(),...change},op));});
+test('unavailable remains no template and bad model hash cannot be selected',()=>{assert.equal(parseCreateLocalProfiles({...raw(),available:false,profiles:[]},op).available,false);const bad=raw();bad.profiles[0].config.local_generation.model_digest='c'.repeat(64);assert.throws(()=>parseCreateLocalProfiles(bad,op));});

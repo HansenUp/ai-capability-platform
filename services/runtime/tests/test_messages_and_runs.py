@@ -139,9 +139,10 @@ def test_publish_blocked_when_harness_tier_too_low(client):
     """
     from ai_contract import HarnessCapabilities, capability_tier
     from runtime.harness import registry
+    from runtime.harness.mock import MockHarness
 
-    class _WeakHarness:
-        """只声明能力的最小适配器：harness 自持循环 + advisory 拦截 + 不可由事件日志续跑。"""
+    class _WeakHarness(MockHarness):
+        """无外部模型的合成适配器，只改变能力声明以验证L0发布闸门。"""
 
         def capabilities(self) -> HarnessCapabilities:
             return HarnessCapabilities(name="weak", version="0", transport="stdio", loop_owner="harness", tool_interception="advisory")

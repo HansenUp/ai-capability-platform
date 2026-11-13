@@ -1,0 +1,9 @@
+# 精确指令链产物与新建工具目录独审
+
+explicit-rag-mainline-1794083800目录新增independent-product-chain-audit-b.json：27组文件级关系校验通过，有界精确指令产品链通过，保留档案限制。3命令未调规划LLM；两次旧pending取消链/digest精确，唯一未过期最终action人类保存，四字段及完整config逐canonical JSON一致；source Run→capture→frozen dataset revision2→新regression同agent/version/config/dataset摘要→独立新子Run/NLI1/1→最终同quality:10ab4b56…报告、published revision4/0%/human:alice一致。无手工proposal/picker代办，也不将精确命令辅助链升级为自由自然语言或规划模型准入。
+
+历史10%权威HTTP响应未归档，仅原真实UI表10%/revision3断言、PUT expected_revision2与后续PUT expected_revision3，再接最终权威revision4/0%。该证据可支持有界实际观察，不称保存了历史HTTP响应，不重放或伪造。原NLI详细分数的UI JSON stringify使两项1.0写成1；审计仅对faithfulness/citation_support两路径接受完全相等数值，其余NLI字段精确，配置四字段仍严格canonical，bool/int不混同。补取quality回执由root授权C完成，可能重新校验模型，B只读文件没有HTTP/模型调用。旧one-shot失败和fresh14 NO_GO保持。
+
+只读核builder_create_tools.py及capabilities baselineNone接线，当前路径未发现新增可达权限阻断：外层工具route/planning-context要求ADMIN；当前terminal token先后核身份，target从owned_session派生且实际Agent版本仍不存在，源后复核相同agent/version/session revision。Gateway search使用实际target/tenant、原user token、既有discoverable/target/wildcard binding与Policy，不写ACL、绑定或Agent，不向模型返回服务凭据。结果逐tenant/allow或require_approval/重复ID与name/条数验证，源401/403不空成功；source target被保存或session变化409拒绝。saved分支仍走原capability_catalog。
+
+scope=None并非授权平台全部能力；Gateway已有硬过滤、binding与策略检查仍在，selection_is_authorization=false/snapshot_guaranteed=false明示只是观察，实际save/Runner仍需当前授权。Skill新建前仍unsupported；当前本地Gateway/Policy签名ASGI验证不等于新fixture实际页面选择/保存/Runner已经通过。后续由root新fixture验该出口，B未增加推理或重复泛化测试，未修改APP或A源。

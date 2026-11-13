@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {moduleUrl} from './support/compile-query-modules.mjs';
+const {applyBuilderMetadata}=await import(moduleUrl(new URL('../src/builder-metadata.ts',import.meta.url)));
+const before={name:'name',icon:'',department:'dept',owner:'alice',groups:[],roles:[],allowlist:[]};
+test('standard new form keeps original metadata/scope defaults',()=>assert.deepEqual(applyBuilderMetadata({x:true},before,before,true,true),{x:true,presentation:{name:'name',icon:'',department:'dept',owner:'alice'},release_scope:{groups:[],roles:[],allowlist:[]}}));
+test('explicit exact JSON preserves full arbitrary metadata and absent fields',()=>{const config={tools:[],x:[1,true,null],presentation:{legacy:'keep'},release_scope:{custom:9}};assert.deepEqual(applyBuilderMetadata(config,before,{...before,name:'changed'},false,true),config);});
+test('existing unchanged form does not add metadata or fill missing optional fields',()=>{for(const config of [{tools:[]},{presentation:{name:'name',unknown:true}},{release_scope:{groups:[]}}])assert.deepEqual(applyBuilderMetadata(config,before,before,true,false),config);});
+test('editing one field preserves other missing/unknown group fields',()=>{const config={presentation:{name:'name',extension:{keep:true}},x:1};const result=applyBuilderMetadata(config,before,{...before,name:'new'},true,false);assert.deepEqual(result,{presentation:{name:'new',extension:{keep:true}},x:1});assert.equal(config.presentation.name,'name');});
+test('incompatible existing metadata is not overwritten in standard mode',()=>{assert.throws(()=>applyBuilderMetadata({presentation:false},before,before,true,true));assert.deepEqual(applyBuilderMetadata({presentation:false},before,before,false,true),{presentation:false});});

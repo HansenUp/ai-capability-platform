@@ -1,0 +1,129 @@
+{
+  "protocol": "weekly-c-four-exits-criteria-v1",
+  "status": "three_bounded_product_exits_pass_local_rag_quality_blocked",
+  "old_cases": "N01/N02 partial and N03 FAIL immutable, no replay/oracle edits",
+  "cases": [
+    {
+      "case_id": "WB26-NL-MT01",
+      "protocol": "weekly-c-nl-multiturn-v1",
+      "input_sha256": "64a4fade50ace9c1a13a6cf6caae3ff81d2c70843d29721db0c27fc386312096",
+      "oracle_sha256": "58c6f3c3b9f7ed3d4cac7a4147cb54904b942bb7c12499511fd5d8e1582572cb",
+      "status": "consumed_fail_unknown",
+      "marker_path": "docs/evidence/weekly-builder-20261110/nl-multiturn-mt01/original-dispatch-marker.json",
+      "attempts_count": 1,
+      "attempts": [
+        {
+          "case_id": "WB26-NL-MT01",
+          "attempt_id": "WB26-NL-MT01-ATTEMPT-01",
+          "status": "CONSUMED_FAIL_UNKNOWN_ORIGINAL_FIRST_TURN",
+          "planning_http_requests": 1,
+          "actual_planning_native_calls": "unknown",
+          "primary_outcome": "original HTTP200 start unknown, Turnunknown/preview null",
+          "secondary_driver_error": "archivePlanning dereferenced preview.source_bundle before saving original Runtime events",
+          "later_clarification_reply_requests": 0,
+          "correction_update_requests": 0,
+          "intent_save_requests": 0,
+          "target_runs": 0,
+          "regression_runs": 0,
+          "known_parent_run_id": "run_04c9dec77e443d2459a4d9c9",
+          "original_parent_events_archived": false,
+          "original_input_sha256": "64a4fade50ace9c1a13a6cf6caae3ff81d2c70843d29721db0c27fc386312096",
+          "evidence": "docs/evidence/weekly-builder-20261110/nl-mt01-owner-01",
+          "owner_services_browser_cleanup": true,
+          "retry_allowed": false,
+          "scope_accepted": false,
+          "raw_HTTP_retained": true
+        }
+      ]
+    },
+    {
+      "case_id": "WB26-LOCAL-RAG01",
+      "protocol": "weekly-c-local-rag-v1",
+      "input_sha256": "d5e2948219e7649765623463bc05b84c36e091606b68daa554b66c95b95f3ede",
+      "oracle_sha256": "af95897aefbd482f59af02be3a6eab6a0db39539ce2e62db6d8b905ac089d930",
+      "status": "consumed_fail_original_citation_invalid",
+      "marker_path": "docs/evidence/weekly-builder-20261110/local-rag01/original-dispatch-marker.json",
+      "attempts_count": 1,
+      "independent_result": "docs/evidence/weekly-builder-20261110/four-exits-c/local-rag01-original-independent-result.json"
+    },
+    {
+      "case_id": "WB26-VERSION-RB01",
+      "protocol": "weekly-c-version-rollback-v1",
+      "input_sha256": "fc2a30da97c9559a52580509f19a9031b63f7c886293c3533e4d3209c1776063",
+      "oracle_sha256": "e73373d844505579d6b59a636b7125b9fd416fb98768755ac12a655ae605d072",
+      "status": "consumed_pass_true_version_rollback_bounded",
+      "marker_path": "docs/evidence/weekly-builder-20261110/version-rb01/original-dispatch-marker.json",
+      "attempts_count": 1,
+      "independent_result": "docs/evidence/weekly-builder-20261110/four-exits-c/version-rb01-independent-final-audit.json"
+    },
+    {
+      "case_id": "WB26-LOCAL-RAG02",
+      "protocol": "weekly-c-local-rag-v2-v1",
+      "input_sha256": "c1cdbb2d76604b08a273bdf223264727e583d7764256ec4987285df0a167bbc4",
+      "oracle_sha256": "f3ea58356052e4e4219c393f4702ad0b8214c5793d74ddc606da27ec25568e86",
+      "status": "consumed_partial_ui_label_blocked",
+      "marker_path": "docs/evidence/weekly-builder-20261110/local-rag02/original-dispatch-marker.json",
+      "attempts_count": 1,
+      "independent_result": "docs/evidence/weekly-builder-20261110/four-exits-c/local-rag02-original-independent-result.json"
+    },
+    {
+      "case_id": "WB26-CLARIFY-D02",
+      "protocol": "weekly-c-clarify-diagnostic-v1",
+      "input_sha256": "ad75cf14d40c777918cf893e2fb52e3c4ebf88eb567d9d61dbbdbb5b93599da2",
+      "oracle_sha256": "e27284ecce55e01dc1a6692a9a9d7ebb743f32d8a62b99b4aea26e4faf853da1",
+      "marker_path": "docs/evidence/weekly-builder-20261110/clarify-d02/original-dispatch-marker.json",
+      "status": "consumed_partial_diagnostic_incomplete",
+      "attempts_count": 1
+    },
+    {
+      "case_id": "WB26-NL-MT02",
+      "protocol": "weekly-c-nl-multiturn-v1",
+      "input_sha256": "5ea3b03da7e597ab0be215def316ea2eda4e42d7efa80fc92fd0a0e4d1b5944b",
+      "oracle_sha256": "f88738d71028a323cd6a3c45f93b76375efbda28fc804a3b78c5d3e63218c7be",
+      "marker_path": "docs/evidence/weekly-builder-20261110/nl-multiturn-mt02/original-dispatch-marker.json",
+      "status": "consumed_pass_bounded_with_harness_intervention",
+      "attempts_count": 1,
+      "independent_result": "docs/evidence/weekly-builder-20261110/four-exits-c/nl-mt02-independent-final-audit.json"
+    },
+    {
+      "case_id": "WB26-LOCAL-RAG03",
+      "protocol": "weekly-c-local-rag-v2-v1",
+      "input_sha256": "2e089472f115d3371ebb4e2f65bead95c784970dfdf5690e0f422122c2845c23",
+      "oracle_sha256": "03a2f508cf903d3e046d68b0d36ce7c8cf73367d6fa75043e6b39f629010538f",
+      "marker_path": "docs/evidence/weekly-builder-20261110/local-rag03/original-dispatch-marker.json",
+      "status": "consumed_fail_original_v2_citation_invalid",
+      "attempts_count": 1,
+      "independent_result": "docs/evidence/weekly-builder-20261110/four-exits-c/local-rag03-original-independent-result.json"
+    },
+    {
+      "case_id": "WB26-LOCAL-RAG04",
+      "protocol": "weekly-c-local-rag-v3-v1",
+      "input_sha256": "2e089472f115d3371ebb4e2f65bead95c784970dfdf5690e0f422122c2845c23",
+      "oracle_sha256": "2a4cc8af3042baf54e678cdd5a1999d24dbf36d6af0f9481b159f929a275fd81",
+      "marker_path": "docs/evidence/weekly-builder-20261110/local-rag04/original-dispatch-marker.json",
+      "status": "consumed_fail_v3_native_output_schema_with_cleanup_recovery",
+      "attempts_count": 1,
+      "independent_result": "docs/evidence/weekly-builder-20261110/four-exits-c/local-rag04-independent-final-audit.json"
+    },
+    {
+      "case_id": "WB26-LOCAL-RAG05",
+      "protocol": "weekly-c-local-rag-v4-v1",
+      "input_sha256": "2e089472f115d3371ebb4e2f65bead95c784970dfdf5690e0f422122c2845c23",
+      "oracle_sha256": "124899e942ffe109a01aff845e096f8c2ffbd7edffb0c05b5f56f458e336d44a",
+      "marker_path": "docs/evidence/weekly-builder-20261110/local-rag05/original-dispatch-marker.json",
+      "status": "consumed_partial_target_pass_quality_nli_fail",
+      "attempts_count": 1,
+      "independent_result": "docs/evidence/weekly-builder-20261110/four-exits-c/local-rag05-independent-final-audit.json"
+    }
+  ],
+  "raw_archive_policy": "write full HTTP response.text UTF8 bytes with SHA/status/path before JSON parse; do not persist authorization headers/tokens; originals never overwritten",
+  "execution_policy": "software/independent review first; parent single model/owner lane explicitly approves each real attempt; default disabled",
+  "dependencies": [
+    "A NL clarify/update/history/current-source/CAS/UI stable",
+    "B RAG ingestion/fixed current reference/model locks/current authorization/evidence stable",
+    "C true rollback driver stable with exact owner bindings and both reports eligible",
+    "parent shared owner/routes/migrations/plan/global/candidate",
+    "immutable current sources/readiness hashes and bounded cleanup/continuation"
+  ],
+  "final_recommendation": "docs/evidence/weekly-builder-20261110/four-exits-c/four-exits-independent-final-recommendation.json"
+}

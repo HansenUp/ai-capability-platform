@@ -52,6 +52,7 @@ class Principal:
     roles: frozenset[str] = frozenset()  # 令牌中的 realm 角色（realm_access.roles）
     # 原始访问令牌：只在内存中随 Run 传给工具代理，由能力网关换取 OBO 令牌；不进日志、审计与 repr
     token: str | None = field(default=None, repr=False, compare=False)
+    groups: frozenset[str] = frozenset()  # 已验签JWT组织/分组，不能由请求头覆盖
 
 
 def _unauthorized(request: Request | None, detail: str) -> HTTPException:
@@ -202,6 +203,9 @@ def principal_from_claims(claims: dict[str, Any]) -> Principal:
         auth_method="user",
         client_id=str(client_id) if client_id else None,
         roles=roles,
+        groups=frozenset(g for g in claims.get("groups", []) if isinstance(g, str))
+        if isinstance(claims.get("groups", []), list)
+        else frozenset(),
     )
 
 

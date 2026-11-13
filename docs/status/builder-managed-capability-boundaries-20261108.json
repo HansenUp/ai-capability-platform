@@ -1,0 +1,251 @@
+{
+  "protocol": "builder-managed-capability-boundaries-a-v1",
+  "date": "2026-11-08",
+  "scope": "Frozen candidate1 offline boundary audit before independent native acceptance; no blind cases/labels inspected.",
+  "qualification": "V9 NOT_QUALIFIED; V7 NO_GO and V8 failed pilot unchanged",
+  "original_requirement": "docs/design/conversational-agent-builder-plan-20261107.md",
+  "prototype": {
+    "path": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+    "stable_ids_recorded_in_original_matrix": 181,
+    "sha256": "f0effe1dc3cff99c7272fb2066f9b5552ea92fcbfa43834ded8af99d5faaf2c7",
+    "unchanged_from_checkpoint10": true
+  },
+  "original_coverage": {
+    "path": "docs/design/builder-capability-coverage-20261107.json",
+    "sha256": "c659ebc1ba4a153f6ec2f8921876ab21412fcc1bce6c32b1e5cb7e5322d09b10",
+    "unchanged_from_checkpoint10": true,
+    "count": 22
+  },
+  "offline_evidence": "docs/evidence/builder-continuation-20261108/fixed-candidate1/final-candidate-acceptance.json",
+  "offline_native_executions": 0,
+  "items": [
+    {
+      "id": "AB-C01",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "会话指定目标；最终人工确认走共享版本/CAS",
+      "not_yet_implemented_or_verified": "模型不可自行创建版本、确认或选任意目标",
+      "next_real_function_exit": "验证新建及编辑目标的原生工具链，再覆盖版本复制",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C02",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "四步表单/完整待确认配置中的 presentation",
+      "not_yet_implemented_or_verified": "无专用展示字段发现或受管编辑工具",
+      "next_real_function_exit": "按真实表单约束增加声明式编辑与独立验证",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C03",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "propose_intent 的 persona，候选四字段展示",
+      "not_yet_implemented_or_verified": "V9 原生准确映射尚待独立实际验收；旧 persona 失败保留",
+      "next_real_function_exit": "先验原生逐字 persona 与续聊保持",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/natural-model-target-llm-proof-1794075338856.json"
+      ],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C04",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "discover_models 观察已核验本地目标模板",
+      "not_yet_implemented_or_verified": "仅有界本地模板；非完整模型网关/任意版本",
+      "next_real_function_exit": "验真实发现→选择→目标模型 Run，后补更多受管模板",
+      "source": "services/console-api/src/console_api/builder_managed_tools.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C05",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "声明式 execution/harness 编译及最终兼容守卫",
+      "not_yet_implemented_or_verified": "不是全部 Harness/执行模式；不能自动迁移不兼容配置",
+      "next_real_function_exit": "先验证可执行模板与冲突澄清",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C06",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "discover_tools 当前 human/target 的真实 Gateway 目录",
+      "not_yet_implemented_or_verified": "只发现工具；受管 Builder 不提供任意业务工具调用或权限授予",
+      "next_real_function_exit": "原生发现→精确配置→人类保存→目标 Run",
+      "source": "services/console-api/src/console_api/builder_managed_tools.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C07",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "保存后 Skill 目录/精确配置/共享保存依赖守卫",
+      "not_yet_implemented_or_verified": "五工具无 discover/apply Skill；旧真实证据仅配置未执行",
+      "next_real_function_exit": "先实现并验证真实 signed Skill 的目标执行再接模型工具",
+      "source": "services/console-api/src/console_api/builder_skill_save.py",
+      "legacy_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/skills-first-1794086700/live.json"
+      ],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C08",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "完整配置与原共享校验路径",
+      "not_yet_implemented_or_verified": "无专用红线编译/验证工具；JSON 可输入不等语义覆盖",
+      "next_real_function_exit": "冻结红线契约及保存/运行负例后接工具",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C09",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "discover_rag 当前授权合成 TXT 的冻结来源模板",
+      "not_yet_implemented_or_verified": "不含一般知识/数据资产治理或上传索引工具",
+      "next_real_function_exit": "先验已存在文档选择，再明确其他资源种类边界",
+      "source": "services/console-api/src/console_api/builder_managed_tools.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C10",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "RAG keyword/neural_generation 已验证模板候选",
+      "not_yet_implemented_or_verified": "模型循环不上传/建索引/生成答案/NLI评测；V9 NL 未验",
+      "next_real_function_exit": "真实 NL RAG 提案→保存→目标 Run→独立质量闭环",
+      "source": "services/console-api/src/console_api/builder_managed_tools.py",
+      "legacy_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/c-rag-neural_generation-explicit-rag-mainline-1794083800-live.json"
+      ],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C11",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "人工表单/配置与既有发布范围机制",
+      "not_yet_implemented_or_verified": "模型没有发布范围授予工具",
+      "next_real_function_exit": "保留人工发布并覆盖可见范围的真实授权校验",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C12",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "既有当前 human/tenant/target 授权及撤权守卫",
+      "not_yet_implemented_or_verified": "无 ACL 修改工具，Owner 展示不授管理权",
+      "next_real_function_exit": "保持授权外置，独立验撤权与跨身份拒绝",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C13",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "消息/history/baseline 完整输入；受管调用有硬预算",
+      "not_yet_implemented_or_verified": "未实现所有目标上下文/压缩/历史策略的模型配置覆盖",
+      "next_real_function_exit": "目标策略显式 schema 与预算验收",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C14",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "原配置保留与共享守卫；循环自身预算受限",
+      "not_yet_implemented_or_verified": "并发/分区/输出约束没有全套专用观察与语义编译",
+      "next_real_function_exit": "按平台真实配置协议逐项新增而非通用 JSON 冒覆盖",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C15",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "人类保存后现隔离调试 UI/API",
+      "not_yet_implemented_or_verified": "受管五工具没有 debug/preflight；不自动执行目标",
+      "next_real_function_exit": "新增经明确同意的受管 debug 工具与真实 Run 绑定",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C16",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "现目标 Run 输入/显式审批/取消入口；受管 Run 可实际取消",
+      "not_yet_implemented_or_verified": "取消 Builder Run 不等于具备所有目标执行审批能力",
+      "next_real_function_exit": "先验当前受管取消/未知出口，再连接目标执行许可",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C17",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "现 UI 明确 preview/consent/capture/freeze",
+      "not_yet_implemented_or_verified": "无 capture/dataset 工具；不自动把聊天/输出收为样本",
+      "next_real_function_exit": "保留明确采集同意并增受管候选/人工确认",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C18",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "既有真实回归/报告/取消路径",
+      "not_yet_implemented_or_verified": "五工具不创建回归、不编造质量报告",
+      "next_real_function_exit": "连真实新报告并校验 agent/version/dataset 绑定",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C19",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "人工质量门禁/发布/10%灰度/0%回滚入口",
+      "not_yet_implemented_or_verified": "无 publish/canary/rollback 模型工具，不能自动确认",
+      "next_real_function_exit": "报告绑定与人工发布优先，之后才考虑受管操作建议",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C20",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "真实 Runtime Run/ToolBroker 持久事件及私有安全 inspect",
+      "not_yet_implemented_or_verified": "安全摘要不是原始工具内容；模型资格与业务效果仍分验",
+      "next_real_function_exit": "用实际原生 Run 验事件/usage/工具结果与交接",
+      "source": "services/runtime/src/runtime/harness/builder_managed.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C21",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "深拷贝基线/未知扩展保持；旧 AB07 表单等价已实证",
+      "not_yet_implemented_or_verified": "旧场景等价不能证明 V9 所有自由 NL 配置等价",
+      "next_real_function_exit": "以新原生输出逐类型比较完整四字段与人工路径",
+      "source": "services/console-api/src/console_api/builder_sessions.py",
+      "legacy_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/manual-natural-equivalence-proof-1794075978237.json"
+      ],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    },
+    {
+      "id": "AB-C22",
+      "status_against_original_requirement": "partial",
+      "available_user_path": "受保护 canonical definition→Run/runner/Harness/ToolBroker→候选→原 Turn/Proposal；取消/恢复/CAS",
+      "not_yet_implemented_or_verified": "离线脚本真实引擎集成已验，V9 原生意图/完整产品闭环待验；非持久任务重启恢复",
+      "next_real_function_exit": "先完成独立原生资格及取消/撤权/未知集成出口",
+      "source": "services/runtime/src/runtime/api/builder_managed_runs.py",
+      "legacy_product_evidence": [],
+      "evidence_limit": "No capability-specific current V9 native product proof asserted; offline fixed-candidate PASS is integration evidence only."
+    }
+  ]
+}

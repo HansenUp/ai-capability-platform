@@ -20,7 +20,12 @@ def test_assignment_replace_revoke_and_restart_persistence(c):
     assert c.get("/agents", headers=alice).json() == []
     assert c.get("/agents/assigned-agent/eval-gate", headers=alice).status_code == 403
     audit = next(row for row in reversed(c.get("/audit", headers=TENANT).json()) if row["action"] == "agent.assignment")
-    assert audit["detail"] == {"users": []}
+    assert audit["detail"] == {
+        "users": [],
+        "before": {"users": ["alice", "bob"]},
+        "after": {"users": []},
+        "_resource": {"protocol": "console-audit-resource-v1", "kind": "agent", "agent_id": "assigned-agent"},
+    }
 
 
 def test_assignments_do_not_cross_tenants_or_grant_roles(c):

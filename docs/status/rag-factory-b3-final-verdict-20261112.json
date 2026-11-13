@@ -1,0 +1,65 @@
+{
+  "protocol": "rag-factory-b3-final-verdict-v1",
+  "batch": "R-KB批-RAG知识库工厂F1+F2（rag-factory-f1f2-three-agent-plan-20261112）",
+  "criteria": "docs/status/rag-factory-criteria-b3-20261112.json（FROZEN）",
+  "date": "2026-11-12",
+  "lane": "parent integration driver（终局判定；独立抽查=父E2E26步+fixture权威DB直读+B2十二项+B1前端套件+50文件RAG回归）",
+  "wiring_merged": {
+    "b2_handoff_points": [
+      "services/runtime/src/runtime/main.py（rag_kb_v1注册，18端点）",
+      "services/runtime/src/runtime/api/rag_validation.py:44-58（validate() KB分发，B2交父点①）",
+      "services/runtime/src/runtime/rag/execution.py:40-150,169-183（prepare()/validate() KB分发+kb_expected确定性重算，B2交父点②）",
+      "services/runtime/migrations/versions/0024_rag_kb_v1.py（父审批执行：冷迁移fresh SQLite→upgrade head=0024，5表+legacy表保持，migration-0024-cold-upgrade.txt）"
+    ],
+    "parent_completions_beyond_b2_handoff": [
+      "services/runtime/src/runtime/rag/quality.py:130-186（validate_run KB分支_validate_kb_run：不做该接线则KB回归child全数not_verifiable，EvalSet一键跑无法诚实判定）",
+      "services/runtime/src/runtime/quality/regression.py:257-271（kb_evalset用例绑定pin到运行证据）",
+      "services/console-api/src/console_api/rag_mounts.py:67-104 + draft_service.py:125 + main.py:397（B2报告'Console零改动天然覆盖'论断不成立：rag_mounts._validate_config:18在synthetic_rag键缺席时返回None直接跳过门禁；父补KB分支+两处触发条件，否则KB挂载保存完全绕过预检，R-KB-10为FAIL）",
+      "apps/console-web/src/views/AgentBuilder.vue:298,302（KB挂载保存走saveMountedDraft+终端用户令牌，否则前端普通保存路径无令牌被服务端拒绝且用户无从完成产品闭环）",
+      "services/runtime/tests/test_r2_rag_vector_migration.py:36（B2移交的stale头断言决定：'0022'字面量已腐化，父改为动态head断言）"
+    ]
+  },
+  "test_evidence": {
+    "b2_twelve_kb_tests": "services/runtime/tests/test_rag_kb_v1.py 12/12 通过（接线后复跑）",
+    "rag_regression_50_files": "847 passed/6 failed，失败集合与B2 S11 after基线逐条相同（5×本地neural环境503+1×stale头断言——后者父已修复为动态断言后单跑通过；即当前848/852口径中5失败均为既有环境因）",
+    "quality_chain": "runtime质量链相关275通过（quality.py/regression.py改动零回归）",
+    "console_api": "门禁关联1870/1871；1失败=test_h8_builder_bookmarks capture receipt 409（builder_capture_recovery.py前批WIP，与本批改动路径无关，本批未触碰该链路）",
+    "console_web": "全量1191/1191+npm run build（vue-tsc）通过",
+    "cold_migration_0024": "fresh SQLite→_upgrade_head→alembic_version=0024；t_rag_kb/t_rag_kb_document/t_rag_kb_index_version/t_rag_kb_evalset(+operation)齐；legacy t_rag_document/t_rag_chunk保持"
+  },
+  "parent_e2e": {
+    "summary": "docs/evidence/weekly-builder-delivery-20261113/rag-factory/parent-e2e/live.json（26步0失败；逐请求留痕api/*.json）",
+    "fixture": "start_r2_governed_replay_fixture.mjs（R2_DISABLE_CONSOLE_CLOSEOUT=1 RUNTIME_SELECTED_ADMISSION=1+section48同参，与C批一致）",
+    "independent_db_spotcheck": "fixture权威SQLite直读：rag.kb.validate_denied审计行含全部5类稳定码（UNAUTHORIZED×3/NOT_READY×3/FINGERPRINT_DRIFT×3/BUDGET_EXCEEDED×3/VERSION_RETIRED×1）；rag.kb.index.rollback审计×2（digest_unchanged=true+retired清单）；evalset frozen+dataset物化+digest；版本行v1-v4不可变序列；answer Run事件序列run.created→context.assembled→rag.retrieved→model.request→model.response→run.done"
+  },
+  "verdicts": {
+    "R-KB-01": {"verdict": "PASS_API_LEVEL", "basis": "E2E S1：产品API建KB（显式名称+char-fixed512/64配置）→3文档挂接（sha256/parsed权威读回）→bad.pdf/超限/重名三类失败出口无半写→异租户404+未授权404；B2测试幂等/租户隔离", "page_layer": "B1 RagKbManager组件+单测+build（本批无浏览器操作，不冒称PASS_PRODUCT）"},
+    "R-KB-02": {"verdict": "PASS_API_LEVEL", "basis": "E2E S2：embedding-models锁定目录→stateless真实预览（派生chunking_version）→未confirm 422→显式confirm建v1；预览items与版本chunks逐字一致；预览零写；模型指纹入版本行", "counterexample_covered": "假预览反例=逐字一致对照+篡改期望409（S5）"},
+    "R-KB-03": {"verdict": "PASS_API_LEVEL", "basis": "E2E S3：256/32→v2新digest；v1除status外全字段不变；旧版本检索绑定v1 chunks复现；stale revision 409；DB抽查v1-v4版本行不可变序列；并发CAS在B2测试（request_id幂等+CAS 409）"},
+    "R-KB-04": {"verdict": "PASS_API_LEVEL", "basis": "E2E S4：四模式algorithm/stages随模式变化；k1v3/阈值两档/rrf_k60v1真实生效（参数回显+结果diff）；span逐字回溯；多文档来源标注；无命中matched=false；B2测试四阶段与ranking.py直算逐值相等+rrf_k=60==legacy fuse"},
+    "R-KB-05": {"verdict": "PASS_API_LEVEL", "basis": "E2E S5：期望逐字引用chunk（篡改409）→未冻结跑回归409（绕冻结反例）→冻结物化QualityDataset（digest+binding.dataset_id一致）→冻结后改409→一键跑经既有quality_regressions：children=[passed, not_passed(EXACT_TEXT_MISMATCH)]命中通过/未命中如实失败；DB抽查evalset frozen行"},
+    "R-KB-06": {"verdict": "PASS_API_LEVEL", "basis": "E2E S6+S12：回滚真状态迁移（DB抽查digest_unchanged+retired清单审计）→默认检索收敛v1→漂移Run失败KB_VERSION_RETIRED（运行侧收敛反证）→未知目标404→前滚同一迁移；不完整目标拒绝在B2测试（references removed 409）"},
+    "R-KB-07": {"verdict": "PASS_API_LEVEL", "basis": "E2E S7：列表document_count/index_version_count/mount_count服务端聚合（mount来源AgentVersion行）→详情版本历史→授权动作（bob授权闭环）→重索引=v3新版本旧版本保留", "counterexample_covered": "重索引绕版本反例=v1-v4全保留DB抽查"},
+    "R-KB-08": {"verdict": "PASS_API_LEVEL", "basis": "E2E S8：契约version_fingerprint==权威digest；成本=chars-div-3声明口径+k最大块最坏情况；子集v4成本<全量v3（随内容变化）；风险级=read服务端产生；自报成本/风险被忽略"},
+    "R-KB-09": {"verdict": "PASS_API_LEVEL", "basis": "E2E S9：clean ✅带指纹==权威digest；❌四类全服务端判定（KB_RISK_EXCEEDED/KB_BUDGET_EXCEEDED/KB_INDEX_NOT_READY/KB_UNAUTHORIZED各1真实实例）+修复跳转目标动作（授权）完成❌→✅闭环；判定与保存预检同源（/match与/validate同一validate_reference）", "legacy_no_regression": "B2共存测试+console-web 1191"},
+    "R-KB-10": {"verdict": "PASS_API_LEVEL", "basis": "E2E S10+S12：三处服务端强制（console保存门禁KB分支/console发布门禁/runtime admin发布rag_execution.validate KB分发）→绕过注入无令牌直调保存401；产品保存/发布（0%白名单）带终端用户令牌全通过；预检回执含挂载契约+指纹；四类拒绝X-KB-Code稳定码+DB留痕（5类码计数）", "budget_note": "预算拒绝含数值摘要（cost_tokens/retrieval_budget）"},
+    "R-KB-11": {"verdict": "PASS_API_LEVEL", "basis": "主fixture正向被section48夹具no-model屏障阻断（generation.complete被无条件替换误伤旧search端点500——s11-00归档file:line，夹具限制非产品缺陷）；直接fixture（同代码同profile无屏障）旧链upload201→search200逐字复现（schema=local-synthetic-rag-v1/algorithm/citations旧口径）→validate200；迁移零篡改=50文件回归（含migration升级后旧行不变测试）与B2基线逐条相同+12项共存测试", "report_readback_note": "旧报告读回由既有回归测试覆盖（50文件内），本轮E2E未单独重读旧报告行——如实记录"},
+    "R-KB-12": {"verdict": "PASS_API_LEVEL", "basis": "四类错配：保存侧4类denial（X-KB-Code+409族）+执行侧撤权Run失败KB_UNAUTHORIZED/漂移Run失败KB_VERSION_RETIRED（run.error留痕、无model.response零副作用）；DB抽查5类denial审计行；零部分写在B2测试（AgentVersion/挂载行计数）", "budget_execution_note": "超预算执行侧拒绝与漂移/撤权走同一kb.validate_reference代码路径（kb_expected内）；保存后收紧预算的再保存被同一门禁拒——条件性'若已存在旧配置'路径以同源代码+保存侧实证覆盖，未单独构造预算漂移Run（如实记录）"}
+  },
+  "must_counterexamples_coverage": {
+    "假预览": "S2预览↔chunks逐字一致+B2 stateless断言",
+    "原地改索引": "S3 v1字段不变+stale 409+DB版本行抽查",
+    "绕冻结直跑回归": "s5-05-unfrozen-409.json",
+    "前端假打分": "B2四阶段与ranking.py直算逐值相等+E2E参数diff（k/阈值/rrf）",
+    "预检可绕过": "s10-01无令牌401+console/runtime发布门禁+s12-01..04 denial族",
+    "迁移后旧报告不可复现": "50文件回归与基线逐条相同+直接fixture旧检索逐字复现",
+    "回滚非真版本": "DB审计digest_unchanged+retired清单+运行收敛"
+  },
+  "tier_summary": {"PASS_API_LEVEL": 12, "PASS_PRODUCT": 0, "PARTIAL": 0, "FAIL": 0},
+  "tier_note": "全部12条按判据pass_tier_rules最高达PASS_API_LEVEL（真实fixture进程HTTP+权威SQLite+真实Run）；PASS_PRODUCT需浏览器操作级证据，本批未做（页面层=B1组件/单测/构建），不冒称",
+  "fixture_limitations": [
+    "section48 no-model屏障误伤旧/v1/rag/search（夹具，非产品；直接fixture复现+既有测试佐证）",
+    "neural KB版本路径未页面/fixture级验证（本机neural环境既有503，与50文件套件5失败同因；B2代码路径已实现并单测覆盖可用性如实分支）"
+  ],
+  "boundary": "仅本地合成；synthetic特征哈希如实标注非预训练语义；不真实业务/付费/生产/通知/提交推送；不冒称完整R2/F3-F4/生产知识平台"
+}

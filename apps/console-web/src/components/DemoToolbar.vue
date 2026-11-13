@@ -6,7 +6,7 @@ const demo = inject(demoContextKey)!;
 <template>
   <aside aria-label="独立演示导航" style="padding:16px;background:#fff1cf;border-bottom:1px solid #ddd">
     <b>隔离演示 · 模拟模型与工具 · 非生产</b>
-    <p>{{ demo.message.value }}</p>
+    <p class="demo-message">{{ demo.message.value }}</p>
     <label>演示测试主体 <select aria-label="演示测试主体" :value="demo.role.value" :disabled="!demo.ready.value" @change="demo.select(($event.target as HTMLSelectElement).value)">
       <option value="">未选择</option><option value="alice">Alice：发起／补充输入</option><option value="bob">Bob：他人审批</option>
     </select></label>

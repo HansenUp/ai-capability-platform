@@ -85,3 +85,19 @@ async def test_non_json_answer_rejected_before_any_request():
             await sdk.prepare_answer("run", "call", float("nan"), ATTEMPT)
     finally:
         await sdk.aclose()
+
+
+def test_concurrency_rejection_receipt_is_only_valid_for_create_and_acknowledge():
+    from ai_platform_sdk.workbench import WorkbenchReceipt
+
+    row = {
+        **ROW, "action": "create", "request_seq": 0, "value_hmac": "c" * 64,
+        "create_agent": "demo", "create_version": "1", "create_model": "mock",
+        "create_snapshot": "d" * 64, "create_reason": "only", "status": "REJECTED_NO_EFFECT",
+        "revision": 2, "rejection": "AGENT_CONCURRENCY_LIMIT",
+    }
+    receipt = WorkbenchReceipt.model_validate(row)
+    assert receipt.evidence_seq is None and not receipt.acknowledged
+    assert WorkbenchReceipt.model_validate({**row, "acknowledged": True, "revision": 3}).acknowledged
+    with pytest.raises(ValueError):
+        WorkbenchReceipt.model_validate({**ROW, "status": "REJECTED_NO_EFFECT", "rejection": "AGENT_CONCURRENCY_LIMIT"})

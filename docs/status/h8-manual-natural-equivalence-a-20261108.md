@@ -1,0 +1,11 @@
+# AB-07: manual form and natural-language configuration equivalence
+
+PASS on the new v4-equivalence fixture. NLP proof natural-model-target-llm-proof-1794075338856.json first completed its own actual quality/release chain in natural-quality-1794075859058.json. The independently frozen manual scenario retained the entire system_prompt/model_alias/harness/config, including x_reading and the original locked0.5B local_generation template. No metadata fields were ignored.
+
+Manual Agent manual-equivalence-1794075927355@1 used the real four-step form and current-human model picker, with explicit opt-out of metadata persistence. Server readback strictly equaled all four NLP fields and complete config. First attempt then failed solely because the harness read the URL before async session navigation completed; it had no source Run. The failure record was retained. After adding an explicit URL wait, the continuation only read the same existing Agent and unique session524b2cb4daa14624942e2e0b77be8ba3, without recreating either.
+
+Its own actual source Run run_e529513338ac43698fd5 was ACKed, captured with explicit reference/consent and frozen. On its published0% candidate, the original NLP report returned HTTP200/statusblocked/reason formal quality source binding mismatch, not a draft-state denial. Its own fresh regression child run_adf921fe744e4c7f9d68 produced report quality:a2e46a4d-26ff-4e1d-be13-04350bdc2afa, passed1/1 under unchanged local-standalone-generation-reference-v1. Actual10% readback revision3 then0% rollback revision4 preserved human:bob allowlist.
+
+No new NLP/14B or scripted business POST was used. Quality means exact reference consistency and fresh-inference/source/report binding, not factual quality or RAG NLI. Timings are shared CPU observations, not isolated SLO evidence.
+
+Evidence: manual-natural-equivalence-proof-1794075978237.json summarizes original hashes, strict comparison, own report and publication reads. Original first failure manual-equivalence-1794075927355.json and successful same-object continuation manual-equivalence-1794075978237.json remain distinct. The browser test is manual-vs-natural-model-equivalence-live.test.mjs; it supports paired explicit proof/quality-record inputs and freezes each scenario before manual writes.

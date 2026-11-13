@@ -8,7 +8,7 @@ FastAPI 的参数校验（HTTPValidationError）。各视图字段与原先返�
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import HTTPException
 from pydantic import BaseModel, RootModel
@@ -68,6 +68,9 @@ class RunListItem(RunView):
     """GET /v1/runs 列表项：RunView 加关联会话标识（S7）。"""
 
     session_id: str | None = None
+    mode: Literal["async", "inline"] | None = None
+    elapsed_ms: int | None = None
+    elapsed_scope: Literal["created_to_terminal_including_wait"] = "created_to_terminal_including_wait"
 
 
 class RunListView(BaseModel):

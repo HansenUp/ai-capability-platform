@@ -1,0 +1,21 @@
+# 规划上下文与RPC整体wall预算
+
+本轮独占修改Console builder_planning_context.py和获父临时授权的builder_conversation.py，没有修改正在native使用的Runtime冻结源码、driver、模型lock或标签。
+
+build_context将整个观察过程包在asyncio.timeout(30)：初始身份/目标链、并行工具/Skill/资源/模型目录、最终归属和baseline复核都在同一wall预算内，单个目录饥饿不能绕过。超时503带固定BUILDER_CONTEXT_TIMEOUT，conversation持久化当前turn.failed/unavailable，不创建提案、不自动重试。
+
+planner RPC在原30..300配置预算外层加asyncio.timeout，覆盖AsyncClient打开、请求、完整响应体读取与关闭。每块数据小于httpx phase timeout的slow-drip也不能反复重置总期限。TimeoutError归入原failed终态，原request_id回放只读返回相同turn。超时不表示Runtime原生推理已物理停止。
+
+接父builder_failure_diagnostics纯白名单函数：reply在上下文前初始化None，except用unavailable_result(reply)。已知Runtime503只保留白名单code和固定中文reason；未知code、raw/message/token不透传；无reply的context/RPC超时保持generic，不倒推旧3252失败原因。
+
+新增5项真实async边界/诊断专项加原context/conversation回归共25/25通过（1.97秒），Ruff0，1既有Starlette warning。覆盖初始观察链饥饿、并行目录饥饿取消、低于phase期限的实际AsyncByteStream滴答、持久failed原ID无二次RPC及诊断允许/拒绝。日志builder-planner-wall-diagnostics-clean-final.log。先前一项测试把被测unknown provider code自行放进request_id，导致全响应泄漏断言误报，保留builder-planner-wall-diagnostics-25-final.log，改用随机ID后通过，没有修改产品诊断策略。
+
+另新增独立h8-builder-start-auth-recovery-http.test.mjs，401/403两个已登记但当前授权拒绝场景2/2通过；原nonce跨刷新仅GET恢复、无第二次POST，旧需求/token不进恢复存储。日志builder-start-auth-recovery-http-first.log。HTTP替身不证明真实持久授权实现，源码修复由父负责。
+
+范围限制已报父：conversation最前/最后的共享catalog._identity仍是原5秒phase timeout，不在上述两个阶段预算内；slow-drip理论上也可延长它们，末尾身份复核在failed提交前。因此这里证明context与planner两阶段wall界限，不声称整个请求已有绝对360秒SLA；共享auth不擅自改变。延长浏览器等待不是性能验收。
+
+后续获父明确授权已补：仅conversation文件两次identity调用通过本地current_identity helper各加5秒整体wall，不改变共享auth实现或其他调用。初始身份超时明确503且未登记；末尾身份超时503，保留已持久planning/result=None的原turn供原UUID恢复，绝不把未确认授权写成成功或提案。真实共享_identity内部AsyncByteStream慢滴答（每块低于phase期限）两条专项验证取消关闭、原ID重放无新模型RPC。
+
+最终新7项加原context/conversation回归共27/27通过（2.11秒），Ruff0，1既有warning；日志builder-planner-identity-context-rpc-wall-final.log。先前25是旧检查点不重复累计。上述范围限制中的两次身份缺口已在本文件内关闭；仍不将此当数据库/CPU调度性能或绝对整请求SLA证明。
+
+父新增固定本地超时代码后已精确接线：仅本轮TimeoutError映射BUILDER_PLANNER_TIMEOUT，仅HTTPException.detail字典code精确BUILDER_CONTEXT_TIMEOUT映射该固定码；其他错误不读取message/raw，继续generic或既有Runtime503白名单。更新后同27项通过（2.05秒），Ruff0，日志builder-planner-wall-local-codes-final.log。原无reply超时generic描述由本段替代：现在能给固定中文说明，但仍failed/no retry，不推断任何先前已丢失原因的请求。源码本轮冻结供父集中检查点。

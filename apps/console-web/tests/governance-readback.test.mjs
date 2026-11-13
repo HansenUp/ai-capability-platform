@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {moduleUrl} from './support/compile-query-modules.mjs';
+const {governanceObserved,safeAuditCell}=await import(moduleUrl(new URL('../src/governance-readback.ts',import.meta.url)));
+const tenant={kind:'tenant',target:'t',scope:'s',body:{display_name:'Tenant',description:'desc',max_agents:3}};
+test('tenant observation requires exact tenant and all intended fields',()=>{assert.equal(governanceObserved(tenant,{tenant_id:'t',...tenant.body}),true);for(const patch of [{tenant_id:'other'},{max_agents:null},{display_name:'old'}])assert.equal(governanceObserved(tenant,{tenant_id:'t',...tenant.body,...patch}),false);});
+test('admin observation requires exact Agent and complete canonical membership',()=>{const intent={kind:'admins',target:'a',scope:'s',body:{users:['alice','bob']}};assert.equal(governanceObserved(intent,{agent_id:'a',users:['bob','alice']}),true);assert.equal(governanceObserved(intent,{agent_id:'b',users:['alice','bob']}),false);assert.equal(governanceObserved(intent,{agent_id:'a',users:['alice']}),false);});
+test('group observation checks complete member and configuration binding',()=>{const intent={kind:'group',target:'g',scope:'s',body:{display_name:'Group',description:'',member_ids:[2,1]}};assert.equal(governanceObserved(intent,{key:'g',display_name:'Group',description:'',member_ids:[1,2]}),true);assert.equal(governanceObserved(intent,{key:'g',display_name:'Group',description:'',member_ids:[1]}),false);});
+test('absent or stale directory entry never resolves unknown deletion',()=>{const intent={kind:'delete-group',target:'g',scope:'s',body:{}};for(const value of [null,{}, {items:[]},{key:'g'}])assert.equal(governanceObserved(intent,value),false);});
+test('audit CSV quotes values and prevents formulas including leading whitespace',()=>{for(const value of ['=1+1','  +SUM(A1)','@foo','-2','\tcmd'])assert.equal(safeAuditCell(value).startsWith('"\''),true);assert.equal(safeAuditCell('a"b'),'"a""b"');assert.equal(safeAuditCell('plain'),'"plain"');});

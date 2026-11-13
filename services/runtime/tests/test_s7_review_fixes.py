@@ -47,6 +47,7 @@ from runtime.api import messages
 from runtime.assemble.assembler import LOCAL_TOOLS
 from runtime.guard.gate import IDEMPOTENCY_KEY_MAX, GateContext, evaluate
 from runtime.harness import registry
+from runtime.harness.mock import MockHarness
 from runtime.loop import active, runner, user_input
 from runtime.run import invariant
 from runtime.state import db
@@ -282,10 +283,11 @@ async def test_lease_lost_interrupt_spares_new_holder_in_same_process() -> None:
         active.unregister(rid, new_s)  # type: ignore[arg-type]
 
 
-class _BlockUntilInterrupt:
+class _BlockUntilInterrupt(MockHarness):
     """run_turn 阻塞到被 interrupt，然后以 done(cancelled) 收尾。"""
 
     def __init__(self, name: str) -> None:
+        super().__init__()  # Blocking synthetic fixture; retain its own session/interrupt lifecycle.
         self.name = name
         self.entered = asyncio.Event()
         self._wake: dict[str, asyncio.Event] = {}

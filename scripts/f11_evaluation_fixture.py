@@ -6,6 +6,7 @@ from runtime.api import isolated_datasets as datasets
 from runtime.api import isolated_evaluation_rules as rules
 from runtime.assemble.assembler import LOCAL_TOOLS
 from runtime.harness import registry
+from runtime.harness.mock import MockHarness
 from runtime.loop import runner, toolbroker
 
 MESSAGES = {scenario: {case: f"F11|{scenario}|{case}" for case in sorted(cases)} for scenario, cases in rules.CASES.items()}
@@ -65,12 +66,24 @@ def summary(scenario, value):
     return "模拟经营查询不可用，未生成成功指标。"
 
 
-class Harness:
+class Harness(MockHarness):
     def __init__(self, previous):
         self.previous = previous
 
     def __getattr__(self, name):
         return getattr(self.previous, name)
+
+    def capabilities(self):
+        return self.previous.capabilities()
+
+    async def open_session(self, spec):
+        return await self.previous.open_session(spec)
+
+    async def resume(self, spec, events):
+        return await self.previous.resume(spec, events)
+
+    async def interrupt(self, session, run_id):
+        return await self.previous.interrupt(session, run_id)
 
     async def run_turn(self, session, turn, tools, skills, hooks):
         text = next((row.get("content") for row in reversed(turn.messages) if row.get("role") == "user"), "")

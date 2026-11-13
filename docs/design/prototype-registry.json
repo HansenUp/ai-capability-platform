@@ -1,0 +1,982 @@
+[
+  {
+    "id": "console",
+    "label": "Agent Console",
+    "icon": null,
+    "file": "模块-Console.dc.html",
+    "roles": [
+      "admin",
+      "owner",
+      "approver"
+    ],
+    "modules": [
+      {
+        "id": "agents",
+        "component": "模块-Console",
+        "label": "Agent 列表",
+        "icon": null,
+        "step": "S2",
+        "req": "CS-02",
+        "ch": "4.3",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "全部 Agent 的管理入口。列表带多维筛选与批量操作，每行显示调用量与错误率迷你趋势；Agent Owner 只看到分配给自己的 Agent。",
+        "screens": [
+          "Agent 列表：状态 / Owner / 部门 / Harness / 模型组筛选、排序、批量上下线",
+          "Agent 详情：人设与红线配置",
+          "Agent 详情：能力挂载（Skill / MCP / 知识 / 数据集，核心预装 ≤20 计数提示）",
+          "Agent 详情：模型配置与版本锁定",
+          "Agent 详情：可见范围选择器（组织 / 角色 / 分组 / 白名单）",
+          "Agent 详情：高级（Harness 指定、上下文预算滑杆、并发与超时）",
+          "草稿 / 发布双区差异提示与未保存态"
+        ]
+      },
+      {
+        "id": "builder",
+        "component": "模块-Console",
+        "label": "零代码搭建",
+        "icon": null,
+        "step": "S2",
+        "req": "CS-03",
+        "ch": "4.3 / 8.2",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "面向业务人员的四步向导，基于已有 Skill、MCP、知识与数据组合出一个可发布的 Agent，无需研发介入。",
+        "screens": [
+          "第一步 基础信息：名称、图标、所属部门、Owner",
+          "第二步 人设：系统提示词模板、输出契约、红线策略",
+          "第三步 能力：从 Skill 商店与 MCP 平台挑选，实时显示上下文占用",
+          "第四步 发布范围：可见组织与角色、灰度策略",
+          "右侧实时预览与表单校验"
+        ]
+      },
+      {
+        "id": "debug",
+        "component": "模块-Console",
+        "label": "调试台",
+        "icon": null,
+        "step": "S2",
+        "req": "CS-02",
+        "ch": "4.3",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "发布前试跑。左侧输入，右侧流式输出与工具调用轨迹，底部统计本次 Token、耗时与预估成本。",
+        "screens": [
+          "流式输出区（text / thinking / tool_use / tool_result 分块）",
+          "工具调用轨迹时间轴，可展开入参出参",
+          "上下文区块占用可视化",
+          "Token 与耗时统计条",
+          "一键固化为评测用例"
+        ]
+      },
+      {
+        "id": "release",
+        "component": "模块-Console",
+        "label": "发布与灰度",
+        "icon": null,
+        "step": "S2",
+        "req": "CS-02 / RT-10 / RT-11",
+        "ch": "4.3 / 12.2",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "质量安全审核闸 → 发布快照 → 灰度放量 → 全量或回滚的完整流程，每一步留痕。",
+        "screens": [
+          "质量安全审核闸：机器检查项逐条过（规范 / 红线 / 试答回放）",
+          "版本快照列表与版本 diff 对比",
+          "灰度放量滑杆（哈希比例 + 白名单）",
+          "回滚确认弹窗与影响说明",
+          "发布前回归回放结果联动（未达标禁用发布）"
+        ]
+      },
+      {
+        "id": "runs",
+        "component": "模块-Run",
+        "label": "Run 运行记录",
+        "icon": null,
+        "step": "S7",
+        "req": "RT-23 / RT-24",
+        "ch": "4.7 / 13.3",
+        "roles": [
+          "admin",
+          "owner",
+          "approver"
+        ],
+        "desc": "Run 是一等公民。列表按七种状态筛选，详情以事件日志为事实源，支持 Checkpoint 恢复与故障演练。",
+        "screens": [
+          "Run 列表：状态 / Agent / 发起人 / 模式 / 耗时 / 成本",
+          "Run 详情：状态机图示与已走过路径",
+          "事件日志表：seq / type / payload / 幂等键 / 时间戳",
+          "Checkpoint 列表与「从此检查点恢复」",
+          "故障演练：杀节点后 60 秒内接续，写操作不重复",
+          "异步与定时 Run 创建及执行历史"
+        ]
+      },
+      {
+        "id": "approval",
+        "component": "模块-Run",
+        "label": "审批中心",
+        "icon": null,
+        "step": "S7",
+        "req": "SC-02",
+        "ch": "8.4 / 12.5",
+        "roles": [
+          "admin",
+          "approver"
+        ],
+        "desc": "高风险写操作的挂起与恢复。审批人看到 dry-run 影响预演卡，通过后 Run 以同一幂等键自动恢复执行。",
+        "screens": [
+          "待审批队列与超时倒计时",
+          "影响预演卡：逐条列出受影响对象",
+          "通过 / 驳回 / 超时三种结果与后续 Run 状态",
+          "审批历史与审计留痕"
+        ]
+      },
+      {
+        "id": "audit-ops",
+        "component": "模块-Console",
+        "label": "操作审计",
+        "icon": null,
+        "step": "S2",
+        "req": "CS-08",
+        "ch": "4.3",
+        "roles": [
+          "admin"
+        ],
+        "desc": "所有管理操作留痕，按操作者、对象、时间检索，可跳转对应 Trace。",
+        "screens": [
+          "操作审计列表与筛选",
+          "操作详情与前后值对比",
+          "导出与保留期说明"
+        ]
+      },
+      {
+        "id": "tenant",
+        "component": "模块-Console",
+        "label": "租户与成员",
+        "icon": null,
+        "step": "S2",
+        "req": "CS-01 / CS-04",
+        "ch": "4.3",
+        "roles": [
+          "admin"
+        ],
+        "desc": "租户 > 分组 > 用户三层结构，四级角色与 Agent 分配。tenant_id 全表贯穿，单部署时为默认租户。",
+        "screens": [
+          "租户信息与配额",
+          "分组与成员管理",
+          "角色绑定与 Agent Owner 分配",
+          "可见范围批量配置"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "portal",
+    "label": "统一 AI 门户",
+    "icon": null,
+    "file": "模块-触点.dc.html",
+    "roles": [
+      "admin",
+      "owner",
+      "approver",
+      "user"
+    ],
+    "modules": [
+      {
+        "id": "market",
+        "component": "模块-触点",
+        "label": "Agent 市场",
+        "icon": null,
+        "step": "S3",
+        "req": "TP-01 / TP-04",
+        "ch": "3.1",
+        "roles": [
+          "admin",
+          "owner",
+          "approver",
+          "user"
+        ],
+        "desc": "企业内部 AaaS 的统一消费入口。按分类、常用与部门推荐组织 Agent 卡片，支持搜索与收藏。",
+        "screens": [
+          "Agent 卡片墙（分类 / 我的常用 / 部门推荐）",
+          "搜索、筛选与收藏",
+          "Agent 详情抽屉：能力说明、Owner、可见范围、近 7 日调用量",
+          "外部 Agent（OpenAI 协议接入）标识"
+        ]
+      },
+      {
+        "id": "chat",
+        "component": "模块-触点",
+        "label": "我的会话",
+        "icon": null,
+        "step": "S3",
+        "req": "TP-02 / TP-09",
+        "ch": "3.1 / 8.1",
+        "roles": [
+          "admin",
+          "owner",
+          "approver",
+          "user"
+        ],
+        "desc": "完整的对话体验：流式输出、工具轨迹、结构化卡片、运行详情面板与反馈控件。默认示例是「本周我的商机有哪些需要跟进」。",
+        "screens": [
+          "会话历史：搜索、分组、分享、重命名、删除",
+          "流式输出：逐字文本 + thinking 折叠块 + 工具卡片",
+          "结构化卡片：商机表格、工单列表、审批预览",
+          "运行详情面板：工具轨迹、Token、模型与 Agent 版本、Trace 跳转",
+          "多模态输入：附件、图片、语音",
+          "反馈控件：点赞 / 点踩 / 修正 / 举报，挂 Trace"
+        ]
+      },
+      {
+        "id": "sdk",
+        "component": "模块-触点",
+        "label": "Web SDK 嵌入",
+        "icon": null,
+        "step": "S3",
+        "req": "TP-05 / TP-06",
+        "ch": "3.3",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "在模拟的 CRM 商机详情页里嵌入助手悬浮球与侧边抽屉，自动携带当前登录用户身份，并给出三行嵌入代码。",
+        "screens": [
+          "模拟 CRM 页面 + 悬浮球 + 侧边抽屉",
+          "嵌入代码片段与 API Key 选择",
+          "身份自动透传说明与调试开关"
+        ]
+      },
+      {
+        "id": "desktop",
+        "label": "桌面端助手",
+        "icon": null,
+        "step": "S12",
+        "req": "TP-07",
+        "ch": "3.4 / 15",
+        "roles": [
+          "admin"
+        ],
+        "desc": "Phase 4 形态。客户端 Runtime 可使用本地文件与个人工具，断网降级自治，联网自动同步。原型中作为拓扑示意与形态说明。",
+        "screens": [
+          "桌面应用界面示意",
+          "本地工具与文件授权",
+          "断网自治与同步状态"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gateway",
+    "label": "能力网关",
+    "icon": null,
+    "file": "模块-能力网关.dc.html",
+    "roles": [
+      "admin",
+      "owner"
+    ],
+    "modules": [
+      {
+        "id": "catalog",
+        "component": "模块-能力网关",
+        "label": "能力目录",
+        "icon": null,
+        "step": "S4",
+        "req": "CG-01",
+        "ch": "5.1",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "企业全部 Capability 的注册与目录：类型、所属系统、Owner、风险等级、版本状态与调用量。",
+        "screens": [
+          "能力列表（列表 / 卡片双视图）与多维筛选",
+          "能力详情：元数据、JSON Schema、调用方式、权限要求",
+          "写操作三项规范合规状态（幂等键 / dry-run / 补偿动作）",
+          "被引用 Agent 与影响分析",
+          "能力注册向导与描述质量评分"
+        ]
+      },
+      {
+        "id": "discovery",
+        "component": "模块-能力网关",
+        "label": "两级发现沙盘",
+        "icon": null,
+        "step": "S4",
+        "req": "CG-16",
+        "ch": "5.1",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "V1.1 核心增量。演示核心预装工具集与按需语义检索如何共同决定本轮注入的工具，以及权限过滤为什么剔除某项能力。",
+        "screens": [
+          "主体 + Agent + 意图输入",
+          "第一级：核心预装清单与 ≤20 计数条",
+          "第二级：语义检索候选（相似度、权限过滤原因）",
+          "本轮注入工具集与上下文占用估算",
+          "发现质量看板：注入数分布、命中率、误选率"
+        ]
+      },
+      {
+        "id": "authz",
+        "component": "模块-能力网关",
+        "label": "授权判定调试器",
+        "icon": null,
+        "step": "S4",
+        "req": "CG-03 / CG-17",
+        "ch": "5.2 / 7.2",
+        "roles": [
+          "admin"
+        ],
+        "desc": "输入 subject / agent / capability / action / resource，返回 allow、deny 或 require_approval，并展开命中的策略语句与决策日志。",
+        "screens": [
+          "判定输入表单与预置用例",
+          "判定结果与命中策略展开",
+          "决策日志与耗时",
+          "四层权限对照视图"
+        ]
+      },
+      {
+        "id": "mcp",
+        "component": "模块-能力平台",
+        "label": "MCP 平台",
+        "icon": null,
+        "step": "S5",
+        "req": "CG-05 / CG-18",
+        "ch": "5.3",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "业务系统原子能力的统一接入。连接器管理、工具与 Schema 同步、权限映射、版本与监控，以及写操作三项强制规范的合规检查。",
+        "screens": [
+          "MCP Server 连接器列表（协议、认证、健康、工具数）",
+          "连接器详情与工具 Schema 同步记录",
+          "新建连接器向导",
+          "工具风险等级批量标注",
+          "写操作合规检查视图（未实现 dry-run 的工具阻断）"
+        ]
+      },
+      {
+        "id": "skill",
+        "component": "模块-能力平台",
+        "label": "Skill 商店",
+        "icon": null,
+        "step": "S5",
+        "req": "CG-08 / CG-19",
+        "ch": "5.4",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "Skill 的集中管理与复用。提交必须自带评测用例，升级前对引用 Agent 回放回归集。",
+        "screens": [
+          "Skill 卡片列表（分类、Owner、版本、引用数、成功率）",
+          "Skill 详情：指令内容、依赖工具子集、评测用例、签名与来源",
+          "审核四步状态机：机器检查 → 用例回放 → 人工审核 → 上架",
+          "强制升级影响面分析与回放结果"
+        ]
+      },
+      {
+        "id": "knowledge",
+        "component": "模块-能力平台",
+        "label": "知识库平台",
+        "icon": null,
+        "step": "S5",
+        "req": "CG-10",
+        "ch": "5.6",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "非结构化知识的采集、解析、索引与 RAG 服务，检索期按身份做权限过滤。",
+        "screens": [
+          "知识库列表与文档上传解析进度",
+          "分段与索引配置",
+          "混合检索调试器（BM25 / 向量 / Rerank 三段结果）",
+          "权限过滤命中说明",
+          "Knowledge API 接入说明"
+        ]
+      },
+      {
+        "id": "datahub",
+        "component": "模块-能力平台",
+        "label": "Agent Data Hub",
+        "icon": null,
+        "step": "S5",
+        "req": "CG-11 / CG-21",
+        "ch": "5.5",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "V1.1 调整为计算下推优先、下载兜底。受限 SQL 视图带行过滤与列脱敏，物化下载仅用于日志与批处理场景。",
+        "screens": [
+          "数据集列表与分级标签（public / internal / confidential）",
+          "受限 SQL 视图配置：行过滤、列脱敏、只读与限行",
+          "SQL 试运行控制台（显示改写后 SQL 与命中的行级安全策略）",
+          "物化下载流程：授权 → 预签名 URL → 沙箱分析 → 工作区回收",
+          "访问审计记录"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "model",
+    "label": "模型网关",
+    "icon": null,
+    "file": "模块-模型网关.dc.html",
+    "roles": [
+      "admin",
+      "owner"
+    ],
+    "modules": [
+      {
+        "id": "providers",
+        "component": "模块-模型网关",
+        "label": "模型接入",
+        "icon": null,
+        "step": "S6",
+        "req": "CG-12 / CG-13",
+        "ch": "5.7",
+        "roles": [
+          "admin"
+        ],
+        "desc": "多厂商公有云模型与私有化模型的统一注册，文本、Embedding、Rerank、OCR、ASR、视觉逐步接入。",
+        "screens": [
+          "模型列表：类型、状态、时延、可用性探测",
+          "新增模型表单：端点、协议兼容、上下文长度、价格三档",
+          "厂商 Key 托管状态（掩码显示）"
+        ]
+      },
+      {
+        "id": "routing",
+        "component": "模块-模型网关",
+        "label": "模型组与路由",
+        "icon": null,
+        "step": "S6",
+        "req": "CG-12",
+        "ch": "11.6",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "模型组优先级链、能力标签路由、熔断静默与 Fallback。可注入故障实时观察流量切换。",
+        "screens": [
+          "模型组配置与优先级链拖拽排序",
+          "能力标签路由规则",
+          "熔断参数与静默期",
+          "Fallback 演示：注入故障 → 流量切换"
+        ]
+      },
+      {
+        "id": "keys",
+        "component": "模块-模型网关",
+        "label": "虚拟 Key",
+        "icon": null,
+        "step": "S6",
+        "req": "CG-12",
+        "ch": "11.6",
+        "roles": [
+          "admin"
+        ],
+        "desc": "按 Agent、应用、部门签发平台级虚拟 Key；厂商 Key 集中托管，永不明文。",
+        "screens": [
+          "虚拟 Key 列表：作用域、有效期、状态",
+          "签发与轮换、吊销",
+          "厂商 Key 托管与访问审计"
+        ]
+      },
+      {
+        "id": "quota",
+        "component": "模块-模型网关",
+        "label": "配额与限流",
+        "icon": null,
+        "step": "S6",
+        "req": "CG-12",
+        "ch": "5.7",
+        "roles": [
+          "admin"
+        ],
+        "desc": "按部门、Agent、用户设置 QPS 与月度 Token 配额，超限策略可选拒绝、降级模型或告警。",
+        "screens": [
+          "配额表格（可编辑）与用量进度条",
+          "超限策略配置",
+          "接近阈值预警列表"
+        ]
+      },
+      {
+        "id": "cost",
+        "component": "模块-模型网关",
+        "label": "成本与对账",
+        "icon": null,
+        "step": "S6",
+        "req": "CG-12",
+        "ch": "11.6",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "按价格表三档计费，按部门与 Agent 出账，缓存节省单列，并与厂商账单对账。",
+        "screens": [
+          "成本三维视图：部门 / Agent / 模型",
+          "趋势图与缓存节省",
+          "月度账单与导出",
+          "厂商账单对账差异列表"
+        ]
+      },
+      {
+        "id": "version",
+        "component": "模块-模型网关",
+        "label": "模型版本锁定",
+        "icon": null,
+        "step": "S6",
+        "req": "CG-20 / RT-29",
+        "ch": "5.7 / 11.6",
+        "roles": [
+          "admin"
+        ],
+        "desc": "Agent 发布快照锁定具体模型版本；模型升级视为一次发布，需回归回放达标并灰度后生效。",
+        "screens": [
+          "版本锁定清单（Agent 版本 ↔ 模型版本）",
+          "模型升级流程：回放 → 灰度 → 全量",
+          "弃用公告期与自动迁移计划"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "observe",
+    "label": "观测 · 运营 · 评测",
+    "icon": null,
+    "file": "模块-观测.dc.html",
+    "roles": [
+      "admin",
+      "owner",
+      "approver"
+    ],
+    "modules": [
+      {
+        "id": "trace",
+        "component": "模块-观测",
+        "label": "Trace 检索与详情",
+        "icon": null,
+        "step": "S8",
+        "req": "OB-01",
+        "ch": "6.1 / 11.7",
+        "roles": [
+          "admin",
+          "owner",
+          "approver"
+        ],
+        "desc": "平台的招牌能力。一条 Trace 回答：谁、何时、以何身份、调了什么、经过哪些步骤、结果如何。",
+        "screens": [
+          "Trace 列表与多维筛选，异常聚合置顶",
+          "Span 树（agent → llm / tool / skill / retrieval / code）与耗时条",
+          "Span 详情：模型参数、输入输出摘要、Token、错误栈、下游系统 Span",
+          "顶部身份与版本摘要行",
+          "跳转 Run、Agent、能力、审计的双向链接"
+        ]
+      },
+      {
+        "id": "logs",
+        "component": "模块-观测",
+        "label": "运行日志",
+        "icon": null,
+        "step": "S8",
+        "req": "OB-02",
+        "ch": "6.3",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "分阶段结构化日志流，级别筛选与关键字高亮，可直接跳转对应 Span。",
+        "screens": [
+          "日志流与级别筛选",
+          "关键字高亮与上下文展开",
+          "跳转 Span / Trace"
+        ]
+      },
+      {
+        "id": "northstar",
+        "component": "模块-观测",
+        "label": "北极星看板",
+        "icon": null,
+        "step": "S8",
+        "req": "OB-03 / OB-10",
+        "ch": "1.2.1 / 6.2",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "运营看板默认口径是五个业务北极星指标，下方是平台能力指标。Agent Owner 视图自动收窄到自己的 Agent。",
+        "screens": [
+          "五个主指标卡：任务成功率、单次任务成本、时间节省、周活、安全事件",
+          "趋势图与同比环比",
+          "平台能力指标：交付效率、能力复用、身份贯穿、Trace 覆盖、可用性",
+          "Agent Owner 视图"
+        ]
+      },
+      {
+        "id": "context",
+        "component": "模块-观测",
+        "label": "上下文与缓存",
+        "icon": null,
+        "step": "S8",
+        "req": "OB-11",
+        "ch": "4.6",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "上下文预算制的度量面：各区块占用、Prompt Cache 命中率（目标 ≥60%）与历史压缩事件。",
+        "screens": [
+          "区块占用堆叠图",
+          "Prompt Cache 命中率趋势与目标线",
+          "历史压缩事件与压缩前后差异",
+          "工具结果外置统计"
+        ]
+      },
+      {
+        "id": "alert",
+        "component": "模块-观测",
+        "label": "告警与远程运维",
+        "icon": null,
+        "step": "S8",
+        "req": "OB-05 / OB-06",
+        "ch": "6.4 / 11.7",
+        "roles": [
+          "admin"
+        ],
+        "desc": "错误率、时延、配额、节点离线四类告警规则，以及对实例下发配置、模型切换、重启与回滚指令。",
+        "screens": [
+          "告警规则列表与阈值配置",
+          "告警历史与处置记录",
+          "远程运维面板：指令下发与 ack 状态"
+        ]
+      },
+      {
+        "id": "eval",
+        "component": "模块-评测",
+        "label": "评测闭环",
+        "icon": null,
+        "step": "S9",
+        "req": "OB-07 / OB-08 / OB-09",
+        "ch": "6.5",
+        "roles": [
+          "admin",
+          "owner"
+        ],
+        "desc": "反馈 → 用例 → 数据集 → 回放 → 阻断发布。让「质量安全审核」有实质内容。",
+        "screens": [
+          "反馈池与一键固化为用例",
+          "用例编辑：输入、上下文、期望行为、判分方式",
+          "回归数据集与覆盖场景分布",
+          "回放运行：进度、逐用例结果、差异对比",
+          "阈值阻断发布结论与发布流程联动",
+          "线上抽样回放与漂移监控"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "identity",
+    "label": "身份 · 权限 · 审计",
+    "icon": null,
+    "file": "模块-身份权限.dc.html",
+    "roles": [
+      "admin"
+    ],
+    "modules": [
+      {
+        "id": "subjects",
+        "component": "模块-身份权限",
+        "label": "主体管理",
+        "icon": null,
+        "step": "S10",
+        "req": "UC-01 / UC-06",
+        "ch": "2.1",
+        "roles": [
+          "admin"
+        ],
+        "desc": "Human / Agent / Application / Service 四类主体的唯一标识、凭证类型、有效期与轮换。",
+        "screens": [
+          "四类主体列表与详情",
+          "凭证签发、轮换、吊销",
+          "委托关系（发起用户 ↔ 执行 Agent）"
+        ]
+      },
+      {
+        "id": "token",
+        "component": "模块-身份权限",
+        "label": "Token 交换演示",
+        "icon": null,
+        "step": "S10",
+        "req": "UC-02 / UC-05",
+        "ch": "2.2 / 13.6",
+        "roles": [
+          "admin"
+        ],
+        "desc": "按 RFC 8693 代表用户换取面向下游的短期令牌，解码展示 sub / act / aud / tenant / exp，并演示两个不同权限用户的数据范围差异。",
+        "screens": [
+          "换票器：发起用户 + 执行 Agent + 目标 audience",
+          "原 Token 与下游令牌解码对照",
+          "JWKS 验签结果",
+          "两用户同能力的数据范围差异演示"
+        ]
+      },
+      {
+        "id": "policy",
+        "component": "模块-身份权限",
+        "label": "策略即代码",
+        "icon": null,
+        "step": "S10",
+        "req": "CG-17",
+        "ch": "7.2",
+        "roles": [
+          "admin"
+        ],
+        "desc": "Cedar 策略仓库版本化、可评审、可回滚，每条策略带单元测试；判定唯一，决策日志可解释。",
+        "screens": [
+          "策略仓库列表与版本",
+          "策略内容展示与说明",
+          "策略单元测试运行与逐条结果",
+          "评审记录与回滚"
+        ]
+      },
+      {
+        "id": "security",
+        "component": "模块-身份权限",
+        "label": "安全管控",
+        "icon": null,
+        "step": "S10",
+        "req": "SC-05 / SC-06",
+        "ch": "16",
+        "roles": [
+          "admin"
+        ],
+        "desc": "出站白名单、数据分级标签、Run 级 Taint 传播与密钥管理，纵深防御 Prompt 注入与数据外泄。",
+        "screens": [
+          "出站白名单配置与拦截记录",
+          "数据分级标签管理",
+          "Taint 传播演示：读取 confidential 后外发工具自动收紧",
+          "密钥管理：掩码、轮换记录、不进日志校验"
+        ]
+      },
+      {
+        "id": "audit",
+        "component": "模块-身份权限",
+        "label": "审计检索",
+        "icon": null,
+        "step": "S10",
+        "req": "SC-01",
+        "ch": "7.3",
+        "roles": [
+          "admin"
+        ],
+        "desc": "关键 AI 行为全量审计，保留 ≥1 年、追加写不可篡改，按人 / Agent / 能力 / 时间检索。",
+        "screens": [
+          "审计检索与筛选",
+          "事件详情与 Trace 跳转",
+          "导出与保留期策略"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "node",
+    "label": "节点与部署",
+    "icon": null,
+    "file": "模块-节点部署.dc.html",
+    "roles": [
+      "admin"
+    ],
+    "modules": [
+      {
+        "id": "nodes",
+        "component": "模块-节点部署",
+        "label": "节点注册表",
+        "icon": null,
+        "step": "S11",
+        "req": "RT-20 / CS-05",
+        "ch": "4.5",
+        "roles": [
+          "admin"
+        ],
+        "desc": "一套 Console 管理全部节点。自注册、心跳上报、超时自动摘除、恢复自动回归。",
+        "screens": [
+          "节点列表：拓扑模式、标签、分组、版本、负载、QPS、心跳",
+          "节点详情与实时指标",
+          "超时摘除与恢复回归状态"
+        ]
+      },
+      {
+        "id": "groups",
+        "component": "模块-节点部署",
+        "label": "分组与权重",
+        "icon": null,
+        "step": "S11",
+        "req": "CS-05",
+        "ch": "4.5",
+        "roles": [
+          "admin"
+        ],
+        "desc": "Agent 绑组不绑机。分组管理、绑定与权重调节、默认组与组间溢出策略。",
+        "screens": [
+          "分组管理与节点归属",
+          "Agent ↔ 节点组绑定与权重滑杆",
+          "流量分配实时预览",
+          "默认组与溢出策略"
+        ]
+      },
+      {
+        "id": "topology",
+        "component": "模块-节点部署",
+        "label": "部署拓扑",
+        "icon": null,
+        "step": "S11",
+        "req": "RT-21",
+        "ch": "15",
+        "roles": [
+          "admin"
+        ],
+        "desc": "集中式、混合式、自治式三种拓扑共用同一镜像，差异只在启动配置与管理通道。",
+        "screens": [
+          "三拓扑切换视图与实例分布",
+          "管理通道差异说明",
+          "环境规划：开发测试 / 预发布 / 生产规模对照"
+        ]
+      },
+      {
+        "id": "drill",
+        "component": "模块-节点部署",
+        "label": "故障演练",
+        "icon": null,
+        "step": "S11",
+        "req": "非功能 17",
+        "ch": "17 / 21.2",
+        "roles": [
+          "admin"
+        ],
+        "desc": "摘除节点后对话链路无感，路由表自动收敛，Run 从 Checkpoint 接续。",
+        "screens": [
+          "演练控制台与故障注入",
+          "路由收敛过程动画",
+          "链路可用性与恢复耗时记录"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "arch",
+    "label": "架构总览",
+    "icon": null,
+    "file": "模块-架构总览.dc.html",
+    "roles": [
+      "admin",
+      "owner",
+      "approver",
+      "user"
+    ],
+    "modules": [
+      {
+        "id": "func",
+        "component": "模块-架构总览",
+        "label": "功能与技术架构",
+        "icon": null,
+        "step": "S12",
+        "req": "1.4 / 9",
+        "ch": "1.4 / 9.1",
+        "roles": [
+          "admin",
+          "owner",
+          "approver",
+          "user"
+        ],
+        "desc": "五层核心加两条横向支撑，用 HTML 重绘、每个组件块可点击跳转到原型中对应模块。",
+        "screens": [
+          "功能架构（简明 + 详图）",
+          "技术架构（简明 + 系统组件详图）",
+          "图例：虚线框为外部系统或后续演进",
+          "组件块点击跳转"
+        ]
+      },
+      {
+        "id": "links",
+        "component": "模块-架构总览",
+        "label": "核心链路与数据架构",
+        "icon": null,
+        "step": "S12",
+        "req": "12 / 14",
+        "ch": "12 / 14",
+        "roles": [
+          "admin",
+          "owner",
+          "approver",
+          "user"
+        ],
+        "desc": "五条端到端主链路与存储分工，每条链路可逐步高亮播放。",
+        "screens": [
+          "核心链路图：对话 / 生产 / 节点 / 接入 / 身份 / 审批恢复",
+          "逐步播放与节点跳转",
+          "数据架构：存储分工与数据流"
+        ]
+      },
+      {
+        "id": "roadmap",
+        "component": "模块-架构总览",
+        "label": "建设路线",
+        "icon": null,
+        "step": "S12",
+        "req": "18",
+        "ch": "18",
+        "roles": [
+          "admin",
+          "owner",
+          "approver",
+          "user"
+        ],
+        "desc": "Phase 1～4 时间轴，展开显示建设内容与出口标准，并标注原型已覆盖的部分。",
+        "screens": [
+          "四阶段时间轴与出口标准",
+          "阶段内需求分布",
+          "原型覆盖状态标注"
+        ]
+      },
+      {
+        "id": "walkthrough",
+        "component": "走查-端到端",
+        "label": "端到端走查",
+        "icon": null,
+        "step": "S12",
+        "req": "8 / 21",
+        "ch": "8 / 21",
+        "roles": [
+          "admin",
+          "owner",
+          "approver",
+          "user"
+        ],
+        "desc": "五个典型场景的引导式走查，点击下一步自动切换到对应模块并高亮目标元素；附 94 项需求覆盖矩阵与验收清单。",
+        "screens": [
+          "场景一 销售助理 Agent",
+          "场景二 零代码搭工单总结 Agent",
+          "场景三 经营数据分析",
+          "场景四 高风险写操作审批挂起与恢复",
+          "场景五 第三方 Agent 接入",
+          "94 项需求覆盖矩阵",
+          "三类验收清单"
+        ]
+      }
+    ]
+  }
+]

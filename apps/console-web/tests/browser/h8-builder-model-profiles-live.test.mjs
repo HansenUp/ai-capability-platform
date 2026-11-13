@@ -1,0 +1,70 @@
+/** Actual signed profile selection, explicit save and locked target LLM execution. */
+import {after,before,test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {browser,profile} from './support.mjs';
+let engine,tokens;
+before(async()=>{engine=await browser();tokens=JSON.parse(await readFile(profile.tokens,'utf8'));});
+after(async()=>engine?.close());
+test('真实签名UI：选择真实目标模型→确认保存→同会话LLM隔离执行与事件计量→收口',async()=>{
+ const context=await engine.newContext({viewport:{width:1440,height:960}});
+ await context.addInitScript(()=>localStorage.setItem('console.operator',JSON.stringify({user:'bob',role:'ADMIN',tenant:'default'})));
+ const page=await context.newPage();page.setDefaultTimeout(100000);page.on('dialog',d=>d.accept());let mutations=0;const debugWrites={prepare:0,execute:0,ack:0};
+ page.on('request',r=>{if(r.method()==='POST'){mutations++;const path=new URL(r.url()).pathname;if(path.endsWith('/debug/attempts'))debugWrites.prepare++;if(path.endsWith('/execute'))debugWrites.execute++;if(path.endsWith('/acknowledge'))debugWrites.ack++;}});
+ try{
+  const id='h8-profile-'+Date.now();await page.goto(profile.url+'/manage/builder-assistant');
+  await page.getByLabel('Agent ID',{exact:true}).fill(id);await page.getByLabel('版本',{exact:true}).fill('1');
+  await page.getByRole('button',{name:'创建搭建会话',exact:true}).click();await page.getByRole('heading',{name:'选择可运行的本地模型',exact:true}).waitFor();
+  await page.getByLabel('系统提示词',{exact:true}).fill('只回答公开合成问题。');
+  await page.getByText('高级配置：完整保留未修改字段',{exact:true}).click();
+  await page.getByLabel('高级配置 JSON',{exact:true}).fill(JSON.stringify({data_class:'public',tools:[],extension:{keep:['original']},presentation:{name:'本地目标模型',department:'合成验收',owner:'bob'}}));
+  await page.getByLabel('模型目录用户令牌',{exact:true}).fill(tokens.bob);
+  const lookup=page.waitForResponse(r=>r.url().endsWith('/model-profiles'));
+  await page.getByRole('button',{name:'读取可运行本地模型',exact:true}).click();
+  const response=await lookup;assert.equal(response.status(),200);const catalog=await response.json();assert.equal(catalog.available,true);
+  await page.getByRole('button',{name:'用于本次提案',exact:true}).waitFor();
+  assert.equal(await page.getByLabel('模型目录用户令牌',{exact:true}).inputValue(),'');
+  const prior=mutations;await page.getByRole('button',{name:'用于本次提案',exact:true}).click();
+  assert.equal(mutations,prior);assert.equal(await page.getByLabel('模型别名',{exact:true}).inputValue(),'local-qwen');
+  const config=JSON.parse(await page.getByLabel('高级配置 JSON',{exact:true}).inputValue());
+  assert.deepEqual(config.extension,{keep:['original']});assert.equal(config.local_generation.model_digest,catalog.metadata.manifest_digest);
+  assert.equal(await page.evaluate(token=>JSON.stringify(localStorage).includes(token),tokens.bob),false);
+  await page.getByRole('button',{name:'生成待确认提案',exact:true}).click();await page.getByRole('heading',{name:'待确认差异',exact:true}).waitFor();
+  await page.getByRole('button',{name:'确认保存草稿',exact:true}).click();await page.getByLabel('实际保存结果',{exact:true}).waitFor();
+  const rows=await page.request.get(profile.url+'/console/agents',{headers:{'X-Console-User':'bob','X-Console-Role':'ADMIN','X-Console-Tenant':'default'}});
+  assert.equal(rows.status(),200);const saved=(await rows.json()).find(r=>r.agent_id===id);
+  assert.equal(saved.model_alias,'local-qwen');assert.equal(saved.harness,'mock');assert.deepEqual(saved.config,config);
+  const credential=()=>page.getByLabel('本次会话调试用户令牌',{exact:true}).fill(tokens.bob);
+  const humanConfirm=async()=>{await page.getByRole('button',{name:'确认本次会话调试操作',exact:true}).click();await page.getByRole('alertdialog',{name:'会话草稿调试操作确认',exact:true}).waitFor({state:'hidden'});};
+  await credential();const sourceReply=page.waitForResponse(r=>r.url().endsWith('/debug/source'));
+  await page.getByRole('button',{name:'核对会话草稿与本人调试账本',exact:true}).click();
+  const sourceResponse=await sourceReply;assert.equal(sourceResponse.status(),200);const frozen=await sourceResponse.json();
+  assert.equal(frozen.snapshot.config.local_generation.model_digest,catalog.metadata.manifest_digest);
+  await page.getByRole('combobox',{name:/^本次草稿执行模式/}).selectOption('local_real');
+  assert.equal(await page.getByRole('combobox',{name:/^本次草稿执行模式/}).inputValue(),'local_real');
+  await page.getByLabel('本次会话调试输入',{exact:true}).fill('只回答一个汉字：一加一是多少？');
+  await page.getByRole('checkbox',{name:'确认使用公开合成输入并按当前草稿真实隔离执行',exact:true}).check();
+  await credential();await page.getByRole('button',{name:'登记本次会话草稿调试',exact:true}).click();await humanConfirm();
+  await page.getByRole('heading',{name:'已登记，尚未执行',exact:true}).waitFor();
+  await credential();const executionReply=page.waitForResponse(r=>r.url().endsWith('/execute'));
+  await page.getByRole('button',{name:'执行此已登记调试一次',exact:true}).click();await humanConfirm();
+  const executedResponse=await executionReply;assert.equal(executedResponse.status(),200);const executed=await executedResponse.json();
+  assert.equal(executed.result.execution_mode,'local_real');assert.equal(executed.result.run_state,'completed');
+  assert.equal(executed.snapshot_digest,frozen.snapshot_digest);assert.ok(executed.result.usage.input_tokens>0);assert.ok(executed.result.usage.output_tokens>0);
+  await credential();const debugEventsReply=page.waitForResponse(r=>r.url().endsWith('/events'));
+  await page.getByRole('button',{name:'读取本次持久调试事件',exact:true}).click();const debugEventsResponse=await debugEventsReply;
+  assert.equal(debugEventsResponse.status(),200);const debugEvents=await debugEventsResponse.json();assert.ok(debugEvents.items.some(e=>e.type==='model.usage'&&e.payload.input_tokens>0&&e.payload.output_tokens>0));
+  const runEventsResponse=await page.request.get(profile.runtime+'/v1/runs/'+executed.result.run_id+'/events',{headers:{Authorization:'Bearer '+tokens.bob}});
+  assert.equal(runEventsResponse.status(),200);const runEvents=await runEventsResponse.json();
+  const localEvidence=runEvents.find(e=>e.type==='model.request')?.payload.local_generation;
+  assert.equal(localEvidence?.model_digest,catalog.metadata.manifest_digest);assert.equal(localEvidence.fresh_inference,true);assert.equal(localEvidence.offline,true);
+  const usage=runEvents.find(e=>e.type==='model.response')?.payload.usage;
+  assert.ok(usage?.input_tokens>0&&usage?.output_tokens>0);assert.equal(usage.model,catalog.metadata.model_id);
+  await credential();await page.getByRole('button',{name:'本人确认本次会话调试回执',exact:true}).click();await humanConfirm();
+  await page.getByText('本次调试回执已确认收口；Run是否完成以实际权威状态为准。',{exact:true}).waitFor();assert.deepEqual(debugWrites,{prepare:1,execute:1,ack:1});
+  if(process.env.H8_BUILDER_EVIDENCE){await mkdir(process.env.H8_BUILDER_EVIDENCE,{recursive:true});await writeFile(join(process.env.H8_BUILDER_EVIDENCE,'model-profile-target-llm-proof.json'),JSON.stringify({scope:'actual target LLM execution; no semantic-quality claim',profile:catalog.metadata,run_id:executed.result.run_id,snapshot_digest:frozen.snapshot_digest,local_generation:localEvidence,usage,debug_usage:executed.result.usage,debug_writes:debugWrites},null,2)+'\n');}
+  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(process.env.H8_BUILDER_SHOTS){await mkdir(process.env.H8_BUILDER_SHOTS,{recursive:true});await page.screenshot({path:join(process.env.H8_BUILDER_SHOTS,'h8-model-profile-saved-390.png'),fullPage:true});}
+ }finally{await context.close();}
+});

@@ -90,6 +90,8 @@ class AgentVersion(Base):
     """Agent 版本快照与发布状态：draft → published（含灰度）→ retired。"""
 
     __tablename__ = "t_console_agent_version"
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    __mapper_args__ = {"version_id_col": revision}
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     tenant_id: Mapped[str] = mapped_column(String(64))
     agent_id: Mapped[str] = mapped_column(String(64))
@@ -105,6 +107,74 @@ class AgentVersion(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now, onupdate=_now)
     __table_args__ = (UniqueConstraint("tenant_id", "agent_id", "version", name="uq_console_agent_version"),)
+
+
+class BuilderSession(Base):
+    """User-owned assisted-builder target and atomic pending-action pointer."""
+
+    __tablename__ = "t_console_builder_session"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    user_id: Mapped[str] = mapped_column(String(128))
+    agent_id: Mapped[str] = mapped_column(String(64))
+    version: Mapped[str] = mapped_column(String(32))
+    pending_action_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_debug_attempt_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    last_capture_request_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    last_capture_intent_request_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    last_capture_intent_digest: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_capture_intent_body: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    last_capture_intent_resolved_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    last_dataset_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    last_regression_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    last_regression_request_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    last_regression_request_digest: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_regression_request_body: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    last_regression_request_resolved_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    startup_request_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    startup_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    startup_input_digest: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    startup_planning_protocol: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    startup_planning_contract_digest: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    revision: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now, onupdate=_now)
+
+
+class BuilderActionRecord(Base):
+    """Frozen proposal and same-database save receipt; never stores user tokens."""
+
+    __tablename__ = "t_console_builder_action"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    session_id: Mapped[str] = mapped_column(String(64), index=True)
+    tenant_id: Mapped[str] = mapped_column(String(64))
+    user_id: Mapped[str] = mapped_column(String(128))
+    request_id: Mapped[str] = mapped_column(String(128))
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON)
+    payload_digest: Mapped[str] = mapped_column(String(64))
+    state: Mapped[str] = mapped_column(String(16), default="pending")
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    __table_args__ = (UniqueConstraint("session_id", "request_id", name="uq_console_builder_request"),)
+
+
+class BuilderConversationTurn(Base):
+    """Owner-scoped planner turn with frozen input and authoritative result."""
+
+    __tablename__ = "t_console_builder_conversation_turn"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    session_id: Mapped[str] = mapped_column(String(64), index=True)
+    tenant_id: Mapped[str] = mapped_column(String(64))
+    user_id: Mapped[str] = mapped_column(String(128))
+    request_id: Mapped[str] = mapped_column(String(128))
+    input: Mapped[dict[str, Any]] = mapped_column(JSON)
+    input_digest: Mapped[str] = mapped_column(String(64))
+    state: Mapped[str] = mapped_column(String(16), default="planning")
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now, onupdate=_now)
+    __table_args__ = (UniqueConstraint("session_id", "request_id", name="uq_console_builder_turn_request"),)
 
 
 class Visibility(Base):

@@ -4,6 +4,8 @@
      开发态以 X-Console-* 头表示操作者（与 Agent 页共用）；审批人用户令牌只保存在内存，不落浏览器存储。 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import SkillSandbox from '../components/SkillSandbox.vue';
+import { submitSkillPackage } from '../gateway-catalog';
 
 /** 扫描发现项（字段名兼容 rule / rule_id、path / file）。 */
 interface Finding { rule?: string; rule_id?: string; severity?: string; path?: string; file?: string; line?: number; message?: string }
@@ -117,6 +119,32 @@ async function revoke(s: SkillVersion) {
 
 const pct = (r?: number | null) => (r === null || r === undefined ? "—" : `${Math.round(r * 1000) / 10}%`);
 
+/** C1（C-CAP-02）：Skill 录入入口。multipart 源包（未签名 tgz）经 Console 转发网关 POST /skills（TODO(B2-contract)）：
+ *  服务端安全解包→frontmatter解析→静态扫描→scanned/scan_failed，回执如实展示；评测/审批沿用本页既有状态机。 */
+const submitterToken = ref(""); // 提交人用户令牌（X-AI-User-Token，仅内存；网关以它归因 submitted_by）
+const packageFile = ref<File | null>(null);
+const submitBusy = ref(false);
+const submitMsg = ref("");
+const submitError = ref("");
+function choosePackage(event: Event) {
+  submitMsg.value = ""; submitError.value = "";
+  const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+  if (file && !/\.t(gz|ar\.gz)$/i.test(file.name)) { packageFile.value = null; submitError.value = "仅支持未签名 .tgz 源包（SKILL.md + evals）；未上传任何文件。"; return; }
+  packageFile.value = file;
+}
+async function submitPackage() {
+  if (submitBusy.value || writing.value || !packageFile.value) return;
+  submitBusy.value = true; submitMsg.value = ""; submitError.value = "";
+  try {
+    const read = await submitSkillPackage(packageFile.value, op, submitterToken.value);
+    if (read.kind === "ok") {
+      submitMsg.value = `已上传 ${read.value.name}@${read.value.version}，服务端扫描后状态 ${read.value.status}（scan_failed 为终态需修正后另传新版本）。评测与审批沿用本页状态机。`;
+      packageFile.value = null;
+      await load();
+    } else submitError.value = read.message;
+  } finally { submitBusy.value = false; }
+}
+
 onMounted(load);
 watch(op, () => {
   invalidate(); reviewerToken.value = ""; lookup.name = lookup.version = "";
@@ -184,4 +212,17 @@ onBeforeUnmount(() => { invalidate(); reviewerToken.value = ""; });
       </tr>
     </template></tbody>
   </table>
+  <section class="panel" aria-label="提交新 Skill 包" style="margin-top:18px">
+    <h3>提交新 Skill 包（录入）</h3>
+    <p style="font-size:12px;color:#646a73">上传未签名 tgz 源包（SKILL.md + evals）→ 网关安全解包、frontmatter 解析与服务端静态扫描 → <code>scanned</code> 进入下方状态机（评测回放 → 异人审批 → 签名 listed）。同 name@version 重复上传将被 409 拒绝；治理字段（扫描结果/签名）全部由服务端产生。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="file" accept=".tgz,application/gzip" :disabled="submitBusy || writing" @change="choosePackage" aria-label="Skill 源包 tgz" />
+      <input v-model="submitterToken" type="password" autocomplete="off" placeholder="提交人用户令牌（X-AI-User-Token，仅内存）" style="width:320px" :disabled="submitBusy || writing" />
+      <button :disabled="submitBusy || writing || !packageFile || !submitterToken.trim()" @click="submitPackage">{{ submitBusy ? "上传中…" : "上传并服务端扫描" }}</button>
+    </div>
+    <p v-if="submitError" role="alert" style="font-size:12px;color:#d83931">{{ submitError }}</p>
+    <p v-else-if="submitMsg" role="status" style="font-size:12px;color:#2ea121">{{ submitMsg }}</p>
+  </section>
+
+  <SkillSandbox :op="op" />
 </template>

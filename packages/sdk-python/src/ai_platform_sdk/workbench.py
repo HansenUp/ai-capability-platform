@@ -52,9 +52,11 @@ class WorkbenchReceipt(BaseModel):
         ):
             raise ValueError("Invalid committed evidence")
         if self.status == "REJECTED_NO_EFFECT" and (
-            self.evidence_seq is not None or self.rejection not in {"VALIDATION_REJECTED", "STALE_WRITER"}
+            self.evidence_seq is not None or self.rejection not in {"VALIDATION_REJECTED", "STALE_WRITER", "AGENT_CONCURRENCY_LIMIT"}
         ):
             raise ValueError("Invalid rejection evidence")
+        if self.rejection == "AGENT_CONCURRENCY_LIMIT" and self.action != "create":
+            raise ValueError("Concurrency rejection requires a create attempt")
         create = (self.create_agent, self.create_version, self.create_model, self.create_snapshot, self.create_reason)
         if self.action == "create":
             if not all(create) or self.value_hmac is None or self.call_id is not None or self.params_hash is not None:

@@ -362,14 +362,22 @@ class LLMClient:
             body.update(extra)
         return body
 
-    async def _request_json(self, method: str, path: str, body: dict[str, Any] | None = None, *, max_retries: int | None = None) -> Any:
+    async def _request_json(
+        self,
+        method: str,
+        path: str,
+        body: dict[str, Any] | None = None,
+        *,
+        max_retries: int | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> Any:
         """发起一次非流式请求并返回 JSON，按重试策略处理可重试错误；max_retries 缺省取客户端配置。"""
         retries = self.max_retries if max_retries is None else max_retries
         attempt = 0
         while True:
             try:
                 async with self._http() as http:
-                    resp = await http.request(method, path, json=body)
+                    resp = await http.request(method, path, json=body, headers=headers)
                 if resp.status_code >= 400:
                     raise _status_error(resp.status_code, resp.text)
                 try:
@@ -400,11 +408,12 @@ class LLMClient:
         只在尚未产出任何 chunk 之前重试；一旦产出过增量，后续失败直接抛 LLMError。
         """
         body = self._body(model_alias, messages, tools, max_tokens, temperature, extra, stream=True)
+        body, pin_headers = await self._pinned_request(model_alias, body)
         attempt = 0
         produced = False
         while True:
             try:
-                async with self._http() as http, http.stream("POST", CHAT_PATH, json=body) as resp:
+                async with self._http() as http, http.stream("POST", CHAT_PATH, json=body, headers=pin_headers) as resp:
                     if resp.status_code >= 400:
                         raw = await resp.aread()
                         raise _status_error(resp.status_code, raw.decode("utf-8", errors="replace"))
@@ -448,7 +457,8 @@ class LLMClient:
     ) -> LLMResponse:
         """非流式对话补全，与 stream_chat 共用请求构造与重试策略。"""
         body = self._body(model_alias, messages, tools, max_tokens, temperature, extra, stream=False)
-        data = await self._request_json("POST", CHAT_PATH, body)
+        body, pin_headers = await self._pinned_request(model_alias, body)
+        data = await self._request_json("POST", CHAT_PATH, body, headers=pin_headers)
         choice = (data.get("choices") or [{}])[0]
         message = choice.get("message") or {}
         thinking = _reasoning_of(message)
@@ -468,6 +478,57 @@ class LLMClient:
             finish_reason=choice.get("finish_reason"),
             model=data.get("model"),
         )
+
+    async def _pinned_request(self, alias: str, body: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+        from runtime.model_versions import ModelVersionError, pinned_request
+
+        try:
+            return await pinned_request(alias, body, client=self)
+        except ModelVersionError as exc:
+            raise LLMError(str(exc), retryable=False, code=exc.code) from exc
+
+    async def version_manifest(self, alias: str) -> dict[str, Any]:
+        """Uncached release contract. Stock model_info is deliberately insufficient.
+
+        Atomic-model-version-v1 means the gateway enforces deployment ID + route
+        digest together at completion admission, with no alias fallback or route
+        override. A label saying immutable without this capability is rejected.
+        """
+        from runtime.model_versions import PROTOCOL, ModelPin
+
+        data = await self._request_json("GET", MODEL_INFO_PATH, max_retries=0)
+        entries = data.get("data") if isinstance(data, dict) else None
+        if not isinstance(entries, list) or len(entries) > 4096:
+            raise LLMError("invalid immutable model manifest", retryable=False)
+        matches = [e for e in entries if isinstance(e, dict) and e.get("model_name") == alias]
+        if len(matches) != 1:
+            raise LLMError("immutable model alias requires exactly one deployment", retryable=False)
+        entry = matches[0]
+        info, params = entry.get("model_info"), entry.get("litellm_params")
+        if not isinstance(info, dict) or not isinstance(params, dict):
+            raise LLMError("immutable model deployment metadata unavailable", retryable=False)
+        contract = info.get("platform_version")
+        if not isinstance(contract, dict) or contract.get("protocol") != PROTOCOL or contract.get("immutable") is not True:
+            raise LLMError("model gateway does not enforce atomic model versions", retryable=False)
+        model = params.get("model")
+        if not isinstance(model, str) or any(marker in model for marker in ("://", "?", "@")):
+            raise LLMError("invalid provider model identity", retryable=False)
+        try:
+            pin = ModelPin.model_validate(
+                {
+                    "schema_version": 1,
+                    "alias": alias,
+                    "provider_model": model,
+                    "provider_version": contract.get("provider_version"),
+                    "deployment_id": contract.get("deployment_id"),
+                    "route_sha256": contract.get("route_sha256"),
+                }
+            )
+        except ValueError as exc:
+            raise LLMError("invalid atomic model version contract", retryable=False) from exc
+        if info.get("id") != pin.deployment_id:
+            raise LLMError("deployment identity differs from atomic model contract", retryable=False)
+        return pin.model_dump()
 
     async def resolve_alias(self, model_alias: str) -> ModelInfo:
         """经网关 `GET /model/info` 解析模型别名。找不到抛 UnknownModelAlias，请求失败抛 LLMError。

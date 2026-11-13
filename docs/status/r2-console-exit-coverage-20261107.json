@@ -1,0 +1,2840 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-07",
+  "scope": "R2 local-base bounded exit review; not full39 prototype/production completion",
+  "reviewer": "E independent",
+  "baseline_ids_preserved": 181,
+  "console_item_count": 39,
+  "item_ids_complete": true,
+  "new_mandatory_local_mainline_blockers_found": [],
+  "local_base_exit": "ACCEPTED_BOUNDED_LOCAL_BASE: parent current mainline/recovery26, API63, candidate128/cold-init/builds and cleanup passed; no new mandatory blocker found; not full39/prod completion",
+  "full_r2_complete": false,
+  "full_39_prototype_complete": false,
+  "evidence_kinds": {
+    "baseline": "read-only actual local pages, no writes; not business/authorization proof",
+    "abc_and_d": "HTTP page contracts; 14+12 passed as separate overlapping groups",
+    "api": "real API/ORM targeted63",
+    "historical_mainline": "prior acceptance is historical only; parent current regression separately records current source",
+    "screenshots": "representative states, never complete-function or authorization proof"
+  },
+  "independent_test": {
+    "path": "apps/console-web/tests/browser/r2-console-exit-independent.test.mjs",
+    "result": "parent reported PASS in independent-page.log",
+    "scope": "in-flight prepare Escape does not release write lock or resubmit; abort remainsunknown"
+  },
+  "items": [
+    {
+      "id": "console.agents.01",
+      "title": "Agent 列表：状态 / Owner / 部门 / Harness / 模型组筛选、排序、批量上下线",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "列表筛选/排序/分页与显式版本批次发布、下线已接真实逐项执行/只读恢复/本人ACK；调用趋势、错误率、更新时间计量仍缺；批次非事务且UNKNOWN不重投。",
+        "direct_current_assertions": [
+          "名称显示与ID反向时排序、同名ID/版本稳定次序",
+          "真空列表与403不同",
+          "USER禁管理",
+          "390px列表键盘横滚"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-name-sort-1280.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "列表筛选/排序/分页与显式版本批次发布、下线已接真实逐项执行/只读恢复/本人ACK；调用趋势、错误率、更新时间计量仍缺；批次非事务且UNKNOWN不重投。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.agents.02",
+      "title": "Agent 详情：人设与红线配置",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "人设、提示词、禁止工具红线与config.presentation可编辑保存；模板输出要求为提示词约束，非强制Schema验证。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-name-sort-1280.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "人设、提示词、禁止工具红线与config.presentation可编辑保存；模板输出要求为提示词约束，非强制Schema验证。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.agents.03",
+      "title": "Agent 详情：能力挂载（Skill / MCP / 知识 / 数据集，核心预装 ≤20 计数提示）",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "已补独立知识/数据授权版本目录与显式保存、发布/运行重验和撤权；仅本机dev/SQLite合成源，不等于完整知识平台/生产连接器。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-name-sort-1280.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "若要关闭完整能力配置差异，补每类真实目录选择/撤权的同场景截图和实际挂载；不先建设生产连接器。",
+      "remaining_bounded_or_external_scope": "已补独立知识/数据授权版本目录与显式保存、发布/运行重验和撤权；仅本机dev/SQLite合成源，不等于完整知识平台/生产连接器。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.agents.04",
+      "title": "Agent 详情：模型配置与版本锁定",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "主/辅助alias的不可变pin结构化配置、非法原文/冲突保护已补，保存不冒充网关证明。真实厂商部署证明及完整模型漂移治理仍依赖外部网关；发布/运行继续新鲜原子协议重验。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-name-sort-1280.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "模型pin/冲突保护按实际模型版本专项再对应子视图，不凭页面外观证明厂商部署。",
+      "remaining_bounded_or_external_scope": "主/辅助alias的不可变pin结构化配置、非法原文/冲突保护已补，保存不冒充网关证明。真实厂商部署证明及完整模型漂移治理仍依赖外部网关；发布/运行继续新鲜原子协议重验。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.agents.05",
+      "title": "Agent 详情：可见范围选择器（组织 / 角色 / 分组 / 白名单）",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "groups/roles/allowlist实际配置与Runtime新Run访问判定、批次范围变更已接；完整组织树选择器/正式IdP组织同步仍缺，治理分组不自动授予Runtime权限。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs",
+          "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-name-sort-1280.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "在已有签名合成组/角色/白名单场景下验证配置与新Run访问一致；组织树单列外依赖。",
+      "remaining_bounded_or_external_scope": "groups/roles/allowlist实际配置与Runtime新Run访问判定、批次范围变更已接；完整组织树选择器/正式IdP组织同步仍缺，治理分组不自动授予Runtime权限。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.agents.06",
+      "title": "Agent 详情：高级（Harness 指定、上下文预算滑杆、并发与超时）",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "总量及七分区独立Token上限数值/滑杆双向配置与未知/null保护已补。独立Token限额不等于原型百分比分配；MySQL真实竞争、物理provider并发及生产超时仍未验。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-name-sort-1280.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "给并发/超时/严格Schema与分区预算逐控件非法值和真实执行证据，不把百分比分配列为本地主线阻断。",
+      "remaining_bounded_or_external_scope": "总量及七分区独立Token上限数值/滑杆双向配置与未知/null保护已补。独立Token限额不等于原型百分比分配；MySQL真实竞争、物理provider并发及生产超时仍未验。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.agents.07",
+      "title": "草稿 / 发布双区差异提示与未保存态",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "已补真实授权版本双区并排/窄屏堆叠及配置diff，保存草稿不改发布快照；版本/身份/刷新令旧证据失效，未保存表单不冒充已存版本。保留部分实现口径，不声称原型全部编辑交互等价。",
+        "direct_current_assertions": [
+          "既有CAS/未知保存恢复不在本批页面代表中重新证明；父当前主线/恢复回归另计"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs",
+          "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-name-sort-1280.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-agents-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "已补真实授权版本双区并排/窄屏堆叠及配置diff，保存草稿不改发布快照；版本/身份/刷新令旧证据失效，未保存表单不冒充已存版本。保留部分实现口径，不声称原型全部编辑交互等价。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.builder.01",
+      "title": "第一步 基础信息：名称、图标、所属部门、Owner",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "名称、图标标识、部门、业务Owner保存；实际admins变更已有独立治理/生命周期确认，业务Owner描述不自动授予管理权限；完整组织树仍缺。",
+        "direct_current_assertions": [
+          "键盘必填与第1步→第2步切换"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-builder-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/builder-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-builder-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "名称、图标标识、部门、业务Owner保存；实际admins变更已有独立治理/生命周期确认，业务Owner描述不自动授予管理权限；完整组织树仍缺。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.builder.02",
+      "title": "第二步 人设：系统提示词模板、输出契约、红线策略",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "人设模板、输出提示/红线保留；严格Schema服务端验证最终JSON且失败拦截已实现；有限安全子集，native内部循环不支持时拒绝，未自动注入格式提示。",
+        "direct_current_assertions": [
+          "键盘切步与提示词原文保留"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-builder-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/builder-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-builder-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "人设模板、输出提示/红线保留；严格Schema服务端验证最终JSON且失败拦截已实现；有限安全子集，native内部循环不支持时拒绝，未自动注入格式提示。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.builder.03",
+      "title": "第三步 能力：从 Skill 商店与 MCP 平台挑选，实时显示上下文占用",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "既有能力/资源固定引用保留，预算滑杆与高级JSON修正入口补齐，静态配置不伪造实际占用。完整实时占用只在正式Run实际请求可观测；生产知识/MCP连接器仍缺。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-builder-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/builder-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-builder-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "补能力步授权目录/资源版本实际选择、查询失败与撤权截图；静态预览继续不估算完整上下文。",
+      "remaining_bounded_or_external_scope": "既有能力/资源固定引用保留，预算滑杆与高级JSON修正入口补齐，静态配置不伪造实际占用。完整实时占用只在正式Run实际请求可观测；生产知识/MCP连接器仍缺。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.builder.04",
+      "title": "第四步 发布范围：可见组织与角色、灰度策略",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "组织/角色/白名单与灰度比例保存为意向，发布页显式应用实际访问范围与灰度；完整组织树、四步同屏正式发布仍未等价。",
+        "direct_current_assertions": [
+          "范围意向输入不发写请求"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-builder-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/builder-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-builder-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "组织/角色/白名单与灰度比例保存为意向，发布页显式应用实际访问范围与灰度；完整组织树、四步同屏正式发布仍未等价。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.builder.05",
+      "title": "右侧实时预览与表单校验",
+      "owner": "A",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "非法数字/Schema原文跨步骤保留并阻止保存；高级配置同步、扩展保留和服务端拒绝交互已验；配置预览不证明实际模型输出。",
+        "direct_current_assertions": [
+          "USER与拒绝禁写、默认预览不冒充保存、390px主体不溢出"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-builder.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/a-builder-keyboard-390.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/builder-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/a-builder-keyboard-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "非法数字/Schema原文跨步骤保留并阻止保存；高级配置同步、扩展保留和服务端拒绝交互已验；配置预览不证明实际模型输出。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-a-20261107.md"
+    },
+    {
+      "id": "console.debug.01",
+      "title": "流式输出区（text / thinking / tool_use / tool_result 分块）",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "严格模式整轮验证后才交付最终输出，不实时流出未验证文本；普通模式保留原流；隔离Echo草稿明确拒绝本批正式执行约束。",
+        "direct_current_assertions": [
+          "草稿写前确认移焦/Escape返回且零写",
+          "独立POST在途Escape不解锁，丢响应后保留unknown"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/draft-confirm-keyboard.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/debug-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/baseline/debug-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "严格模式整轮验证后才交付最终输出，不实时流出未验证文本；普通模式保留原流；隔离Echo草稿明确拒绝本批正式执行约束。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.debug.02",
+      "title": "工具调用轨迹时间轴，可展开入参出参",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "正式Run与独立草稿持久工具事件及授权负载可展开；不披露原始thinking或越权数据；草稿仅本机echo工具。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/draft-confirm-keyboard.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/debug-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/baseline/debug-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "补正式Run真实工具轨迹展开参数/结果的当前截图；原始thinking不作为必披露项。",
+      "remaining_bounded_or_external_scope": "正式Run与独立草稿持久工具事件及授权负载可展开；不披露原始thinking或越权数据；草稿仅本机echo工具。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.debug.03",
+      "title": "上下文区块占用可视化",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "实际七分区可访问可视化、独立上限和来源表已补；meter与budget精确来自同一最新model.request，缺计量不回退旧值。原生隐藏上下文/媒体/provider精确计量仍未知；共同比较标尺不是100%分配。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/draft-confirm-keyboard.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/debug-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/baseline/debug-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "补真实model.request的七分区可视化/未知计量截图，provider隐藏部分继续unknown。",
+      "remaining_bounded_or_external_scope": "实际七分区可访问可视化、独立上限和来源表已补；meter与budget精确来自同一最新model.request，缺计量不回退旧值。原生隐藏上下文/媒体/provider精确计量仍未知；共同比较标尺不是100%分配。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.debug.04",
+      "title": "Token 与耗时统计条",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "实际输入Token来源、估算/未知与上限的可读性已补，同轮输入不混用，既有真实Usage/耗时保持。没有新增成本来源或provider精确计费；逻辑输入估算与计费Usage仍明确分开。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/draft-confirm-keyboard.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/debug-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/baseline/debug-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "真实Usage/elapsed与估算的同一轮对应证据；费用外部未接保持未知。",
+      "remaining_bounded_or_external_scope": "实际输入Token来源、估算/未知与上限的可读性已补，同轮输入不混用，既有真实Usage/耗时保持。没有新增成本来源或provider精确计费；逻辑输入估算与计费Usage仍明确分开。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.debug.05",
+      "title": "一键固化为评测用例",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "已增加未发布草稿真实Run、合成只读ticket工具与已登记TXT正文的固化冻结/实际回归/服务侧重验及all-cases发布；仍缺任意写工具/混合来源/多格式、通用DLP、人工golden与一般语义质量。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/draft-confirm-keyboard.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/debug-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/baseline/debug-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "现有单源正式固化主线父集中重验；多轮混合须先新合同，不是本次键盘确认等价覆盖。",
+      "remaining_bounded_or_external_scope": "已增加未发布草稿真实Run、合成只读ticket工具与已登记TXT正文的固化冻结/实际回归/服务侧重验及all-cases发布；仍缺任意写工具/混合来源/多格式、通用DLP、人工golden与一般语义质量。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.release.01",
+      "title": "质量安全审核闸：机器检查项逐条过（规范 / 红线 / 试答回放）",
+      "owner": "C",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "8项可信发布检查清单已补，区分未读/本地结构子集/阻断/执行重验/未接规则，响应绑定当前Agent与版本。完整规范/真实模型语义红线评分仍缺；本地形状不证明网关，formal不替代生产Langfuse门槛。",
+        "direct_current_assertions": [
+          "blocked质量不能放量"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "8项可信发布检查清单已补，区分未读/本地结构子集/阻断/执行重验/未接规则，响应绑定当前Agent与版本。完整规范/真实模型语义红线评分仍缺；本地形状不证明网关，formal不替代生产Langfuse门槛。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-c-20261107.md"
+    },
+    {
+      "id": "console.release.02",
+      "title": "版本快照列表与版本 diff 对比",
+      "owner": "C",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "完整配置diff含模型pin/资源引用；Runtime与Console乐观revision阻止迟到覆盖；CAS冲突不代表远端回滚，须只读核对两端，不能盲重投。",
+        "direct_current_assertions": [
+          "版本/diff命名区域在1440/390可聚焦；撤权清旧快照"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs",
+          "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "完整配置diff含模型pin/资源引用；Runtime与Console乐观revision阻止迟到覆盖；CAS冲突不代表远端回滚，须只读核对两端，不能盲重投。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-c-20261107.md"
+    },
+    {
+      "id": "console.release.03",
+      "title": "灰度放量滑杆（哈希比例 + 白名单）",
+      "owner": "C",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "发布页已增加0–100灰度滑杆并保留数值/白名单；后端0%必须有明确白名单，实际下线使用独立offline而非0%空名单。",
+        "direct_current_assertions": [
+          "blocked质量时50%放量按钮禁用"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "发布页已增加0–100灰度滑杆并保留数值/白名单；后端0%必须有明确白名单，实际下线使用独立offline而非0%空名单。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-c-20261107.md"
+    },
+    {
+      "id": "console.release.04",
+      "title": "回滚确认弹窗与影响说明",
+      "owner": "C",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "回滚影响说明、显式二次确认和服务端状态刷新保留；发布/灰度/回滚等写入口受持久Agent claim保护，未知先核对不重投。",
+        "direct_current_assertions": [
+          "回滚确认移焦、Escape返回且零写"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "回滚影响说明、显式二次确认和服务端状态刷新保留；发布/灰度/回滚等写入口受持久Agent claim保护，未知先核对不重投。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-c-20261107.md"
+    },
+    {
+      "id": "console.release.05",
+      "title": "发布前回归回放结果联动（未达标禁用发布）",
+      "owner": "C",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "已增加未发布草稿真实Run、合成只读ticket工具与已登记TXT正文的固化冻结/实际回归/服务侧重验及all-cases发布；仍缺任意写工具/混合来源/多格式、通用DLP、人工golden与一般语义质量。",
+        "direct_current_assertions": [
+          "评测对照/样本命名横滚区1440/390键盘可达；未通过有补证出口"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/release-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "已增加未发布草稿真实Run、合成只读ticket工具与已登记TXT正文的固化冻结/实际回归/服务侧重验及all-cases发布；仍缺任意写工具/混合来源/多格式、通用DLP、人工golden与一般语义质量。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-c-20261107.md"
+    },
+    {
+      "id": "console.runs.01",
+      "title": "Run 列表：状态 / Agent / 发起人 / 模式 / 耗时 / 成本",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "服务端新增真实mode与终态含等待耗时；当前页状态分布、同Run/seq完整诊断Usage展示已补，翻页替换且清旧证据。列表不查询全量统计/Usage，不推全量成功率；完整可信费用仍未知。",
+        "direct_current_assertions": [
+          "重读403清旧运行详情"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/runs-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "服务端新增真实mode与终态含等待耗时；当前页状态分布、同Run/seq完整诊断Usage展示已补，翻页替换且清旧证据。列表不查询全量统计/Usage，不推全量成功率；完整可信费用仍未知。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.runs.02",
+      "title": "Run 详情：状态机图示与已走过路径",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "有界已实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "七种真实RunState与14条合法转移完整SVG及可访问文字图；真实inspector.state_path高亮已走状态/相邻边，事件不完整显式提示且不补猜路径。仅当前主体获完整历史授权后显式读取诊断；不替代模型原生checkpoint。",
+        "direct_current_assertions": [
+          "撤权移除旧拓扑；窄屏诊断可读"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/runs-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "七种真实RunState与14条合法转移完整SVG及可访问文字图；真实inspector.state_path高亮已走状态/相邻边，事件不完整显式提示且不补猜路径。仅当前主体获完整历史授权后显式读取诊断；不替代模型原生checkpoint。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.runs.03",
+      "title": "事件日志表：seq / type / payload / 幂等键 / 时间戳",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "真实授权事件表含seq/type/可展开payload/幂等或回执键/时间戳及增量读取；不完整诊断不推算全量统计。",
+        "direct_current_assertions": [
+          "撤权清旧事件"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/runs-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "真实授权事件表含seq/type/可展开payload/幂等或回执键/时间戳及增量读取；不完整诊断不推算全量统计。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.runs.04",
+      "title": "Checkpoint 列表与「从此检查点恢复」",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "事件重放检查点列表与发起人当前最后检查点显式恢复已接原resume；禁止回退旧序号/重执历史写，不是任意历史或模型原生会话checkpoint恢复。",
+        "direct_current_assertions": [
+          "检查点表可聚焦及ArrowRight局部滚动；restorable=false禁用"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/runs-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "事件重放检查点列表与发起人当前最后检查点显式恢复已接原resume；禁止回退旧序号/重执历史写，不是任意历史或模型原生会话checkpoint恢复。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.runs.05",
+      "title": "故障演练：杀节点后 60 秒内接续，写操作不重复",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（本机隔离演练）",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "真实双Worker+独立Redis+临时SQLite演练SIGKILL后3.485秒接管，epoch1→2/seq1..15/工具调用及效果各1；已加显式Console触发/读取入口，页面集成由主agent验收；只证明工具结果已落账后的崩溃窗口。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/runs-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "本批只读故障入口与说明；如要求新故障完成证据，另做当前源码双Worker故障专项，不把旧3.485秒作为本批新结果。",
+      "remaining_bounded_or_external_scope": "真实双Worker+独立Redis+临时SQLite演练SIGKILL后3.485秒接管，epoch1→2/seq1..15/工具调用及效果各1；已加显式Console触发/读取入口，页面集成由主agent验收；只证明工具结果已落账后的崩溃窗口。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.runs.06",
+      "title": "异步与定时 Run 创建及执行历史",
+      "owner": "B",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "异步Run及本机mock/echo定时登记/历史/取消/观察/ACK已实现；默认显式执行，可有限JWT内存授权到期自动执行；重启需本人重新授权，非生产无人值守持久调度。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-debug-runs.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png",
+            "docs/evidence/r2-console-exit-20261107/baseline/runs-1440.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/run-checkpoints-narrow.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "有限合成定时当前版本/时区/授权到期回归单列；不要求生产无人值守才能本地准出。",
+      "remaining_bounded_or_external_scope": "异步Run及本机mock/echo定时登记/历史/取消/观察/ACK已实现；默认显式执行，可有限JWT内存授权到期自动执行；重启需本人重新授权，非生产无人值守持久调度。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-b-20261107.md"
+    },
+    {
+      "id": "console.approval.01",
+      "title": "待审批队列与超时倒计时",
+      "owner": "C",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（本机显式策略）",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "同租户受限待批队列/分页与真实持久截止倒计时已接；仅dev显式配置等待时限，读取过期不自动变更Run；无正式生产等待SLA。",
+        "direct_current_assertions": [
+          "当前队列空态宽窄屏与只读"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "同租户受限待批队列/分页与真实持久截止倒计时已接；仅dev显式配置等待时限，读取过期不自动变更Run；无正式生产等待SLA。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-c-20261107.md"
+    },
+    {
+      "id": "console.approval.02",
+      "title": "影响预演卡：逐条列出受影响对象",
+      "owner": "C",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "支持结构化dry-run工具的逐对象预演持久化并绑定call/参数指纹，最多20对象含计数/截断；不支持/失败/旧Run保持未知，不从入参猜影响，不保证任意真实工具预演。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "支持dry-run工具的实际影响卡和参数绑定由当前异人审批主线复验；不支持的工具明确未知。",
+      "remaining_bounded_or_external_scope": "支持结构化dry-run工具的逐对象预演持久化并绑定call/参数指纹，最多20对象含计数/截断；不支持/失败/旧Run保持未知，不从入参猜影响，不保证任意真实工具预演。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-c-20261107.md"
+    },
+    {
+      "id": "console.approval.03",
+      "title": "通过 / 驳回 / 超时三种结果与后续 Run 状态",
+      "owner": "C",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（本机显式策略）",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "批准/驳回复用原执行；过期批准拒绝，显式expire可记录拒绝并收口Run，禁止静默重试；不配置后台自动超时任务。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "批准/驳回/显式过期与unknown分支按现有后端及真实UI当前回归计证；后台自动终结不在本地承诺。",
+      "remaining_bounded_or_external_scope": "批准/驳回复用原执行；过期批准拒绝，显式expire可记录拒绝并收口Run，禁止静默重试；不配置后台自动超时任务。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-c-20261107.md"
+    },
+    {
+      "id": "console.approval.04",
+      "title": "审批历史与审计留痕",
+      "owner": "C",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "本人发起/处理历史与租户管理员最小投影分页、Run事件及审计回执已实现；历史权限/游标实时重验，不宣称全域无限历史或正式审计保留SLA。",
+        "direct_current_assertions": [
+          "历史读取403清旧记录，不冒充空成功"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/abc-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-release-approval.test.mjs"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/approval-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/abc-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "本人发起/处理历史与租户管理员最小投影分页、Run事件及审计回执已实现；历史权限/游标实时重验，不宣称全域无限历史或正式审计保留SLA。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-c-20261107.md"
+    },
+    {
+      "id": "console.audit-ops.01",
+      "title": "操作审计列表与筛选",
+      "owner": "D",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "时间/操作者/动作/对象筛选与同租户分页已实现；详情重新验当前管理归属，无跨域全量审计聚合。",
+        "direct_current_assertions": [
+          "过滤清旧详情/禁导出、USER不读取、390px命名表"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/d-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+          "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/audit-detail-keyboard-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/audit-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/audit-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "时间/操作者/动作/对象筛选与同租户分页已实现；详情重新验当前管理归属，无跨域全量审计聚合。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-d-20261107.md"
+    },
+    {
+      "id": "console.audit-ops.02",
+      "title": "操作详情与前后值对比",
+      "owner": "D",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "新增canary/rollback/assignment事务前后安全摘要，保留旧字段及精确归属；回滚最多100条展示加全量摘要。旧历史无法反推；bindings顶层组名与before/after冲突协议仍保留，其他非覆盖动作不冒称完整。",
+        "direct_current_assertions": [
+          "详情移焦、关闭/Escape回来源且零写"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/d-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+          "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/audit-detail-keyboard-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/audit-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/audit-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "新增canary/rollback/assignment事务前后安全摘要，保留旧字段及精确归属；回滚最多100条展示加全量摘要。旧历史无法反推；bindings顶层组名与before/after冲突协议仍保留，其他非覆盖动作不冒称完整。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-d-20261107.md"
+    },
+    {
+      "id": "console.audit-ops.03",
+      "title": "导出与保留期说明",
+      "owner": "D",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "当前已授权页元信息CSV导出及公式转义、保留期说明已实现；非全量日志导出，未承诺固定留存天数或自动删除。",
+        "direct_current_assertions": [
+          "导出前撤权不下载且清旧页"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/d-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+          "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/shots/audit-detail-keyboard-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/audit-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/audit-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "当前已授权页元信息CSV导出及公式转义、保留期说明已实现；非全量日志导出，未承诺固定留存天数或自动删除。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-d-20261107.md"
+    },
+    {
+      "id": "console.tenant.01",
+      "title": "租户信息与配额",
+      "owner": "D",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "租户名称/说明与Agent数量配额持久化，同事务创建入口执行限额；未实现模型/Token/存储等全资源配额与生产计量。",
+        "direct_current_assertions": [
+          "USER不读取治理；写丢响应后刷新不解锁，精确核对显式结束不重投"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/d-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+          "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/tenant-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/tenant-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/tenant-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "租户名称/说明与Agent数量配额持久化，同事务创建入口执行限额；未实现模型/Token/存储等全资源配额与生产计量。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-d-20261107.md"
+    },
+    {
+      "id": "console.tenant.02",
+      "title": "分组与成员管理",
+      "owner": "D",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "current_representative_contract_passed",
+        "known_contract_and_limits": "当前租户治理组及已有目录成员选择/增删改已实现；不修改真实IdP组织/成员生命周期，治理组不等于签名令牌groups。",
+        "direct_current_assertions": [
+          "390px治理表命名region、键盘聚焦与局部横滚"
+        ],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/d-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+          "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "current_representative_contract_passed",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/tenant-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/tenant-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "current_page_and_relevant_api_bounded",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "current_representative_branch_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/tenant-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "specific_current_contract_passed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "当前代表页面合同已通过；若要声明本条完整原型完成，补齐其全部角色/正常与失败子态的逐控件实操证据。",
+      "remaining_bounded_or_external_scope": "当前租户治理组及已有目录成员选择/增删改已实现；不修改真实IdP组织/成员生命周期，治理组不等于签名令牌groups。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-d-20261107.md"
+    },
+    {
+      "id": "console.tenant.03",
+      "title": "角色绑定与 Agent Owner 分配",
+      "owner": "D",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "部分实现",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "实际Agent admins读取/替换与批次归属操作生效，Owner描述和ACL分离；正式IdP角色绑定仍未实现，不伪造角色授予成功。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/d-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+          "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/tenant-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/tenant-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/tenant-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "实际管理员替换/撤权由当前后端专项覆盖；完整治理UI替换若要全条通过须另走实际页面，不伪造IdP角色。",
+      "remaining_bounded_or_external_scope": "实际Agent admins读取/替换与批次归属操作生效，Owner描述和ACL分离；正式IdP角色绑定仍未实现，不伪造角色授予成功。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-d-20261107.md"
+    },
+    {
+      "id": "console.tenant.04",
+      "title": "可见范围批量配置",
+      "owner": "D",
+      "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "original_matrix_status_preserved": "已实现（有界范围）",
+      "local_user_exit": {
+        "status": "existing_bounded_implementation_not_item_complete",
+        "known_contract_and_limits": "真实set_visibility批次冻结groups/roles/allowlist并逐项执行/重验/观察/ACK，Runtime新Run访问控制已接；非跨Agent原子事务，不将治理组自动映射IdP范围。",
+        "direct_current_assertions": [],
+        "evidence": [
+          "docs/evidence/r2-console-exit-20261107/d-page.log",
+          "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+          "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+        ],
+        "not_a_full_item_completion_claim": true
+      },
+      "dimensions": {
+        "function": {
+          "status": "existing_bounded_implementation_not_item_complete",
+          "scope": "页面HTTP契约仅证明绑定/禁用/输出；真实业务与授权由父当前API/真实主线分别计证",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "apps/console-web/tests/browser/r2-console-exit-governance.test.mjs",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "visual": {
+          "status": "representative_view_reviewed_not_all_substates",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/tenant-1440.png",
+            "docs/evidence/r2-console-exit-20261107/shots/tenant-exit-390.png"
+          ],
+          "scope": "当前截图和原型信息架构比对；不声明像素等价或全部展开子态"
+        },
+        "permission": {
+          "status": "representative_page_or_existing_contract_only",
+          "scope": "新页面替身不证明真实后端授权；当前63项API/ORM组合只覆盖其明确范围",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log",
+            "docs/evidence/r2-console-exit-20261107/console-authz-targeted.log"
+          ]
+        },
+        "error": {
+          "status": "not_all_item_branches_replayed",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "拒绝/未知/撤权按实际case计证，不把一条分支推广到全条"
+        },
+        "viewport_390": {
+          "status": "representative_page_no_global_overflow",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/baseline/capture.json",
+            "docs/evidence/r2-console-exit-20261107/shots/tenant-exit-390.png"
+          ],
+          "scope": "九页18图主体溢出0；该条全部配置/长数据子态未必均展开"
+        },
+        "keyboard": {
+          "status": "representative_region_only_not_all_controls",
+          "evidence": [
+            "docs/evidence/r2-console-exit-20261107/d-page.log"
+          ],
+          "scope": "仅脚本实际focus/Enter/Escape/ArrowRight操作及对应区域；不是整条全部控件键盘审计"
+        }
+      },
+      "remaining_local_exit": "真实逐项可见范围批次全链单列，不将治理页跳转入口计为完成；非原子事务是保留合同。",
+      "remaining_bounded_or_external_scope": "真实set_visibility批次冻结groups/roles/allowlist并逐项执行/重验/观察/ACK，Runtime新Run访问控制已接；非跨Agent原子事务，不将治理组自动映射IdP范围。",
+      "new_mandatory_local_mainline_blocker_found": false,
+      "full_prototype_or_production_complete": false,
+      "author_report": "docs/status/r2-console-exit-d-20261107.md"
+    }
+  ],
+  "parent_current_combination": {
+    "status": "PASS_REPORTED_BY_PARENT",
+    "total": 26,
+    "real_ui": 9,
+    "http_contract": 17,
+    "evidence": "docs/evidence/r2-console-exit-20261107/mainline-regression.log"
+  },
+  "parent_fixed_candidate": {
+    "tests": 128,
+    "status": "tests_passed_build_finishing_at_review",
+    "final_report_authority": "parent acceptance"
+  },
+  "parent_acceptance": "docs/status/r2-console-exit-acceptance-20261107.md"
+}

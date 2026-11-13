@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-07",
+  "requirement": "REQ-AGENT-BUILDER-001",
+  "scope": "B0 inventory; no conversational product completion claim; current B0 code validation is recorded separately by parent",
+  "prototype_baseline": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+  "stable_prototype_ids": 181,
+  "prototype_rows": 181,
+  "prototype_state_counts": {
+    "Agent Console": {
+      "部分实现": 23,
+      "已实现（有界范围）": 12,
+      "有界已实现": 1,
+      "已实现（本机隔离演练）": 1,
+      "已实现（本机显式策略）": 2
+    },
+    "统一 AI 门户": {
+      "部分实现": 13,
+      "待实现": 3
+    },
+    "能力网关": {
+      "部分实现": 28,
+      "部分实现（本地合成有界）": 5
+    },
+    "模型网关": {
+      "部分实现": 17,
+      "待实现": 3
+    },
+    "观测 · 运营 · 评测": {
+      "部分实现": 25
+    },
+    "身份 · 权限 · 审计": {
+      "部分实现": 18
+    },
+    "节点与部署": {
+      "部分实现": 13
+    },
+    "架构总览": {
+      "部分实现": 17
+    }
+  },
+  "overall_completion_percent": null,
+  "capability_count": 22,
+  "items": [
+    {
+      "id": "AB-C01",
+      "capability": "标识与版本",
+      "configuration": "agent_id/version",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "POST /agents",
+      "authorization": "ADMIN；当前租户；已存在Agent归属；0新建/正revision编辑",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "共享草稿服务；始终要求CAS；新建ID与版本澄清",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied"
+    },
+    {
+      "id": "AB-C02",
+      "capability": "名称/图标/部门/业务Owner",
+      "configuration": "config.presentation",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "POST /agents",
+      "authorization": "Owner只是业务展示，不改变UserAgent ACL",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "保留未知presentation字段；不能声称Owner授予权限",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied"
+    },
+    {
+      "id": "AB-C03",
+      "capability": "人设/提示词/输出要求",
+      "configuration": "system_prompt",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "POST /agents",
+      "authorization": "ADMIN与目标归属",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "自然语言提案、字段差异、服务端确认；提示词JSON要求不等于强制Schema",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied",
+      "mainline_8h_20261109_evidence": [
+        {
+          "evidence": "docs/evidence/core-next-8h-c-20261109/complete-text-c04-independent/final-pure-preparer-freeze.json",
+          "bounded_result": "Original new C04 frozen values unchanged/unconsumed; actual native human selection schema rejects malformed configuration before record, compiler not reached. Execution absent alone is not an impossibility proof. No full4/budget/native PASS; do not silently default/rewrite input.",
+          "status_upgraded": false
+        }
+      ],
+      "semantic_save_20261110": {
+        "scope": "R03 one synthetic text semantic-helper chain; not general Runtime-managed Builder",
+        "evidence": "docs/status/semantic-save-mainline-acceptance-20261110.md",
+        "original_status_unchanged": true,
+        "fact": "source selector/typed lowering→explicit human template+intent→actual same-target save/Run/new regression/current report/human10to0; previous failures preserved"
+      }
+    },
+    {
+      "id": "AB-C04",
+      "capability": "模型别名/版本pin",
+      "configuration": "model_alias/config.model_versions",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "POST /agents",
+      "authorization": "模型允许范围与锁定版本；实际发布重验",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "真实可用模型发现不能由已有版本别名下拉代替；模型可行性单独基准",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied"
+    },
+    {
+      "id": "AB-C05",
+      "capability": "Harness与执行模式",
+      "configuration": "harness/config",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "POST /agents",
+      "authorization": "受现有运行契约约束，不支持模式拒绝",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "按实际适配器白名单提案；不任意生成Harness名称",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied",
+      "mainline_8h_20261109_evidence": [
+        {
+          "evidence": "docs/evidence/core-next-8h-c-20261109/complete-text-c04-independent/final-pure-preparer-freeze.json",
+          "bounded_result": "Original new C04 frozen values unchanged/unconsumed; actual native human selection schema rejects malformed configuration before record, compiler not reached. Execution absent alone is not an impossibility proof. No full4/budget/native PASS; do not silently default/rewrite input.",
+          "status_upgraded": false
+        }
+      ],
+      "semantic_save_20261110": {
+        "scope": "R03 one synthetic text semantic-helper chain; not general Runtime-managed Builder",
+        "evidence": "docs/status/semantic-save-mainline-acceptance-20261110.md",
+        "original_status_unchanged": true,
+        "fact": "source selector/typed lowering→explicit human template+intent→actual same-target save/Run/new regression/current report/human10to0; previous failures preserved"
+      }
+    },
+    {
+      "id": "AB-C06",
+      "capability": "MCP/工具选择及核心计数",
+      "configuration": "config.tools/core_tool_limit",
+      "source": "services/console-api/src/console_api/capability_catalog.py",
+      "existing_entry": "GET /agents/{agent_id}/versions/{version}/capability-catalog",
+      "authorization": "终端用户token、Console Operator绑定、目标snapshot/授权发现",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "已有version依赖导致创建前发现缺口；不可绕过授权或把20计数当全部能力上限",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied",
+      "mainline_8h_20261109_evidence": [
+        {
+          "evidence": "docs/evidence/core-next-8h-c-20261109/assistant-witness-token-http-first/final-freeze.json",
+          "bounded_result": "Witness current-token gate and legacy compatibility2 mounted HTTPmockPASS; no fresh actual selected-tools proposal/save/revocation/quality end-to-end evidence. Preserve partial.",
+          "status_upgraded": false
+        }
+      ]
+    },
+    {
+      "id": "AB-C07",
+      "capability": "Skill与固定版本",
+      "configuration": "config.skills",
+      "source": "services/console-api/src/console_api/capability_catalog.py",
+      "existing_entry": "GET /agents/{agent_id}/versions/{version}/skill-catalog",
+      "authorization": "同租户/主体/目标；批准版本manifest",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "新建发现context；工具Schema保留名称/版本，不自动批准Skill",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied"
+    },
+    {
+      "id": "AB-C08",
+      "capability": "禁止工具红线",
+      "configuration": "config.redlines",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "POST /agents",
+      "authorization": "不能覆盖既有主体/租户策略",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "严格合并，不以模型建议删除现存红线",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied"
+    },
+    {
+      "id": "AB-C09",
+      "capability": "知识/数据授权挂载",
+      "configuration": "config.resource_mounts",
+      "source": "services/console-api/src/console_api/resource_mounts.py",
+      "existing_entry": "GET /agents/{agent_id}/versions/{version}/resource-catalog; POST /agents",
+      "authorization": "终端token、版本/摘要/撤权重验",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "新建发现context与安全引用；完整连接器属于R3/B4",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied"
+    },
+    {
+      "id": "AB-C10",
+      "capability": "本地RAG检索/生成/质量",
+      "configuration": "config.synthetic_rag",
+      "source": "services/console-api/src/console_api/rag_mounts.py",
+      "existing_entry": "POST /agents",
+      "authorization": "固定文档/索引/本地模型摘要；撤权与来源重验",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "暴露已验模式的结构化配置和错误，不概括为任意RAG生产能力",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied"
+    },
+    {
+      "id": "AB-C11",
+      "capability": "可见性/发布范围",
+      "configuration": "config.release_scope; visibility",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "GET/PUT /agents/{agent_id}/visibility",
+      "authorization": "ADMIN且归属；可见性不替代基础授权",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "区分草稿release_scope意图与实际ACL变更，分动作确认",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied"
+    },
+    {
+      "id": "AB-C12",
+      "capability": "管理归属",
+      "configuration": "UserAgent ACL",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "GET/PUT /agents/{agent_id}/admins",
+      "authorization": "TENANT_ADMIN；当前租户",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B2",
+      "remaining": "独立敏感动作；普通ADMIN/USER不得借Builder提升权限",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "not_added_in_this_batch"
+    },
+    {
+      "id": "AB-C13",
+      "capability": "历史预算/压缩/执行预算",
+      "configuration": "config.context/config.budget",
+      "source": "apps/console-web/src/builder-options.ts",
+      "existing_entry": "POST /agents",
+      "authorization": "Runtime执行可观测性限制仍适用",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "服务端校验等价；未编辑字段与缺省语义保留",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied"
+    },
+    {
+      "id": "AB-C14",
+      "capability": "Agent并发/分区预算/严格输出",
+      "configuration": "config.execution_limits及既有执行约束",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "POST /agents",
+      "authorization": "validate_execution_constraints；实际runner准入/屏障",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "复用校验器；模型提案不能对不支持Harness声称已强制",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied"
+    },
+    {
+      "id": "AB-C15",
+      "capability": "预检及隔离调试",
+      "configuration": "immutable draft snapshot",
+      "source": "services/console-api/src/console_api/agent_preflight.py",
+      "existing_entry": "GET /agents/{agent_id}/versions/{version}/debug-readiness; /draft-debug/attempts",
+      "authorization": "ADMIN/归属与签名human；attempt证据、执行确认",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B2",
+      "remaining": "共享已有draft_debug_proxy；超时UNKNOWN只读对账不重派",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "not_added_in_this_batch"
+    },
+    {
+      "id": "AB-C16",
+      "capability": "同Run输入/合成写审批/取消",
+      "configuration": "Run/input/operation",
+      "source": "services/runtime/src/runtime/api/draft_debug.py",
+      "existing_entry": "已有Draft attempt/Run治理接口",
+      "authorization": "当前身份、参数绑定、新异人审批、租约/幂等",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B2",
+      "remaining": "Builder不能替审批人批准；首版限已有单交互/单合成写边界",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "not_added_in_this_batch"
+    },
+    {
+      "id": "AB-C17",
+      "capability": "显式固化/版本化数据集",
+      "configuration": "quality case/dataset",
+      "source": "services/runtime/src/runtime/api/quality_capture.py",
+      "existing_entry": "质量捕获接口; /v1/quality/datasets/{dataset_id}/freeze",
+      "authorization": "显式授权脱敏；来源重验、不可变冻结",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B2",
+      "remaining": "用户确认才固化；最小披露，不将聊天历史自动收集为评测",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "not_added_in_this_batch"
+    },
+    {
+      "id": "AB-C18",
+      "capability": "真实回归/报告/取消",
+      "configuration": "regression/report",
+      "source": "services/runtime/src/runtime/api/quality_regressions.py",
+      "existing_entry": "POST /v1/quality/regressions; GET /v1/quality/regressions/{id}/report",
+      "authorization": "当前来源/策略；未知子操作保持取消中",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B2",
+      "remaining": "接实际子Run；Builder自身与目标Agent质量分开",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "not_added_in_this_batch"
+    },
+    {
+      "id": "AB-C19",
+      "capability": "发布/灰度/白名单/回滚",
+      "configuration": "immutable version/canary",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "POST /agents/{agent_id}/versions/{version}/publish; PUT .../canary; POST .../rollback",
+      "authorization": "ADMIN/归属、来源/质量/摘要重验；不可变版本",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B2",
+      "remaining": "逐动作用户确认；不新增审批状态机；跨服务未知只读恢复",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "not_added_in_this_batch"
+    },
+    {
+      "id": "AB-C20",
+      "capability": "运行/审计交接",
+      "configuration": "Run/Trace/audit",
+      "source": "services/console-api/src/console_api/main.py",
+      "existing_entry": "GET /audit; GET /audit/{audit_id}",
+      "authorization": "当前租户/归属、最小披露",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B2",
+      "remaining": "返回实际对象链接和回执；不伪造完成或费用",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "not_added_in_this_batch"
+    },
+    {
+      "id": "AB-C21",
+      "capability": "扩展配置与表单等价",
+      "configuration": "config unknown extensions",
+      "source": "apps/console-web/src/draft-save-recovery.ts",
+      "existing_entry": "GET /agents; POST /agents",
+      "authorization": "当前身份/目标/完整快照/CAS",
+      "existing_platform_status": "bounded_local_implementation",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "共享服务保留未知字段；冲突重读重新确认；不是JSON文本生成即保存",
+      "evidence": [
+        "docs/status/r2-console-exit-acceptance-20261107.md"
+      ],
+      "b1_increment_status": "manual_full_snapshot_supported_with_shared_service_validation; capability-specific UI/model authorization not implied",
+      "mainline_8h_20261109_evidence": [
+        {
+          "evidence": "docs/evidence/core-next-8h-c-20261109/complete-text-c04-independent/final-pure-preparer-freeze.json",
+          "bounded_result": "Original new C04 frozen values unchanged/unconsumed; actual native human selection schema rejects malformed configuration before record, compiler not reached. Execution absent alone is not an impossibility proof. No full4/budget/native PASS; do not silently default/rewrite input.",
+          "status_upgraded": false
+        }
+      ],
+      "semantic_save_20261110": {
+        "scope": "R03 one synthetic text semantic-helper chain; not general Runtime-managed Builder",
+        "evidence": "docs/status/semantic-save-mainline-acceptance-20261110.md",
+        "original_status_unchanged": true,
+        "fact": "source selector/typed lowering→explicit human template+intent→actual same-target save/Run/new regression/current report/human10to0; previous failures preserved"
+      }
+    },
+    {
+      "id": "AB-C22",
+      "capability": "受管Builder及会话恢复",
+      "configuration": "managed builder/session/proposal/receipt",
+      "source": "docs/design/conversational-agent-builder-plan-20261107.md",
+      "existing_entry": "待B1设计实现，无产品端点",
+      "authorization": "主体/租户/工具许可交集；无递归管理系统Builder",
+      "existing_platform_status": "planned_only",
+      "conversational_product_status": "not_implemented_at_inventory_baseline",
+      "next_stage": "B1",
+      "remaining": "持久会话/确认/回执/保留删除政策；B0模块测试不代表已接生产或产品入口",
+      "evidence": [
+        "docs/design/conversational-agent-builder-plan-20261107.md"
+      ],
+      "b1_increment_status": "persistent_manual_sessions_confirm_receipt_recovery_pass; managed_builder_agent_and_model_loop_pending",
+      "mainline_8h_20261109_evidence": [
+        {
+          "evidence": [
+            "docs/evidence/core-next-8h-c-20261109/clarify-text-c02-v25-first-original/independent-first-failure-safe.json",
+            "docs/evidence/core-next-8h-c-20261109/c02-norun-logical-cancel-first/live.json",
+            "docs/evidence/core-next-8h-c-20261109/norun-freshness-mounted-http-second/final-freeze.json"
+          ],
+          "bounded_result": "Original C02 START unknown/unavailable FAIL consumed. Actual same original noRun logical cancel1 recovered cancelled while original result preserved; no native/physical proof. Freshness8 guards are mounted HTTP mocks only; no fresh necessaryclarify or general NL qualification.",
+          "status_upgraded": false
+        },
+        {
+          "evidence": "docs/evidence/core-next-8h-c-20261109/assistant-witness-token-http-first/final-freeze.json",
+          "bounded_result": "Witness current-token gate and legacy compatibility2 mounted HTTPmockPASS; no fresh actual selected-tools proposal/save/revocation/quality end-to-end evidence. Preserve partial.",
+          "status_upgraded": false
+        }
+      ],
+      "semantic_save_20261110": {
+        "scope": "R03 one synthetic text semantic-helper chain; not general Runtime-managed Builder",
+        "evidence": "docs/status/semantic-save-mainline-acceptance-20261110.md",
+        "original_status_unchanged": true,
+        "fact": "source selector/typed lowering→explicit human template+intent→actual same-target save/Run/new regression/current report/human10to0; previous failures preserved"
+      }
+    }
+  ],
+  "coverage_rule": "Every future configurable platform capability must add/update one coverage row and equivalent authorization/service/UI acceptance; B4 follows R3-R9.",
+  "stage_estimates_person_days": {
+    "B0": [
+      4,
+      6
+    ],
+    "B1": [
+      10,
+      15
+    ],
+    "B2": [
+      8,
+      12
+    ],
+    "B3": [
+      6,
+      10
+    ],
+    "total_B0_B3": [
+      28,
+      43
+    ],
+    "source": "original planning estimate; not remaining effort after this batch, not actual elapsed work; reestimate after model and service gates"
+  },
+  "full_project_remaining_estimate": null,
+  "current_increment": {
+    "batch": "builder-b1-20261107",
+    "report": "docs/status/builder-b1-acceptance-20261107.md",
+    "mode": "manual_assisted",
+    "full_conversational_coverage_complete": false
+  },
+  "mainline_8h_writeback": {
+    "at": "2026-11-09T19:54:05.417817+00:00",
+    "scope": "evidence/differences appended only; original statuses retained; no general NL admission",
+    "acceptance": "docs/status/core-mainline-8h-20261109-acceptance.md"
+  },
+  "latest_bounded_update": {
+    "date": "2026-11-10",
+    "report": "docs/status/semantic-save-mainline-acceptance-20261110.md",
+    "bounded_text_chain_complete": true,
+    "general_builder_qualified": false,
+    "overall_R2_complete": false
+  }
+}

@@ -79,8 +79,8 @@ def production_problems() -> list[str]:
 
 def configuration_problems() -> list[str]:
     problems: list[str] = []
-    if MODE not in {"flag", "langfuse"}:
-        problems.append("CONSOLE_EVAL_GATE must be flag or langfuse")
+    if MODE not in {"flag", "langfuse", "formal"}:
+        problems.append("CONSOLE_EVAL_GATE must be flag, langfuse or formal")
     if isinstance(MIN_PASS_RATE, bool) or not math.isfinite(MIN_PASS_RATE) or not 0 <= MIN_PASS_RATE <= 1:
         problems.append("EVAL_MIN_PASS_RATE must be finite and within [0, 1]")
     if isinstance(MIN_ITEMS, bool) or not isinstance(MIN_ITEMS, int) or MIN_ITEMS < 1:
@@ -300,6 +300,8 @@ async def _evaluate(
     invalid = configuration_problems()
     if invalid:
         return result("invalid evaluation gate configuration: " + "; ".join(invalid), "unavailable")
+    if MODE == "formal" or (eval_run_ref or "").startswith("quality:"):
+        return result("formal quality evidence requires bound Runtime verification", "not_evaluated")
     if MODE == "flag":
         return result(None if eval_passed is True else "evaluation must pass (eval_passed=true with eval_run_ref)", "not_evaluated")
     if not eval_run_ref or not eval_run_ref.startswith("langfuse:") or "/" not in eval_run_ref:

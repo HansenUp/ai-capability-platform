@@ -16,6 +16,7 @@ from typing import Any
 
 import httpx
 import pytest
+from model_pin_fixture import PinFixture
 
 from ai_contract import HookSet, SessionSpec, ToolSpec, TurnInput, capability_tier
 from runtime.assemble.assembler import LOCAL_TOOLS
@@ -24,7 +25,7 @@ from runtime.harness.litellm import LiteLLMHarness
 from runtime.llm import LLMClient, set_transport_for_tests
 
 ALIAS = "deepseek-v4-pro-2026-08"
-MODEL_INFO = {"data": [{"model_name": ALIAS, "litellm_params": {"model": "deepseek/deepseek-v4-pro"}, "model_info": {}}]}
+MODEL_INFO = PinFixture({ALIAS: "deepseek/deepseek-v4-pro"}).info()
 
 
 def sse(*payloads: dict[str, Any]) -> bytes:
@@ -71,6 +72,7 @@ class Gateway:
     预置响应并记录请求体。"""
 
     def __init__(self, *responses: httpx.Response | bytes, model_info: httpx.Response | None = None) -> None:
+        self.pin_fixture = PinFixture({ALIAS: "deepseek/deepseek-v4-pro"})
         self.responses = list(responses)
         self.requests: list[dict[str, Any]] = []
         self.model_info = model_info
@@ -80,6 +82,7 @@ class Gateway:
         if req.url.path == "/model/info":
             self.model_info_calls += 1
             return self.model_info or httpx.Response(200, json=MODEL_INFO)
+        self.pin_fixture.check(req)
         self.requests.append(json.loads(req.content))
         nxt = self.responses.pop(0)
         return nxt if isinstance(nxt, httpx.Response) else httpx.Response(200, headers={"content-type": "text/event-stream"}, content=nxt)
@@ -322,7 +325,7 @@ def test_end_to_end_messages_api_with_litellm_harness(client):
                 "harness": "litellm",
                 "model_alias": ALIAS,
                 "system_prompt": "你是测试助手。",
-                "config": {"tools": ["echo"], "thinking_visibility": "full"},
+                "config": {"tools": ["echo"], "thinking_visibility": "full", **gw.pin_fixture.config()},
             },
         )
         assert r.status_code == 201, r.text

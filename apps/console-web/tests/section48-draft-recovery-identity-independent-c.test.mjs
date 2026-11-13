@@ -1,0 +1,22 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';
+import {moduleUrl} from './support/compile-query-modules.mjs';
+const {freezeDraftSaveIntent,reconcileDraftSave}=await import(moduleUrl(new URL('../src/draft-save-recovery.ts',import.meta.url)));
+const {parseAgentRows}=await import(moduleUrl(new URL('../src/agent-list-state.ts',import.meta.url)));
+const source=readFileSync(new URL('../src/views/AgentBuilder.vue',import.meta.url),'utf8');
+const identity=source.slice(source.indexOf('function workIdentityCurrent(){'),source.indexOf('\nconst steps='));
+const handlers=source.slice(source.indexOf('async function reconcile(){'),source.indexOf('\nasync function reloadSaved(')).replaceAll('consoleRequest<unknown>','consoleRequest');
+function setup(){
+ const original={user:'alice',role:'ADMIN',tenant:'default'},body={agent_id:'public-original',version:'1',system_prompt:'public original',model_alias:'default-chat',harness:'mock',config:{tools:[],extension:{keep:0}},expected_revision:1};
+ const configText=JSON.stringify(body.config,null,2),ui=JSON.stringify({form:{config:configText},options:{},mounts:[],saveMetadata:false}),intent=freezeDraftSaveIntent(original,body),context={intent,ui,configText,capabilities:{},options:{},mounts:[]};
+ const rows=[{...body,status:'draft',revision:2,tenant:'default',canary:{percent:0,allowlist:[]}}];let resolve,reject,reads=0,clears=0,stored={...original};const response=new Promise((r,j)=>{resolve=r;reject=j;});
+ const env={op:{...original},busy:{value:false},pendingSave:context,saveRecovery:{value:{status:'matched'}},reconciledDraft:{value:null},error:{value:''},message:{value:''},controller:new AbortController(),versions:{value:[]},uncertain:{value:true},unknownSaveTarget:{value:{agent:body.agent_id,version:'1'}},savedKey:{value:''},savedEntryScope:{value:''},form:{config:configText},dirty:{value:true},metadataNew:true,parseAgentRows,reconcileDraftSave,entryScope:()=>JSON.stringify(env.op),snapshot:()=>ui,metadataOf:()=>({}),clearCatalog(){},savedOperator:()=>({...stored}),modelAuthorizationLost(){clears++;Object.assign(env.op,stored);env.pendingSave=null;env.saveRecovery.value=null;env.versions.value=[];env.error.value='identity cleared';},consoleRequest:async(_op,path,method)=>{assert.equal(path,'/agents');assert.equal(method,'GET');reads++;return response;}};
+ vm.createContext(env);vm.runInContext(identity+'\n'+handlers,env);
+ return {env,rows,resolve,reject,reads:()=>reads,clears:()=>clears,switchIdentity:()=>{stored={...original,user:'bob',tenant:'other'};}};
+}
+for(const name of ['reconcile','confirmSaveRecovery']){
+ test('actual '+name+' refuses same-window storage switch before entry without an event',async()=>{const x=setup();x.switchIdentity();await x.env[name]();assert.equal(x.reads(),0);assert.equal(x.clears(),1);assert.equal(x.env.pendingSave,null);assert.equal(x.env.versions.value.length,0);});
+ test('actual '+name+' refuses delayed old identity rows without storage/focus event',async()=>{const x=setup();const pending=x.env[name]();assert.equal(x.reads(),1);x.switchIdentity();x.resolve(x.rows);await pending;assert.equal(x.clears(),1);assert.equal(x.env.pendingSave,null);assert.equal(x.env.saveRecovery.value,null);assert.equal(x.env.versions.value.length,0);assert.equal(x.env.message.value,'');});
+ test('actual '+name+' does not resurrect an old error after storage identity switch',async()=>{const x=setup();const pending=x.env[name]();x.switchIdentity();x.reject(new Error('original-scope-error-must-not-reappear'));await pending;assert.equal(x.clears(),1);assert.equal(x.env.error.value,'identity cleared');assert.equal(x.env.versions.value.length,0);});
+}
+test('actual stable-identity reconcile remains read-only and retains unknown write lock',async()=>{const x=setup();const pending=x.env.reconcile();x.resolve(x.rows);await pending;assert.equal(x.env.saveRecovery.value.status,'matched');assert.equal(x.env.uncertain.value,true);assert.notEqual(x.env.pendingSave,null);assert.equal(x.env.versions.value.length,0);assert.equal(x.clears(),0);});
+test('actual stable-identity explicit confirm revalidates genuine rows before adopting revision',async()=>{const x=setup();const pending=x.env.confirmSaveRecovery();x.resolve(x.rows);await pending;assert.equal(x.clears(),0);assert.equal(x.env.versions.value.length,1);assert.equal(x.env.versions.value[0].revision,2);assert.equal(x.env.editRevision,2);assert.equal(x.env.uncertain.value,false);assert.equal(x.env.pendingSave,null);});

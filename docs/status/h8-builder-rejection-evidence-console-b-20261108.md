@@ -1,0 +1,9 @@
+# 失败规划的绑定哈希证据回执
+
+新增Console builder_rejection_evidence.py严格解析，接入父本轮授权独占的conversation失败分支。只有Runtime503、完整exactshape、已知code/stage/model/policy、nullable64hex哈希及严格非bool整数0..1e6 usage才可进入result.rejection_evidence。未知字段、action/proposal/fresh标记、重复JSON键、错inputdigest/tenant/human/session/origin、非法状态或可执行/可确认标记，一律整块丢弃哈希证据，不靠投影隐藏坏字段。
+
+强绑定实际服务端冻结planner_input摘要、当前tenant/human/session和固定失败code；state=failed、decision=unavailable、confirmable=false、executes_actions=false逐项严格检查。scope_id按父明确的既有成功回执边界只校验64hex格式，Runtime用经核JWT的user_scope构建；Console没有可比scope值，不声称exact-equality，不新增重复身份RPC或将此证据用于执行/ledger授权。
+
+父固定中文reason/code由独立allowlist模块处理，原始message/raw/prompt/token从不进入持久结果。通过校验也仍failed，不造fresh_inference/proposalid、不调用save/confirm；最终当前identity复核不通过时仍保留原planning未知回执，不将诊断当授权成功。
+
+新48项严格parser/真实Console持久集成加旧conversation9和wall7共64/64通过（1.97秒），Ruff0，UTF8/NUL干净，1既有Starlette warning。集成验证当前请求hash证据仅持久failed、extra action整个证据丢弃、回放同一turn不重新调用RPC、无Agent/提案写。Runtime transport明确为替身，不是新真实模型或业务运行证明。日志builder-rejection-evidence-console-first.log；root Runtime API和diagnostic helper未由B修改。

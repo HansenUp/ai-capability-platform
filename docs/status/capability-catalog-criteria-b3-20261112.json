@@ -1,0 +1,547 @@
+{
+  "protocol": "capability-catalog-independent-criteria-b3-v1",
+  "batch": "C批-能力目录产品化（capability-catalog-three-agent-plan-20261112）",
+  "frozen_date": "2026-11-12",
+  "status": "FROZEN_UNISSUED",
+  "author_lane": "B3-independent-criteria (read-only source review; writes only these two files)",
+  "plan": "docs/design/capability-catalog-three-agent-plan-20261112.md",
+  "style_reference": "docs/status/selected-p1-criteria-b3-20261111.json（C-SEL系列；evidence_categories三档/pass_tier_rules/反例口径沿其样式）",
+  "numbering_contract": "新增 C-CAP-01..09（5组9条，连续编号，未调整）。01-03=C1三入口录入；04=C1目录管理；05=C2 Builder集成；06-08=C3运行见效（工具/知识/技能）；09=C3撤权下架阴性。不改旧判据（C-SEL、S48-C、RAG系列等）编号与判定",
+  "scope": "冻结能力目录产品化（录入→目录→建Agent选用→运行见效→撤权阴性）的可证伪判据、证据分档与复用边界；不冻结实现方式；不冒称完整R2/26项/WK04或真实MCP生态接入",
+  "risk": "HIGH",
+  "model_lane_owner": "root",
+  "C_external_HTTP_model_or_owner_calls": 0,
+  "file_ownership": [
+    "docs/status/capability-catalog-criteria-b3-20261112.json",
+    "docs/status/capability-catalog-criteria-b3-20261112.md"
+  ],
+  "source_review_inputs": [
+    "services/capability-gateway/src/capability_gateway/connectors.py:243（POST /mcp/servers登记：探活+写规范校验通过才激活，否则inactive）、:229-240（_activate_checked）、:280（PUT versions）、:298（activate）、:306（probe）、:171-193（active_manifest/require_compliant_tool：漂移409/不在manifest 409）",
+    "services/capability-gateway/src/capability_gateway/main.py:169-181（POST /capabilities upsert，admin令牌，对connector manifest做spec校验，CatalogConflict 409）、:72-85（GET /capabilities?names=取binding(core)∩names）、:185-208（PUT/DELETE /agents/{id}/bindings/{cid}，section48绑定注入点，admin）、:354-423（POST /invoke：by_name只取published、PDP、幂等键、act断言、转发连接器）",
+    "services/capability-gateway/src/capability_gateway/catalog.py:87-92 与 db.py:294-300（list_published/by_name均强制status=='published'：下架=发现与invoke双双404）、migrations/versions/0001_catalog.py（cg_capability.status字段存在但无产品侧审核状态机）",
+    "services/capability-gateway/src/capability_gateway/skills.py:267-309（POST /skills上传+服务端扫描→scanned/scan_failed）、:396-427（eval-result复核→evaluated/eval_failed）、:430-482（approve：策略approve_skill+禁自批→签名→listed）、:485-494（revoke即时生效）、:353-379（resolve：listed+同租户+声明能力⊆tools∪discovery_scope→skills_lock）、:343-350（revocations心跳吊销）",
+    "apps/console-web/src/views/Skills.vue:1-5（S9审核页已存在：列表/审批/吊销经Console转发网关）",
+    "apps/console-web/src/views/RagKnowledge.vue（/manage/knowledge：上传TXT→解析/切分/索引同事务→文档列表/片段/检索调试带引用→文档授权active/subjects/groups/roles；未知锁只读核对）",
+    "services/console-api/src/console_api/capability_catalog.py:1-7（授权工具检索=有界搜索结果，非全量目录、非永久许可）、builder_skill_save.py/skill_eval.py/builder_capabilities.py（既有Builder侧商店/评测接线面）",
+    "apps/console-web/src/views/AgentBuilder.vue:312-316（第3步：RAG索引挂载、MCP/工具授权目录loadCatalog搜索匹配子集、SELECTED_EXECUTION_TOOLS固定列表、Skill商店选择loadSkills、知识/数据集版本挂载loadResources）",
+    "apps/console-web/src/selected-admission.ts:22（SELECTED_EXECUTION_TOOLS=['ticket.get','ticket.search']首版白名单）、:49-54（准入契约声明只覆盖首版工具集：非白名单工具='无selected执行准入判定，未采用'）、:97-102（REVOKED/UNAVAILABLE/SCHEMA_STALE/UNSUPPORTED_TOOL拒绝码）",
+    "services/runtime/src/runtime/execution/selected_admission_v1.py（P1准入实现基线：纯读双读、稳定code）、services/runtime/src/runtime/loop/toolbroker.py:1-14（handle_tool唯一副作用入口：闸口判定→审批挂起→执行→结果外置→事件日志）",
+    "docs/status/selected-full-chain-acceptance-20261111.md:15（五阶段事件=tool.requested→decision(allow)→executing→executed→result(ok)）、docs/design/implementation-plan.md §48（S48-02精确目录+PDP绑定语义；cg_agent_binding注入即'section48绑定'）"
+  ],
+  "criteria_groups": [
+    {
+      "id": "C-CAP-01",
+      "group": "C1-录入-MCP工具",
+      "title": "产品页注册MCP server与工具声明→服务端真实连通性核验→带审核态入目录",
+      "gap_source": "用户反馈（plan §1）：无产品页注册MCP server/工具；现状仅有admin API（connectors.py/main.py）与种子连接器",
+      "depends_on": [
+        "B1产品注册页（复用能力网关域页面）",
+        "B2 Console转发路由（/mcp/servers、/capabilities）与审核态合同",
+        "父冻结工具审核语义（见risks_and_dependencies Q1/Q2）"
+      ],
+      "criteria": [
+        "注册动作在真实浏览器产品页完成（本场景内首次创建；fixture seed、脚本POST /mcp/servers、DB直写不计数）：填写名称、本地回环endpoint、协议与工具声明，人工提交",
+        "提交后由服务端（网关connectors.probe/fetch_manifest链路）对该回环server发起真实HTTP探活：tools/list握手、manifest哈希、逐工具写规范校验（validate_tool）；探活与校验结果（成功/失败原因）在页面可见。前端可达性探测、写死manifest、mock transport注入均不计数",
+        "核验通过后工具声明真实持久化入目录：cg_capability行（tenant/name/version/status等）存在于权威存储，且处于审核/发布合同规定的状态；探活失败或工具不合规时不得进入可选用状态，页面给出明确失败出口，不得静默入库",
+        "提交人身份可归因（行owner/submitted字段或事件记录principal）；同租户重名注册被409 name_conflict真实拒绝",
+        "激活基线activated_manifest_hash被记录（登记即激活或显式activate均可，但须与invoke侧漂移409语义衔接）；仅本地/回环server，不宣称外部MCP生态或生产连接器"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "浏览器操作：注册表单提交→探活/校验结果→成功入目录与失败（不可达endpoint）双态出口",
+        "真实服务端SQLite+HTTP": "注册请求/响应HTTP、目录权威存储读回（cg_capability行与status、connector版本health/manifest_hash）、409拒绝、提交人归因字段",
+        "受控工程": "回环server夹具与契约测试仅辅助，不替代页面与真实探活证据"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "真实页面注册+服务端真实探活+权威存储读回，成功与失败双态",
+        "PASS_API_LEVEL": "经Console/网关真实HTTP完成注册与持久化+真实探活，无页面则最高此档",
+        "PARTIAL": "探活为前端/mock、或仅成功无失败态、或无提交人归因",
+        "FAIL": "假目录（前端列表无后端持久化）；旁路注册（不经核验直入目录或直调seed冒称页面注册）；夹具预置连接器/能力冒称用户录入"
+      },
+      "frozen_input": [
+        "回环server名称/endpoint(127.0.0.1:port)/协议与工具声明（名称、input_schema、读写属性）",
+        "期望目录行字段与审核态初值；提交人身份（human:*）",
+        "失败态endpoint（不可达/不合规工具各至少一条）与期望失败出口",
+        "同租户重名冲突期望（409 name_conflict）"
+      ],
+      "reuse_boundary": [
+        "既有mcp-ticket桥/种子连接器探活证据（S5/S8）绑定种子路径，不满足'产品页首次注册'",
+        "gateway_testkit的mock transport可用于受控工程档辅助，不得作为真实探活证据",
+        "connectors.py既有登记/激活/探活实现可复用为服务端基线，不另建第二套连接器注册"
+      ],
+      "risks_counterexamples": [
+        "假目录：页面列出工具但权威存储无行，判FAIL",
+        "旁路注册：不经探活/写规范校验直写目录或复用seed行冒称新注册，判FAIL",
+        "夹具预置冒称用户录入：fixture seed连接器截图冒注册动作，判FAIL",
+        "探活只查healthz不读manifest不逐工具校验：核验不完整，判PARTIAL以下",
+        "失败无出口：不可达server提交后页面无失败原因或静默入库，判未达"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-CAP-02",
+      "group": "C1-录入-Skill",
+      "title": "产品页上传Skill包→服务端扫描→评测复核→复用S9 approve/revoke审核流入目录",
+      "gap_source": "plan §1：S9后端已验但无录入/上传产品化闭环；Builder第3步Skill选择与商店未打通",
+      "depends_on": [
+        "B1上传/录入页面（可挂接Skills.vue审核页）",
+        "B2 Console转发（POST /skills、eval-result、approve、revoke）既有路由确认",
+        "父单lane评测回放（skill_eval.py）"
+      ],
+      "criteria": [
+        "上传在真实产品页完成：multipart源包（SKILL.md+evals）→网关POST /skills真实链：安全解包→frontmatter解析→服务端静态扫描→scanned状态与扫描结果页面可见；解析失败/超大包400/413有失败出口",
+        "评测提交走既有评测链：scanned状态页可见skill_md/eval_cases，触发评测回放→网关eval-result复核（条数/用例覆盖/通过率重算/阈值）→evaluated或eval_failed，页面如实展示",
+        "审核复用S9既有approve/revoke，不另建状态机：异人审批（策略approve_skill+禁自批，审批人≠提交人）→平台签名→listed入目录；revoke即时生效。状态迁移事件（submitted→scanned→evaluated→approved→listed）留痕可读回",
+        "版本不可变与租户隔离真实生效：同name@version重复上传409 version_exists；跨租户不可见",
+        "签名与治理字段全部服务端产生：请求体自报的扫描结果/签名字段不存在（网关契约既有语义保持）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "浏览器操作：上传→扫描结果→评测提交→异人approve→listed；revoke各1条",
+        "真实服务端SQLite+HTTP": "POST /skills及各状态迁移HTTP响应、skill_versions/skill_events权威读回（含manifest_sha256/reviewed_by/签名kid）、409双拒绝（重版本/自批）",
+        "受控工程": "skill_testkit打包与状态机契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面完成上传→评测→异人审批→listed全链+权威读回+双409",
+        "PASS_API_LEVEL": "经Console真实HTTP完成全状态机链（含异人审批身份），无页面则最高此档",
+        "PARTIAL": "只验上传/扫描，无评测或无审批；或审批同租户但未验禁自批",
+        "FAIL": "旁路直入listed（不经scan/eval/approve）；自批通过；夹具预置listed包冒称用户上传；治理字段取自请求体"
+      },
+      "frozen_input": [
+        "Skill包内容（name/version/SKILL.md/eval_cases及阈值）、提交人与审批人身份（必须异人）",
+        "期望状态机事件序列与各态HTTP响应；签名manifest摘要",
+        "失败注入：非法包（400）、重复版本（409 version_exists）、自批（403 self_approval_forbidden）",
+        "revoke原因与期望（listed→revoked、包下载410）"
+      ],
+      "reuse_boundary": [
+        "S9既有审核页（Skills.vue）与skills.py状态机直接复用为实现与页面基线；历史S9验收证据证明机制存在，不满足'本场景用户上传'新证",
+        "skill_eval.py评测回放链复用，不另建评测",
+        "签名/吊销/resolve历史证据可作机制对照，本批需绑定用户自上传包的新行"
+      ],
+      "risks_counterexamples": [
+        "旁路注册：直改skill_versions状态或经API跳过eval/approve，判FAIL",
+        "自批：提交人=审批人仍listed，判FAIL（网关已防，证据需实测）",
+        "夹具预置冒称录入：种子listed包冒用户上传，判FAIL",
+        "评测复核空转：eval-result未按items重算或未核用例覆盖，判未达",
+        "假目录：目录页显示的skill与skill_versions权威行不一致，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-CAP-03",
+      "group": "C1-录入-知识库",
+      "title": "产品页上传TXT→解析/切分/索引状态可见→成为可挂载知识库（含授权）",
+      "gap_source": "plan §1：建设入口分散、无独立管理页；表单侧authored配置链P1遗留",
+      "depends_on": [
+        "B1知识库建设入口并入统一目录/管理页",
+        "B2确认RAG上传/挂载API与表单侧typed链（P1遗留）不阻塞",
+        "父确认C0不干扰用户进行中的体验fixture"
+      ],
+      "criteria": [
+        "上传在产品页完成（本场景首次上传，夹具预置文档不计数）：TXT→POST /v1/rag/documents真实链，解析/切分/文本与向量索引同事务完成；document_id/version/chunk_count/sha256/parser_version状态页面可见",
+        "解析片段真实可读回（chunks内容与sha256），索引摘要与文档行绑定；检索调试返回真实阶段与来源（非空编造）",
+        "成为可挂载：该文档出现在Builder挂载可选集（按当前身份授权核验），挂载引用固定document_id@version+sha256（与AgentBuilder既有synthetic_rag合同一致）",
+        "失败与未知出口保持：非UTF-8/超限上传有明确失败；request_id未知锁只读核对-确认收口语义不破坏",
+        "授权真实：仅上传者可管理；access保存（active/subjects/groups/roles）后可选集与消费按新授权变化（与C-CAP-09呼应，此处至少证active=false立即不可选）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "浏览器操作：上传→索引状态→片段读回→（授权变更后）可选集变化",
+        "真实服务端SQLite+HTTP": "上传请求/响应、runtime SQLite rag文档行与chunks读回、access PUT前后读回、挂载可选集API读回",
+        "受控工程": "解析/切分契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面上传+索引状态+片段读回+授权变化全链，SQLite读回",
+        "PASS_API_LEVEL": "真实HTTP+持久化完成上传/索引/授权链，无页面则最高此档",
+        "PARTIAL": "上传成功但无片段读回、或无授权变化证据",
+        "FAIL": "夹具预置文档冒称上传；索引状态伪造（行无真实索引digest）；授权保存不生效"
+      },
+      "frozen_input": [
+        "TXT内容（含可核验事实句，供07引用回溯）、期望chunk_count/sha256",
+        "上传者与消费者身份（供授权与07分工）",
+        "授权变更期望（active=false→可选集消失、检索拒绝）",
+        "失败注入：非TXT/超64KiB各一条"
+      ],
+      "reuse_boundary": [
+        "RAG08及后续RAG批的既有上传/检索证据绑定旧文档，不满足'本场景用户上传'；上传/解析/索引实现链（runtime rag）直接复用不另建",
+        "既有RagKnowledge.vue页面与API复用；本批只要求并入统一目录可见，不强制新状态机",
+        "检索模式（关键词/向量/混合/预训练/生成式）沿用既有合同，03不重复验检索质量（归07）"
+      ],
+      "risks_counterexamples": [
+        "夹具预置冒称录入：种子文档冒用户上传，判FAIL",
+        "假索引：文档行无vector/neural索引digest却显示已索引，判FAIL",
+        "上传与挂载脱节：上传成功但Builder按当前身份读不到该文档（录入选不到类反例），判FAIL",
+        "授权形同虚设：active=false后仍可检索/挂载，判FAIL（并与09双计）",
+        "前端假状态：仅页面显示'已索引'无服务端行，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-CAP-04",
+      "group": "C1-目录管理",
+      "title": "统一能力目录页：三类能力列表/详情/版本/授权状态单一真相；审核动作真实生效",
+      "gap_source": "plan §1/C1出口：三入口分散，无统一'能力目录'管理页",
+      "depends_on": [
+        "B1统一目录页（V1.2能力目录模块对照）",
+        "B2确认各权威源读接口与Console转发",
+        "父冻结目录页与Builder选择集的数据同源合同"
+      ],
+      "criteria": [
+        "统一目录页呈现三类能力（工具/Skill/知识库）的列表与详情：名称、版本、类型、审核/发布状态、授权状态、owner/提交人，全部来自后端权威存储（网关cg_capability+connector、skill_versions、runtime rag文档），前端无常量列表",
+        "详情页版本与状态与权威源一致：对同一对象，目录页展示与GET /capabilities（或目录读API）、GET /skills/{n}/versions/{v}、RAG文档API的直接读回一致；目录页不是第二真相",
+        "审核动作真实生效：目录页发起的审核动作（Skill approve/revoke、工具发布/下架或父冻结的等价合同动作、知识库授权变更）写权威存储状态并产生事件/留痕，动作后页面与API回读一致；只改前端状态的按钮判FAIL",
+        "状态如实：未发布/revoked/停用不得显示为可用；不可用对象进入详情必须呈现不可用原因而非隐藏",
+        "跨租户隔离：目录查询按当前身份租户过滤（或显式提示无权限），不得泄露其他租户条目"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "目录页列表/详情/审核动作操作录屏或浏览器测试；动作前后状态对比",
+        "真实服务端SQLite+HTTP": "目录页数据源HTTP、权威存储行读回、动作前后行/事件对比",
+        "受控工程": "目录读模型契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面三类能力浏览+至少每类一个真实审核/状态动作+权威读回一致",
+        "PASS_API_LEVEL": "目录读/写经真实HTTP与权威存储一致，无页面则最高此档",
+        "PARTIAL": "仅列表无详情、或仅只读无动作、或三类缺一",
+        "FAIL": "假目录（前端写死/本地态）；目录与权威源不一致；审核动作只改前端"
+      },
+      "frozen_input": [
+        "三类能力各至少1个本批用户录入对象的标识（与01/02/03同对象复用）",
+        "期望列表/详情字段清单与各权威源读回oracle",
+        "每类一个状态动作（approve/revoke/下架或授权变更）与期望终态+事件",
+        "跨租户对照身份（可选，如环境支持）"
+      ],
+      "reuse_boundary": [
+        "S9 Skills.vue、RagKnowledge.vue、能力网关域既有页面可复用/并入，不强制推倒重做；但'统一目录页'必须是真实路由页面，不是三个入口链接的拼凑说明",
+        "capability_catalog.py授权检索（有界搜索）是选择入口不是目录管理，二者数据可同源、语义不得混用（检索匹配≠全量目录≠永久许可）",
+        "审计页（Audit）既有留痕可作佐证，不替代目录状态动作留痕"
+      ],
+      "risks_counterexamples": [
+        "假目录：目录页前端常量/缓存快照，判FAIL",
+        "双真相：目录页显示状态与权威API读回不同，判FAIL",
+        "审核动作空转：按钮无后端写或只写前端，判FAIL",
+        "旁路状态：不经目录/审核入口直改权威行后目录显示'已审核'，判旁路（留痕缺失可检）",
+        "不可用对象伪装可用：revoked/停用显示为可选可用，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-CAP-05",
+      "group": "C2-Builder集成",
+      "title": "Builder第3步从目录选取工具/Skill/知识库（不再白名单限定）；保存回读一致；准入覆盖目录工具",
+      "gap_source": "plan §1：Builder selected仅白名单ticket.*（selected-admission.ts:22）；Skill选择与商店未打通、知识库未接管理页（现状已部分接挂载，需统一目录源）",
+      "depends_on": [
+        "C-CAP-01..04录入对象就绪",
+        "B1 Builder第3步改造（目录源选择）",
+        "B2服务端准入names扩展与section48 binding接线决策（Q2/Q3）"
+      ],
+      "criteria": [
+        "工具选择来自目录：用户在C-CAP-01注册并发布的自建工具出现在Builder第3步可选集（按当前身份授权核验）且可勾选保存；SELECTED_EXECUTION_TOOLS=['ticket.get','ticket.search']固定列表不得再冒充可选目录来源（如保留仅作兼容/对照标注）",
+        "Skill选择接商店：C-CAP-02产出的listed skill（用户自上传）出现在Skill可选集并可勾选；知识库挂载接C-CAP-03文档；三类可在同一Agent版本配置中共存",
+        "保存回读一致（full4口径沿用）：保存后服务端GET回读config.tools精确列表（含目录新工具名，同名同序去重）、skills（name@version）、synthetic_rag/挂载引用与页面所选一致；四字段等值、revision单次前进；至少一个扩展null/false/数组值原样保留",
+        "执行准入覆盖目录工具：对含目录工具的selected版本，准入读取（selected-admission或合同扩展）必须对该工具给出admitted（或明确稳定拒绝码），不得落在'无selected执行准入判定，未采用'的既白名单限定语义；准入names仍由服务端从AgentVersion.config读取，不接受客户端声明",
+        "旧路径回归对照：ticket.*白名单工具经新目录化选择后保存/准入/执行不回归破坏（保存回读与准入admitted对照各1条）",
+        "保存前显式确认与三态语义保持（explicit selected确认卡、空列表不得静默转none），沿用C-SEL-13/14已冻结口径"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "浏览器操作：第3步勾选自建工具+自建skill+自建知识库→确认保存→回读展示",
+        "真实服务端SQLite+HTTP": "保存请求/响应、AgentVersion行full4/config.tools/skills/synthetic_rag读回、revision序列、准入HTTP（admitted/拒绝code）、ticket.*对照",
+        "受控工程": "目录选择组件与准入解析单测仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "真实页面三类自建能力选取+人工确认保存+服务端读回全一致+准入覆盖",
+        "PASS_API_LEVEL": "经Console真实HTTP完成同等保存与准入读回，无页面则最高此档",
+        "PARTIAL": "工具仍限白名单（或目录工具保存后被过滤/丢弃）、或Skill/知识缺一、或准入对新工具始终UNSUPPORTED_TOOL",
+        "FAIL": "白名单冒充目录（写死ticket.*列表冒用户可选）；录入后Builder选不到（目录有、选择集无且无原因）；保存回读不一致或config.tools被改写；以客户端声明作准入依据"
+      },
+      "frozen_input": [
+        "三类自建能力对象标识与期望选择集内容（工具名列表、skill name@version、document_id@version+sha256）",
+        "期望保存后config oracle（tools/skills/synthetic_rag/full4）与revision序列",
+        "准入期望：目录工具admitted明细（含schema_digest）与ticket.*对照",
+        "双入口（表单/对话）同revision读回口径（沿C-SEL-14，本条至少表单入口）"
+      ],
+      "reuse_boundary": [
+        "C-SEL-13/14保存/双入口判据语义保持，本条新增'目录来源选择'维度；其既有证据对象为fixture/ticket.*，不自动满足本条",
+        "capability_catalog.py授权检索可复用为选择集数据面（有界授权匹配），但选择集必须能覆盖目录内已发布自建工具",
+        "section48兼容核对/观察API只证观察，不得当作执行准入或选择授权证据"
+      ],
+      "risks_counterexamples": [
+        "白名单冒充目录：目录页有新工具但第3步仍只列ticket.*固定项，判FAIL",
+        "录入后选不到：选择集查询过滤掉自建工具（租户/binding/状态过滤错误）且页面无原因说明，判FAIL",
+        "准入盲区：新工具保存成功但准入读取报'无判定/未采用'或一律UNSUPPORTED_TOOL，集成未达，判PARTIAL以下并记录阻断",
+        "保存回读丢引用：skills或挂载在保存链被合并/覆盖丢失，判FAIL",
+        "以binding注入替代用户选择：工具经PUT bindings进core而页面未显式勾选，判旁路（选择与授权混同）"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-CAP-06",
+      "group": "C3-运行见效-工具",
+      "title": "挂自建MCP工具的Agent调试Run真实调用该工具（五阶段事件+回环server到达证据）",
+      "gap_source": "plan §1/§2：ticket.*真实broker执行已验，用户自录工具全链未打通",
+      "depends_on": [
+        "C-CAP-05集成对象（含目录工具的已保存/已发布版本，按调试链合同）",
+        "B2 toolbroker对目录工具的执行面确认（Q4/Q6）",
+        "父单lane真实Run执行"
+      ],
+      "criteria": [
+        "真实产品页面发起调试Run（或合同允许的调试入口），Agent真实调用自建工具：RunEvent含五阶段 tool.requested→decision(allow)→executing→executed→result(ok)，事件绑定的工具名=自建工具名（非ticket.*、非echo）",
+        "调用到达真实回环server：server侧可核验收到该次请求（server端请求记录/计数/返回内容由该server生成），且响应内容经网关/invoke链回传进Run结果；前端模拟事件、Console补造、回放旧事件不计数",
+        "网关链完整可核：闸口判定（PDP decision）→（写工具幂等键/审批语义如适用）→连接器转发（act断言头/X-AI-Run-Id绑定）→结果外置→审计留痕；事件与审计可对上run_id/call_id",
+        "manifest漂移阴性（可与09分离取证）：自建server工具manifest变更后，同调用被409 manifest_drift拒绝——证明执行绑定的是注册时核验的真实server而非缓存",
+        "对照：同Run内未选工具不可调用（或明确404 unknown_capability），证明工具面来自所选目录授权而非敞口"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面发起调试Run→事件流五阶段→结果与引用工具名可见",
+        "真实服务端SQLite+HTTP": "RunEvent行（五阶段）、/invoke请求响应或server侧到达记录、审计行、漂移409、未选工具404",
+        "受控工程": "回环server夹具日志与broker单测仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面触发+五阶段真实事件+server到达证据+漂移/未选阴性",
+        "PASS_API_LEVEL": "经Console/服务端HTTP触发真实Run取得同等证据，无页面则最高此档",
+        "PARTIAL": "五阶段事件真实但无server到达证据（无法排除回放/伪造）；或有到达证据但无漂移阴性",
+        "FAIL": "运行无真实调用证据（无五阶段/五阶段为回放/夹具预置事件）；echo或ticket.*冒充自建工具调用；前端构造事件"
+      },
+      "frozen_input": [
+        "自建工具名与输入参数oracle、回环server期望返回内容（内容须唯一可辨认）",
+        "期望五阶段事件序列与run_id/call_id绑定",
+        "漂移注入方式（server端manifest变更）与期望409",
+        "未选工具对照名与期望404"
+      ],
+      "reuse_boundary": [
+        "selected-full-chain既有五阶段证据（run_d56ba4cc…/run_2fdf90f2…）绑定ticket.*，不满足自建工具新证；broker/toolbroker实现复用不另建",
+        "mcp-ticket桥OBO/验签/审计证据（S5/S8）可作链路机制对照，本条需自建server新证",
+        "质量链/发布链证据不替代本条调试Run证据（可后续复用对象）"
+      ],
+      "risks_counterexamples": [
+        "无真实调用：事件流为模板/历史回放、server无到达记录，判FAIL",
+        "冒名调用：用ticket.*或echo事件冒自建工具，判FAIL",
+        "漂移不拒：manifest变更后仍执行成功，暴露未绑定激活基线，判未达",
+        "工具面敞口：未选工具也可调用，判FAIL（与09并档记录）",
+        "Console补造事件：事件非Runtime服务端产生，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-CAP-07",
+      "group": "C3-运行见效-知识",
+      "title": "挂自建知识库的Agent回答带真实来源引用（引用可回溯上传原文）",
+      "gap_source": "plan §1：RAG链已验但用户自建文档→挂载→运行引用全链产品化未打通；表单侧typed链P1遗留待B2确认",
+      "depends_on": [
+        "C-CAP-03自建文档+ C-CAP-05挂载保存",
+        "B2确认RAG表单侧typed链（P1遗留）不阻塞authored挂载保存（Q5）",
+        "父单lane真实Run"
+      ],
+      "criteria": [
+        "挂自建知识库的Agent在真实运行（正式候选Run或调试链，按RAG既有合同声明）回答带来源引用：引用chunk_id/片段来自自建文档固定索引（document_id@version+sha256绑定），回答中的引用内容逐字存在于该文档chunks（回溯核对）",
+        "检索真实执行：按保存的synthetic_rag配置（模式/重排/摘录或生成式）执行，检索阶段/来源真实可核（与RagKnowledge检索调试同源语义）；无引用、无命中时如实呈现，不得编造引用",
+        "运行证据绑定：RunEvent/运行记录含检索来源（document_id/chunk引用）与挂载版本一致；不得挂A文档实际检索B文档（夹具预置文档）",
+        "授权语义在运行时保持：非授权主体运行同Agent被拒或检索无该文档来源（与09呼应，此处至少证授权主体正链）",
+        "本条不重复验检索质量/忠实度（归既有RAG质量链），只证'自建文档→挂载→运行引用'产品链"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面发起问答/调试→回答与引用展示→（可跳转）来源片段",
+        "真实服务端SQLite+HTTP": "Run回答含引用结构、SQLite chunks读回逐字比对、挂载config与文档行sha256一致、检索阶段记录",
+        "受控工程": "检索/引用契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面问答+引用展示+引用逐字回溯自建文档chunks",
+        "PASS_API_LEVEL": "真实Run HTTP回答含引用且服务端chunks可回溯，无页面则最高此档",
+        "PARTIAL": "有回答但引用无chunk绑定或不可回溯；或实际检索对象非自建文档",
+        "FAIL": "摘录冒称检索（无检索执行证据却有'引用'）；伪造引用（引用文本不存在于文档）；挂载后检索其他文档"
+      },
+      "frozen_input": [
+        "自建文档内容（含唯一可辨认事实句，供引用回溯）、挂载配置（模式/摘录或生成式）",
+        "期望引用结构（chunk_id/ordinal/sha256）与逐字比对oracle",
+        "运行入口（正式候选Run或调试链）与运行记录中来源字段期望",
+        "对照问题（文档中无答案的问题期望无命中/如实回答）"
+      ],
+      "reuse_boundary": [
+        "RAG08/RAG系列既有运行引用证据绑定旧文档与既有配置，不满足'自建文档新链'；runtime rag实现全量复用不另建",
+        "RagKnowledge页检索调试证据只证检索，不证Agent运行挂载生效（本条需Run内引用）",
+        "质量链（忠实度/语义评测）证据不替代本条运行引用证据"
+      ],
+      "risks_counterexamples": [
+        "无检索的'引用'：回答引用无检索执行/阶段记录支撑，判FAIL",
+        "伪造引用：引用文本在文档chunks中不存在，判FAIL",
+        "偷换语料：挂载自建文档、实际检索夹具文档（sha256不一致可检），判FAIL",
+        "夹具冒称自建：用种子文档冒用户上传链，判FAIL",
+        "运行无证据：仅知识页检索截图冒称Agent运行引用，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-CAP-08",
+      "group": "C3-运行见效-技能",
+      "title": "挂自建Skill的Agent运行生效（按S9语义：lock冻结/内容生效/吊销即时）",
+      "gap_source": "plan §1：S9语义已验（resolve/lock/心跳吊销），自上传Skill挂Agent运行生效未打通；调试Run的Skill生效语义待B2摸底（Q4）",
+      "depends_on": [
+        "C-CAP-02自建listed skill + C-CAP-05选择保存",
+        "B2摸底runtime skills生效路径（发布lock vs 调试Run）",
+        "父冻结生效语义边界（发布后运行或调试Run）"
+      ],
+      "criteria": [
+        "挂自建Skill的Agent运行生效按S9既有语义：发布链则skills_lock冻结（resolve校验listed+同租户+声明能力⊆授权，lock含manifest_sha256）；运行时Skill内容真实生效——生效必须有可观测行为差异（如按SKILL.md指令改变输出结构/使用其声明能力），不得只以'配置含skills字段'宣称",
+        "运行证据绑定具体skill name@version+manifest_sha256；若S9语义仅覆盖发布后运行而调试Run不支持Skill生效，允许按父冻结的边界如实声明（此时发布链为必达，调试链如实标注不支持，最高PASS_API_LEVEL/PARTIAL按边界），不得冒称调试已生效",
+        "吊销即时性：该skill被revoke后，节点心跳拉取吊销列表→后续运行SKILL_REVOKED拒绝（或合同等价拒绝码），包下载410；已发布lock的Agent对新Run拒绝或按合同显式降级，不得静默继续生效",
+        "声明能力授权约束：skill声明能力不⊆Agent授权（tools∪discovery_scope）时resolve 409 capability_not_granted真实拒绝（旁路阴性）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面挂载自建skill→（发布/调试按合同）运行→输出差异可见；revoke后运行拒绝可见",
+        "真实服务端SQLite+HTTP": "resolve/lock行（manifest_sha256）、运行记录skill绑定、行为差异oracle（有无skill输出对比）、revocations列表与SKILL_REVOKED、409拒绝",
+        "受控工程": "skill加载/心跳契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面完成挂载与运行（或发布运行），行为差异+绑定+吊销拒绝可核",
+        "PASS_API_LEVEL": "真实HTTP完成resolve/lock/运行/吊销链与行为差异，无页面则最高此档",
+        "PARTIAL": "lock/绑定真实但无可观测行为差异；或仅证吊销未证生效；或调试链不支持且发布链未走完",
+        "FAIL": "只存配置无运行差异冒称生效；挂revoked skill仍正常运行；lock未冻结（无manifest_sha256绑定）冒称生效"
+      },
+      "frozen_input": [
+        "自建skill包（含可在输出中可观测的SKILL.md指令）、Agent授权范围（含/不含声明能力两态）",
+        "生效语义边界声明（发布后运行/调试Run，父冻结）",
+        "行为差异oracle（挂/不挂skill的同问输出对比）",
+        "revoke时点与期望拒绝码、409 capability_not_granted注入方式"
+      ],
+      "reuse_boundary": [
+        "S9既有resolve/revocations/心跳证据绑定既有包，不满足自上传包新证；skills.py与runtime skills实现复用不另建",
+        "Builder侧skill选择（C-CAP-05）只证选择与保存，不证运行生效（本条职责）",
+        "质量链skill用例回归证据可作行为差异佐证，不替代本条运行绑定证据"
+      ],
+      "risks_counterexamples": [
+        "配置冒称生效：无行为差异对比仅凭config.skills存在宣称生效，判PARTIAL以下",
+        "revoked仍生效：revoke后新Run无SKILL_REVOKED拒绝，判FAIL",
+        "无lock冒称：运行未绑定manifest_sha256（或调试链无等价校验）仍宣称S9语义，判未达",
+        "越权声明：声明能力超授权仍resolve通过，判FAIL（409阴性缺失）",
+        "以商店列表冒称运行：目录listed截图冒运行证据，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-CAP-09",
+      "group": "C3-阴性-撤权下架",
+      "title": "目录撤权/下架后准入与执行拒绝、零副作用+留痕（三类能力；复用P1准入/留痕框架）",
+      "gap_source": "plan §3 C3出口'含撤权阴性'；P1准入框架（selected_admission_v1+稳定code+零副作用口径）已冻结可复用",
+      "depends_on": [
+        "C-CAP-05/06/07/08正链对象",
+        "B2 binding/目录状态与准入接线（Q2/Q3）、下架拒绝语义确认（Q7）",
+        "父冻结撤权注入方式与场景"
+      ],
+      "criteria": [
+        "工具撤权/下架（目录status下架、binding移除或PDP deny，至少覆盖'目录不可用'与'PDP deny'两路径）：a) 执行准入拒绝（403/404+稳定code：UNAVAILABLE/REVOKED或unknown_capability等可判别码，沿selected-admission拒绝码族或父冻结的目录扩展码）；b) 执行点拒绝（broker闸口/invoke 403/404）；c) 零副作用（正式Run派发点拒绝：Run/RunEvent/ToolOperation/模型派发计数=0，AgentVersion四字段+revision不变——沿C-SEL-11口径）；d) 留痕（拒绝原因code+绑定摘要持久化，R3'静默拒绝无痕'教训不复发）",
+        "Skill撤权（revoke）：resolve拒绝（skill_not_listed/409）、已挂Agent新Run拒绝（SKILL_REVOKED或合同等价）、包下载410、吊销列表留痕",
+        "知识库撤权（access active=false或撤主体授权）：挂载核验失败、检索拒绝、运行/发布核验拒绝；已挂配置的新Run按合同显式失败出口，不得静默无来源继续运行",
+        "三类撤权动作均可在产品页面完成且拒绝出口页面可见（不只API证据）",
+        "section48绑定不得绕过目录授权：目录侧下架/撤权后，仅凭残留cg_agent_binding（core绑定）不得使能力回到发现或执行面（by_name/list_published的published过滤与准入双读是权威；以admin binding注入未审核/已撤权工具进入执行判FAIL）；binding与目录授权的选择/授权职责分离须在证据中显式核验",
+        "授权恢复对照（工具类必达）：撤权→拒绝→恢复授权→同对象Run成功（RunCreated绑定一致），不得只证拒绝不证恢复"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面执行撤权/下架动作→页面发起Run/运行→拒绝出口可见→（工具类）恢复后成功",
+        "真实服务端SQLite+HTTP": "三类撤权动作HTTP与权威行前后读回、拒绝响应（状态+code）、零副作用计数（Run/RunEvent/ToolOperation/模型派发/revision）、留痕行、binding残留对照、恢复对照Run",
+        "受控工程": "准入/撤权契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面完成三类撤权+拒绝出口+工具类零副作用逐项计数与恢复对照",
+        "PASS_API_LEVEL": "真实HTTP+存储完成同等证据（页面部分缺则工具/知识可到此档，Skill页面动作按S9页可达性定）",
+        "PARTIAL": "撤权拒绝但无零副作用计数；或拒绝无稳定code不可判别；或无留痕；或无恢复对照（工具类）",
+        "FAIL": "撤权不拒绝（任一执行路径仍放行）；撤权后仍建Run/派发模型；借section48 binding使已下架/未审核工具回到执行面；拒绝静默无痕且未标注"
+      },
+      "frozen_input": [
+        "三类撤权注入方式与期望拒绝码/终态（工具：目录下架+PDP deny两路径；Skill：revoke；知识：active=false）",
+        "零副作用计数口径与对象域（沿C-SEL-11清单）",
+        "留痕字段期望（reason_code+绑定摘要）",
+        "binding残留注入方式与期望（仍拒绝）；恢复授权方式与成功对照期望"
+      ],
+      "reuse_boundary": [
+        "C-SEL-11/12准入零副作用判据与实现（selected_admission_v1.admit_agent）复用为口径与基线；其证据绑定ticket.*，本条需目录工具新证",
+        "S9 revoke/revocations链、RAG access链复用，不另建撤权状态机",
+        "governed-replay审批/CAS证据不替代本条准入拒绝证据",
+        "历史四阴性（撤权403零副作用等，implementation-plan §48记录）绑定旧对象，作口径对照不作本条通过证据"
+      ],
+      "risks_counterexamples": [
+        "撤权不拒绝：任一路径（准入/闸口/invoke/检索/resolve）仍放行，判FAIL",
+        "撤权后仍建Run：准入在persist_run之后或缺失（C-SEL-11已证过的错误模式），判FAIL",
+        "拒绝无痕：无持久化留痕（R3教训），判PARTIAL以下并记阻断",
+        "借section48绑定绕过：目录已下架/未审核，仅凭core binding或admin binding注入回到发现/执行，判FAIL",
+        "只证拒绝不证恢复（工具类）：无法排除误拒，判PARTIAL",
+        "知识撤权静默降级：撤权后Run无来源继续'成功'，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    }
+  ],
+  "minimal_scenarios": {
+    "note": "供父冻结；场景ID为本判据引用锚点，父可细化输入但不得删除覆盖项；单lane由父执行，B3不代跑",
+    "CAP-S1": "C-CAP-01 页面注册回环MCP server（成功）→探活/校验结果→目录行读回（含审核态与提交人）",
+    "CAP-S2": "C-CAP-01 不可达endpoint与不合规工具双失败态→页面失败出口，无目录污染",
+    "CAP-S3": "C-CAP-01 同租户重名→409 name_conflict",
+    "CAP-S4": "C-CAP-02 页面上传Skill包→扫描→评测提交→evaluated→异人approve→listed（事件序列+manifest_sha256）",
+    "CAP-S5": "C-CAP-02 重复版本409、自批403、revoke→410三阴性",
+    "CAP-S6": "C-CAP-03 页面上传TXT→解析/索引状态→chunks读回→Builder可选集出现",
+    "CAP-S7": "C-CAP-03 非法输入失败态+access active=false→可选集消失（与S13呼应）",
+    "CAP-S8": "C-CAP-04 统一目录页三类列表/详情与权威源读回一致；每类一个状态动作前后对比",
+    "CAP-S9": "C-CAP-05 第3步勾选自建工具+自建skill+自建知识库→确认保存→full4/config.tools/skills/synthetic_rag回读一致+revision+1",
+    "CAP-S10": "C-CAP-05 准入读取对自建工具admitted（schema_digest明细）；ticket.*对照不回归",
+    "CAP-S11": "C-CAP-06 调试Run调用自建工具：五阶段事件+回环server到达证据+漂移409+未选工具404",
+    "CAP-S12": "C-CAP-07 挂自建知识库Run回答引用逐字回溯chunks；无命中问题如实回答",
+    "CAP-S13": "C-CAP-08 挂自建skill运行行为差异（挂/不挂对比）+revoke后SKILL_REVOKED+声明越权409",
+    "CAP-S14": "C-CAP-09 工具撤权两路径：准入/执行拒绝+零副作用计数+留痕+恢复成功对照",
+    "CAP-S15": "C-CAP-09 binding残留对照：目录下架后仅凭core binding不可回到发现/执行",
+    "CAP-S16": "C-CAP-09 Skill revoke与知识active=false的运行/检索/发布核验拒绝（页面可见）"
+  },
+  "must_new_evidence": [
+    "产品页注册回环MCP server+真实探活+目录持久化（S1/S2/S3）",
+    "页面上传Skill全状态机链+异人审批+三阴性（S4/S5）",
+    "页面上传TXT+索引状态+chunks+可选集（S6/S7）",
+    "统一目录页与权威源一致性+状态动作生效（S8）",
+    "第3步三类自建能力选取+保存回读一致+准入覆盖（S9/S10）",
+    "自建工具五阶段调用+server到达+漂移/未选阴性（S11）",
+    "自建知识库Run引用回溯（S12）",
+    "自建skill行为差异+吊销+越权拒绝（S13）",
+    "三类撤权拒绝+零副作用+留痕+binding残留对照+恢复对照（S14/S15/S16）"
+  ],
+  "reuse_boundary_global": [
+    "S5/S8网关桥、S9商店、RAG全链、P0/P1准入的全部既有证据绑定旧对象/旧路径，可作机制对照与实现基线，不自动满足本批'用户产品页首次录入'新证",
+    "fixture seed（连接器/能力/skill/文档）、脚本直调网关、DB直写均不满足录入类页面证据",
+    "selected-admission首版白名单契约（SELECTED_EXECUTION_TOOLS）历史判定不改判；本批以C-CAP-05扩展目录语义，扩展后ticket.*旧路径须回归对照",
+    "C-SEL-01..15、S48-C、RAG系列判据与判定保持原样；本文件不修改任何旧verdict/账本/生产代码",
+    "section48兼容核对/观察API证据只证观察语义，不可作为目录授权/执行准入证据",
+    "governed-replay/interactive/CAS/审批证据绑定各自链，不替代本批准入撤权证据"
+  ],
+  "risks_and_dependencies": {
+    "note": "含给B2的接线问题清单（Q1-Q7）；C0只读结论，最终以B2 file:line摸底为准",
+    "B2_wiring_questions": [
+      "Q1 工具审核态合同：POST /capabilities upsert直接写status（无产品侧审核状态机）；cg_capability.status的'审核/发布'流转由谁触发？是父冻结'connector activate探活+合规校验+capability upsert(published)'即审核，还是新增pending→published流转API？C-CAP-01/04的frozen_input依赖此合同",
+      "Q2 section48 binding接线：GET /capabilities?names=取binding(core)∩names；用户自建工具若无core binding则Builder目录查询与执行发现均不可见。PUT /agents/{id}/bindings/{cid}为admin API——产品链由Console转发还是随选择自动绑定？binding职责（发现注入）与目录授权（PDP/状态）必须在证据中分离（C-CAP-05/09）",
+      "Q3 准入names扩展：selected-admission.ts:22与服务端准入契约均硬编码首版工具集；目录工具需服务端准入names覆盖（从目录/schema读取）+前端白名单列表退役为对照。不扩展则C-CAP-05只能PARTIAL、C-CAP-06被阻断——这是本批最大单点风险",
+      "Q4 Skill调试Run生效语义：skills resolve在发布时冻结lock；调试（未发布）Run挂Skill如何生效（runtime/skills与toolbroker关系）需file:line摸底；C-CAP-08允许按父冻结边界如实降档，但不能未知即开工",
+      "Q5 RAG表单侧typed链P1遗留：bindRag→synthetic_rag保存已存在；需确认P1遗留的authored配置链校验不会拒绝用户自建知识库挂载保存（不阻塞则C-CAP-07可全档；阻塞则07降PARTIAL并记依赖）",
+      "Q6 五阶段对目录工具同形：toolbroker对非ticket.*工具名是否同样产生tool.requested→decision→executing→executed→result五阶段（含闸口/PDP对目录工具的resource属性组装tenant/system）；不同形处需B2给出合同差异",
+      "Q7 下架拒绝语义确认：by_name/list_published已强制status=='published'（catalog.py:87-92、db.py:294-300，下架=发现与invoke 404）；PDP deny路径与binding残留的权威顺序需B2以file:line固化进C-CAP-09 frozen_input"
+    ],
+    "other_risks": [
+      "回环MCP server夹具归属：需一个真实本地回环server进程（非mock transport）；谁提供、端口管理、与用户进行中体验fixture的隔离由父冻结（C0不干扰体验环境）",
+      "审核人身份供给：Skill异人审批与'新异人审批写子Run'纪律需要至少两个真实身份（human:*），场景身份矩阵由父冻结",
+      "目录页数据面若新建聚合API，必须走Console转发既有权威源，不得形成第二存储；B1映射先行",
+      "若Q3准入扩展涉及安全默认开关（沿RUNTIME_SELECTED_ADMISSION教训），默认策略书面依据与守护测试要求沿C-SEL-12口径",
+      "每类能力页面动作与运行证据依赖父单lane真实浏览器与真实服务端；B3不代跑、不改生产代码"
+    ]
+  },
+  "completion_exit": [
+    "C-CAP-01..09九条均有源绑定独立证据，或未达项保持显式PARTIAL/FAIL并记阻断；不以测试数量/页面控件数宣称完成",
+    "三类能力均可由产品页真实录入→目录可见→Builder可选可存→运行见效→撤权拒绝全链至少一条端到端证据（允许分条取证但对象同源可对账）",
+    "必备反例八类（假目录/旁路注册/白名单冒充目录/夹具预置冒称录入/录入后选不到/运行无真实调用证据/撤权不拒绝/借section48绑定绕过）全部有对应阴性或对照证据覆盖",
+    "旧判据/旧判定/账本/生产代码不被本判据文件修改；父冻结场景与frozen_input、B2接线问题答案后方可开工实现",
+    "仅本地合成（MCP用回环server）；不宣称真实外部MCP生态/生产连接器/完整R3-R9；不提交推送"
+  ],
+  "scope_boundary": [
+    "仅本地合成：MCP注册以本地/回环server为验；不接真实外部业务/付费/生产/通知/提交推送",
+    "复用优先：S9审核流、网关PDP/探活、RAG链、P1准入框架不另建状态机；新增仅限产品页/转发/目录聚合与必要的准入names扩展",
+    "不修改旧判据编号与判定；不把本批通过表述为R2全部完成或真实生态接入",
+    "模型/推理沿既有锁定本地资源；本判据组不新增任何外部模型依赖"
+  ]
+}

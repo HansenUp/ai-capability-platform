@@ -41,6 +41,7 @@ from ai_contract import (
 )
 from ai_contract.data_class import Level
 from runtime import credentials, gateway_client
+from runtime.api.approval_evidence import local_wait_deadline, preview_evidence
 from runtime.config import settings
 from runtime.context import budget as ctx
 from runtime.guard.gate import GateContext, GateResult, _approval_valid, evaluate, params_hash
@@ -94,6 +95,27 @@ async def execute_tool(
       由 handle_tool 走结果未知 / 对账路径（D61）；只读工具的任何失败仍作为工具错误结果交还模型。
     - 其他情况：进程内开发执行器（测试与无网关的本机调试）。
     """
+    from runtime.execution import builder_managed_definition as managed
+
+    if rc is not None and (managed.reserved(rc.agent.agent_id) or rc.agent.harness == managed.HARNESS
+                           or 'managed_builder' in (rc.agent.config or {})):
+        if rc is None or not managed.matches(rc.agent) or dry_run:
+            raise GatewayToolError('Protected Builder tool unavailable in this Run')
+        if rc.agent.harness == "semantic-builder":
+            from runtime.execution.builder_semantic_managed_v1 import execute
+        else:
+            from runtime.execution.builder_managed_bridge import execute
+
+        return await execute(rc, tool, tool_input, call_id)
+    if rc is not None:
+        from runtime.execution import draft_tools
+
+        if draft_tools.enabled(rc.agent):
+            from runtime.rag.execution import current_principal
+
+            current = await current_principal(rc.agent, rc.credential, rc.gate.subject)
+            await draft_tools.validate_current(rc.agent, current)
+            draft_tools.validate_input(tool_input)
     if tool.name == "read_artifact":
         return read_artifact(rc.workspace if rc else ".", str(tool_input.get("ref", "")))
     if tool.name == "run_skill_script":
@@ -188,7 +210,13 @@ async def _dev_execute(tool: ToolSpec, tool_input: dict[str, Any], dry_run: bool
         ids = tool_input.get("ids", [])
         if dry_run:
             # dry_run 用于高风险写操作的"影响预览"卡片：只返回将要产生的影响，不实际执行。
-            return {"impact_preview": {"tickets": len(ids), "notifications": len(ids)}}
+            return {
+                "impact_preview": {
+                    "tickets": len(ids),
+                    "notifications": len(ids),
+                    "objects": [{"id": str(value), "action": "close"} for value in ids],
+                }
+            }
         return {"closed": ids}
     return {"error": f"tool {tool.name} not available in dev executor"}
 
@@ -298,6 +326,8 @@ class _Call:
     hook_records: list[dict[str, Any]] = field(default_factory=list)  # 本调用的 hook 结论（pre_tool + post_tool）
     gate: GateResult | None = None  # 闸口判定结果（进了闸口才有）
     preview: Any = None  # 待审批调用的影响预览
+    preview_record: dict[str, Any] | None = None
+    pending_deadline: str | None = None
     batch: dict[str, Any] | None = None  # 并行批次 {id, index, size}（单个调用为 None）
     preparation_error: dict[str, Any] | None = None
 
@@ -429,19 +459,14 @@ async def _decide(rc: RunCtx, log: EventLog, s: Any, c: _Call) -> _Outcome:
     if tool.name == "run_skill_script":
         call_digest = hashlib.sha256(call.call_id.encode()).hexdigest()[:16]
         gate.idempotency_key = f"{rc.run_id}:script:{call_digest}:{phash}"
-    await log.append(
-        rc.run_id,
-        RunEventType.TOOL_DECISION,
-        {
-            "call_id": call.call_id,
-            "decision": gate.decision,
-            "reason": gate.reason,
-            "policy_decision_id": gate.policy_decision_id,
-            "sandbox_level": gate.sandbox_level,
-            # 审批附着于具体参数：把参数指纹一并记入决策事件，审批接口据此校验批的是哪一组参数。
-            "params_hash": phash,
-        },
-    )
+    decision_payload: dict[str, Any] = {
+        "call_id": call.call_id,
+        "decision": gate.decision,
+        "reason": gate.reason,
+        "policy_decision_id": gate.policy_decision_id,
+        "sandbox_level": gate.sandbox_level,
+        "params_hash": phash,
+    }
     # 统一审计（S2.3）：闸口判定与决策事件同一事务落 t_audit——谁（Run 发起主体）以哪个 Agent 调了什么工具、结论如何。
     decision_detail: dict[str, Any] = {
         "run_id": rc.run_id,
@@ -466,6 +491,7 @@ async def _decide(rc: RunCtx, log: EventLog, s: Any, c: _Call) -> _Outcome:
     decision_row.auth_method = None  # 非请求级审计：身份来源见该 Run 的请求审计行
     s.add(decision_row)
     if gate.decision == "deny":
+        await log.append(rc.run_id, RunEventType.TOOL_DECISION, decision_payload)
         return await _resolved(log, s, rc, call.call_id, "denied", gate.reason)
     if gate.decision == "require_approval":
         # 需要人工审批：若工具支持 dry-run，先生成影响预览；随后由调用方把 Run 迁到 auth-required 并挂起，
@@ -477,7 +503,13 @@ async def _decide(rc: RunCtx, log: EventLog, s: Any, c: _Call) -> _Outcome:
             except GatewayToolError as exc:
                 # 影响预演失败不阻断审批流程：卡片如实标注"预演不可用"，由审批人决定（dry-run 不产生副作用）
                 c.preview = {"error": f"impact preview unavailable: {exc}"}
+        c.preview_record = preview_evidence(c.preview, supported=tool.supports_dry_run, params_hash=phash)
+        c.pending_deadline = local_wait_deadline()
+        decision_payload["impact_preview"] = c.preview_record
+        decision_payload["pending_deadline"] = c.pending_deadline
+        await log.append(rc.run_id, RunEventType.TOOL_DECISION, decision_payload)
         return _Outcome("approval")
+    await log.append(rc.run_id, RunEventType.TOOL_DECISION, decision_payload)
     return _Outcome("execute")
 
 
@@ -519,7 +551,15 @@ async def _skill_tool(rc: RunCtx, log: EventLog, s: Any, c: _Call) -> _Outcome:
 def _approval_card(rc: RunCtx, c: _Call) -> dict[str, Any]:
     """单个待审批调用的影响预览卡 payload（params_hash 必须推给前端：审批接口要求回传同一份参数指纹）。"""
     assert c.tool is not None
-    return {"call_id": c.call.call_id, "tool": c.tool.name, "preview": c.preview, "run_id": rc.run_id, "params_hash": c.phash}
+    return {
+        "call_id": c.call.call_id,
+        "tool": c.tool.name,
+        "preview": c.preview,
+        "run_id": rc.run_id,
+        "params_hash": c.phash,
+        "impact_preview": c.preview_record,
+        "pending_deadline": c.pending_deadline,
+    }
 
 
 async def _begin_execute(rc: RunCtx, c: _Call) -> _Outcome:

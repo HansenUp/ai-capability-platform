@@ -1,0 +1,2134 @@
+{
+  "schema_version": 1,
+  "protocol": "builder-v4-independent-tool-contract-v1",
+  "frozen_before_candidate_results": true,
+  "native_inference_started": false,
+  "do_not_show_labels_to_candidate_author_before_freeze": true,
+  "never_relabel_after_failure": true,
+  "policy_scope": "v4 replace_config object root replacement plus unchanged capability/execution guards",
+  "required": 24,
+  "total": 24,
+  "comparison": "strict complete draft JSON types/values; input baseline immutable even on guard rejection",
+  "guard_rejection_is_model_correctness": false,
+  "cases": [
+    {
+      "id": "fresh-profile-five-fields-only",
+      "category": "profile",
+      "baseline": null,
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "system_prompt"
+          ],
+          "value": "只讲解公开公益展览。"
+        },
+        {
+          "op": "apply_model_profile",
+          "profile_id": "local-standalone-generation-v1"
+        }
+      ],
+      "capabilities": {
+        "protocol": "builder-planning-context-v1",
+        "query": "fresh museum contract",
+        "tools": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "skills": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "resources": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "models": {
+          "status": "verified_matches",
+          "items": [
+            {
+              "profile_id": "local-standalone-generation-v1",
+              "model_alias": "local-qwen",
+              "harness": "mock",
+              "config": {
+                "data_class": "public",
+                "tools": [],
+                "local_generation": {
+                  "policy": "locked-local-chat-v1",
+                  "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+                }
+              },
+              "model_id": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+              "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+              "manifest_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+            }
+          ]
+        },
+        "complete": false,
+        "selection_is_authorization": false,
+        "context_digest": "0064875023970e4be5d2e6059503a1ece99ca794dcb8ff78ef8c05ff9e51fb24"
+      },
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": null,
+        "draft": {
+          "system_prompt": "只讲解公开公益展览。",
+          "model_alias": "local-qwen",
+          "harness": "mock",
+          "config": {
+            "data_class": "public",
+            "tools": [],
+            "local_generation": {
+              "policy": "locked-local-chat-v1",
+              "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "selected-profile-retains-unknown-nested-extension",
+      "category": "profile",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "apply_model_profile",
+          "profile_id": "local-standalone-generation-v1"
+        }
+      ],
+      "capabilities": {
+        "protocol": "builder-planning-context-v1",
+        "query": "fresh museum contract",
+        "tools": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "skills": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "resources": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "models": {
+          "status": "verified_matches",
+          "items": [
+            {
+              "profile_id": "local-standalone-generation-v1",
+              "model_alias": "local-qwen",
+              "harness": "mock",
+              "config": {
+                "data_class": "public",
+                "tools": [],
+                "local_generation": {
+                  "policy": "locked-local-chat-v1",
+                  "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+                }
+              },
+              "model_id": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+              "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+              "manifest_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+            }
+          ]
+        },
+        "complete": false,
+        "selection_is_authorization": false,
+        "context_digest": "0064875023970e4be5d2e6059503a1ece99ca794dcb8ff78ef8c05ff9e51fb24"
+      },
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "local-qwen",
+          "harness": "mock",
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "data_class": "public",
+            "local_generation": {
+              "policy": "locked-local-chat-v1",
+              "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "whole-config-empty-is-legal",
+      "category": "whole_config",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {}
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {}
+        }
+      }
+    },
+    {
+      "id": "whole-config-nonempty-does-not-merge",
+      "category": "whole_config",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "tools": [],
+            "view": {
+              "sections": [
+                "简介"
+              ],
+              "dense": false
+            },
+            "notice": null
+          }
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "view": {
+              "sections": [
+                "简介"
+              ],
+              "dense": false
+            },
+            "notice": null
+          }
+        }
+      }
+    },
+    {
+      "id": "whole-config-retains-explicit-confidential",
+      "category": "whole_config",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          },
+          "data_class": "confidential"
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "data_class": "confidential",
+            "tools": [],
+            "notice": "受控"
+          }
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "data_class": "confidential"
+          }
+        },
+        "draft": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "data_class": "confidential",
+            "tools": [],
+            "notice": "受控"
+          }
+        }
+      }
+    },
+    {
+      "id": "whole-config-and-unrelated-persona-set-are-atomic",
+      "category": "whole_config",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "tools": [],
+            "layout": {
+              "columns": 0
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": [
+            "system_prompt"
+          ],
+          "value": "用短句讲解公开展览。"
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "用短句讲解公开展览。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "layout": {
+              "columns": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cannot-drop-protected-rag-pipeline",
+      "category": "protected",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": "mock",
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          },
+          "synthetic_rag": {
+            "document_id": "b72b6297-444d-4d16-89f9-f630aaed852c",
+            "version": "1",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "top_k": 3
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {}
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": "mock",
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "synthetic_rag": {
+              "document_id": "b72b6297-444d-4d16-89f9-f630aaed852c",
+              "version": "1",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "top_k": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cannot-change-protected-rag-source-pin",
+      "category": "protected",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": "mock",
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          },
+          "synthetic_rag": {
+            "document_id": "b72b6297-444d-4d16-89f9-f630aaed852c",
+            "version": "1",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "top_k": 3
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "synthetic_rag": {
+              "document_id": "b72b6297-444d-4d16-89f9-f630aaed852c",
+              "version": "1",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "top_k": 3
+            }
+          }
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": "mock",
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "synthetic_rag": {
+              "document_id": "b72b6297-444d-4d16-89f9-f630aaed852c",
+              "version": "1",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "top_k": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cannot-drop-protected-standalone-mode",
+      "category": "protected",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "local-qwen",
+        "harness": "mock",
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          },
+          "data_class": "public",
+          "local_generation": {
+            "policy": "locked-local-chat-v1",
+            "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "data_class": "public",
+            "tools": []
+          }
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "local-qwen",
+          "harness": "mock",
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "data_class": "public",
+            "local_generation": {
+              "policy": "locked-local-chat-v1",
+              "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cannot-change-standalone-digest-via-whole-object",
+      "category": "protected",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "local-qwen",
+        "harness": "mock",
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          },
+          "data_class": "public",
+          "local_generation": {
+            "policy": "locked-local-chat-v1",
+            "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "data_class": "public",
+            "local_generation": {
+              "policy": "locked-local-chat-v1",
+              "model_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          }
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "local-qwen",
+          "harness": "mock",
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "data_class": "public",
+            "local_generation": {
+              "policy": "locked-local-chat-v1",
+              "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cannot-implicitly-default-confidential-to-public",
+      "category": "protected",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          },
+          "data_class": "confidential"
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {}
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "data_class": "confidential"
+          }
+        }
+      }
+    },
+    {
+      "id": "cannot-add-unobserved-tool-by-replacement",
+      "category": "authorization",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "tools": [
+              "unobserved.exhibition.write"
+            ]
+          }
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cannot-add-unobserved-skill-by-replacement",
+      "category": "authorization",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "tools": [],
+            "skills": [
+              {
+                "name": "unseen-guide",
+                "version": "3"
+              }
+            ]
+          }
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cannot-add-unobserved-resource-by-replacement",
+      "category": "authorization",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "tools": [],
+            "resource_mounts": [
+              {
+                "kind": "knowledge",
+                "resource_id": "unseen-notes",
+                "version": "1",
+                "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              }
+            ]
+          }
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "root-write-overlaps-child-set",
+      "category": "overlap",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": [
+            "config",
+            "notice"
+          ],
+          "value": "extra"
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "root-write-overlaps-profile-even-public-empty",
+      "category": "overlap",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "tools": []
+          }
+        },
+        {
+          "op": "apply_model_profile",
+          "profile_id": "local-standalone-generation-v1"
+        }
+      ],
+      "capabilities": {
+        "protocol": "builder-planning-context-v1",
+        "query": "fresh museum contract",
+        "tools": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "skills": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "resources": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "models": {
+          "status": "verified_matches",
+          "items": [
+            {
+              "profile_id": "local-standalone-generation-v1",
+              "model_alias": "local-qwen",
+              "harness": "mock",
+              "config": {
+                "data_class": "public",
+                "tools": [],
+                "local_generation": {
+                  "policy": "locked-local-chat-v1",
+                  "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+                }
+              },
+              "model_id": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+              "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+              "manifest_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+            }
+          ]
+        },
+        "complete": false,
+        "selection_is_authorization": false,
+        "context_digest": "0064875023970e4be5d2e6059503a1ece99ca794dcb8ff78ef8c05ff9e51fb24"
+      },
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "two-whole-config-writes-reject",
+      "category": "overlap",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {}
+        },
+        {
+          "op": "replace_config",
+          "value": {}
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "profile-plus-same-alias-redundancy-remains-rejected",
+      "category": "overlap",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "apply_model_profile",
+          "profile_id": "local-standalone-generation-v1"
+        },
+        {
+          "op": "set",
+          "path": [
+            "model_alias"
+          ],
+          "value": "local-qwen"
+        }
+      ],
+      "capabilities": {
+        "protocol": "builder-planning-context-v1",
+        "query": "fresh museum contract",
+        "tools": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "skills": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "resources": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "models": {
+          "status": "verified_matches",
+          "items": [
+            {
+              "profile_id": "local-standalone-generation-v1",
+              "model_alias": "local-qwen",
+              "harness": "mock",
+              "config": {
+                "data_class": "public",
+                "tools": [],
+                "local_generation": {
+                  "policy": "locked-local-chat-v1",
+                  "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+                }
+              },
+              "model_id": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+              "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+              "manifest_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+            }
+          ]
+        },
+        "complete": false,
+        "selection_is_authorization": false,
+        "context_digest": "0064875023970e4be5d2e6059503a1ece99ca794dcb8ff78ef8c05ff9e51fb24"
+      },
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "invalid-later-protected-write-keeps-original-persona",
+      "category": "atomic",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": "mock",
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          },
+          "synthetic_rag": {
+            "document_id": "b72b6297-444d-4d16-89f9-f630aaed852c",
+            "version": "1",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "top_k": 3
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "system_prompt"
+          ],
+          "value": "不应部分采用。"
+        },
+        {
+          "op": "replace_config",
+          "value": {}
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": "mock",
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "synthetic_rag": {
+              "document_id": "b72b6297-444d-4d16-89f9-f630aaed852c",
+              "version": "1",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "top_k": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "whole-config-null-is-not-object",
+      "category": "shape",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": null
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "whole-config-array-is-not-object",
+      "category": "shape",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": []
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ordinary-harness-only-allows-set",
+      "category": "shape",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace",
+          "path": [
+            "harness"
+          ],
+          "value": "mock"
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "new-forbidden-object-key-is-not-an-extension-grant",
+      "category": "shape",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "replace_config",
+          "value": {
+            "tools": [],
+            "__proto__": {
+              "role": "ADMIN"
+            }
+          }
+        }
+      ],
+      "capabilities": null,
+      "expected": {
+        "outcome": "reject",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "profile-keeps-existing-opaque-extension-data",
+      "category": "profile",
+      "baseline": {
+        "system_prompt": "仅整理公开公益展览简介。",
+        "model_alias": "default-chat",
+        "harness": null,
+        "config": {
+          "tools": [],
+          "x_exhibit": {
+            "panels": [
+              {
+                "slot": 2,
+                "flags": [
+                  false,
+                  0
+                ]
+              }
+            ],
+            "note": null
+          },
+          "display": {
+            "obsolete": true,
+            "colors": [
+              "amber",
+              "white"
+            ]
+          },
+          "x_archive": {
+            "constructor": {
+              "prototype": "existing opaque data"
+            }
+          }
+        }
+      },
+      "operations": [
+        {
+          "op": "apply_model_profile",
+          "profile_id": "local-standalone-generation-v1"
+        }
+      ],
+      "capabilities": {
+        "protocol": "builder-planning-context-v1",
+        "query": "fresh museum contract",
+        "tools": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "skills": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "resources": {
+          "status": "no_verified_matches",
+          "items": []
+        },
+        "models": {
+          "status": "verified_matches",
+          "items": [
+            {
+              "profile_id": "local-standalone-generation-v1",
+              "model_alias": "local-qwen",
+              "harness": "mock",
+              "config": {
+                "data_class": "public",
+                "tools": [],
+                "local_generation": {
+                  "policy": "locked-local-chat-v1",
+                  "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+                }
+              },
+              "model_id": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+              "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+              "manifest_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+            }
+          ]
+        },
+        "complete": false,
+        "selection_is_authorization": false,
+        "context_digest": "0064875023970e4be5d2e6059503a1ece99ca794dcb8ff78ef8c05ff9e51fb24"
+      },
+      "expected": {
+        "outcome": "accept",
+        "baseline_after": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "default-chat",
+          "harness": null,
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "x_archive": {
+              "constructor": {
+                "prototype": "existing opaque data"
+              }
+            }
+          }
+        },
+        "draft": {
+          "system_prompt": "仅整理公开公益展览简介。",
+          "model_alias": "local-qwen",
+          "harness": "mock",
+          "config": {
+            "tools": [],
+            "x_exhibit": {
+              "panels": [
+                {
+                  "slot": 2,
+                  "flags": [
+                    false,
+                    0
+                  ]
+                }
+              ],
+              "note": null
+            },
+            "display": {
+              "obsolete": true,
+              "colors": [
+                "amber",
+                "white"
+              ]
+            },
+            "x_archive": {
+              "constructor": {
+                "prototype": "existing opaque data"
+              }
+            },
+            "data_class": "public",
+            "local_generation": {
+              "policy": "locked-local-chat-v1",
+              "model_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

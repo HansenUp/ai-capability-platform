@@ -31,7 +31,7 @@ test("工单总结只读隔离演示：配置→发布→同 Run 对话→轨迹
     if (process.env.B3_READ_DEMO === "1") await page.getByText("B3 隔离链路：实际 Runtime 执行事件 → Gateway 签发 → MCP 验签；模型和工单仍为替身。", { exact: true }).waitFor();
     assert.equal(await page.getByText("SYNTHETIC_TICKET_SUMMARY", { exact: true }).count(), 1);
     assert.equal(await page.getByText("ticket.close_batch", { exact: false }).count(), 0);
-    await page.goto(`${profile.url}/manage/agents`);
+    await page.goto(`${profile.url}/manage/advanced-agent`);
     await page.getByLabel("Agent ID", { exact: true }).fill(agent);
     await page.getByLabel("版本", { exact: true }).fill("1");
     const beforeImport=apiWrites.length;

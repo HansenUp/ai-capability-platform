@@ -348,3 +348,69 @@ async def test_create_cleanup_quiesces_writer_before_reading_state(paused: bool)
         if cleanup is not None:
             await cleanup
         await worker.drain()
+
+
+def test_create_concurrency_rejection_is_terminal_no_effect_and_owner_ack(client: Any, idp: Any, monkeypatch: Any) -> None:
+    from runtime.api import messages
+
+    owner = _user(idp, "concurrency-owner-" + uuid.uuid4().hex[:8])
+    competitor = _user(idp, "concurrency-other-" + uuid.uuid4().hex[:8])
+    agent = _publish(client, {"execution_limits": {"max_concurrent_runs": 1}}, _admin(idp))
+    queued: list[tuple[str, str]] = []
+
+    async def hold_queue(run_id: str, reason: str) -> None:
+        queued.append((run_id, reason))
+
+    monkeypatch.setattr(messages, "_requeue", hold_queue)
+    row = prepare(client, owner, agent)
+    blocking = client.post(
+        "/v1/runs",
+        headers=competitor,
+        json={
+            "agent_id": agent,
+            "input": [{"role": "user", "content": "synthetic blocker"}],
+        },
+    )
+    assert blocking.status_code == 202, blocking.text
+    blocker = blocking.json()["run_id"]
+    client.s12_create_runs.append(blocker)
+    path = f"/v1/workbench/attempts/{row['attempt_id']}"
+    executed = client.post(path + "/execute", headers=owner, json=evidence(row) | {"value": "synthetic create"})
+    assert executed.status_code == 200, executed.text
+    receipt = executed.json()
+    assert receipt["status"] == "REJECTED_NO_EFFECT"
+    assert receipt["rejection"] == "AGENT_CONCURRENCY_LIMIT"
+    assert receipt["evidence_seq"] is None and not receipt["acknowledged"]
+    assert queued == [(blocker, "created")]
+    assert client.get(path, headers=owner).json() == receipt
+    assert client.post(path + "/execute", headers=owner, json=evidence(row) | {"value": "synthetic create"}).json() == receipt
+
+    async def no_partial_effects() -> None:
+        async with db.SessionLocal() as session:
+            for table in (db.Run, db.RunInput, db.RunCredential, db.RunConcurrencyPolicy):
+                assert await session.get(table, row["run_id"]) is None
+            assert not (await session.scalars(select(db.RunEventRow).where(db.RunEventRow.run_id == row["run_id"]))).all()
+
+    client.portal.call(no_partial_effects)
+    assert (
+        client.post(
+            "/v1/workbench/create-attempts",
+            headers=owner,
+            json={
+                "attempt_id": str(uuid.uuid4()),
+                "agent_id": agent,
+                "text": "next synthetic",
+            },
+        ).status_code
+        == 409
+    )
+    assert client.post(path + "/acknowledge", headers=competitor, json=evidence(receipt)).status_code == 404
+    assert client.post(path + "/acknowledge", headers=owner, json=evidence(row)).status_code == 409
+    assert client.post(path + "/acknowledge", headers=owner, json=evidence(receipt)).json()["acknowledged"] is True
+    assert client.post(f"/v1/runs/{blocker}/cancel", headers=competitor).status_code == 200
+    next_attempt = prepare(client, owner, agent)
+    next_path = f"/v1/workbench/attempts/{next_attempt['attempt_id']}"
+    next_receipt = client.post(next_path + "/execute", headers=owner, json=evidence(next_attempt) | {"value": "synthetic create"})
+    assert next_receipt.status_code == 200, next_receipt.text
+    assert next_receipt.json()["status"] == "COMMITTED"
+    assert client.post(next_path + "/acknowledge", headers=owner, json=evidence(next_receipt.json())).status_code == 200

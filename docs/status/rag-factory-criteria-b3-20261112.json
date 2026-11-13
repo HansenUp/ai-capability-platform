@@ -1,0 +1,633 @@
+{
+  "protocol": "rag-factory-f1f2-independent-criteria-b3-v1",
+  "batch": "R-KB批-RAG知识库工厂F1+F2合并（rag-factory-f1f2-three-agent-plan-20261112）",
+  "frozen_date": "2026-11-12",
+  "status": "FROZEN_UNISSUED",
+  "author_lane": "B3-independent-criteria (read-only source review; writes only these two files)",
+  "plan": "docs/design/rag-factory-f1f2-three-agent-plan-20261112.md",
+  "design": "docs/design/capability-factory-design-20261112.md（§1 RAG模块/§5验收口径/§8 D8匹配契约）",
+  "style_reference": "docs/status/capability-catalog-criteria-b3-20261112.json（C-CAP系列；evidence_categories三档/pass_tier_rules/反例口径沿其样式）",
+  "numbering_contract": "新增 R-KB-01..12（12组连续编号，未调整）。01=KB对象+多文档；02=四步向导真实；03=索引不可变版本；04=召回工作台打分真实；05=EvalSet冻结→一键回归；06=版本回滚；07=KB管理页；08=D8挂载契约；09=Builder匹配展示；10=保存预检不可绕过；11=旧RAG08链兼容可复现；12=错配阴性。不改旧判据（C-CAP、C-SEL、S48-C、RAG系列、weekly-builder系列、RB01已判记录）编号与判定",
+  "scope": "冻结RAG知识库工厂（KB一等对象→四步向导→召回工作台→EvalSet回归→回滚→管理页→D8契约/预检）的可证伪判据、证据分档与复用边界；不冻结实现方式；不冒称完整R2/R3+知识平台/PDF/OCR/A-B对比视图或生产RAG",
+  "risk": "HIGH",
+  "model_lane_owner": "root",
+  "C_external_HTTP_model_or_owner_calls": 0,
+  "file_ownership": [
+    "docs/status/rag-factory-criteria-b3-20261112.json",
+    "docs/status/rag-factory-criteria-b3-20261112.md"
+  ],
+  "source_review_inputs": [
+    "services/runtime/src/runtime/api/rag_documents.py:51-109（单文档TXT上传：解析/切分/向量索引同事务；request_id幂等；64KiB上限）、:154-180（access PUT active/subjects/groups/roles）、:183-193（chunks读回含start/end/sha256）、:196-242（vector-index CAS补建：已存在索引永不覆盖，rowcount!=1→409）",
+    "services/runtime/src/runtime/rag/ingestion.py（chunk_text固定512字符/448步进硬编码；PARSER_VERSION='synthetic-txt-char512-overlap64-v1'——现状无切分参数化，KB级ChunkingConfig为新维度）、:metadata",
+    "services/runtime/src/runtime/api/rag_validation.py:44-84（/v1/rag/validate绑定reference）、:87-100（/v1/rag/search：config reference执行检索，推理后重授权）、:103-111（owner-only access读回）",
+    "services/runtime/src/runtime/rag/retrieval.py:137-176（RagConfig/SearchConfig：mode/rerank/neural/generation/evaluation；单document域）、:230（search_document关键词unicode-keyword-overlap-v1）、:278（search_pipeline：bm25-cosine-rrf-rerank-v1/pretrained-onnx-cosine-rrf-neural-rerank-v1，阶段候选与最终排序一致性）",
+    "services/runtime/src/runtime/api/rag_neural.py（/v1/rag/models模型目录manifest_digest、neural-index CAS不可变建索引、generative-model/evaluation-model目录）",
+    "apps/console-web/src/rag-knowledge.ts:8-9（RagSearchOptions：mode keyword|vector|hybrid/rerank/source synthetic|pretrained/生成/评测绑定）、:20-25（parseRagSearch强制最终citations与检索阶段排序一致——前端假打分防线先例）、:27-30（挂载href固定rag_document@version+sha256+模式/重排/模型digest全参数）",
+    "services/runtime/src/runtime/api/quality_datasets.py（QualityDataset：显式编辑→frozen_cases→dataset_digest冻结；capture来源；same-Agent约束）",
+    "services/runtime/src/runtime/api/quality_regressions.py:315-463（回归start：frozen same-Agent dataset+config/snapshot_digest绑定+逐child新selected admission+拒绝审计C-SEL-12+denied终态；:400-443 binding含dataset_digest/policy_digest；report只收COMPLETED证据）",
+    "services/runtime/src/runtime/api/resource_mounts.py（t_resource_version不可变版本：重复创建409'resource versions are immutable; create a new version'；挂载校验RESOURCE_UNAVAILABLE/RESOURCE_VERSION_MISMATCH；sha256冻结引用）",
+    "services/runtime/src/runtime/api/admin.py（POST /admin/agents/{id}/versions/{version}/rollback：目标→published100%稳定、其余published→retired、agent.rollback审计带retired清单=RB01真版本回滚语义基线）",
+    "services/runtime/src/runtime/context/budget.py（BLOCK_ORDER=system/skills/tools/memory/retrieval/history六区块、DEFAULT_BUDGET_200K、estimate_tokens=len/3；设计§8.2称'七分区'与代码6块不一致——判据不固化分区数，以本文件BLOCK_ORDER为权威，B2对齐口径）",
+    "apps/console-web/src/views/RagKnowledge.vue（现/manage/knowledge：单TXT上传/文档列表/片段/检索调试（模式/重排/来源/生成/评测）/access管理/mountHref跳Builder；B1升级基线）、apps/console-web/src/gateway-catalog.ts:1-22（B1唯一adapter接缝+三态纪律404/405/501=unavailable，绝不伪称空目录或通过）、apps/console-web/src/views/AgentBuilder.vue:312-316（第3步挂载入口）",
+    "services/runtime/migrations/versions/（最新0023_capture_request_metadata；KB数据模型冷迁移为0024+，父审批）、apps/console-web/vite.config.ts（/v1→Runtime:8080直连代理）",
+    "docs/design/capability-factory-design-20261112.md §1（KB对象模型/四步向导/工作台）、§5（反例：假预览/原地改索引）、§8（D8契约：版本指纹/成本预估/风险级/❌原因+修复跳转/保存预检复用既有闸门）"
+  ],
+  "criteria_groups": [
+    {
+      "id": "R-KB-01",
+      "group": "KB一等对象",
+      "title": "知识库KB成为真实持久化一等对象：多文档挂接+KB级切分配置+权威行读回",
+      "gap_source": "plan §1.1/design §1.1：现状仅单文档RagDocument（rag_documents.py），无KB聚合对象、无多文档、无KB级ChunkingConfig",
+      "depends_on": ["B2 KB数据模型+冷迁移（0024+，父审批）", "B1 KB入口页面（升级RagKnowledge.vue）"],
+      "criteria": [
+        "用户在真实产品页创建KB（本场景首次创建；fixture seed、脚本直调、DB直写不计数）：名称等最小字段显式提交，KB行持久化于权威存储（tenant/owner/名称/创建审计）",
+        "KB真实挂接多文档：向导外或内至少2个TXT/MD文档归属同一KB，文档行带KB绑定与原文件内容摘要（sha256），KB详情可读回全部成员文档及其解析状态",
+        "KB级切分配置真实持久化（策略/大小/重叠等参数对象），后续索引版本（R-KB-03）必须能从权威行读回该配置；配置不是仅存前端状态",
+        "失败与异常出口保持：空名/超限/非法格式有明确失败且无半写残留（事务性或不留孤儿行）",
+        "租户与owner真实：KB按当前身份租户隔离；owner外主体在未授权时不可见（至少读侧核验一次）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "浏览器操作：建KB→挂2+文档→详情读回成员/配置/状态",
+        "真实服务端SQLite+HTTP": "创建/挂接请求响应HTTP、KB与文档权威行读回（绑定关系、sha256、配置对象）、失败态响应、审计行",
+        "受控工程": "KB模型契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面建KB+多文档挂接+权威读回+失败态",
+        "PASS_API_LEVEL": "真实HTTP+持久化完成同等链，无页面则最高此档",
+        "PARTIAL": "仅单文档或KB行存在但文档绑定/配置不可读回",
+        "FAIL": "假KB（前端列表无权威行）；夹具预置冒称用户创建；多文档假绑定（KB计数与成员行不符）"
+      },
+      "frozen_input": [
+        "KB名称与期望权威行字段；2+文档内容（含可核验事实句，供02/04/05复用）",
+        "期望文档归属与sha256、KB级切分配置参数对象",
+        "失败注入：非法名称/超限文档各1条与期望失败出口",
+        "对照身份（未授权主体读不可见）"
+      ],
+      "reuse_boundary": [
+        "既有RagDocument上传/解析/索引实现链（runtime rag）复用为文档层基线，不另建第二套解析；旧单文档链路保持（见R-KB-11）",
+        "C-CAP-03单文档录入判定不受影响；本条要求KB聚合新对象新证",
+        "t_resource_version（resource_mounts）不可变版本模式可作设计对照，KB索引版本为独立对象不混表"
+      ],
+      "risks_counterexamples": [
+        "夹具预置冒称用户建KB：seed行冒创建动作，判FAIL",
+        "假KB：页面列出KB但权威存储无行，判FAIL",
+        "多文档假绑定：KB显示文档数与成员权威行不一致（挂接未真实落库），判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-02",
+      "group": "四步摄取向导",
+      "title": "向导四步真实：多文件上传→切分配置→预览为真实切分结果（非假）→模型选择带指纹入版本",
+      "gap_source": "plan §1.2/design §1.2：现状无向导；预览（前N块确认后才建索引）与Embedding模型选择（锁定目录+参数指纹）均为新能力",
+      "depends_on": ["R-KB-01对象", "B2切分参数化+预览API（Q2）+模型目录指纹接线", "B1四步向导组件"],
+      "criteria": [
+        "步骤1上传真实：多文件（TXT/MD）逐文件上传解析，逐文件大小/编码校验与解析状态页面可见；非法文件（非TXT/MD、非UTF-8、超64KiB）逐文件失败出口，不静默跳过",
+        "步骤2切分配置真实参数化：策略/大小/重叠可配置且传达到服务端（现状chunk_text为512/448硬编码，参数化为新实现；新参数组合必须有可区分的parser/chunking版本标识）",
+        "步骤3预览为真实切分结果：预览内容由服务端对真实上传内容按当前配置计算（与最终建索引同一实现路径），前N块内容/边界/sha256与建索引后该版本chunks读回逐字一致；前端本地模拟、固定示例、模板拼装均不计数",
+        "步骤4模型选择带指纹：Embedding模型仅从锁定目录选择（manifest/revision/digest服务端读回），所选模型+参数指纹写入索引版本记录；目录外/不可用模型不可选且有原因",
+        "确认后才建索引：预览→显式确认→建索引为显式动作链；每步可回退，无静默提交（设计§4向导统一模式）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "浏览器操作：四步走完→预览块内容→确认→索引就绪；非法文件失败态",
+        "真实服务端SQLite+HTTP": "预览请求/响应（含块sha256）、建索引请求、索引版本权威行（chunking参数+模型指纹）读回、预览与版本chunks逐字比对",
+        "受控工程": "切分函数契约测试（参数→边界）仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面四步全链+预览与最终chunks逐字一致+模型指纹入版本+失败态",
+        "PASS_API_LEVEL": "真实HTTP完成同等链（预览真实计算+指纹读回），无页面则最高此档",
+        "PARTIAL": "预览真实但参数未入版本指纹；或模型指纹缺失；或无失败态",
+        "FAIL": "假预览（未真实切分：前端模板/固定示例/与最终chunks不一致）；步骤静默提交；模型选择无服务端指纹"
+      },
+      "frozen_input": [
+        "多文件集（含1条非法文件）；切分配置参数（与默认512/448可区分）",
+        "预览期望：前N块ordinal/start/end/text/sha256 oracle（可由同一内容预计算）",
+        "期望索引版本行：chunking参数版本标识+模型manifest_digest",
+        "预览↔最终chunks逐字比对口径"
+      ],
+      "reuse_boundary": [
+        "/v1/rag/models既有模型目录（rag_neural.py，manifest_digest/revision已锁）复用为唯一模型来源，不另建目录",
+        "既有PARSER_VERSION字符串与旧文档判定保持；新参数化切分用新版本标识，不改写旧parser语义（R-KB-11）",
+        "C-CAP-03上传证据绑定旧单文档路径，不满足向导四步新证"
+      ],
+      "risks_counterexamples": [
+        "假预览：预览块非服务端真实切分（前端拼装/示例数据/与建索引后chunks不一致），判FAIL（必备反例）",
+        "参数未入版本：切分配置改变但索引版本记录无参数指纹，判PARTIAL以下",
+        "模型无指纹：版本未绑定manifest/revision digest，判PARTIAL以下",
+        "静默提交：未经确认直接建索引或步骤不可回退，判未达"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-03",
+      "group": "不可变索引版本",
+      "title": "索引为不可变版本对象：改配置=新版本；旧版本可复现且从不被原地改写",
+      "gap_source": "plan §1.1/design §1.1/§7：索引不可变版本化是破坏性改造点；现状单文档索引CAS不可变（vector-index/neural-index先例）但无多版本",
+      "depends_on": ["R-KB-01/02", "B2索引版本化改造+冷迁移（父审批）"],
+      "criteria": [
+        "同一KB多次变更（切分配置或模型或文档集）产生v1,v2…递增索引版本，每版本权威行含：成员文档快照（document_id@version+sha256）、chunking参数、模型指纹、索引digest",
+        "不可变真实生效：对已存在版本重复建索引/改配置请求被真实拒绝（409族）或必然产生新版本，权威行字段（digest/快照/sha256）在版本生命周期内不变；现有CAS先例（rag_documents.py:196-242、rag_neural.py）语义保持",
+        "旧版本可复现：对非最新版本按其冻结快照执行检索（R-KB-04口径）返回结果且来源span/引用逐字对应该版本chunks；旧版本chunks可读回",
+        "并发安全：并发建索引/回滚请求不产生覆盖或半写版本（CAS/唯一约束证据至少契约测试档）",
+        "版本历史可读：每版本创建原因（配置diff摘要）与时间/操作者留痕可读回"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面改切分配置→确认→新版本出现在历史；旧版本详情仍可打开",
+        "真实服务端SQLite+HTTP": "建版本请求/响应、版本权威行序列（digest/快照/指纹）、重复/改写请求409、旧版本检索与chunks读回",
+        "受控工程": "并发CAS契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面触发版本演进+权威版本序列+旧版本可复现检索+409拒绝",
+        "PASS_API_LEVEL": "真实HTTP+存储完成同等证据，无页面则最高此档",
+        "PARTIAL": "版本序列真实但旧版本不可检索/不可读回；或无并发证据",
+        "FAIL": "原地改索引（复用同一version行/digest被覆盖/快照字段被改写）；版本号重排篡改历史"
+      },
+      "frozen_input": [
+        "两次配置变更输入（切分参数变更、模型变更各至少一次）与期望v1/v2快照差异",
+        "旧版本检索query与期望来源（绑定v1 chunks oracle）",
+        "改写注入：对已有版本重复建索引请求与期望409",
+        "期望版本行字段清单（成员快照/参数/模型指纹/digest/原因/操作者）"
+      ],
+      "reuse_boundary": [
+        "vector-index/neural-index既有CAS不可变实现（'an existing index is never overwritten'）复用为语义基线与先例证据，本条需KB多版本新证",
+        "t_resource_version不可变版本409模式（resource_mounts.py）可作对照",
+        "旧单文档vector/neural索引行不改写（R-KB-11）；本条只约KB新对象"
+      ],
+      "risks_counterexamples": [
+        "原地改索引：改配置后复用同一版本行覆盖digest/快照（旧引用悬空），判FAIL（必备反例）",
+        "旧版本不可复现：v1检索失败或来源与v1 chunks不符，判FAIL",
+        "版本号重排：删旧版本复用编号或改历史行，判FAIL",
+        "并发覆盖：并发请求产生半写/覆盖版本，判未达"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-04",
+      "group": "召回测试工作台",
+      "title": "工作台打分为真实后端计算：top-k分数+高亮span+模式切换+参数面板，无前端假打分",
+      "gap_source": "plan §1.3/design §1.3：现状检索调试为单文档top_k=3固定；KB多文档/可调k/阈值/RRF参数/高亮span为新能力",
+      "depends_on": ["R-KB-03索引版本", "B2召回工作台API（聚合既有检索模式+高亮span+参数，Q4）", "B1工作台UI"],
+      "criteria": [
+        "query→top-k带分数：分数由服务端检索管线真实计算（关键词BM25/向量cosine/RRF融合/重排各阶段分数可读回），页面展示的分数与该次HTTP响应逐值一致；无命中/低分如实展示不伪造",
+        "高亮span真实：命中片段高亮范围来自服务端返回的chunk offset（start/end）且逐字存在于该索引版本chunks（回溯核对）；前端自算offset或全文高亮不计数",
+        "模式切换真实生效：关键词/向量/混合/重排切换后响应的算法标识/阶段证据随之变化（沿既有parseRagSearch'最终引用必须等于检索阶段排序'防线语义），选A模式返回B模式结果不计数",
+        "参数真实生效：k/阈值/RRF参数变化导致服务端响应可观测变化（返回条数或排序或阶段参数回显）；参数只回显不生效不计数",
+        "多文档来源真实：结果标注所属文档/块号，且与KB该版本成员快照一致；检索范围不得超出该索引版本（挂KB实际检索版本外文档判FAIL）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面输入query→分数/高亮/来源展示→切模式/调参→结果变化可见",
+        "真实服务端SQLite+HTTP": "search请求/响应（阶段分数、span、算法标识、参数回显）、KB版本chunks读回逐字比对span、模式/参数变化响应diff",
+        "受控工程": "检索排序契约测试（模式/参数敏感性）仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面打分/高亮/模式/参数全维真实+span逐字回溯",
+        "PASS_API_LEVEL": "真实HTTP完成同等证据，无页面则最高此档",
+        "PARTIAL": "打分真实但高亮span不可回溯；或参数不生效；或模式缺一",
+        "FAIL": "前端假打分（分数前端生成/写死/无服务端阶段证据）；span伪造（与chunk offset不符）；模式假切换"
+      },
+      "frozen_input": [
+        "工作台query集（含至少1条无命中query）、每模式期望算法标识",
+        "span回溯oracle：期望命中chunk的start/end/text",
+        "参数对照对（k=小/大、阈值两档、RRF参数两档）与期望响应差异",
+        "KB多文档版本标识与期望来源标注（文档/块号）"
+      ],
+      "reuse_boundary": [
+        "既有retrieval.py三算法管线（关键词/bm25-cosine-rrf/神经重排）与RagSearch阶段一致性合同复用为服务端基线，不另建第二套检索",
+        "RagKnowledge.vue既有检索调试（单文档）证据绑定旧对象；本条需KB多文档版本新证",
+        "RAG系列检索质量/忠实度判定不复验（归既有质量链）；本条只证打分/高亮/模式/参数真实性"
+      ],
+      "risks_counterexamples": [
+        "前端假打分：分数由前端生成或无服务端阶段/分数证据支撑，判FAIL（必备反例）",
+        "span伪造：高亮范围与chunk真实offset不符或文本不存在，判FAIL",
+        "模式假切换：选hybrid实际返回keyword结果（算法标识/阶段证据不变），判FAIL",
+        "参数假生效：k/阈值/RRF变化结果不变（仅回显），判PARTIAL以下"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-05",
+      "group": "EvalSet冻结→一键回归",
+      "title": "测试用例保存→冻结EvalSet→一键跑既有质量回归链（固化/回归/报告政策不变，不得绕冻结直跑）",
+      "gap_source": "plan §1.4/design §1.3：既有质量回归链（quality_datasets冻结→quality_regressions执行→report）为Agent+capture用例形态；KB query→期望命中EvalSet为新入口",
+      "depends_on": ["R-KB-03/04", "B2 EvalSet对象与既有回归链接线（Q3）", "B1用例保存/冻结/一键跑UI"],
+      "criteria": [
+        "保存真实：工作台将query+期望命中文档/块保存为用例（期望命中内容逐字存在于该KB索引版本chunks），用例权威行可读回",
+        "冻结显式且不可再改：EvalSet显式冻结（digest/版本），冻结后追加/修改用例被拒绝或必然产生新冻结版本；既有frozen same-Agent/dataset_digest绑定语义等价保持",
+        "一键跑复用既有质量回归链：回归执行走既有固化/回归/报告路径（不新建第二套执行器），绑定KB索引版本指纹（版本演进后旧EvalSet回归结果仍绑定旧版本可复现）；回归逐child准入/拒绝审计/C-SEL-12语义保持",
+        "报告真实：回归产出既有口径报告（通过率/逐用例判定），期望未命中的用例如实计失败/未达，不得美化；报告只收COMPLETED证据语义保持",
+        "未冻结EvalSet发起回归被真实拒绝（409族+可读原因），无绕过冻结的执行路径"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面保存用例→冻结→一键跑→报告展示（含未命中用例失败态）",
+        "真实服务端SQLite+HTTP": "用例/冻结/回归请求响应、EvalSet与回归权威行（digest/版本指纹绑定）、报告读回、未冻结409",
+        "受控工程": "EvalSet→frozen cases适配契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面全链+冻结不可改+既有链报告+未冻结409",
+        "PASS_API_LEVEL": "真实HTTP完成同等链，无页面则最高此档",
+        "PARTIAL": "可保存可回归但冻结可变/无digest绑定；或报告口径偏离既有政策未声明",
+        "FAIL": "绕冻结直跑回归（未冻结EvalSet被允许执行）；冻结后用例可篡改且旧绑定可重跑；绕开既有回归链自建'一键跑'假执行"
+      },
+      "frozen_input": [
+        "用例集：命中query+期望chunk（含sha256）与未命中query各至少1条",
+        "期望EvalSet冻结digest/版本与不可变拒绝（改用例后重跑旧绑定期望409）",
+        "期望回归绑定：KB索引版本指纹+EvalSet digest；期望报告逐用例判定oracle（未命中计失败）",
+        "未冻结执行注入与期望409+原因"
+      ],
+      "reuse_boundary": [
+        "quality_datasets.py/quality_regressions.py/report.py全链复用（frozen_cases/config digest绑定/逐child admission/拒绝审计/denied终态），政策不变；B2只允许新增EvalSet→frozen cases的适配（Q3）",
+        "既有回归链历史证据（RAG08/质量链各批）绑定旧对象旧路径，作机制对照不作本条通过证据",
+        "RAG忠实度/语义质量政策（typed NLI族）不在本批扩改；本条不降低任何既有质量门槛"
+      ],
+      "risks_counterexamples": [
+        "绕冻结直跑回归：未冻结用例集直接执行回归且产出报告，判FAIL（必备反例）",
+        "冻结后篡改：frozen cases可改/可追加且旧digest绑定仍可重跑，判FAIL",
+        "政策漂移：自建第二套执行/报告绕开admission或denial审计或收非COMPLETED证据，判FAIL",
+        "一键跑假执行：无真实child Run/逐用例判定，报告为前端拼装，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-06",
+      "group": "KB版本回滚",
+      "title": "KB索引版本回滚为真版本回滚（RB01语义）：权威版本状态迁移+审计+运行侧收敛",
+      "gap_source": "plan §1.1/design §1.4：版本历史可回滚（复用RB01语义）；现状无KB版本回滚",
+      "depends_on": ["R-KB-03版本序列", "B2回滚API（RB01语义移植）", "B1版本历史/回滚UI"],
+      "criteria": [
+        "回滚是权威版本对象状态迁移：显式回滚动作将KB当前生效索引版本置为目标历史版本（目标→生效，被回滚新版本→retired/等价终态），迁移前后版本权威行读回可对账；沿用RB01'真回滚非灰度调整'口径",
+        "审计留痕：回滚动作产生审计行（操作者/目标版本/被retired清单），语义对齐既有agent.rollback模式",
+        "运行侧收敛：回滚后新检索/新挂载核验按回滚后版本执行；已保存Agent挂载引用的旧版本指纹若被回滚影响，须按R-KB-10预检/漂移语义显式拒绝或提示，不得静默检索不同版本",
+        "回滚不重建索引：回滚不产生新索引内容（digest不变），重新索引冒充回滚不计数；对retired版本再次回滚（roll-forward）行为有定义（允许且同样真迁移，或明确拒绝+原因）",
+        "回滚前置校验：目标版本必须存在且完整可复现（chunks/快照/digest齐备），不完整版本不可回滚且有可读原因"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面版本历史→回滚→状态变化→检索按旧版本执行",
+        "真实服务端SQLite+HTTP": "回滚请求/响应（retired清单）、版本行前后读回、审计行、回滚后检索响应（版本指纹/来源=目标版本）",
+        "受控工程": "回滚/前滚状态机契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面回滚+权威状态迁移+审计+检索收敛",
+        "PASS_API_LEVEL": "真实HTTP完成同等证据，无页面则最高此档",
+        "PARTIAL": "状态迁移真实但无审计；或运行侧不收敛（回滚后仍检索新版本）",
+        "FAIL": "回滚非真版本（仅UI切换指向/重指向指针无权威状态迁移）；回滚=重新索引生成不同digest冒充；retired版本静默继续生效"
+      },
+      "frozen_input": [
+        "目标KB v1/v2版本与回滚方向（v2→v1）",
+        "期望状态迁移oracle（v1生效/v2 retired）与审计detail",
+        "回滚后检索期望（版本指纹/来源绑定v1）与挂载核验期望",
+        "不完整版本注入与期望拒绝"
+      ],
+      "reuse_boundary": [
+        "RB01已判记录（weekly-builder四出口）绑定Agent版本链，作语义对照与口径来源；本条为KB索引版本新对象新证，不改RB01判定",
+        "admin.py rollback实现模式（目标100%/其余retired/审计retired清单）可复用移植，不另建语义",
+        "与R-KB-10预检/SCHEMA_STALE式漂移拒绝语义衔接：回滚不改已保存挂载引用指纹，冲突走显式拒绝"
+      ],
+      "risks_counterexamples": [
+        "回滚非真版本：仅前端切换或指针重指向无权威状态迁移，判FAIL（必备反例）",
+        "回滚后不收敛：新检索/挂载仍按被retired版本执行，判FAIL",
+        "无审计：回滚无留痕行，判PARTIAL以下",
+        "重建冒充回滚：生成新digest索引冒称回滚到旧版本，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-07",
+      "group": "KB管理页",
+      "title": "KB管理页：列表（文档数/索引版本/挂载数/状态）+详情（文档/版本/重索引/授权）单一真相",
+      "gap_source": "plan §1.5/design §1.4：/manage/knowledge升级为KB管理页；现状为单文档列表页",
+      "depends_on": ["R-KB-01/03对象", "B1管理页升级（RagKnowledge.vue）", "B2列表/详情/授权读接口（Console转发）"],
+      "criteria": [
+        "列表真实：KB列表字段（名称/文档数/当前索引版本/挂载数/状态）全部来自服务端权威存储，前端无常量；文档数/挂载数与权威行聚合一窌",
+        "详情真实：文档管理（成员/解析状态）、版本历史（R-KB-03口径）、授权（active/subjects/groups/roles语义沿既有access合同）可读可操作，操作后权威行与页面回读一致",
+        "重索引入口走版本语义：详情页'重索引'动作产生新索引版本（R-KB-03），不得原地覆盖；旧版本保留",
+        "状态如实：索引构建中/未就绪/失败有明确状态与出口；不可用KB不得显示为可挂载（与R-KB-09对齐）",
+        "与旧单文档入口关系有界：旧文档在管理页如实呈现（兼容视图或显式归入KB前边界），不隐藏不伪造归属"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "列表/详情/授权操作/重索引动作前后对比",
+        "真实服务端SQLite+HTTP": "列表/详情数据源HTTP、权威行聚合读回（文档数/挂载数）、授权与重索引动作行/审计",
+        "受控工程": "列表聚合契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面列表+详情+至少授权与重索引各一个真实动作+权威一致",
+        "PASS_API_LEVEL": "真实HTTP+存储完成同等读/写，无页面则最高此档",
+        "PARTIAL": "仅列表无详情；或仅只读无动作；或挂载数缺失",
+        "FAIL": "假管理页（前端常量/本地态）；挂载数伪造；重索引原地覆盖版本"
+      },
+      "frozen_input": [
+        "期望列表字段清单与权威聚合oracle（含挂载数计算口径）",
+        "授权变更输入与期望（沿Access合同）+挂载可选集变化对照",
+        "重索引动作与期望新版本行（旧版本保留）",
+        "状态注入：1个未就绪/失败KB与期望呈现"
+      ],
+      "reuse_boundary": [
+        "既有RagKnowledge.vue与/v1/rag/documents access合同复用升级，不推倒重做；旧单文档access语义保持",
+        "挂载数来自权威挂载记录（R-KB-08契约面），不得前端估算",
+        "C-CAP-04统一目录页判据不替代本条（KB管理页为知识域专用页）"
+      ],
+      "risks_counterexamples": [
+        "假管理页：前端常量/缓存快照无后端数据，判FAIL",
+        "挂载数伪造：展示数与权威挂载行不符，判FAIL",
+        "版本历史双真相：页面版本列表与权威版本行不一致，判FAIL",
+        "重索引绕版本：原地覆盖既有版本，判FAIL（与R-KB-03并档）"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-08",
+      "group": "D8挂载契约",
+      "title": "能力出厂即带挂载契约：类型+版本指纹+成本预估+风险级机器可读，与权威状态同源",
+      "gap_source": "design §8.1（D8裁决）：挂载契约（版本指纹/成本预估(token)/风险级/依赖声明）入目录时发布；现状无契约对象",
+      "depends_on": ["R-KB-03版本指纹", "B2契约数据面（Q5：runtime KB读API/目录承载）", "B1 gateway-catalog.ts扩展（只增不改旧）"],
+      "criteria": [
+        "每个KB索引版本发布即带机器可读契约：{类型RAG, 版本指纹（索引版本digest+成员快照+模型指纹）, 消费方式, 上下文成本预估(token), 风险级, 依赖声明}，字段服务端产生，请求体自报字段不采信",
+        "版本指纹可验证：契约指纹与该索引版本权威行digest一致（抽对至少1版本核验）；版本演进产生新契约旧契约仍可读（供已保存Agent引用）",
+        "成本预估真实计算：token预估由服务端按权威内容计算（口径可沿context/budget.py estimate_tokens近似但必须声明口径），非写死常数；参数变化（文档增减）导致预估变化可观测",
+        "风险级真实：风险级由服务端按合同产生（KB类为读型/低风险的合同初值由B2冻结），页面与API一致",
+        "契约可被Builder消费：契约读接口（经Console转发）返回形状稳定（沿gateway-catalog三态纪律），为R-KB-09展示与R-KB-10预检共用数据面"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "KB详情/目录处契约信息（指纹/成本/风险级）可见",
+        "真实服务端SQLite+HTTP": "契约读接口HTTP、契约与版本权威行digest比对、成本预估随内容变化diff、服务端产生证据（自报字段拒绝）",
+        "受控工程": "契约形状契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面可见+指纹与权威行一致+成本真实计算+服务端产生",
+        "PASS_API_LEVEL": "真实HTTP完成同等证据，无页面则最高此档",
+        "PARTIAL": "契约存在但指纹不可验证或成本为常数；或风险级缺失",
+        "FAIL": "无指纹契约；成本预估伪造（写死）；契约与权威状态漂移（显示就绪实际未就绪）"
+      },
+      "frozen_input": [
+        "期望契约字段清单与1个版本的指纹oracle（与权威行digest逐字段对）",
+        "内容变化对（增删文档）与成本预估变化期望",
+        "自报字段注入（请求体携带成本/风险级）与期望忽略/拒绝",
+        "契约读接口形状与三态（unavailable/failed）对照"
+      ],
+      "reuse_boundary": [
+        "成本口径复用context/budget.py estimate_tokens或B2冻结的等价口径，必须书面声明估算性质，不冒称精确分词",
+        "契约与C批能力目录（cg_capability）关系由父/B2冻结（KB契约承载面Q5）：可挂接目录元数据但不得形成第二真相；权威仍是KB版本行",
+        "风险级本批仅KB类合同初值，不扩工具/Skill风险矩阵（F3范围）"
+      ],
+      "risks_counterexamples": [
+        "契约无指纹：版本指纹缺失或非摘要形态，判FAIL",
+        "成本预估伪造：写死数字不随内容变化，判FAIL",
+        "风险级缺失或前端指定：风险级取自请求体/前端，判FAIL",
+        "契约漂移：契约显示可挂载/就绪与权威索引状态不符，判FAIL（与R-KB-12并档）"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-09",
+      "group": "Builder匹配展示",
+      "title": "Builder第3步按契约展示匹配：✅可挂载（含版本）或❌原因+一键修复跳转；判定服务端契约驱动",
+      "gap_source": "design §8.1/§8.5：Builder只展示与当前Agent配置匹配的能力，不匹配项显示原因（未授权/索引未就绪/风险级超出/预算不足）与可执行提示；现状第3步仅query参数挂载入口",
+      "depends_on": ["R-KB-08契约", "B1 AgentBuilder/gateway-catalog扩展（只增不改旧）", "B2匹配判定数据面（Q5）"],
+      "criteria": [
+        "匹配项✅带版本指纹：对当前Agent配置可挂载的KB显示✅并含索引版本指纹（与契约一致），可勾选进入挂载",
+        "不匹配项❌带真实原因：未授权/索引未就绪/风险级超出/预算不足四类原因至少各有一条真实实例，原因由服务端契约与预检同源判定产生（非前端枚举猜测）",
+        "修复跳转真实可执行：❌项提供跳转（去授权/去建索引→对应页面/步骤锚点），跳转目标可完成修复动作且返回后该项转✅（至少授权类完成一次修复闭环）",
+        "旧路径不回归：既有synthetic_rag挂载保存/读回（rag_mountHref全参数链）在新展示下不破坏；旧单文档挂载入口保留或显式迁移说明",
+        "展示与保存预检一致：展示✅的项在同等配置下保存不被R-KB-10预检拒绝（两处判定同源；展示✅保存却拒绝且无状态变化解释判不一致）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "第3步浏览匹配/不匹配项→跳转修复→转✅→勾选保存",
+        "真实服务端SQLite+HTTP": "匹配判定数据面HTTP（原因code）、契约指纹、修复动作权威行变化、保存读回",
+        "受控工程": "匹配规则契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面✅/❌四类原因+修复闭环+保存回读一致",
+        "PASS_API_LEVEL": "真实HTTP完成判定/修复/保存链，无页面则最高此档",
+        "PARTIAL": "有✅/❌但原因缺类；或无修复跳转；或跳转不可完成修复",
+        "FAIL": "❌原因写死（前端常量非服务端判定）；✅冒称（不匹配显示可挂载）；展示与预检两套逻辑不一致"
+      },
+      "frozen_input": [
+        "四类不匹配注入各1条（未授权/索引未就绪/风险级超出/预算不足）与期望原因code",
+        "修复闭环脚本（授权类）：跳转→授权→返回转✅",
+        "期望✅项指纹与勾选保存后挂载引用读回",
+        "旧单文档挂载对照1条不回归"
+      ],
+      "reuse_boundary": [
+        "AgentBuilder.vue:312-316既有挂载入口与rag-knowledge.ts挂载参数链复用；gateway-catalog.ts只增不改旧（plan B1分工）",
+        "C-CAP-05目录选择判据不替代本条（本条为D8契约驱动的匹配展示语义）；其判定不受影响",
+        "原因判定复用R-KB-10预检同一服务端数据面（Q5），不得前端独立实现第二套匹配规则"
+      ],
+      "risks_counterexamples": [
+        "❌原因写死：前端常量原因非服务端契约判定，判FAIL",
+        "✅冒称：索引未就绪/未授权仍显示可挂载，判FAIL（与R-KB-12并档）",
+        "跳转空转：修复跳转目标不能完成修复或返回后不刷新，判PARTIAL以下",
+        "展示/预检两套逻辑：展示✅保存被拒无解释，判未达（对齐R-KB-10）"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-10",
+      "group": "保存预检不可绕过",
+      "title": "Agent保存时服务端预检（引用完整性/权限/预算/漂移）复用既有闸门且不可绕过：超限显式拒绝非截断",
+      "gap_source": "design §8.2：保存时兼容性预检=既有机制组合（引用完整性/权限匹配/上下文预算/漂移防护），不新建状态机；现状KB挂载无该契约级预检",
+      "depends_on": ["R-KB-08契约", "B2预检接入既有保存/validate链（Q6）", "B1保存回执展示（挂载清单+版本指纹）"],
+      "criteria": [
+        "服务端强制：预检在服务端保存/validate路径强制执行（沿既有/v1/rag/validate、resource_mounts resolve校验先例），前端隐藏/绕过UI不可绕过服务端拒绝；直写AgentVersion路径同样被校验（无仅前端预检）",
+        "引用完整性：挂载引用的KB索引版本指纹必须存在于权威存储且状态published/就绪等价态；指纹不存在/版本未就绪→稳定拒绝码409/404族",
+        "权限匹配：挂载授权按当前身份核验（沿rag access/rag_mounts语义），未授权→403/404族真实拒绝",
+        "上下文预算：KB挂载token预估（契约成本）+既有工具/技能预算合计≤Agent上下文分区预算（以context/budget.py BLOCK_ORDER为权威），超限→显式拒绝（409+可读原因），不得静默截断；口径声明估算性质",
+        "漂移防护与留痕：保存的版本指纹进入冻结引用（挂载引用含索引版本digest），后续版本演进/回滚导致指纹失效时按SCHEMA_STALE式语义显式拒绝；预检拒绝留痕（沿C-SEL-12拒绝审计语义，稳定code+绑定摘要）",
+        "保存回执含挂载清单与版本指纹（design §8.5），用户可读回'这个Agent用了什么'"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面保存：通过回执（挂载清单+指纹）；各拒绝类页面可读原因",
+        "真实服务端SQLite+HTTP": "保存/validate请求响应（各拒绝code）、AgentVersion行挂载引用读回（指纹）、拒绝留痕行、超限不截断证据（拒绝响应无部分保存）",
+        "受控工程": "预算计算/预检规则契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面保存+四类拒绝（引用/权限/预算/漂移）真实+回执指纹+留痕",
+        "PASS_API_LEVEL": "真实HTTP完成同等证据，无页面则最高此档",
+        "PARTIAL": "预检真实但缺一类（如预算）；或拒绝无留痕；或回执无指纹",
+        "FAIL": "预检可绕过（任一路径保存成功绕过校验）；超预算静默截断；引用不存在仍保存成功"
+      },
+      "frozen_input": [
+        "四类拒绝注入各1条与期望稳定code（引用缺失/未授权/超预算/漂移）",
+        "超预算构造：挂载token预估>分区预算的配置与期望显式拒绝（非截断）",
+        "通过态期望：AgentVersion挂载引用含索引版本digest读回+回执清单",
+        "绕过注入：直调保存API或去除前端校验重放与期望仍拒绝"
+      ],
+      "reuse_boundary": [
+        "预检为既有闸门组合（rag validate/resource_mounts resolve/context budget/C-SEL-12拒绝审计/SCHEMA_STALE语义），不新建状态机（design §8.2）",
+        "分区数口径以context/budget.py BLOCK_ORDER（6块）为权威；设计文档'七分区'表述差异由B2对齐（Q6），判据不固化分区数",
+        "C-CAP-09撤权阴性、selected-admission既有判定不重复验；本条只证KB挂载契约维度接入且不可绕过"
+      ],
+      "risks_counterexamples": [
+        "预检可绕过：绕过保存API/直写存储/仅前端预检任一路径成功保存，判FAIL（必备反例）",
+        "超预算静默截断：不显式拒绝而截断内容保存'成功'，判FAIL（design §8.2明确拒绝而非截断）",
+        "引用不校验：指纹不存在的挂载引用保存成功，判FAIL",
+        "漂移不拒：版本演进后旧指纹挂载保存仍通过且无提示，判未达",
+        "拒绝无留痕：无稳定code/无审计行，判PARTIAL以下（R3教训）"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-11",
+      "group": "旧RAG08链兼容",
+      "title": "迁移不篡改旧对象：旧RAG08文档/检索/报告在新模型下逐字可复现，旧API契约不破坏",
+      "gap_source": "plan纪律：'旧RAG08/既有RAG证据必须保留可复现（迁移兼容或显式版本分界，不篡改旧对象）'；design §7：索引版本化是破坏性改造点需迁移设计",
+      "depends_on": ["B2迁移兼容策略（Q1，父审批冷迁移0024+）", "父旧链回归核对"],
+      "criteria": [
+        "旧文档行不被篡改：迁移前后既有RagDocument行（document_id/version/sha256/index_digest/vector_digest/neural_digest等）逐字段不变（迁移前后读回快照比对）",
+        "旧检索可复现：对至少1个RAG08既有文档按其原始reference（document_id@version+sha256+模式/重排/生成参数）执行/v1/rag/search，响应与迁移前口径一致（answer/citations/算法标识/digest），逐字复现",
+        "旧报告可复现：既有质量回归/报告记录在迁移后可读回且绑定字段（dataset_digest/config_digest/证据指针）不失效；重读报告不产生不同判定",
+        "旧API契约不破坏：/v1/rag/documents、/v1/rag/search、/v1/rag/validate、access等旧路径对旧对象行为保持（404/409语义不变）；旧RagKnowledge.vue功能可用（或B1升级页对旧文档如实呈现）",
+        "分界显式：新旧对象关系（旧单文档是否包装为KB等）有显式版本分界说明与可读标记，不隐式改写旧对象归属"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "旧文档在升级后页面的读回/检索操作（或按父冻结的兼容视图口径）",
+        "真实服务端SQLite+HTTP": "迁移前后SQLite行快照diff（期望零变化）、旧reference检索响应比对、旧报告读回、旧API路径响应",
+        "受控工程": "迁移脚本干跑/回滚契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "旧对象页面+服务端双重可复现且零篡改",
+        "PASS_API_LEVEL": "服务端行快照/检索/报告可复现，无页面则最高此档",
+        "PARTIAL": "行未篡改但旧检索/报告复现口径有差异且未声明原因",
+        "FAIL": "迁移后旧报告不可复现；迁移篡改旧对象（digest/sha256/version被改写）；旧API对旧对象行为破坏"
+      },
+      "frozen_input": [
+        "迁移前快照清单：选定既有RAG08文档行/索引digest/检索响应/报告记录（冻结为oracle）",
+        "旧reference检索参数（沿原始模式/重排/生成绑定）与期望逐字响应",
+        "迁移后重放脚本与期望零diff",
+        "新旧分界说明的期望标记字段"
+      ],
+      "reuse_boundary": [
+        "RAG08及后续RAG各批既有验收证据/目录（docs/evidence各RAG目录）保留为复现oracle来源；本批不重跑不降级其判定",
+        "允许的迁移面：新增KB表/列（0024+冷迁移）与新增API；禁止：改写既有行内容/digest或删除旧路径行为（Q1）",
+        "若B2选择'旧文档包装为KB'策略，包装必须为视图/新行引用而非改写旧行，且R-KB-11全部判据仍适用"
+      ],
+      "risks_counterexamples": [
+        "迁移后旧报告不可复现：报告绑定字段失效或重读判定变化，判FAIL（必备反例）",
+        "迁移篡改旧对象：旧doc行sha256/digest/version任一被改写，判FAIL",
+        "旧API破坏：旧reference检索404/行为变化无显式分界声明，判FAIL",
+        "隐式归属改写：旧文档被静默并入KB改写归属标记而无显式分界，判PARTIAL以下"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "R-KB-12",
+      "group": "错配阴性",
+      "title": "错配四类（超预算/未授权/索引未就绪/漂移）全部真实拒绝+稳定code+留痕；保存与执行双侧无静默放行",
+      "gap_source": "design §5/§8.4：阴性（索引未就绪/模型未授权/漂移）全部真实拒绝+留痕；§8.2超预算明确拒绝而非截断",
+      "depends_on": ["R-KB-08/10正链对象", "B2拒绝码族与留痕接线（Q5/Q6）", "父单lane错配场景"],
+      "criteria": [
+        "超预算错配：KB挂载预估+工具预算超Agent分区预算→保存预检拒绝（R-KB-10）且（若已存在旧配置）执行侧核验同样拒绝；拒绝含稳定code+数值摘要（预算/预估），页面可读",
+        "未授权错配：挂载KB未授权当前主体→保存预检拒绝+检索/运行拒绝（沿RESOURCE_UNAVAILABLE/rag access语义），双路径至少各1条",
+        "索引未就绪错配：KB索引版本未构建完成/失败状态→挂载与执行拒绝并提示'去建索引'类出口（与R-KB-09跳转衔接）",
+        "漂移错配：已保存挂载引用的索引版本被演进/回滚致指纹失效→新保存拒绝+（按合同）新Run/回归预检拒绝，不得静默检索新版本；漂移前后行为对照可证绑定的是冻结指纹",
+        "全部拒绝留痕：每类拒绝持久化留痕（稳定code+绑定摘要，沿C-SEL-12/R3口径），零副作用要求适用处（保存拒绝不得产生部分AgentVersion/挂载行）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面构造/触发四类错配→拒绝出口可读（原因+提示）",
+        "真实服务端SQLite+HTTP": "四类拒绝HTTP（状态+code+摘要）、留痕行、零部分写证据（AgentVersion/挂载行计数）、漂移前后对照",
+        "受控工程": "拒绝码族契约测试仅辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "页面四类错配全拒+code+留痕+出口",
+        "PASS_API_LEVEL": "真实HTTP完成四类拒绝证据，无页面则最高此档",
+        "PARTIAL": "缺一类错配；或拒绝无稳定code不可判别；或无留痕",
+        "FAIL": "任一错配路径仍放行（保存或执行）；拒绝静默无痕；错配后仍建Run/派发/部分写"
+      },
+      "frozen_input": [
+        "四类错配注入方式与期望稳定code各1条（超预算数值构造、撤销授权、中断建索引、版本演进/回滚）",
+        "漂移对照：同一Agent配置漂移前可保存/漂移后拒绝的行为差",
+        "留痕字段期望（code+绑定摘要）",
+        "零副作用计数口径（AgentVersion/挂载行/Run/派发）"
+      ],
+      "reuse_boundary": [
+        "既有拒绝语义复用：RESOURCE_UNAVAILABLE/RESOURCE_VERSION_MISMATCH（resource_mounts s）、rag access 403/404、SCHEMA_STALE式漂移、C-SEL-12拒绝审计；不新造状态机",
+        "C-CAP-09撤权阴性判定不替代本条（本条为KB契约四类）；两者可在同批互为对照",
+        "历史四阴性/准入零副作用口径（implementation-plan §48）作计数模板，本条需KB对象新证"
+      ],
+      "risks_counterexamples": [
+        "错配不拒：四类任一在保存或执行侧仍放行，判FAIL（必备反例总纲）",
+        "拒绝无留痕：无稳定code/无审计行，判PARTIAL以下并记阻断（R3教训）",
+        "页面无出口：拒绝原因不可读或无修复提示，判PARTIAL",
+        "错配后副作用：拒绝后仍建Run/派发模型/产生部分挂载行，判FAIL",
+        "漂移静默切换：指纹失效后静默检索新版本冒称成功，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    }
+  ],
+  "minimal_scenarios": {
+    "note": "供父冻结执行；场景ID为本判据引用锚点，父可细化输入但不得删除覆盖项；单lane由父执行，B3不代跑",
+    "KB-S1": "R-KB-01 页面建KB+挂2文档+配置持久化读回+非法输入失败态",
+    "KB-S2": "R-KB-02 四步向导全链：多文件（含1非法）→切分配置→预览（与最终chunks逐字一致）→模型指纹→确认建索引",
+    "KB-S3": "R-KB-03 两配置变更→v1/v2权威版本序列+旧版本检索复现+重复建索引409",
+    "KB-S4": "R-KB-04 工作台：多模式打分+span逐字回溯+参数(k/阈值/RRF)变化diff+无命中如实",
+    "KB-S5": "R-KB-05 保存用例（含未命中）→冻结→一键跑既有回归→报告逐用例判定+未冻结409",
+    "KB-S6": "R-KB-06 v2→v1真回滚：状态迁移+审计+回滚后检索绑定v1+不完整版本拒绝",
+    "KB-S7": "R-KB-07 管理页列表/详情+授权变更+重索引产生新版本（旧版本保留）",
+    "KB-S8": "R-KB-08 契约发布：指纹与权威行一致+成本随内容变化+自报字段被拒",
+    "KB-S9": "R-KB-09 Builder第3步✅带指纹+❌四类原因+授权修复闭环+旧单文档挂载不回归",
+    "KB-S10": "R-KB-10 保存通过回执（清单+指纹）+四类拒绝（引用/权限/预算/漂移）+绕过注入仍拒+留痕",
+    "KB-S11": "R-KB-11 迁移前后旧RAG08行快照零diff+旧检索逐字复现+旧报告读回",
+    "KB-S12": "R-KB-12 四类错配（超预算/未授权/未就绪/漂移）拒绝+code+留痕+零副作用计数"
+  },
+  "must_new_evidence": [
+    "页面建KB+多文档+配置持久化（S1）",
+    "四步向导+真实预览（预览↔最终chunks逐字一致）+模型指纹入版本（S2）",
+    "不可变索引版本序列+旧版本可复现+409拒绝（S3）",
+    "工作台服务端真实打分+span回溯+模式/参数生效（S4）",
+    "EvalSet冻结→既有回归链一键跑+报告+未冻结409（S5）",
+    "KB真版本回滚+审计+运行收敛（S6）",
+    "管理页权威聚合+授权/重索引动作（S7）",
+    "D8契约（指纹/成本/风险级）服务端产生（S8）",
+    "Builder匹配✅/❌+修复闭环（S9）",
+    "保存预检四类拒绝不可绕过+留痕+回执指纹（S10）",
+    "旧RAG08零篡改可复现（S11）",
+    "四类错配阴性+零副作用（S12）"
+  ],
+  "reuse_boundary_global": [
+    "RAG08及后续RAG各批、质量链、selected-admission、RB01、C-CAP、C-SEL的全部既有证据绑定旧对象/旧路径，可作机制对照与实现基线，不自动满足本批KB新链新证",
+    "fixture seed KB/文档、脚本直调、DB直写均不满足页面类证据；判据三档按各条pass_tier_rules执行",
+    "旧判据编号与判定（含RB01已判记录）不被本文件修改；本文件不改生产代码/账本/迁移（冷迁移0024+由B2实现、父审批）",
+    "既有质量回归政策（typed NLI族/固化/报告口径）与准入框架不降低不绕开；本批只新增EvalSet→既有链适配",
+    "本地合成边界保持：仅TXT/MD、锁定模型目录、本地推理；不宣称PDF/OCR/生产RAG/向量数据库或完整R3+"
+  ],
+  "risks_and_dependencies": {
+    "note": "给B2的关键设计问题（Q1-Q6）与父依赖；判据已按不预设答案方式冻结，B2答案落frozen_input后开工",
+    "B2_wiring_questions": [
+      "Q1 迁移兼容策略（R-KB-11依赖，最高风险）：KB新表(0024+)独立域+旧/v1/rag/*原样保持，还是旧RagDocument包装进KB（必须视图/新行引用，禁改写旧行digest/归属）？旧报告绑定字段在两种策略下的复现路径需file:line固化；冷迁移由父审批",
+      "Q2 预览API形态（R-KB-02依赖）：无状态POST（服务端真实切分函数计算前N块、不落盘、与最终建索引同一实现路径）还是持久化草稿对象？参数化切分（策略/大小/重叠）与既有PARSER_VERSION='synthetic-txt-char512-overlap64-v1'的关系：新参数组合的chunking版本标识字符串规则；预览请求是否绑定request_id幂等",
+      "Q3 EvalSet与既有QualityDataset关系（R-KB-05依赖）：新EvalSet对象（query+期望命中，KB索引版本级）适配materialize为既有frozen_cases进/v1/quality/regressions，还是扩展datasets.py case来源？same-Agent/config_digest绑定与KB级回归的衔接（KB回归绑定KB版本指纹时agent维度如何取）；期望命中判定进既有报告口径的方式",
+      "Q4 工作台契约（R-KB-04依赖）：多文档KB检索的citations/阶段结构扩展（document维度+span）如何兼容既有parseRagSearch单文档合同（新schema版本而非改旧）；可调k/阈值/RRF参数与既有固定top_k=3的合同边界；分数字段（BM25/cosine/RRF/重排各阶段）暴露形状",
+      "Q5 D8契约数据面（R-KB-08/09依赖）：挂载契约（指纹/成本/风险级）承载面=runtime KB读API经Console转发，还是并入能力网关目录？Builder匹配判定（✅/❌原因code）在服务端何处计算（必须与R-KB-10预检同源）；成本预估口径（沿context/budget.py estimate_tokens=len/3或B2冻结等价）与风险级KB类初值",
+      "Q6 预检接线（R-KB-10依赖）：KB挂载预算/引用/权限/漂移校验接入既有保存链的具体位置（AgentVersion保存/validate路径file:line）；分区预算权威=context/budget.py BLOCK_ORDER六区块（设计§8.2称'七分区'，需对齐口径并声明）；拒绝码族与留痕沿C-SEL-12/SCHEMA_STALE既有族还是新增KB前缀码（须稳定可判别）"
+    ],
+    "other_risks": [
+      "旧链复现oracle需在迁移实施前冻结（S11快照），否则迁移后无对照；父在B2动手前采集",
+      "多文档KB索引构建耗时/大小上限（64KiB/文档×多文档）的预算与失败出口需B2冻结，防止向导长事务无出口",
+      "四类错配中'风险级超出'在KB类（读型低风险）初值下较难自然触发：B2须冻结可构造的合同实例（如Agent权限低于KB合同要求），否则R-KB-09/12该类降PARTIAL并记依赖",
+      "体验fixture仍在跑（前端热载属预期）；B3不代跑、不改生产/账本；页面证据由父单lane执行"
+    ]
+  },
+  "completion_exit": [
+    "R-KB-01..12十二条均有源绑定独立证据，或未达项保持显式PARTIAL/FAIL并记阻断；不以测试数量/控件数宣称完成",
+    "必备反例七类（假预览/原地改索引/绕冻结直跑回归/前端假打分/预检可绕过/迁移后旧报告不可复现/回滚非真版本）全部有对应阴性或对照证据覆盖（分布于02/03/05/04/10/11/06组）",
+    "KB新链至少一条端到端页面证据：建KB→向导→索引版本→工作台→EvalSet回归→挂载Builder→保存预检回执（允许分条取证但对象同源可对账）",
+    "旧RAG08链零篡改可复现证据（S11）为本批通过的先决条件；迁移策略答案（Q1）落frozen_input后方可实施冷迁移",
+    "旧判据/旧判定/账本/生产代码不被本判据文件修改；仅本地合成；不冒称完整R2/F3-F4/生产知识平台；不提交推送"
+  ],
+  "scope_boundary": [
+    "仅本地合成：TXT/MD、锁定模型目录本地推理、SQLite；不接外部向量库/生产RAG/真实业务/付费/通知/提交推送",
+    "复用优先：既有检索管线/质量回归链/准入与留痕框架/上下文预算/RB01回滚语义不另建；新增仅限KB对象/向导/工作台/契约/预检接线",
+    "不修改旧判据编号与判定；不把本批通过表述为R2全部完成、F3-F4交付或知识平台生产化",
+    "A/B对比视图、PDF/DOCX、重索引任务队列为F4路线，不在本批评据范围"
+  ]
+}

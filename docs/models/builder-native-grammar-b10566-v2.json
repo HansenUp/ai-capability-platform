@@ -1,0 +1,32 @@
+{
+  "protocol": "builder-native-grammar-compiler-v2",
+  "runtime_release": "b10566",
+  "platform": "darwin-arm64",
+  "executable": "actual_converter",
+  "source": "actual_converter.cpp",
+  "header": "json.hpp",
+  "files": {
+    "actual_converter": {
+      "size": 560720,
+      "sha256": "f2e692820cdfcbd0ab8279e87363d0893a3926598faff9d602ce8ea0cdc2f2a4"
+    },
+    "actual_converter.cpp": {
+      "size": 300,
+      "sha256": "1224ddb9a182352c05897fa94cd0df8d0f802ebe59b677e7be9cb99363ef4530"
+    },
+    "json.hpp": {
+      "size": 953436,
+      "sha256": "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63"
+    }
+  },
+  "linked_library": "engine/libllama-common.0.dylib",
+  "linked_library_sha256": "318bb0d73e5d03294d34539110ab6322b911b2f0cb7e335e3fe2cb812f3e9c97",
+  "engine_manifest_digest": "bb1403251f973ae203327befe5d940d8d8ec296d1a7040aa10935f2ffcdcb25e",
+  "rpath_root": "@loader_path/engine",
+  "native_inference": false,
+  "source_note": "Project wrapper calls json_schema_to_grammar from existing locked official b10566 libllama-common; copied existing local diagnostic artifact, no model download or inference.",
+  "execution_snapshot": "private-0700-executable-and-hash-checked-project-dylibs",
+  "origin_compiler_digest": "e6eeb73f03efa4e94b4de71a82327b1aebb9594300d64c56ce97dadc509c435a",
+  "build_note": "Existing project diagnostic wrapper; install_name_tool changes fixed absolute engine RPATH to @loader_path/engine, then local ad-hoc codesign. New source rebuild attempt blocked by local transparent file-protection compiler view; no source bypass, existing binary relocated.",
+  "manifest_digest": "bd8cf80eaacccd950346180a54f4159f107ae45a22ff40701dbf171d0f668696"
+}

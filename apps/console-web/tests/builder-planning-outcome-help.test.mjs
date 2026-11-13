@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {moduleUrl} from './support/compile-query-modules.mjs';
+const {planningOutcomeHelp:help,planningOutcomeAction:action}=await import(moduleUrl(new URL('../src/builder-planning-outcome-help.ts',import.meta.url)));
+const scope={operator:{user:'alice',tenant:'default',role:'ADMIN'},sessionId:'s',agentId:'a',version:'1',requestId:'r',turnId:'t'};
+const state={historyComplete:true,hasPendingProposal:false,blocked:false,composerHasText:false};
+const turn=(s='failed')=>({id:'t',request_id:'r',state:s,input:{request_id:'r',message:'普通合成请求',expected_revision:0},result:s==='failed'?{decision:'unavailable',reason:'SECRET_RAW_INTERNAL'}:null,created_at:'2026-11-09T12:40:00Z'});
+test('failed固定说明保留原证据，不展示raw原因；准备只返回事件',()=>{const v=help(turn(),scope,state);assert.equal(v.canPrepare,true);assert.ok(!JSON.stringify(v).includes('SECRET'));assert.deepEqual(action(v,'prepare-new-input'),{sessionId:'s',agentId:'a',version:'1',requestId:'r',turnId:'t',action:'prepare-new-input'});});
+test('unknown只能原请求只读，不推断没执行或自动新发',()=>{const v=help(turn('unknown'),scope,state);assert.equal(v.canPrepare,false);assert.equal(v.canRead,true);assert.equal(action(v,'prepare-new-input'),null);assert.match(v.message,/不能当作没有执行/);});
+test('取消只是逻辑停止，不宣称物理退出',()=>{assert.match(help(turn('cancelled'),scope,state).message,/不证明模型进程已退出/);});
+test('dirty/pending/不完整历史都阻止准备新输入',()=>{for(const change of [{composerHasText:true},{hasPendingProposal:true},{historyComplete:false}])assert.equal(help(turn(),scope,{...state,...change}).canPrepare,false);});
+test('原操作busy锁定全部动作',()=>{const v=help(turn(),scope,{...state,blocked:true});assert.equal(action(v,'read-original'),null);assert.equal(action(v,'prepare-new-input'),null);});
+test('scope/request换位或非法状态拒绝而不显示',()=>{assert.throws(()=>help(turn(),{...scope,requestId:'other'},state));assert.throws(()=>help(turn(),{...scope,turnId:'other'},state));assert.throws(()=>help(turn(),scope,{...state,blocked:null}));});
+test('正常propose/clarify/refuse与进行中不显示失败出口',()=>{for(const decision of ['propose','clarify','refuse']){const t=turn('completed');t.result={decision,proposal_action_id:'action',question:'问题'};assert.equal(help(t,scope,state),null);}assert.equal(help(turn('planning'),scope,state),null);});

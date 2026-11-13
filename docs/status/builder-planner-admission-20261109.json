@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-09T07:17:58.259254+00:00",
+  "status": "in_progress",
+  "authorization": "用户继续3子agent专攻规划误拒/准入与完整NL主线",
+  "plan": "docs/design/builder-planner-admission-mainline-20261109.md",
+  "automation": "ai-8-agent PAUSED; no new time window",
+  "owners": {
+    "A": "isolated native tool protocol candidate",
+    "B": "Console proof + durable capture recovery/UI",
+    "C": "independent fresh admission and full-chain drivers",
+    "parent": "shared Runtime trajectory/migrations/API/singlelane/integration"
+  },
+  "native_lane": {
+    "active": false,
+    "owner": "parent",
+    "last_job": 1800,
+    "case": "P0-NL04 original single UI START",
+    "run_id": "run_74cc88aefa7747d6acf628eb34dd7d40",
+    "request_id": "3baef722-a056-4342-901c-85fa06fec646",
+    "UI_exit": 1,
+    "UI_elapsed_ms": 232570.832584,
+    "result": "FAIL_NO_GO",
+    "Run_state": "failed",
+    "Turn_state": "failed",
+    "actions": 0,
+    "target_exists": false,
+    "new_C_cases_consumed": 1,
+    "original_not_retried": true
+  },
+  "old_model": "V21/V13 generalNL NO_GO retained",
+  "candidate": "V24/V16 software fixedcandidatePASS and capacityfit; native natural-language NO_GO",
+  "overall_mainline_complete": false,
+  "new_blind_cases": "root/C only, A forbidden",
+  "stage": "Bounded checkpoint recorded: originalNL04 FAIL_NO_GO, no retry; both owned fixtures cleaned; isolated grammarbound fix ready not production registered",
+  "shared_progress": {
+    "console_migration": "0017 written, B real SQLite/HTTP capture41 PASS; pending combined fixture update",
+    "runtime_migration": "0023 written; original6 request_metadata + opt-in original10 proof",
+    "runtime_capture_tests": {
+      "actual_passed": 27,
+      "warning": 1,
+      "job": 28016
+    },
+    "paired_trajectory_tests": {
+      "actual_passed": 14,
+      "warning": 1,
+      "job": 85364
+    },
+    "workflow": "capture_request integration written, pending B compatibility validation",
+    "actual_combined_runtime_tests": {
+      "passed": 77,
+      "warnings": 1,
+      "elapsed_seconds": 141.63,
+      "job": 63816
+    },
+    "native_compiler": {
+      "contract_digest": "e6eeb73f03efa4e94b4de71a82327b1aebb9594300d64c56ce97dadc509c435a",
+      "simple_actual_CPP_compile": "PASS",
+      "native_inference": false,
+      "job": 78206
+    },
+    "compiler_v2": "bd8cf80eaacccd950346180a54f4159f107ae45a22ff40701dbf171d0f668696; private binary+dylib snapshot before exec",
+    "proof_tests": {
+      "job": 25469,
+      "passed": 18,
+      "warning": 1,
+      "seconds": 27.06,
+      "scope": "synthetic native command responses; actual CPP, no model/tokenizer"
+    },
+    "compiler_plus_typed_proof_tests": {
+      "job": 5188,
+      "passed": 22,
+      "warning": 1,
+      "seconds": 29.68
+    },
+    "actual_signed_v14_path_tests": {
+      "job": 39055,
+      "passed": 2,
+      "warning": 1,
+      "seconds": 9.28,
+      "scope": "actual signed HTTP original Runner/ToolBroker with scripted decisions; result None/no native qualification"
+    },
+    "C_cold_migrations": "4 actual PASS: Console0017/Runtime0023 empty+oldrows",
+    "B_capture": "frozen91 Python/13Node/types/Ruff0; dedicated recovery GET; source/NLI outside CAS15; first120/130 replacement240/250",
+    "B_v14_privateproof": "87 Python PASS with oldv12/v13; newv14 not admitted; static4pins/Guide11 exact",
+    "root_ruff": "new helpers/capture/paired/workflow/stop checks passed",
+    "post_native_stop_and_compiler_tests": {
+      "job": 99676,
+      "passed": 79,
+      "warnings": 1,
+      "seconds": 3.91
+    },
+    "capture_and_stop_combination": {
+      "job": 6756,
+      "passed": 108,
+      "warnings": 1,
+      "seconds": 5.17
+    },
+    "B_actual_source_binding": "131 combined tests PASS; first and final fresh joinedSQL actual planner body canonical digest/target/Turn binding; originalFAIL preserved",
+    "v15_signed_path": {
+      "job": 30152,
+      "passed": 2,
+      "warnings": 1,
+      "seconds": 9.35,
+      "model_calls": 0
+    },
+    "v23_runtime_pure": {
+      "job": 68026,
+      "passed": 50,
+      "warnings": 1,
+      "seconds": 31.06
+    },
+    "v23_crossservice_console": "B166Python32Node/types/RuffPASS; V15 explicit policy/protocol with actual source freshcheck",
+    "v15_freeze": {
+      "production_sources": 525,
+      "sha256": "040b3064d2111e23ac65cb195234589676ecf6b31491a359059c617d7e0c0739",
+      "deployment_sha256": "52bcc886ed270c44600016e1bca10bd7b1a36e63872d714ac9658d7315a819c9",
+      "source_drift": 0
+    },
+    "fixed_v15_candidate1": {
+      "files": 2057,
+      "python": 416,
+      "node": 49,
+      "candidate_modules": 286,
+      "cold": "Runtime0023/Console0017 PASS",
+      "types_build": "SDK/Console/Portal PASS",
+      "escapes": 0,
+      "drift": 0,
+      "model_tokenizer_attempts": 0
+    },
+    "v24_runtime_signed": {
+      "passed": 2,
+      "seconds": 9.89,
+      "job": 10154
+    },
+    "v24_nativeproof": {
+      "passed": 16,
+      "warnings": 1,
+      "seconds": 32.87,
+      "job": 11156
+    },
+    "v24_console": "151Python37Node/types/RuffPASS",
+    "v16_freeze": {
+      "production_sources": 529,
+      "source_sha256": "9723a8a7c2b28027af657de18d3a1fb1ef74fce88c5c8d49d9fd4391bcc60f37",
+      "deployment_sha256": "d2c6897a5dfe77baf713a026fb563f7ae863d54d1d2b33bdb29bdb5401aa8d95"
+    },
+    "fixed_v16_candidate1": {
+      "files": 2066,
+      "actual_new_python": 194,
+      "actual_new_node": 32,
+      "candidate_modules": 268,
+      "source_escapes": 0,
+      "source_drift": 0,
+      "native_tokenizer_attempts": 0,
+      "dual_cold": "Runtime0023/Console0017 PASS",
+      "types_build": "SDK/Console/Portal PASS",
+      "temporary_removed": true
+    }
+  },
+  "active_team": [
+    "/root/h8_a_planner",
+    "/root/h8_b_conversation",
+    "/root/h8_c_product"
+  ],
+  "definition_metadata_addendum": "Parent default900 vs explicit1800 max_wall_s independently explained; originalcontract/error retained, noSTARTretry; actualdefd6578301b6b68e2267c12928be765746506431f1cb5d2fea09f0a82d9112a051",
+  "blockers": [
+    "Model skipped necessary RAG discovery and proposed incompatible alias/harness and opaque config structure",
+    "Confirmed nativeGBNF HarnessSet anyOf128 ignores outermax32; isolated equivalent-sampling fix underway, not semantic qualification"
+  ],
+  "actual_acceptance": {
+    "budget": "Same complete actualsource expectedpath1032/1897/4091/4617+512<6144; no data truncation/quality weakening",
+    "input_source_binding": "actualbody and finalfresh source canonical bound,131+version testsPASS",
+    "original_UI": "real sourceupload/index+currentfactory PASS; uniqueSTART FAIL; no retry/save/target/quality/release",
+    "fixedcandidate": "2066files/194Py32Node/268modules/0sourceescape/0drift/0modeltokenizerattempts/cold/typesbuildPASS"
+  },
+  "checkpoint_report": "docs/status/builder-planner-admission-checkpoint-20261109.md",
+  "cleanup": "fixture9/10 owner absent, exactportsclosed, metadata/privatecredential/diagnosticpaths removed",
+  "isolated_sampling_fix": {
+    "state": "ready_not_integrated",
+    "tests": 2,
+    "actual_CPP": "accept32/reject33and49",
+    "original_fullvalidator_unchanged": true,
+    "native_calls": 0,
+    "not_semantic_qualification": true
+  }
+}

@@ -1,0 +1,13 @@
+# 待确认提案对话修订：独立边界审查
+
+本次仅只读root/A/C源码及新功能场景，不读取A14原始数据、不改模型或提示；仅发现真实问题后新增独立定向回归，未修改其他作者源码。
+
+发现一项注册竞态：conversation先查询active为空，再调用prepare_pending_revision；其_session.refresh会更新与root target同一identity对象。若另一请求此间已Session revision CAS并提交planning turn，旧请求会采用刷新后的target.revision再次CAS成功，注册第二个planning并触发第二次规划。最终replacement CAS不等于注册预算正确。新增test_builder_pending_revision_registration_race.py以真实第二Session/DB commit注入该窗口，RPC内实际planning=2，旧HTTP200；期望409/零RPC的首断言失败保留builder-pending-revision-registration-race-first.log。mock planner返回503，没有实际LLM或Agent写入。已先报root，建议最初owned_session后立即冻结scalar revision，仅以该初次观察值注册CAS，不采用prepare刷新后的ORM属性；修复与复验由root协调。
+
+其余读取到的安全边界无新增可达阻断：prepare/replace绑定当前ADMIN、tenant/user/owned target、精确旧action id/digest、Agent revision及完整pending草稿digest、创建/过期时间；保存Agent基线与模型pending基线明确分离。replace先检查原pending仍有效，以Session CAS/旧action条件取消并复用create_proposal，旧取消/新提案/turn completing同事务；失败整体rollback后另事务记录failed，不以SQLite savepoint偷提交。nonce重放有原意图和linkage验证，未知/取消/过期后不自动重新派模型。confirm查active并Session CAS，继续真实save资源授权，没有把模型输出作为confirm工具。
+
+UI要求先打开完整pending snapshot，再明确勾选修订；只发送id/digest成对字段，不上传自造baseline。scope、pending id/digest/目标/revision变更重置勾选与token；规划中/unknown禁止确认旧提案，后端仍独立拒绝。取得新提案仅重新读取服务端差异，不保存；source模型不能自确认。当前审查不能代替C实际页面phase3或新fixture组合验收。
+
+新builder_pending_rag_revision_scenario_20261108.json是独立的“初稿未采用→用户明确改为新persona Y→新proposal核对后保存”功能场景。其initial_acceptance要求RAG/config真实且Agent尚不存在，初稿persona缺失必须实际记录、不允许保存；新revision消息是不同明确需求，不是对旧失败重采样。即使后续全链成功，也只证明待确认草稿反馈修订与人类确认能力，不能把旧V7首轮persona keep/空人设失败或fresh14 NO_GO改成模型GO。旧场景、raw、分数和失败记录必须完整保留。
+
+root已修为owned_session后立即冻结observed_session_revision，后续注册CAS与claimed=N+1只使用该scalar，不再采用prepare刷新后的ORM属性。B只读确认后独立重跑原定向witness 1/1通过，旧首FAIL不覆盖；日志builder-pending-revision-registration-race-after-fix.log。没有修改测试期望或其他作者源码、没有LLM。父组合与新fixture实际验收仍独立进行，旧loaded进程不冒称已加载此修复。

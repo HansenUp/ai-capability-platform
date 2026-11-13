@@ -135,3 +135,12 @@ test("审批账本 SDK：同attempt换动作或调用指纹的登记／执行回
   const wrong = new RuntimeRunClient(async () => ({}), async () => Response.json(row));
   await assert.rejects(wrong.prepareCredential("run1", scope, id), error => error.outcomeUnknown === true);
 });
+
+test("并发拒绝回执只允许创建动作并可本人ACK，不把确定拒绝当结果未知",async()=>{
+ const row={...prepared,action:'create',request_seq:0,value_hmac:'d'.repeat(64),create_agent:'demo',create_version:'1',create_model:'default-chat',create_snapshot:'e'.repeat(64),create_reason:'only'};
+ const rejected={...row,status:'REJECTED_NO_EFFECT',revision:2,rejection:'AGENT_CONCURRENCY_LIMIT'};
+ const calls=[],client=new RuntimeRunClient(async()=>({}),async(path,options)=>{calls.push(path);return Response.json(path.endsWith('acknowledge')?{...rejected,revision:3,acknowledged:true}:rejected);});
+ const result=await client.settleAttempt(row,false,'original');assert.equal(result.rejection,'AGENT_CONCURRENCY_LIMIT');assert.equal((await client.settleAttempt(result,true)).acknowledged,true);assert.equal(calls.length,2);
+ const wrong=new RuntimeRunClient(async()=>({}),async()=>Response.json({...prepared,status:'REJECTED_NO_EFFECT',revision:2,rejection:'AGENT_CONCURRENCY_LIMIT'}));
+ await assert.rejects(wrong.settleAttempt(prepared),error=>error.outcomeUnknown);
+});

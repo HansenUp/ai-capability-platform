@@ -66,7 +66,7 @@ async def list_runs(
     if not admin and subject is not None and subject != principal.subject:
         raise _forbid(request, "only an admin can list other subjects' runs")
     owner = subject if admin else principal.subject
-    q = select(Run).where(Run.tenant_id == principal.tenant_id)
+    q = select(Run).where(Run.tenant_id == principal.tenant_id, ~Run.agent_id.startswith("platform-builder-"))
     q = q.where(or_(Run.agent_id != "f4-data-query", Run.subject == principal.subject))
     # Reserved F6.2 synthetic profile: even administrators cannot enumerate another owner's results.
     q = q.where(or_(Run.model_alias.notin_(["synthetic-sales", "synthetic-analytics"]), Run.subject == principal.subject))
@@ -85,7 +85,22 @@ async def list_runs(
     async with SessionLocal() as s:
         rows = list((await s.execute(q)).scalars())
     page = rows[:limit]
-    items = [run_view(r) | {"session_id": r.session_id} for r in page]
+    items = []
+    for run in page:
+        elapsed_ms = None
+        if run.state in {"completed", "failed", "canceled"} and run.finished_at is not None:
+            elapsed = int((run.finished_at - run.created_at).total_seconds() * 1000)
+            if 0 <= elapsed <= 2**53 - 1:
+                elapsed_ms = elapsed
+        items.append(
+            run_view(run)
+            | {
+                "session_id": run.session_id,
+                "mode": "async" if run.durable else "inline",
+                "elapsed_ms": elapsed_ms,
+                "elapsed_scope": "created_to_terminal_including_wait",
+            }
+        )
     return {"items": items, "next_cursor": _encode_cursor(page[-1]) if len(rows) > limit else None}
 
 
@@ -97,6 +112,7 @@ async def list_runs(
 async def stream_run(
     run_id: str,
     access: Annotated[RunAccess, Depends(run_reader)],
+    principal: Principal = Depends(current_principal),
     since_seq: Annotated[int, Query(ge=0, le=2**53)] = 0,
     last_event_id: Annotated[str | None, Header(max_length=20)] = None,
 ) -> Any:
@@ -109,7 +125,7 @@ async def stream_run(
         since_seq = max(since_seq, min(int(last_event_id), 2**53))
 
     async def frames() -> AsyncIterator[dict[str, str]]:
-        async for ev in tail_run(run_id, access, since_seq):
+        async for ev in tail_run(run_id, access, since_seq, principal=principal):
             frame = _frame(ev)
             if frame is not None:
                 yield frame

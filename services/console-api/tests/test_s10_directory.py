@@ -119,7 +119,15 @@ async def test_directory_upgrade_preserves_existing_agents(tmp_path):
             )
             await connection.run_sync(db._upgrade_head)
             assert (await connection.execute(text("SELECT agent_id FROM t_console_agent"))).scalar_one() == "preserved"
-            assert (await connection.execute(text("SELECT version_num FROM alembic_version_console"))).scalar_one() == "0006"
+            revision = (await connection.execute(text("SELECT version_num FROM alembic_version_console"))).scalar_one()
+            from alembic.script import ScriptDirectory
+
+            from console_api.db import alembic_config
+
+            assert revision == ScriptDirectory.from_config(alembic_config()).get_current_head()
+            assert (await connection.execute(text("SELECT count(*) FROM t_console_builder_session"))).scalar_one() == 0
+            assert (await connection.execute(text("SELECT count(*) FROM t_console_builder_action"))).scalar_one() == 0
+            assert (await connection.execute(text("SELECT count(*) FROM t_console_builder_conversation_turn"))).scalar_one() == 0
             assert (await connection.execute(text("SELECT COUNT(*) FROM t_console_directory_user"))).scalar_one() == 0
     finally:
         await engine.dispose()

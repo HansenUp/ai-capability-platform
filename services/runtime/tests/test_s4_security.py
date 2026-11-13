@@ -116,9 +116,18 @@ def test_confidential_taint_blocks_unauthorized_model(client: Any, monkeypatch: 
 
 
 def test_publish_rejects_unregistered_model_alias(client: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    from model_pin_fixture import PinFixture
+
     from runtime import llm
 
+    fixture = PinFixture({"known-model": "synthetic/known-model"})
+
     class FakeClient:
+        async def version_manifest(self, alias: str) -> Any:
+            if alias == "known-model":
+                return fixture.pin(alias)
+            raise llm.UnknownModelAlias(alias)
+
         async def resolve_alias(self, alias: str) -> Any:
             if alias == "known-model":
                 return object()
@@ -128,7 +137,10 @@ def test_publish_rejects_unregistered_model_alias(client: Any, monkeypatch: pyte
     for alias, expect in (("rogue-model", 409), ("known-model", 200)):
         aid = f"egress-{alias}"
         assert (
-            client.post("/admin/agents", json={"agent_id": aid, "version": "1", "harness": "litellm", "model_alias": alias}).status_code
+            client.post(
+                "/admin/agents",
+                json={"agent_id": aid, "version": "1", "harness": "litellm", "model_alias": alias, "config": fixture.config()},
+            ).status_code
             == 201
         )
         assert client.post(f"/admin/agents/{aid}/versions/1/publish", json={"eval_passed": True}).status_code == expect

@@ -1,0 +1,281 @@
+{
+  "protocol": "selected-full-chain-independent-criteria-b3-v1",
+  "batch": "P0-selected-full-chain",
+  "frozen_date": "2026-11-11",
+  "status": "FROZEN_UNISSUED",
+  "plan": "docs/design/selected-full-chain-three-agent-plan-20261111.md",
+  "scope": "Builder三态selected工具完整生命周期链（保存→执行准入→真实执行→固化/新回归→质量报告→异人审批→发布/灰度＋四阴性）本地合成独立判据；不冒称完整R2/26项/WK04全量",
+  "risk": "HIGH",
+  "model_lane_owner": "root",
+  "C_external_HTTP_model_or_owner_calls": 0,
+  "native_budget_C": 0,
+  "file_ownership": [
+    "docs/status/selected-full-chain-criteria-b3-20261111.md",
+    "docs/status/selected-full-chain-criteria-b3-20261111.json"
+  ],
+  "future_evidence_dir_proposed": "docs/evidence/selected-full-chain-20261111/b3/（本批仅提议路径，冻结时未创建）",
+  "criteria_groups": [
+    {
+      "id": "C-SEL-01",
+      "title": "selected保存真实持久化与双入口同revision/full4一致",
+      "depends_on": ["B1三态卡selected产品接线", "root共享保存/确认链"],
+      "criteria": [
+        "新对象在产品页面三态卡显式选selected并人工确认保存后，真实SQLite中AgentVersion（及其builder session）config.tools为精确去重工具名列表；不得互转none/inherit、不得补默认echo、不得丢失其余config键",
+        "保存后GET真实服务端回读四字段（system_prompt/model_alias/harness/config）与revision严格等原值，扩展null/false/数组值保留（full4口径沿用S48-C-01）",
+        "同对象同revision下，表单入口与对话/卡片入口读回tool_mode=selected且effective_tools同名同序一致",
+        "selected保存本身不产生隐式副作用：无授权写入、无Run/工具事件、revision仅在显式确认后前进一次"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "三态卡selected人工确认保存＋双入口读回操作记录（新对象新场景）",
+        "真实服务端SQLite+HTTP": "保存前后AgentVersion/session行比对、GET四字段/revision等值、副作用计数（Run/事件=0）",
+        "受控工程": "保存契约测试仅辅助分档，不冒native"
+      },
+      "reuse_boundary": [
+        "S48-C-01/section48-ui-c04-owner-01的selected保存切片可作历史对照，但其对象未走执行链；本批01必须与02-08同对象新证",
+        "none/inherit既有正链证据不替代selected持久化新证"
+      ],
+      "frozen_input": [
+        "新AgentVersion对象标识与租户/主体",
+        "selected工具名列表（⊆本批授权fixture目录、去重、≤8）",
+        "四字段初值（含至少一个扩展null/false/数组样例）与期望revision序列",
+        "双入口读回oracle（tool_mode/effective_tools/full4）"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-SEL-02",
+      "title": "执行准入=fresh授权目录+PDP，许可与资格分离，旧预检不授权执行",
+      "depends_on": ["C-SEL-01", "B2 selected_admission_v1准入点接线", "root gateway fresh读通道"],
+      "criteria": [
+        "触发selected执行时，服务端在真实执行派发之前完成fresh授权目录读取（gateway /capabilities当前subject/agent/names）与PDP /authz/check决策；仅decision=allow放行；准入失败不得创建执行Run或工具事件",
+        "准入数据全部服务端fresh获取；客户端提交的工具目录/授权清单不得作为准入依据",
+        "许可与执行资格分离可证伪：compatibility观察API的current_authorization=verified_current_read及allow行不得使执行准入通过；观察回执authorizes_actions/quality_eligible/executes_actions/snapshot_guaranteed保持false且不得被改写",
+        "旧preflight纯helper（builder_execution_preflight_v1.preflight，当前无生产调用方）不得出现在任何执行授权路径；其authorized_tools参数必须由调用方服务端fresh获取",
+        "准入拒绝（工具未授权/PDP deny或require_approval/资格unsupported）有产品页面明确出口，且无副作用：对象revision不变、无Run、无事件、无隐式改none"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "准入通过触发执行与准入拒绝出口两态操作",
+        "真实服务端SQLite+HTTP": "准入HTTP证据绑定fresh /capabilities+/authz/check调用、通过/拒绝两态、拒绝后DB副作用=0",
+        "受控工程": "准入判定单元/契约分档（观察API语义回归不得断言authorizes_actions=true）"
+      },
+      "reuse_boundary": [
+        "S48-01/02观察API与C04许可分列证据仅证观察语义，不证执行准入，不得复用为本组通过证据",
+        "旧preflight纯helper测试沿用S48-C02口径不计新服务端fresh证明",
+        "isolated-quality/governed-replay的准入证据绑定quality_governed专用链，selected一般执行准入必须新证"
+      ],
+      "frozen_input": [
+        "准入点位（保存确认时/Run创建时，按B2摸底结论冻结其一或两者）",
+        "授权目录fixture内容（subject/agent/names/Schema digest）与PDP期望决策（allow/deny/require_approval各态）",
+        "拒绝出口期望文案/状态与副作用清单"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-SEL-03",
+      "title": "真实broker执行：Run事件含工具调用与结果（native/engineering分档）",
+      "depends_on": ["C-SEL-02准入通过", "B2 broker执行入口接线", "root单模型lane（锁定本地模型）"],
+      "criteria": [
+        "准入通过后selected工具经真实ToolBroker执行：Run事件流含请求→决策→执行→结果事件（tool call与result），参数摘要/结果摘要与当前策略可核；禁止mock、Console内部helper或descriptor代办",
+        "执行主体绑定：RunCreated主体/AgentVersion/model与当前对象一致（沿用r2-mainline批RunCreated精确绑定口径）；Run内工具调用事件工具名与selected列表精确一致，无未声明工具注入、无静默默认echo",
+        "native档（至少1条，只读工具链）：产品页面触发执行→真实服务端SQLite Run/ToolOperation/事件＋HTTP证据；engineering档：受控测试补充分档覆盖（多工具/边界/事件形态），显式标注不冒native",
+        "工具结果事件可区分ok/error/denied与data_class；合成只读工具（ticket.get/ticket.search）按真实组装schema执行"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "native档执行入口触发与Run证据页查看",
+        "真实服务端SQLite+HTTP": "Run/ToolOperation/事件行、工具调用与结果摘要、事件流HTTP读回",
+        "受控工程": "broker事件契约与多工具边界分档测试"
+      },
+      "reuse_boundary": [
+        "isolated-quality批只读ticket执行链为未发布草稿显式模式路径，不自动等同已保存selected模式执行，须同对象新证",
+        "governed-replay执行链绑定quality_governed政策；其broker/审批实现可复用为实现基线而非通过证据",
+        "r2-mainline RunCreated绑定反例按源SHA可复用；本批触及的执行路径必须重验"
+      ],
+      "frozen_input": [
+        "新场景输入集（用户问题/调用参数）",
+        "期望工具调用序列与结果形态oracle（含至少一个可判定错误/拒绝态样例）",
+        "native/engineering分档清单（哪条链以native计）"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-SEL-04",
+      "title": "固化冻结→新回归→匹配报告",
+      "depends_on": ["C-SEL-03", "B2/父固化与回归闸门接线（quality_replay等既有机制复用）"],
+      "criteria": [
+        "selected执行证据可显式固化冻结：冻结快照绑定原Run/事件/输入与当时权限，冻结后原证据不可变（再读摘要一致）",
+        "从冻结固化管理新子Run真实回归：新Run/新operation，实际重新执行工具调用而非复制旧tool.result或伪造终态（沿用governed-replay不复制来源口径）",
+        "匹配报告由真实新子Run证据生成：逐用例来源可读、pending不展示复制来源；任一unknown/unverified/failed不得被平均通过率稀释（沿用isolated-quality口径）",
+        "报告scope明确为selected工具链（或合同定义的tool scope），不得冒称通用事实正确率或语义质量"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "固化冻结、新回归触发、匹配报告页操作",
+        "真实服务端SQLite+HTTP": "冻结快照行、新子Run真实重执行证据、报告逐用例与来源API读回",
+        "受控工程": "报告契约与不可稀释断言分档"
+      },
+      "reuse_boundary": [
+        "governed-replay continue/CAS/租约与isolated-quality冻结/来源重验实现可复用；其旧回归证据是write/interactive/RAG scope，不自动覆盖selected tool scope",
+        "旧固化/回归对象不重跑凑通过；本批新子Run必须新对象新审批（写工具时见C-SEL-05）"
+      ],
+      "frozen_input": [
+        "固化用例集与期望冻结摘要",
+        "回归匹配判定oracle（逐用例期望通过/失败/unknown至少各一）",
+        "报告scope命名（按B2/父合同冻结）"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-SEL-05",
+      "title": "新异人审批→发布/灰度",
+      "depends_on": ["C-SEL-04", "B2审批operation接线答案", "root发布权限与灰度闸门"],
+      "criteria": [
+        "若本批selected链含合成写工具（ticket.close_batch类）执行：每个新写子Run必须新异人审批（发起人≠批准人），源Run/operation与子Run/operation不同；原审批仅来源证据，不授新执行资格（沿用governed-replay new-run-new-operation-different-human口径）",
+        "只读selected工具链若合同定义为无需工具审批，发布闸门仍必须质量报告通过＋当前权限重验，不得因只读许可跳过质量链",
+        "审批通过后发布/灰度在产品页面完成：发布前重验当前权限与质量（当前撤权/policy deny/候选或参数变更不得发布）；服务端拒绝至少一条真实DB/API证据",
+        "发布后版本可回滚（沿用既有发布/回滚机制），发布动作与审批记录可在审计/运行页查看"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "异人审批操作、发布/灰度操作、运行/审计页查看",
+        "真实服务端SQLite+HTTP": "审批ToolOperation/operation记录（发起/批准主体不同）、发布权限重验与拒绝证据、发布状态行",
+        "受控工程": "审批与发布闸门契约分档"
+      },
+      "reuse_boundary": [
+        "r2-mainline工具审批治理（Alice→Bob批准→补输入→同Run终态）与governed-replay异人审批机制复用为实现基线；selected链上的审批必须新异人新对象新证",
+        "既有发布/回滚验收（r2-functional等）不因本批自动扩展到selected对象；发布证据须同对象新证"
+      ],
+      "frozen_input": [
+        "发起人/批准人合成身份对（显式不同human主体）",
+        "审批operation期望类型/绑定与幂等键形态（按B2答案冻结）",
+        "发布前权限/质量重验期望与发布/灰度/回滚oracle"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-SEL-06",
+      "title": "撤权403且无副作用",
+      "depends_on": ["C-SEL-02", "mutable授权目录fixture（root）"],
+      "criteria": [
+        "在冻结的撤权时点（准入前/执行前/发布前三者至少一处真实点位）撤回工具授权后，实际服务端fresh读取返回403，且无成功action/Run/工具事件/覆盖保存产生；对象GET保留原四字段与revision",
+        "撤权后对既有已冻结证据仅保留无内容ACK元信息，不泄露正文/结果（沿用isolated-quality撤权投影口径，按本批合同适用范围执行）",
+        "产品页面显示明确拒绝出口（重新授权/只读核对），不自动重试、不隐式降级继续执行",
+        "已完成的历史执行按执行时审批有效性评价；当前撤权不回溯改写历史执行结果，但必须阻断新执行与发布"
+      ],
+      "evidence_categories": {
+        "真实服务端SQLite+HTTP": "撤权后403响应、DB副作用=0、原对象保留读回",
+        "真实产品页面": "撤权后拒绝出口与证据投影展示",
+        "受控工程": "撤权时点注入fixture与契约分档"
+      },
+      "reuse_boundary": [
+        "S48-C-02撤权切片是保存确认/观察语境；本批必须在selected执行链真实点位（准入/执行/发布）新证",
+        "isolated-quality撤权投影与governed-replay当前权限重验实现可复用；其旧证据不替代本链新证"
+      ],
+      "frozen_input": [
+        "撤权时点选择与注入方式（mutable catalog/PDP fixture）",
+        "期望403响应形态与副作用=0清单",
+        "历史执行评价口径（执行时有效性）与发布阻断期望"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-SEL-07",
+      "title": "Schema漂移与CAS陈旧revision 409，拒绝后对象保留",
+      "depends_on": ["C-SEL-01", "C-SEL-02", "root catalog digest/CAS接口"],
+      "criteria": [
+        "同名工具Schema digest改变后，准入（或观察绑定）返回明确409 stale拒绝，不得静默用新Schema执行或保存确认",
+        "外部revision变化后，原确认CAS提交409，原新revision不被覆盖；不得仅测试纯helper参数",
+        "两种409拒绝后GET原对象保留四字段与revision：无隐式改none、无重投、无假执行；需重新inspect/确认后才能继续",
+        "compatibility/准入的catalog digest双读防漂移机制（observation 409）不得被绕过或降级为warning"
+      ],
+      "evidence_categories": {
+        "真实服务端SQLite+HTTP": "漂移/CAS注入后409响应、拒绝后对象与revision保留读回",
+        "真实产品页面": "409后页面状态与重新确认出口",
+        "受控工程": "digest比对与CAS契约分档"
+      },
+      "reuse_boundary": [
+        "S48-C-02 Schema漂移409与S48-C-04 CAS切片是观察/文本确认语境；本批在selected执行准入点位必须新证",
+        "compatibility double-read 409与既有CAS实现可复用；旧证据不替代本链新证"
+      ],
+      "frozen_input": [
+        "漂移注入方式（catalog fixture digest变更）与CAS注入方式（外部revision前进）",
+        "期望409语义（stale/冲突区分）与拒绝后对象保留oracle"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-SEL-08",
+      "title": "unknown显式恢复不假成功",
+      "depends_on": ["C-SEL-03", "B2/父unknown回执与恢复接线答案"],
+      "criteria": [
+        "执行派发丢响应/unknown时，回执明确execution_kind/dispatch_state/continuation_available（或合同等价权威字段），Run/operation状态与DB一致；unknown不得被记为成功、不得进入新baseline",
+        "unknown后仅允许GET核对/显式取消/按合同显式恢复；同次派发不得重发（CAS/租约强制）；页面刷新不得把working误当可重发（沿用governed-replay权威派发状态口径）",
+        "显式恢复走真实CAS与Run租约；逻辑取消（如合同适用）保留creates_run/admission unknown与physical_stop语义；旧cancelled action确认拒绝且无新Run",
+        "unknown不稀释质量报告（与C-SEL-04一致），恢复/取消出口在产品页面可见可操作"
+      ],
+      "evidence_categories": {
+        "真实服务端SQLite+HTTP": "unknown注入后回执字段、DB状态一致、恢复CAS/取消真实调用",
+        "真实产品页面": "unknown后核对/恢复/取消出口操作",
+        "受控工程": "丢响应注入与回执契约分档"
+      },
+      "reuse_boundary": [
+        "governed-replay RESUMING/CAS/租约证据绑定quality_governed链；selected执行链unknown必须在其真实点位新证",
+        "S48-C-04文本CAS/unknown实现可复用，其证据不替代本链新证"
+      ],
+      "frozen_input": [
+        "unknown注入方式与点位（丢响应模拟）",
+        "期望回执字段值与允许/禁止动作清单",
+        "恢复成功与取消两分支oracle"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    }
+  ],
+  "scope_boundary": [
+    "仅本地合成工具与锁定本地模型：合成只读工具ticket.get/ticket.search，合成写工具仅ticket.close_batch类；模型推理仅父单lane、锁定本地模型，不新增模型下载",
+    "selected观察当前限READ_TOOLS={ticket.get,ticket.search}；写工具是否经quality_governed scope进入selected执行链由B2摸底回答后再冻结场景，本判据不预设扩大",
+    "selected执行资格不因只读许可通过：verified_current_read/观察allow行/compatibility回执不得作为执行准入或资格证据（许可与资格分离为硬边界）",
+    "不扩真实业务、真实远端、付费模型、生产部署、正式通知、提交推送；不冒称完整R2/26项/WK04全量/通用语义质量",
+    "本文件为判据冻结，不改任何生产代码/服务/weekly账本；WK-04账本口径仅由父按实际证据升级"
+  ],
+  "completion_exit": [
+    "8组判据全部有源绑定独立证据，或未达项保持显式partial；不以数量/局部控件/测试通过数宣称selected完整链完成",
+    "至少1条native档真实产品页面链：同对象走完保存（三态卡selected）→准入→真实执行（Run事件含工具调用与结果）→固化冻结→新回归→匹配报告→异人审批（如含写工具）→发布/灰度，全程无DB/脚本代办业务步骤",
+    "四阴性（撤权403/Schema漂移409/CAS陈旧revision 409/unknown显式恢复）在selected链真实点位各有至少一条真实服务端SQLite+HTTP证据，拒绝后对象保留",
+    "许可与资格分离不可破：任何观察API结果被用作执行准入通过证据即判FAIL；旧preflight纯helper出现在执行授权路径即判FAIL",
+    "旧证据（S48-01/02/C04观察、isolated-quality、governed-replay、r2-mainline审批、既有发布回滚）按各reuse_boundary复用为实现/对照，不替代本批同对象新证；旧已验对象/失败记录不动、不重跑凑通过",
+    "模型推理仅父单lane锁定本地模型；C路无外部HTTP模型调用；无真实业务/远端/付费/生产/通知/提交推送",
+    "父确认判据/证据分类/文件认领冻结后，本批判据变更须显式新版本，不得静默改写"
+  ],
+  "risks_and_dependencies": {
+    "b2_wiring_questions": [
+      "准入check调用位置：builder_execution_preflight_v1.py当前无任何生产调用方（仅自身测试）；新selected_admission_v1的准入点选在Console保存确认（builder确认链）、Run创建时、还是Runtime执行派发前？fresh语义与403/409返回层随位置不同，须先冻结",
+      "fresh数据源与双读：Runtime compatibility用gateway GET /capabilities（subject/agent/names）+POST /authz/check（approved:false，decision须allow）且目录/决策双读防漂移；selected执行准入是否复用同一gateway fresh通道与双读，Console直调Runtime还是经gateway？",
+      "broker执行入口：runtime/loop/toolbroker.py handle_tool/_decide/_execute与assemble/assembler.py discover_core_tools(cfg.get(\"tools\",[\"echo\"]))已按config.tools装配执行；selected准入通过后是否直接走既有assemble+broker路径？文本profile的LOCAL_TEXT_REQUIRES_EXPLICIT_NO_TOOLS unsupported在执行路径哪一层强制、如何为selected放行？",
+      "审批operation类型：写工具链现用db.ToolOperation（run_id/call_id/status=executed/result_hash/idempotency_key=gate.idempotency_key）+new-run-new-operation-different-human；selected写工具复用该operation流还是新类型？只读工具在broker _decide中PDP allow时是否直执行（无审批卡）、require_approval时走既有审批卡流？",
+      "质量scope/policy名：governed_profile要求quality_governed=={\"policy\":\"local-governed-replay-v1\"}且禁skills/hooks/discovery等；quality_replay.py drive/start/continue_child是否可直接承载selected工具回归，还是需新scope/policy名（影响C-SEL-04冻结输入）",
+      "固化冻结入口：isolated-quality的未发布草稿冻结快照→runner路径与已保存AgentVersion的selected执行固化是否同一API/表；未发布与已发布版本的证据冻结差异须明确（影响C-SEL-04/05）",
+      "发布闸门fresh重验：Console quality_gate.py/发布路径是否在发布时对selected准入fresh重验（撤权403 at publish），还是仅校验质量报告（影响C-SEL-05/06真实点位选择）",
+      "revision绑定传递：compatibility console_binding.revision/session_revision与AgentVersion/session CAS在保存→准入→执行间如何传递；执行准入绑定哪个revision作为防漂移依据（影响C-SEL-07）"
+    ],
+    "other_dependencies": [
+      "B1产品双入口页现状摸底决定native档页面链可行性（执行入口/Run证据/审批/发布各页缺口）",
+      "root：section48 tools fixture扩展（mutable授权目录/PDP决策fixture）、共享路由/SDK/迁移、单模型lane、最终单lane集成验收与候选13",
+      "本批会产生代码变更，完成后按冻结规则形成候选13并重验受影响验收（HB06复现口径）"
+    ]
+  },
+  "source_review_inputs": [
+    "docs/design/selected-full-chain-three-agent-plan-20261111.md",
+    "docs/status/section48-independent-criteria-c-20261110.json",
+    "services/console-api/src/console_api/builder_tool_compatibility_v1.py",
+    "services/runtime/src/runtime/execution/builder_tool_compatibility_v1.py",
+    "services/console-api/src/console_api/builder_execution_preflight_v1.py",
+    "docs/status/r2-isolated-quality-acceptance-20261106.md",
+    "docs/status/r2-governed-replay-acceptance-20261106.md",
+    "docs/status/weekly-builder-tasks-20261110.json（WK-04条目）"
+  ]
+}

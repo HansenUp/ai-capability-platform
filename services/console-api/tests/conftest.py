@@ -42,6 +42,7 @@ if _external:
     os.environ["CONSOLE_DATABASE_URL"] = _external
 else:
     os.environ["CONSOLE_DATABASE_URL"] = f"sqlite+aiosqlite:///{tempfile.mkdtemp(prefix='console-test-')}/console.db"
+os.environ["BUILDER_CONTEXT_PROOF_SECRET"] = "00" * 32  # Synthetic service proof key, never production.
 os.environ.pop("CONSOLE_CLIENT_SECRET", None)  # 测试走开发态身份头，不去取令牌
 os.environ.pop("CONSOLE_NODE_JWKS_URL", None)
 os.environ["CONSOLE_NODE_TOKEN"] = "test-node-token"  # noqa: S105 —— 测试用节点静态令牌（S9.8）
@@ -62,6 +63,7 @@ class FakeRuntime:
     def __init__(self) -> None:
         self.calls: list[tuple[str, str, dict]] = []
         self.params: list[dict] = []  # 每个请求的查询参数
+        self.responses: dict[tuple[str, str], dict] = {}
         self.fail_with: int | None = None
         self.fail_paths: dict[tuple[str, str], int] = {}  # (方法, 路径) → 只对该请求返回的错误码
 
@@ -75,7 +77,7 @@ class FakeRuntime:
             return httpx.Response(self.fail_paths[(request.method, request.url.path)], json={"detail": "boom"})
         if self.fail_with:
             return httpx.Response(self.fail_with, json={"detail": "boom"})
-        return httpx.Response(200, json={"ok": True})
+        return httpx.Response(200, json=self.responses.get((request.method, request.url.path), {"ok": True}))
 
 
 @pytest.fixture(scope="session")

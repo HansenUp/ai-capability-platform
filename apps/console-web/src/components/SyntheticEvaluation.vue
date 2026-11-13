@@ -20,7 +20,7 @@ async function refresh(){
   const identity=await call("workbench/identity");if(current!==generation)return;
   if(identity.auth_method!=="user"||typeof identity.scope_id!=="string")throw new Error("验签用户身份不匹配");scope=identity.scope_id;
   const value=await call("isolated-evaluations/ledger");if(current!==generation)return;
-  if(typeof value.blocked_elsewhere!=="boolean"||value.active&&(value.active.scope_id!==scope||!["PREPARED","EXECUTING","COMMITTED","REJECTED_NO_EFFECT"].includes(value.active.status)))throw new Error("评测账本范围不匹配");
+  if(typeof value.blocked_elsewhere!=="boolean"||value.active&&(value.active.scope_id!==scope||!["PREPARED","EXECUTING","COMMITTED","REJECTED_NO_EFFECT","STOPPED_PARTIAL"].includes(value.active.status)))throw new Error("评测账本范围不匹配");
   active.value=value.active;blocked.value=value.blocked_elsewhere;ready.value=true;message.value="已只读核对；不会补跑、重发或自动解锁。";
  }catch(error){if(current===generation){active.value=null;message.value=String(error)+"；无法核对，不代表没有执行。";}}
  finally{if(current===generation)busy.value=false;}
@@ -38,7 +38,7 @@ async function prepare(){
 async function action(name:"execute"|"acknowledge"){
  const row=active.value;if(!ready.value||busy.value||!row)return;
  if(name==="execute"&&row.status!=="PREPARED")return;
- if(name==="acknowledge"&&(!confirmed.value||!["COMMITTED","REJECTED_NO_EFFECT"].includes(row.status)))return;
+ if(name==="acknowledge"&&(!confirmed.value||!["COMMITTED","REJECTED_NO_EFFECT","STOPPED_PARTIAL"].includes(row.status)))return;
  await mutate(`isolated-evaluations/${row.attempt_id}/${name}`,{fingerprint:row.fingerprint,revision:row.revision});
 }
 </script>
@@ -58,14 +58,16 @@ async function action(name:"execute"|"acknowledge"){
   <section v-if="active" aria-label="合成评测回执">
    <p>{{active.status}} · {{active.binding.agent_id}} / {{active.binding.agent_version}} · 数据集{{active.binding.dataset_version}}</p>
    <p>attempt：{{active.attempt_id}} · 回执修订{{active.revision}}</p>
+   <p v-if="active.status==='STOPPED_PARTIAL'" role="alert">部分用例已经执行，后续用例因Agent并发上限停止。当前没有整批质量通过结论，不自动补跑。核对已执行证据后由本人ACK。</p>
+   <p v-if="active.status==='REJECTED_NO_EFFECT'" role="alert">本次评测未执行；若因Agent并发拒绝，请核对回执后本人ACK，等待已有Run终结后显式登记新批次。</p>
    <p v-if="active.status==='EXECUTING'">执行未决：可能仍在执行或已中断。仅可只读核对，不补跑、不撤锁；需要另行处理。</p>
    <button v-if="active.status==='PREPARED'" :disabled="busy||!ready" @click="action('execute')">显式执行本次合成评测一次</button>
-   <dl v-if="active.receipt?.result.selected_count!==undefined">
+   <dl v-if="active.status==='COMMITTED'&&active.receipt?.result.selected_count!==undefined">
     <dt>选中 / 已验证 / 通过</dt><dd>{{active.receipt.result.selected_count}} / {{active.receipt.result.verified_count}} / {{active.receipt.result.passed_count}}</dd>
     <dt>通过率</dt><dd>{{active.receipt.result.pass_rate==null?'未知（证据不完整）':`${active.receipt.result.pass_rate*100}%`}}</dd>
    </dl>
    <ul aria-label="合成评测用例结果"><li v-for="child in active.children" :key="child.case_id">{{child.case_id}} · {{child.run_id}} · {{child.evidence?.judgement||'未决'}} · {{child.evidence?.reasons.join('、')}}</li></ul>
-   <template v-if="['COMMITTED','REJECTED_NO_EFFECT'].includes(active.status)">
+   <template v-if="['COMMITTED','REJECTED_NO_EFFECT','STOPPED_PARTIAL'].includes(active.status)">
     <label><input v-model="confirmed" type="checkbox" :disabled="busy||!ready" />核对评测终结回执后本人确认</label>
     <button :disabled="busy||!ready||!confirmed" @click="action('acknowledge')">本人ACK评测回执</button>
    </template>

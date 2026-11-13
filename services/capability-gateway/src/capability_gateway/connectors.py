@@ -21,16 +21,19 @@ import hashlib
 import json
 import logging
 import time
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
+
+import uuid
 
 import httpx
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel, Field
 
 from capability_gateway import config, state
 from capability_gateway.auth import require_admin_or_service, require_gateway_admin
-from capability_gateway.catalog import ConnectorTool, ConnectorVersion, normalize_protocol
+from capability_gateway.catalog import ConnectorTool, ConnectorVersion, SchemaSyncRecord, normalize_protocol
 from capability_gateway.errors import GatewayError, responses
+from capability_gateway.registry import Capability
 from capability_gateway.spec import is_read_only, validate_tool
 
 log = logging.getLogger("capability_gateway.connectors")
@@ -311,3 +314,166 @@ async def probe_now(name: str) -> ConnectorView:
         raise GatewayError(404, "unknown_connector", "unknown connector or no active version")
     updated, _ = await probe(cv)
     return await _view(updated)
+
+
+# ---- F3：手动 Schema 同步 → 不可变快照 + diff → 评审确认/拒绝 ----
+_PARAM_KEYS = ("type", "description", "enum", "items", "minimum", "maximum", "minItems", "maxItems")
+
+
+def _tool_schemas(tools: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """工具名 → inputSchema（缺失时用空 object），用于参数级对比。"""
+    out: dict[str, dict[str, Any]] = {}
+    for t in tools:
+        name = str(t.get("name"))
+        schema = t.get("inputSchema") or t.get("input_schema") or {}
+        out[name] = schema if isinstance(schema, dict) else {}
+    return out
+
+
+def _param_changes(old: dict[str, Any], new: dict[str, Any]) -> list[dict[str, Any]]:
+    """单个工具的 inputSchema 参数级差异（新增参数 / 删除参数 / 参数属性变更）。"""
+    old_props = old.get("properties") if isinstance(old.get("properties"), dict) else {}
+    new_props = new.get("properties") if isinstance(new.get("properties"), dict) else {}
+    old_required = set(old.get("required") or [])
+    new_required = set(new.get("required") or [])
+    changes: list[dict[str, Any]] = []
+    for param in sorted(set(new_props) - set(old_props)):
+        changes.append({"param": param, "kind": "param_added", "old": None, "new": new_props[param]})
+    for param in sorted(set(old_props) - set(new_props)):
+        changes.append({"param": param, "kind": "param_removed", "old": old_props[param], "new": None})
+    for param in sorted(set(old_props) & set(new_props)):
+        a = old_props[param] if isinstance(old_props[param], dict) else {}
+        b = new_props[param] if isinstance(new_props[param], dict) else {}
+        for key in _PARAM_KEYS:
+            if a.get(key) != b.get(key):
+                changes.append({"param": param, "kind": f"{key}_changed", "old": a.get(key), "new": b.get(key)})
+        if (param in old_required) != (param in new_required):
+            changes.append({"param": param, "kind": "required_changed", "old": param in old_required, "new": param in new_required})
+    return changes
+
+
+def diff_tools(baseline: list[dict[str, Any]], incoming: list[dict[str, Any]]) -> dict[str, Any]:
+    """两份工具 manifest 的三分类差异（added / changed（参数级）/ removed）。基线为空表示首次同步。"""
+    before, after = _tool_schemas(baseline), _tool_schemas(incoming)
+    added = [{"name": n, "schema": after[n]} for n in sorted(set(after) - set(before))]
+    removed = [{"name": n, "schema": before[n]} for n in sorted(set(before) - set(after))]
+    changed = []
+    for name in sorted(set(before) & set(after)):
+        changes = _param_changes(before[name], after[name])
+        if changes:
+            changed.append({"name": name, "changes": changes})
+    return {"added": added, "changed": changed, "removed": removed, "baseline_empty": not before}
+
+
+def _baseline_tools(previous: SchemaSyncRecord | None) -> list[dict[str, Any]]:
+    """diff 基线：最近一条快照（pending 或 confirmed）——即"相对上次同步的增量"；从未同步时为空（首次同步）。"""
+    return previous.tools if previous is not None else []
+
+
+def _apply_confirmed_schema(rec: SchemaSyncRecord, caps: list[Capability]) -> list[str]:
+    """评审确认后把快照中匹配到的工具 inputSchema 写回能力定义；返回被更新的能力 id。
+
+    只更新"该连接器承载且工具名在快照中"的能力；快照本身不改（内容不可变）。
+    """
+    schemas = _tool_schemas(rec.tools)
+    updated: list[str] = []
+    for cap in caps:
+        if cap.connector != rec.connector or cap.status == "retired":
+            continue
+        if cap.name not in schemas:
+            continue
+        schema = schemas[cap.name]
+        if cap.input_schema == schema:
+            continue
+        cap.input_schema = schema
+        updated.append(cap.id)
+    return updated
+
+
+class ReviewResult(BaseModel):
+    """评审回执：评审后的快照 + 被确认更新的能力 id（reject 时为空）。"""
+
+    sync: SchemaSyncRecord
+    updated_capability_ids: list[str] = Field(default_factory=list)
+
+
+class SchemaReviewIn(BaseModel):
+    decision: Literal["confirm", "reject"]
+    expected_sync_id: str = Field(min_length=1, max_length=64)  # 评审对象（乐观并发：与 pending 行不一致则 409）
+    note: str | None = Field(default=None, max_length=512)
+
+
+@router.post(
+    "/mcp/servers/{name}/schema-sync", dependencies=[Depends(require_gateway_admin)], responses=responses(403, 404, 409, 503)
+)
+async def create_schema_sync(name: str) -> SchemaSyncRecord:
+    """手动同步：对 active 版本真实拉取工具 Schema，与最近确认基线做参数级 diff，落一条 pending 不可变快照。
+
+    探活失败 / manifest 不合规 → 409，不产生半写快照。同步不改变 active 版本的健康字段与能力定义（评审确认后才生效）。
+    """
+    cv = await state.catalog.active_connector(name)
+    if cv is None:
+        raise GatewayError(404, "unknown_connector", "unknown connector or no active version")
+    try:
+        manifest = await fetch_manifest(cv)
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, TypeError) as e:
+        raise GatewayError(409, "connector_unreachable", f"schema sync failed: {type(e).__name__}: {e}") from e
+    bad = [err for tool in manifest for err in validate_tool(tool, manifest)]
+    if bad:
+        raise GatewayError(409, "tool_spec_violation", "; ".join(bad))
+    history = await state.catalog.list_schema_syncs(name)
+    baseline = _baseline_tools(history[-1] if history else None)
+    record = SchemaSyncRecord(
+        id=uuid.uuid4().hex,
+        connector=name,
+        connector_version=cv.version,
+        base_manifest_hash=cv.activated_manifest_hash,
+        tools=manifest,
+        tools_digest=manifest_hash(manifest),
+        diff=diff_tools(baseline, manifest),
+        created_at=time.time(),
+    )
+    await state.catalog.create_schema_sync(record)
+    return record
+
+
+@router.get("/mcp/servers/{name}/schema-sync", dependencies=[Depends(require_admin_or_service)], responses=responses(401, 403, 404))
+async def list_schema_sync(name: str) -> list[SchemaSyncRecord]:
+    """某连接器的全部 Schema 快照（含 pending；pending 存在即为漂移待评审期）。"""
+    if not await state.catalog.list_connectors(name):
+        raise GatewayError(404, "unknown_connector", "unknown connector")
+    return await state.catalog.list_schema_syncs(name)
+
+
+@router.post(
+    "/mcp/servers/{name}/schema-sync/review",
+    dependencies=[Depends(require_gateway_admin)],
+    responses=responses(403, 404, 409),
+)
+async def review_schema_sync(
+    name: str, body: SchemaReviewIn, x_operator: Annotated[str | None, Header()] = None
+) -> ReviewResult:
+    """评审 pending 快照：confirm → 更新匹配能力的 inputSchema 并生效；reject → 保持旧版（能力定义不动）。
+
+    `X-Operator`（Console 注入的操作者标识）记入 reviewed_by；缺省记 gateway-admin（管理令牌即评审凭据）。
+    """
+    pending = [r for r in await state.catalog.list_schema_syncs(name) if r.status == "pending"]
+    target = next((r for r in pending if r.id == body.expected_sync_id), None)
+    if target is None:
+        raise GatewayError(409, "schema_sync_stale", f"schema sync '{body.expected_sync_id}' is not pending for connector '{name}'")
+    reviewer = (x_operator or "gateway-admin")[:256]
+    decision = "confirmed" if body.decision == "confirm" else "rejected"
+    try:
+        reviewed = await state.catalog.review_schema_sync(target.id, decision=decision, reviewer=reviewer, note=body.note)
+    except KeyError as e:
+        raise GatewayError(404, "unknown_schema_sync", "unknown schema sync") from e
+    except ValueError as e:  # 并发：已被他人评审
+        raise GatewayError(409, "schema_sync_stale", str(e)) from e
+    updated: list[str] = []
+    if decision == "confirmed":
+        caps = [c for c in await state.catalog.list_all() if c.connector == name]
+        updated = _apply_confirmed_schema(reviewed, caps)
+        for cap in caps:
+            if cap.id in updated:
+                await state.catalog.upsert(cap)
+    return ReviewResult(sync=reviewed, updated_capability_ids=updated)

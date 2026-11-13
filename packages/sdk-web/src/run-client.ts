@@ -66,7 +66,8 @@ function attempt(value: unknown, scope: string, mutation = false): WriteAttempt 
     || (row.status === "PREPARED" && (row.acknowledged || row.evidence_seq !== null || row.rejection !== null))
     || (row.status === "COMMITTED" && (!Number.isSafeInteger(row.evidence_seq) || row.evidence_seq! <= row.request_seq || row.rejection !== null))
     || (row.action === "create" && row.status === "COMMITTED" && row.evidence_seq !== 1)
-    || (row.status === "REJECTED_NO_EFFECT" && (row.evidence_seq !== null || !["VALIDATION_REJECTED", "STALE_WRITER"].includes(row.rejection!)))) {
+    || (row.rejection === "AGENT_CONCURRENCY_LIMIT" && row.action !== "create")
+    || (row.status === "REJECTED_NO_EFFECT" && (row.evidence_seq !== null || !["VALIDATION_REJECTED", "STALE_WRITER", "AGENT_CONCURRENCY_LIMIT"].includes(row.rejection!)))) {
     throw new RuntimeRequestError("工作台回执范围或格式无效；保持写锁，不重发。", 200, mutation);
   }
   return row;

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "scope": "manual assistance; no autonomous Builder completion",
+  "prototype_ids_preserved": 181,
+  "items": [
+    {
+      "id": "AB-01",
+      "status": "partial",
+      "evidence_or_remaining": "手动配置与需求记录可用，模型澄清未通过"
+    },
+    {
+      "id": "AB-02",
+      "status": "bounded_manual_pass",
+      "evidence_or_remaining": "真实创建/修改/表单打开一致，非自然语言自主"
+    },
+    {
+      "id": "AB-03",
+      "status": "bounded_manual_pass",
+      "evidence_or_remaining": "持久确认/CAS/回执/取消/丢响应与同请求绑定，本地SQLite"
+    },
+    {
+      "id": "AB-04",
+      "status": "partial",
+      "evidence_or_remaining": "tenant/user/角色归属撤权及参数绑定已验；完整模型注入/生产身份待验"
+    },
+    {
+      "id": "AB-05",
+      "status": "pending",
+      "evidence_or_remaining": "未接对话调试/固化/真实新回归"
+    },
+    {
+      "id": "AB-06",
+      "status": "pending",
+      "evidence_or_remaining": "未接对话发布/灰度确认；旧质量闸门保持"
+    },
+    {
+      "id": "AB-07",
+      "status": "partial",
+      "evidence_or_remaining": "辅助与表单草稿服务共享及真实UI已验，自主对话等价尚无"
+    },
+    {
+      "id": "AB-08",
+      "status": "partial",
+      "evidence_or_remaining": "22类矩阵已登记，新建前模型/工具/Skill目录未支持"
+    }
+  ]
+}

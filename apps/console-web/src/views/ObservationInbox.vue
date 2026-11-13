@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LocalIdentityPicker from "../components/LocalIdentityPicker.vue";
 import {onBeforeUnmount,ref,watch} from "vue";
 import {a2aFailure} from "../a2a-guidance";
 interface Item {receipt_id:number;event_id:string;agent_id:string;kind:"usage"|"status";received_at:string;trust:string;billing_eligible:boolean;forwarded:boolean;payload:{model?:string;input_tokens?:number;output_tokens?:number;cost?:number|null;currency?:string|null;instances?:number;healthy?:boolean}}
@@ -26,6 +27,7 @@ async function read(after=0){
 onBeforeUnmount(()=>{clear();token="";});
 </script>
 <template><section>
+<LocalIdentityPicker channel="observe" @apply="draft = $event; apply()" @invalidate="draft = ''; apply()" />
 <h1>第三方观测隔离收件箱</h1>
 <p>仅同租户验签管理员只读。服务身份经固定测试绑定接收数据；内容仍是未验证自报，不是账单、可信反馈或Run执行证据。未向Langfuse转发。</p>
 <label>管理员测试令牌 <input v-model="draft" type="password" autocomplete="off" /></label>

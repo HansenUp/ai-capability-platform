@@ -7,7 +7,7 @@ EXECUTING untouched: reads and repeated execute requests cannot resume work.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Literal, Protocol, cast
+from typing import Literal, NotRequired, Protocol, cast
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -21,6 +21,7 @@ from runtime.api import isolated_datasets as datasets
 from runtime.api import isolated_evaluation_rules as rules
 from runtime.api import messages, workbench, workbench_create
 from runtime.api.auth import Principal, current_principal, verify_jwt
+from runtime.execution.concurrency import ConcurrencyLimitExceeded
 from runtime.loop import runner
 from runtime.state import db
 from runtime.state.eventlog import EventLog
@@ -68,6 +69,15 @@ class CompletedResult(rules.ResultSummary):
 
 class RejectedResult(TypedDict):
     rejection: str | None
+    rejected_run_id: NotRequired[str]
+
+
+class PartialRejectedResult(TypedDict):
+    rejection: str
+    rejected_case_id: str
+    rejected_run_id: str
+    completed_case_ids: list[str]
+    children_digest: str
 
 
 class TerminalReceipt(TypedDict):
@@ -77,7 +87,7 @@ class TerminalReceipt(TypedDict):
     fingerprint: str
     revision: int
     binding_digest: str
-    result: CompletedResult | RejectedResult | None
+    result: CompletedResult | RejectedResult | PartialRejectedResult | None
 
 
 class ChildView(TypedDict):
@@ -160,7 +170,9 @@ async def bindings(
     if dataset.agent != command["agent_id"] or dataset.body.get("state") != "frozen":
         raise HTTPException(409, "frozen Agent dataset required")
     proposal = datasets.Proposal.model_validate(dataset.body["proposal"])
-    agent, reason = await messages._load_agent(command["agent_id"], command["agent_version"], principal.tenant_id, principal.subject)
+    agent, reason = await messages._load_agent(
+        command["agent_id"], command["agent_version"], principal.tenant_id, principal.subject, principal=principal
+    )
     if agent.harness != "mock" or agent.config != {"tools": [rules.TOOLS[proposal.scenario_id]]}:
         raise HTTPException(409, "isolated mock snapshot and exact tool configuration required")
     profile: EvaluationProfile | None = getattr(request.app.state, "isolated_evaluation_profile", None)
@@ -272,7 +284,7 @@ async def history(
     agent_id: str = Query(min_length=1, max_length=64),
     limit: int = Query(default=20, ge=1, le=50),
     before: UUID | None = None,
-    status: Literal["PREPARED", "EXECUTING", "COMMITTED", "REJECTED_NO_EFFECT"] | None = None,
+    status: Literal["PREPARED", "EXECUTING", "COMMITTED", "REJECTED_NO_EFFECT", "STOPPED_PARTIAL"] | None = None,
     principal: Principal = Depends(current_principal),
 ) -> dict[str, object]:
     await history_authorized(request, principal, agent_id)
@@ -408,7 +420,9 @@ async def prepare(body: Prepare, request: Request, principal: Principal = Depend
         return await view(session, row, batch)
 
 
-def terminal_receipt(row: db.WorkbenchAttempt, batch: Batch, result: CompletedResult | RejectedResult | None) -> TerminalReceipt:
+def terminal_receipt(
+    row: db.WorkbenchAttempt, batch: Batch, result: CompletedResult | RejectedResult | PartialRejectedResult | None
+) -> TerminalReceipt:
     return {
         "attempt_id": row.attempt_id,
         "scope_id": row.scope_id,
@@ -420,9 +434,10 @@ def terminal_receipt(row: db.WorkbenchAttempt, batch: Batch, result: CompletedRe
     }
 
 
-async def completed_result(session: AsyncSession, batch: Batch) -> CompletedResult:
+async def completed_result(session: AsyncSession, batch: Batch, expected_cases: list[str] | None = None) -> CompletedResult:
+    expected = batch.binding["cases"] if expected_cases is None else expected_cases
     children = list(await session.scalars(select(Child).where(Child.batch_id == batch.id).order_by(Child.case_id)))
-    if {c.case_id for c in children} != set(batch.binding["cases"]) or any(c.evidence is None for c in children):
+    if {c.case_id for c in children} != set(expected) or any(c.evidence is None for c in children):
         raise HTTPException(409, "batch evidence incomplete")
     verdicts: list[rules.Verdict] = []
     for child in children:
@@ -444,10 +459,34 @@ async def completed_result(session: AsyncSession, batch: Batch) -> CompletedResu
         ):
             raise HTTPException(409, "child evidence changed")
         verdicts.append(rules.Verdict(child.case_id, evidence["judgement"], tuple(evidence["reasons"])))
-    result = rules.aggregate(batch.binding["cases"], verdicts)
+    result = rules.aggregate(expected, verdicts)
     return {
         **result,
         "children_digest": datasets.digest([{"case_id": c.case_id, "run_id": c.run_id, "evidence": c.evidence} for c in children]),
+    }
+
+
+async def verify_rejected_run_absent(session: AsyncSession, run_id: str) -> None:
+    for table in (db.Run, db.RunInput, db.RunCredential, db.RunConcurrencyPolicy):
+        if await session.get(table, run_id) is not None:
+            raise HTTPException(409, "concurrency rejection conflicts with Run evidence")
+    if await session.scalar(select(db.RunEventRow.seq).where(db.RunEventRow.run_id == run_id).limit(1)) is not None:
+        raise HTTPException(409, "concurrency rejection conflicts with Run events")
+
+
+async def partial_rejection_result(session: AsyncSession, batch: Batch, case_id: str, run_id: str) -> PartialRejectedResult:
+    cases = batch.binding["cases"]
+    if case_id not in cases or cases.index(case_id) == 0:
+        raise HTTPException(409, "partial rejection requires a completed case prefix")
+    prefix = cases[: cases.index(case_id)]
+    result = await completed_result(session, batch, prefix)
+    await verify_rejected_run_absent(session, run_id)
+    return {
+        "rejection": "AGENT_CONCURRENCY_LIMIT",
+        "rejected_case_id": case_id,
+        "rejected_run_id": run_id,
+        "completed_case_ids": prefix,
+        "children_digest": result["children_digest"],
     }
 
 
@@ -495,20 +534,37 @@ async def execute(
             text = profile.messages[binding["scenario"]][case_id]
             run_id = "run_" + uuid4().hex[:20]
             child_binding = datasets.digest({"parent": row.fingerprint, "case": case_id, "text": text})
-            await runner.persist_run(
-                session,
-                agent,
-                principal.subject,
-                None,
-                actor=principal.actor,
-                rollout="isolated-evaluation",
-                initial_messages=[{"role": "user", "content": text}],
-                durable=False,
-                run_id=run_id,
-                attempt_id=row.attempt_id,
-                value_hmac=child_binding,
-                snapshot_hash=binding["agent_snapshot"],
-            )
+            try:
+                async with session.begin_nested():
+                    await runner.persist_run(
+                        session,
+                        agent,
+                        principal.subject,
+                        None,
+                        actor=principal.actor,
+                        rollout="isolated-evaluation",
+                        initial_messages=[{"role": "user", "content": text}],
+                        durable=False,
+                        run_id=run_id,
+                        attempt_id=row.attempt_id,
+                        value_hmac=child_binding,
+                        snapshot_hash=binding["agent_snapshot"],
+                    )
+            except ConcurrencyLimitExceeded:
+                await verify_rejected_run_absent(session, run_id)
+                has_children = await session.scalar(select(Child.run_id).where(Child.batch_id == row.attempt_id).limit(1))
+                row.rejection = "AGENT_CONCURRENCY_LIMIT"
+                row.revision += 1
+                if has_children is None:
+                    row.status = "REJECTED_NO_EFFECT"
+                    rejected: RejectedResult | PartialRejectedResult = {"rejection": row.rejection, "rejected_run_id": run_id}
+                else:
+                    row.status = "STOPPED_PARTIAL"
+                    rejected = await partial_rejection_result(session, batch, case_id, run_id)
+                batch.receipt = terminal_receipt(row, batch, rejected)
+                audit(session, principal, row, "evaluation.concurrency_reject")
+                await session.commit()
+                return await view(session, row, batch)
             session.add(Child(batch_id=row.attempt_id, case_id=case_id, run_id=run_id))
             await session.commit()
         await profile.execute(run_id, agent, principal, text)
@@ -574,19 +630,38 @@ async def acknowledge(
             raise HTTPException(409, "receipt revision mismatch")
         if row.acknowledged:
             return await view(session, row, batch)
-        if scope.active_attempt != row.attempt_id or row.status not in ("COMMITTED", "REJECTED_NO_EFFECT"):
+        if scope.active_attempt != row.attempt_id or row.status not in ("COMMITTED", "REJECTED_NO_EFFECT", "STOPPED_PARTIAL"):
             raise HTTPException(409, "terminal receipt required")
         if not batch.receipt or batch.receipt != terminal_receipt(row, batch, batch.receipt.get("result")):
             raise HTTPException(409, "terminal receipt binding mismatch")
         if row.status == "COMMITTED":
             if await completed_result(session, batch) != batch.receipt["result"]:
                 raise HTTPException(409, "result evidence changed")
+        elif row.status == "STOPPED_PARTIAL":
+            partial = batch.receipt["result"]
+            if not isinstance(partial, dict) or row.rejection != "AGENT_CONCURRENCY_LIMIT":
+                raise HTTPException(409, "partial rejection receipt unavailable")
+            case_id, run_id = partial.get("rejected_case_id"), partial.get("rejected_run_id")
+            if not isinstance(case_id, str) or not isinstance(run_id, str):
+                raise HTTPException(409, "partial rejection binding unavailable")
+            if partial != await partial_rejection_result(session, batch, case_id, run_id):
+                raise HTTPException(409, "partial child evidence changed")
         elif (
-            batch.receipt["result"] != {"rejection": "ADMISSION_REJECTED"}
-            or row.rejection != "ADMISSION_REJECTED"
+            row.rejection not in ("ADMISSION_REJECTED", "AGENT_CONCURRENCY_LIMIT")
+            or not isinstance(batch.receipt["result"], dict)
+            or batch.receipt["result"].get("rejection") != row.rejection
             or await session.scalar(select(Child.run_id).where(Child.batch_id == row.attempt_id).limit(1)) is not None
         ):
             raise HTTPException(409, "no-effect evidence conflicts")
+        if row.status == "REJECTED_NO_EFFECT":
+            rejected_result = batch.receipt["result"]
+            if row.rejection == "AGENT_CONCURRENCY_LIMIT":
+                rejected_id = rejected_result.get("rejected_run_id") if isinstance(rejected_result, dict) else None
+                if not isinstance(rejected_id, str) or rejected_result != {"rejection": row.rejection, "rejected_run_id": rejected_id}:
+                    raise HTTPException(409, "rejected Run binding unavailable")
+                await verify_rejected_run_absent(session, rejected_id)
+            elif rejected_result != {"rejection": "ADMISSION_REJECTED"}:
+                raise HTTPException(409, "admission rejection evidence conflicts")
         row.acknowledged = True
         row.revision += 1
         scope.active_attempt = None

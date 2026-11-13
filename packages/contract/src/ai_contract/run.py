@@ -57,6 +57,7 @@ class RunEventType(StrEnum):
     RUN_CREATED = "run.created"  # Run 已创建
     RUN_STATE_CHANGED = "run.state_changed"  # Run 状态发生迁移
     CONTEXT_ASSEMBLED = "context.assembled"  # 本轮上下文已按预算组装完成
+    RAG_RETRIEVED = "rag.retrieved"  # Authoritative local indexed retrieval evidence
     MODEL_REQUEST = "model.request"  # 即将发起一次模型请求
     MODEL_RESPONSE = "model.response"  # 收到模型响应
     TOOL_REQUESTED = "tool.requested"  # 模型请求调用工具

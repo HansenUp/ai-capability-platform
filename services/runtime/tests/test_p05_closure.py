@@ -344,10 +344,11 @@ def test_changed_params_invalidate_approval_on_resume(client, exec_calls):
 # ---------------- 5.8 发布闸门 ----------------
 
 
-class _CapsOnly:
+class _CapsOnly(MockHarness):
     """只声明能力的最小适配器，发布闸门只读取 capabilities()。"""
 
     def __init__(self, name: str, **caps) -> None:
+        super().__init__()  # Explicitly model-free synthetic fixture; no native/model gateway path.
         self._caps = HarnessCapabilities(name=name, version="0", transport="stdio", **caps)
 
     def capabilities(self) -> HarnessCapabilities:

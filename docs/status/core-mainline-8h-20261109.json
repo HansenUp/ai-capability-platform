@@ -1,0 +1,235 @@
+{
+  "schema": "core-mainline-eight-hour-v1",
+  "created_at": "2026-11-09T12:38:21.470721+00:00",
+  "authorization": "用户明确要求本轮完成后8小时自动执行、3子agent并发核心开发",
+  "automation_id": "ai-8-2",
+  "automation_status": "PAUSED",
+  "previous_automation_id": "ai-8-agent",
+  "previous_automation_update_result": "app reports nonexistent; created replacement without duplicating existing automation",
+  "start_utc": "2026-11-09T12:40:00Z",
+  "deadline_utc": "2026-11-09T20:40:00Z",
+  "no_long_tasks_after_utc": "2026-11-09T20:10:00Z",
+  "status": "WINDOW_ENDED_AUTOMATION_PAUSED_MAINLINE_INCOMPLETE",
+  "plan": "docs/design/core-demo-next-three-agent-plan-20261109.md",
+  "baseline_acceptance": "docs/status/core-demo-bounded-acceptance-20261109.md",
+  "owners": {
+    "A": "/root/h8_a_planner: typed tool configuration + quality compatibility",
+    "B": "/root/h8_b_conversation: necessary clarification + multi-turn human provenance",
+    "C": "/root/h8_c_product: independent new criteria + actual failure UI",
+    "parent": "shared API/main/SDK/migrations/global/final integration"
+  },
+  "agents_dispatched": 3,
+  "model_lane": {
+    "owner": null,
+    "active_jobs": [],
+    "actual_native_generation": 0
+  },
+  "shared_files": {
+    "owner": "parent",
+    "changes": [
+      "apps/console-web/src/components/BuilderConversation.vue",
+      "services/console-api/src/console_api/builder_conversation.py",
+      "services/console-api/tests/test_builder_conversation.py",
+      "services/runtime/src/runtime/execution/builder_managed_profiles.py",
+      "services/runtime/src/runtime/harness/builder_managed.py",
+      "services/runtime/src/runtime/execution/builder_managed_bridge.py",
+      "services/runtime/src/runtime/execution/builder_managed_definition.py",
+      "services/runtime/src/runtime/api/builder_managed_runs.py"
+    ]
+  },
+  "integration": "every delivered batch and daily; fixed candidate before new independent real execution",
+  "context_recovery": {
+    "requested_threshold_percent": 90,
+    "exact_threshold_configured": false,
+    "mechanism": "persist checkpoints before high context; host automatic compaction; reread original IDs/jobs/source hashes/locks after compaction",
+    "window_resets": false
+  },
+  "constraints": [
+    "local synthetic only",
+    "preserve existing changes and prototype181",
+    "no real business/paid/production/notification/commit/push",
+    "no consumed-case retry for admission",
+    "no output repair/truncation or quality threshold reduction",
+    "keep V21/C05 bounded PASS and old failure history",
+    "stop new development at fixed deadline and pause ai-8-2"
+  ],
+  "next_action": "No automatic continuation/new window. Next plan saved, not started.",
+  "updated_at": "2026-11-09T20:41:18.553027+00:00",
+  "deliveries": {
+    "A": "candidate4 targeted104/coldtypesPASS;120sameSHAinheritanceaudit dispatched",
+    "B": "minimal owner-only actualsigneddescriptor helper developing, no exposedHTTP/no START",
+    "C": "finalactualUIvsmockscope/nextmissingexit review dispatched; no newNLcase search",
+    "parent": "currenthardpins25 2fa01e/24f8d80e synced; finalsource5deltas since r3 frozen; generictokenizerpostfix61024 started0generation"
+  },
+  "context_checkpoint": "fixed window intact; no model or fixture active; no new cases consumed",
+  "parent_validation_history": [
+    "conversation suite9PASS before new scope assertion",
+    "new scope test initialFAIL assumed session starts0; actual session creation revision1; corrected test to authoritative created.revision+1, no product gate changes",
+    "B creation_scope reused instead of duplicated inline; conversation9 + reader23 =32PASS, no model/API server",
+    "bridge normalization mistakenly inserted in paired_context, caught by independent B review before live; restored original loop and moved normalization only to execute latechecks"
+  ],
+  "remaining_blockers": [
+    "dataword lexicalscanner silently dropped realtyped field (fix pending)",
+    "collectsource concurrentrace tests pending parentfix",
+    "C04 originalfullcompiler expression conditionalpending",
+    "finalfixedcandidate sourcechanged afterr3; colddeployment absent"
+  ],
+  "semantic_scope": "Current v6 explicit alias/harness only unsupported clarification; not precise selector compilation. Generic improvements do not count original private complete-information criteria passed.",
+  "case_budget_preflight": {
+    "parent-first-two-state-budget.json": {
+      "all_fit": true,
+      "tokens": [
+        1280,
+        2701
+      ],
+      "classification": "hypothetical-originalcase-preflight; not actual history/current authority"
+    },
+    "parent-future-reply-five-budget.json": {
+      "all_fit": true,
+      "tokens": [
+        1555,
+        2832,
+        4132,
+        4550,
+        4611
+      ],
+      "classification": "hypothetical-originalcase-preflight; not actual history/current authority"
+    }
+  },
+  "jobs": {
+    "candidate_verify": 69030,
+    "owned_fixture": 41207
+  },
+  "owned_fixture": {
+    "active": false,
+    "job": 98089,
+    "info": "/tmp/core-mainline-v25-final-20261109.json",
+    "owner_pid": 73936,
+    "url": "http://127.0.0.1:51289",
+    "expires_at": "2026-11-09T20:23:38.054Z",
+    "purpose": "actualsigneddescriptor owner-only + currentUIreadonly; no businesswrite/native",
+    "cleanup": "exactowner73936SIGINT,job98089 cleanup receipt exit0"
+  },
+  "fixed_candidate": {
+    "report": "docs/evidence/core-mainline-8h-20261109/v25-fixed-candidate2/candidate-reproduction-second.json",
+    "status": "PASS",
+    "python_passed": 1463,
+    "python_skipped": 2,
+    "source_files": 2225,
+    "production_sources": 666,
+    "cold_types_build": "PASS",
+    "source_escapes": 0,
+    "native_attempts": 0,
+    "workspace_drift": 0,
+    "archive_sha256": "b618bb2db17b6bdaf3f130056ace7d477d995e9d67f0df4845c837aa3f80be5f"
+  },
+  "deployment": {
+    "path": "docs/evidence/core-mainline-8h-20261109/parent-deployment-v25.json",
+    "sha256": "4ad9d2eaa2db6c6ea56ba5ad4f200f7b36e41a61cf7a0afeebee6848dff8d335",
+    "definition_digest": "1e88707861234c5d885fa7da21e9b281a452863d613626578c31e5b04419fc9b"
+  },
+  "original_C02_failure": {
+    "sid": "28644dc9e7463413283fefc0c8111273eaf9a88d8b943660071113815a78ebea",
+    "turn": "63a9cd936286408ab18601085fcf6b70",
+    "request": "fb793641-91eb-473d-83b2-5ef82ab2f7e9",
+    "receipt": "docs/evidence/core-next-8h-c-20261109/clarify-text-c02-v25-first-original/first-plan-live.json",
+    "result": "HTTP200unknown/unavailable no genuineclarify",
+    "consumed": true,
+    "no_retry": true,
+    "reply_save_writes": 0,
+    "managed_runs": 0,
+    "managed_model_requests": 0,
+    "managed_model_responses": 0,
+    "managed_run_binding": false,
+    "owned_llama_processes": 0,
+    "seedruns_excluded": true,
+    "native_audit": "docs/evidence/core-demo-8h-20261109/model-selector-sources-b/c02-original-no-admission-final-safe.json"
+  },
+  "root_cause": "definition.native_protocol_pins hardset missed22/24/25, actualdescriptor returned no4nativepins though policy function and parentexpectation hadpins; sharedsourcefixed, exacthandshake regression dispatched",
+  "production_freeze_current": {
+    "path": "docs/evidence/core-mainline-8h-20261109/parent-production-freeze-v25-r4.json",
+    "sha256": "26c1764878f17f80280cc923c6bdc7b998167473060d7e6b2d822f154a5f7558",
+    "count": 666
+  },
+  "final_candidate4": {
+    "archive_sha256": "83e0605991b04682996b5b2bc0405fc513ba02877bfcc7863a754b0ac5ff9550",
+    "manifest_sha256": "b6957406bf78661767ec1b4b8023e246f36ff096d5833ed214eddb9932e3b072",
+    "files": 2233,
+    "production_sources": 666,
+    "targeted_report": "docs/evidence/core-mainline-8h-20261109/v25-fixed-candidate4/targeted-a/targeted-report-a.json",
+    "targeted_python": 104,
+    "cold_types_build": "PASS",
+    "source_escapes": 0,
+    "native_attempts": 0,
+    "source_drift": 0,
+    "common120": "pending exactSHA inheritanceaudit; notrerun here"
+  },
+  "final_candidate5": {
+    "archive_sha256": "6d59c849d61a02ccc33d5dad360bb4ca5056031e31cd0cc4947da36e59ab34ee",
+    "manifest_sha256": "4cfc3763ced6ef3ef52c0c02dfb949963e36db73506882020120f2058e269f51",
+    "files": 2235,
+    "production_sources": 666,
+    "production_drift": 0,
+    "delta": "fixturehook+helper+test only fromcandidate4; unchangedremainingmembers",
+    "inherited_validation": "candidate4target104+coldtypesbuild, exactsource B120, helper23; no inflated rerun totals"
+  },
+  "actual_cold_handshake": {
+    "status": "verified_current_descriptor",
+    "http_status": 200,
+    "descriptor_requests": 1,
+    "safe_evidence": "docs/evidence/core-mainline-8h-20261109/final-cold-owner-preflight-safe.json",
+    "definition_digest": "b5e65eddcdeef29e98e1eb8e0109642ed13e5a406604100527ba18790e730fcf",
+    "nativepins": "4 exact",
+    "resourcepins": "2 exact",
+    "start_authorized": false,
+    "rowcount_origin": "contractonly, independent actualDBaudit pending"
+  },
+  "cleanup_audit": {
+    "audit": "docs/evidence/core-demo-8h-20261109/model-selector-sources-b/final-cleanup-gate-scope-audit.json",
+    "six_owned_pids_gone": true,
+    "known_front_port_51289_closed": true,
+    "both_metadata_gone": true,
+    "old_recorded_private_roots_gone": true,
+    "fresh_remaining_ports_and_roots": "not independently verified; not retained before cleanup; do not infer broad PASS",
+    "credentials": "owner cleanup receipt reports cleanup; independent freshcredential path not retained"
+  },
+  "quality_thresholds": "localfixture original min1/pass1 source exact unchanged outside sole preflight hook; not formalproduction threshold change",
+  "acceptance_report": "docs/status/core-mainline-8h-20261109-acceptance.md",
+  "next_plan_not_started": "docs/design/core-mainline-after-8h-20261110.md",
+  "documentation_writeback": {
+    "prototype_matrix_ids": 181,
+    "statuses_unchanged": true,
+    "intentional_post_candidate_manifest_doc_drift": [
+      "docs/design/acceptance-matrix.csv",
+      "docs/design/implementation-plan.md",
+      "docs/design/builder-capability-coverage-20261107.json"
+    ],
+    "production666_drift": [],
+    "builder_capability_rows": 22,
+    "builder_original_statuses_unchanged": true
+  },
+  "overall_complete": false,
+  "natural_language_admission": "NOT_QUALIFIED",
+  "final_freeze_check": {
+    "production_sources": 666,
+    "drift": [],
+    "matrix_rows": 181,
+    "owned_jobs": [],
+    "native_lane": "free",
+    "time_boundary": "20:10 no newlongtasks;20:40hardpause"
+  },
+  "stopped_at_utc": "2026-11-09T20:41:18.553027+00:00",
+  "hard_deadline_utc": "2026-11-09T20:40:00Z",
+  "new_development_stopped_before_deadline": true,
+  "automation_stop_receipt": {
+    "id": "ai-8-2",
+    "mode": "update",
+    "status": "PAUSED",
+    "result": "Updated automation in app; confirmed PAUSED"
+  },
+  "automation_delete_review": {
+    "status": "REJECTED_NOT_EXECUTED",
+    "reason": "User authorized pause, not permanent deletion",
+    "safe_alternative": "retain confirmedPAUSED; no workaround/retry"
+  }
+}

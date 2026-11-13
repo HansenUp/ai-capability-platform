@@ -1,9 +1,10 @@
 """S6 WP-D Runtime 集成：goose / dsh 进入 registry（AcpStdioHarness + 进程池，开会话前即报告 harness 持有循环）、
 进程池已满映射为可重试的 POOL_EXHAUSTED（非流式 503；新 Run failed，续跑保持 working 可再次续跑）、
-上下文预算按每张图片约 1.5k token 估算、门禁对缺二进制的 harness 记 unavailable。"""
+旧裁剪器保留图片估算兼容，实际模型输入计量对媒体明确unknown；缺二进制记unavailable。"""
 
 from __future__ import annotations
 
+import base64
 import dataclasses
 import hashlib
 import json
@@ -21,6 +22,7 @@ from runtime.config import settings
 from runtime.context import budget
 from runtime.harness import registry
 from runtime.harness.mock import MockHarness
+from runtime.run import invariant
 
 
 @pytest.mark.parametrize("name", ["goose", "dsh"])
@@ -79,7 +81,10 @@ def test_goose_high_risk_write_still_needs_allowlist(client, monkeypatch: pytest
     assert r.status_code == 409 and "HARNESS_LOOP_HIGH_RISK_ALLOWLIST" in r.json()["detail"]
     allowed = dataclasses.replace(admin.settings, harness_loop_high_risk_allowlist=(agent_id,))
     monkeypatch.setattr(admin, "settings", allowed)
-    assert client.post(f"/admin/agents/{agent_id}/versions/1/publish", json={"eval_passed": True}).status_code == 200
+    # Allowlisting is necessary but no longer sufficient: the actual stdio
+    # gateway path has no inherited atomic model pin and must stay blocked.
+    pinned = client.post(f"/admin/agents/{agent_id}/versions/1/publish", json={"eval_passed": True})
+    assert pinned.status_code == 409 and "atomic model-pin" in pinned.json()["detail"]
 
 
 # ---------------- harness 版本（S6 评审）----------------
@@ -261,7 +266,7 @@ def test_image_refs_counted_at_1500_tokens_each():
 
 
 def test_context_assembled_reports_image_tokens(client, monkeypatch: pytest.MonkeyPatch):
-    """经 runner：带一张图片附件的 Run，CONTEXT_ASSEMBLED.usage.history = 初始消息文本估算 + 1500。"""
+    """实际图片仍投递，计量明确unknown，不能把固定1500作为真实媒体Token。"""
     from test_s6_multimodal import ALIAS, H, _artifact, _chat, _own_run, _vision_agent
 
     from runtime.api import messages
@@ -269,15 +274,22 @@ def test_context_assembled_reports_image_tokens(client, monkeypatch: pytest.Monk
     monkeypatch.setattr(messages, "settings", dataclasses.replace(messages.settings, vision_model_aliases=(ALIAS,)))
     png = b"\x89PNG\r\n\x1a\n" + os.urandom(32)
     ref = _artifact(_own_run(client), png)
-    agent, _ = _vision_agent(client)
+    agent, gateway = _vision_agent(client, monkeypatch)
     r = _chat(client, agent, [ref])
     assert r.status_code == 200, r.text
     events = client.get(f"/v1/runs/{r.json()['run_id']}/events", headers=H).json()
     assembled = next(e["payload"] for e in events if e["type"] == "context.assembled")
     part = {"type": "image_ref", "ref": ref, "media_type": "image/png", "size": len(png), "sha256": hashlib.sha256(png).hexdigest()}
     initial = [{"role": "user", "content": "看图"}, {"role": "user", "content": [{"type": "text", "text": f"图片附件：{ref}"}, part]}]
-    text = json.dumps(initial, ensure_ascii=False)
-    assert assembled["usage"]["history"] == budget.estimate_tokens(text) + budget.IMAGE_REF_TOKENS
+    assert assembled["total"]["status"] == "unknown" and assembled["total"]["tokens"] is None
+    assert assembled["partitions"]["history"]["status"] == "unknown"
+    assert assembled["partitions"]["history"]["tokens"] is None
+    assert "media_tokenization_unknown" in assembled["unknown_reasons"]
+    created = next(e["payload"] for e in events if e["type"] == "run.created")
+    assert created[invariant.INITIAL_MESSAGES_HASH] == invariant.message_hash(initial)
+    sent = gateway.requests[0]["messages"][-1]["content"]
+    assert sent[-1] == {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(png).decode()}}
+    assert base64.b64encode(png).decode() not in json.dumps(events)
 
 
 # ---------------- 门禁：unavailable ----------------

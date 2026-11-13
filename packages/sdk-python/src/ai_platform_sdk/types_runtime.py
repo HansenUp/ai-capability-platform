@@ -13,6 +13,28 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, RootModel, confloat, conint, constr
 
 
+class Group(RootModel[Annotated[str, StringConstraints(min_length=1, max_length=128)]]):
+    root: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+
+
+class Role(RootModel[Annotated[str, StringConstraints(min_length=1, max_length=128)]]):
+    root: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+
+
+class Subject(RootModel[Annotated[str, StringConstraints(min_length=1, max_length=128)]]):
+    root: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+
+
+class Access(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    active: bool | None = Field(True, title="Active")
+    groups: list[Group] | None = Field(None, max_length=100, title="Groups")
+    roles: list[Role] | None = Field(None, max_length=100, title="Roles")
+    subjects: list[Subject] | None = Field(None, max_length=100, title="Subjects")
+
+
 class AgentVersionIn(BaseModel):
     """
     创建/更新一个 Agent 版本快照的请求体。
@@ -21,13 +43,9 @@ class AgentVersionIn(BaseModel):
     agent_id: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Agent Id")
     config: dict[str, Any] | None = Field(None, title="Config")
     harness: Annotated[str, StringConstraints(max_length=32)] | None = Field(None, title="Harness")
-    model_alias: Annotated[str, StringConstraints(min_length=1, max_length=64)] | None = Field(
-        "default-chat", title="Model Alias"
-    )
+    model_alias: Annotated[str, StringConstraints(min_length=1, max_length=64)] | None = Field("default-chat", title="Model Alias")
     system_prompt: str | None = Field("", title="System Prompt")
-    tenant_id: Annotated[str, StringConstraints(min_length=1, max_length=64)] | None = Field(
-        "default", title="Tenant Id"
-    )
+    tenant_id: Annotated[str, StringConstraints(min_length=1, max_length=64)] | None = Field("default", title="Tenant Id")
     version: Annotated[str, StringConstraints(min_length=1, max_length=32)] = Field(..., title="Version")
 
 
@@ -38,6 +56,46 @@ class ApprovalCall(BaseModel):
 
     call_id: Annotated[str, StringConstraints(max_length=128)] = Field(..., title="Call Id")
     params_hash: Annotated[str, StringConstraints(max_length=64)] = Field(..., title="Params Hash")
+
+
+class PreviewStatus(StrEnum):
+    unavailable = "unavailable"
+    available = "available"
+    not_supported = "not_supported"
+
+
+class ApprovalInboxItem(BaseModel):
+    """
+    审批入口最小披露；不包含发起主体、输入、工具参数或可信度未证明的预演。
+    """
+
+    agent_id: str = Field(..., title="Agent Id")
+    agent_version: str = Field(..., title="Agent Version")
+    created_at: datetime = Field(..., title="Created At")
+    pending_deadline: datetime | None = Field(None, title="Pending Deadline")
+    preview_status: PreviewStatus | None = Field("unavailable", title="Preview Status")
+    run_id: str = Field(..., title="Run Id")
+    state: Literal["auth-required"] = Field(..., title="State")
+
+
+class ApprovalInboxView(BaseModel):
+    items: list[ApprovalInboxItem] = Field(..., title="Items")
+    next_cursor: str | None = Field(..., title="Next Cursor")
+    snapshot_guaranteed: Literal[False] = Field(False, title="Snapshot Guaranteed")
+
+
+class AttachmentBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    name: Annotated[str, StringConstraints(min_length=1, max_length=255)] = Field(..., title="Name")
+    text: Annotated[str, StringConstraints(max_length=1048576)] = Field(..., title="Text")
+
+
+class OperatorRole(StrEnum):
+    ADMIN = "ADMIN"
+    TENANT_ADMIN = "TENANT_ADMIN"
+    PLATFORM_ADMIN = "PLATFORM_ADMIN"
 
 
 class CardType(StrEnum):
@@ -51,13 +109,157 @@ class CardType(StrEnum):
     reconciliation_required = "reconciliation_required"
 
 
+class CaseBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    confirm: bool = Field(..., title="Confirm")
+    fingerprint: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Fingerprint")
+    label: Annotated[str, StringConstraints(min_length=1, max_length=128)] = Field(..., title="Label")
+    revision: Annotated[int, Field(ge=1)] = Field(..., title="Revision")
+
+
+class CompatibilityCase(BaseModel):
+    case_id: str = Field(..., title="Case Id")
+    compatible: bool = Field(..., title="Compatible")
+    reason_codes: list[str] = Field(..., title="Reason Codes")
+
+
+class FieldModel(StrEnum):
+    input = "input"
+    output = "output"
+
+
+class ConfirmBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    consent: Literal[True] = Field(..., title="Consent")
+    expected_last_seq: Annotated[int, Field(ge=1, le=2000)] = Field(..., title="Expected Last Seq")
+    fields: list[FieldModel] = Field(..., max_length=2, min_length=1, title="Fields")
+    preview_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Preview Digest")
+    request_id: UUID = Field(..., title="Request Id")
+    run_id: Annotated[str, StringConstraints(pattern='^[A-Za-z0-9_-]+$', min_length=1, max_length=40)] = Field(..., title="Run Id")
+
+
+class ConsoleReceipt(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    issued_at: int = Field(..., title="Issued At")
+    signature: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Signature")
+
+
+class Continue(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    child_run_id: Annotated[str, StringConstraints(pattern='^run_[a-f0-9]{20}$')] = Field(..., title="Child Run Id")
+    consent: Literal[True] = Field(..., title="Consent")
+    expected_last_seq: Annotated[int, Field(ge=1, le=2000)] = Field(..., title="Expected Last Seq")
+
+
+class Protocol(StrEnum):
+    managed_builder_inspect_v1 = "managed-builder-inspect-v1"
+    managed_builder_cancel_v1 = "managed-builder-cancel-v1"
+
+
+class Control(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    operator_role: OperatorRole = Field(..., title="Operator Role")
+    protocol: Protocol = Field(..., title="Protocol")
+    run_id: Annotated[str, StringConstraints(pattern='^run_[a-f0-9]{20,32}$')] = Field(..., title="Run Id")
+    session_id: Annotated[str, StringConstraints(pattern='^[a-f0-9]{32,64}$')] = Field(..., title="Session Id")
+    turn_id: Annotated[str, StringConstraints(pattern='^[a-f0-9]{32}$')] = Field(..., title="Turn Id")
+
+
+class Kind(StrEnum):
+    knowledge = "knowledge"
+    dataset = "dataset"
+
+
+class Create(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    active: bool | None = Field(True, title="Active")
+    content: Annotated[str, StringConstraints(min_length=1, max_length=32768)] = Field(..., title="Content")
+    groups: list[Group] | None = Field(None, max_length=100, title="Groups")
+    kind: Kind = Field(..., title="Kind")
+    resource_id: Annotated[str, StringConstraints(pattern='^[A-Za-z0-9][A-Za-z0-9._-]*$', min_length=1, max_length=64)] = Field(..., title="Resource Id")
+    roles: list[Role] | None = Field(None, max_length=100, title="Roles")
+    subjects: list[Subject] | None = Field(None, max_length=100, title="Subjects")
+    synthetic: Literal[True] = Field(..., title="Synthetic")
+    title: Annotated[str, StringConstraints(min_length=1, max_length=128)] = Field(..., title="Title")
+    version: Annotated[str, StringConstraints(pattern='^[A-Za-z0-9][A-Za-z0-9._-]*$', min_length=1, max_length=64)] = Field(..., title="Version")
+
+
 class CreateBody(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
     agent_id: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Agent Id")
     attempt_id: UUID = Field(..., title="Attempt Id")
+    conversation_id: UUID | None = Field(None, title="Conversation Id")
+    selected_run_ids: list[str] | None = Field(None, max_length=20, title="Selected Run Ids")
+    synthetic_attachments: list[AttachmentBody] | None = Field(None, max_length=3, title="Synthetic Attachments")
     text: Annotated[str, StringConstraints(min_length=1)] = Field(..., title="Text")
+
+
+class CaptureId(RootModel[Annotated[str, StringConstraints(min_length=1, max_length=64)]]):
+    root: Annotated[str, StringConstraints(min_length=1, max_length=64)]
+
+
+class CreateDataset(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    agent_id: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Agent Id")
+    capture_ids: list[CaptureId] | None = Field(None, max_length=100, title="Capture Ids")
+    name: Annotated[str, StringConstraints(min_length=1, max_length=128)] = Field(..., title="Name")
+    request_id: UUID = Field(..., title="Request Id")
+
+
+class NextAction(StrEnum):
+    run_regression = "run_regression"
+    capture_current_candidate = "capture_current_candidate"
+    resolve_unavailable = "resolve_unavailable"
+
+
+class Status(StrEnum):
+    ready = "ready"
+    recapture_required = "recapture_required"
+    unavailable = "unavailable"
+
+
+class DatasetCompatibility(BaseModel):
+    agent_id: str = Field(..., title="Agent Id")
+    agent_version: str = Field(..., title="Agent Version")
+    case_count: int = Field(..., title="Case Count")
+    cases: list[CompatibilityCase] = Field(..., title="Cases")
+    compatible: bool = Field(..., title="Compatible")
+    compatible_cases: int = Field(..., title="Compatible Cases")
+    config_digest: str = Field(..., title="Config Digest")
+    dataset_digest: str | None = Field(..., title="Dataset Digest")
+    dataset_id: str = Field(..., title="Dataset Id")
+    next_action: NextAction = Field(..., title="Next Action")
+    policy_digest: str | None = Field(..., title="Policy Digest")
+    reason_codes: list[str] = Field(..., title="Reason Codes")
+    schema_: Literal["quality-dataset-compatibility-v1"] = Field(..., alias="schema", title="Schema")
+    snapshot_digest: str = Field(..., title="Snapshot Digest")
+    status: Status = Field(..., title="Status")
+
+
+class DefinitionRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    operator_role: OperatorRole = Field(..., title="Operator Role")
+    protocol: Literal["managed-builder-definition-request-v1"] = Field(..., title="Protocol")
+    session_id: Annotated[str, StringConstraints(pattern='^[a-f0-9]{32,64}$')] = Field(..., title="Session Id")
+    turn_id: Annotated[str, StringConstraints(pattern='^[a-f0-9]{32}$')] = Field(..., title="Turn Id")
 
 
 class StopReason(StrEnum):
@@ -83,6 +285,26 @@ class DoneEvent(BaseModel):
     type: Literal["done"] = Field("done", title="Type")
 
 
+class Draft(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    config: dict[str, Any] = Field(..., title="Config")
+    harness: Annotated[str, StringConstraints(max_length=32)] | None = Field(..., title="Harness")
+    model_alias: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Model Alias")
+    system_prompt: Annotated[str, StringConstraints(max_length=4000)] = Field(..., title="System Prompt")
+
+
+class EditDataset(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    capture_ids: list[CaptureId] | None = Field(None, max_length=100, title="Capture Ids")
+    expected_revision: Annotated[int, Field(ge=1)] = Field(..., title="Expected Revision")
+    name: Annotated[str, StringConstraints(min_length=1, max_length=128)] = Field(..., title="Name")
+    request_id: UUID = Field(..., title="Request Id")
+
+
 class ErrorDetail(BaseModel):
     """
     业务拒绝的响应体：``{"detail": 说明, "code": 机器码}``。
@@ -106,13 +328,11 @@ class ErrorEvent(BaseModel):
     type: Literal["error"] = Field("error", title="Type")
 
 
-class EvidenceBody(BaseModel):
+class ExpireBody(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    fingerprint: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Fingerprint")
-    revision: Annotated[int, Field(ge=1, le=9007199254740991)] = Field(..., title="Revision")
-    value: Any | None = Field(None, title="Value")
+    expected_last_seq: Annotated[int, Field(ge=0)] = Field(..., title="Expected Last Seq")
 
 
 class FeedbackBody(BaseModel):
@@ -125,13 +345,21 @@ class FeedbackBody(BaseModel):
     score: Annotated[float, Field(ge=-1.0, le=1.0)] = Field(..., title="Score")
 
 
+class FreezeDataset(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    expected_revision: Annotated[int, Field(ge=1)] = Field(..., title="Expected Revision")
+    request_id: UUID = Field(..., title="Request Id")
+
+
 class Action(StrEnum):
     done = "done"
     skip = "skip"
     retry = "retry"
 
 
-class Kind(StrEnum):
+class Kind1(StrEnum):
     answer = "answer"
     reconcile = "reconcile"
     credential = "credential"
@@ -149,7 +377,7 @@ class InputBody(BaseModel):
 
     action: Action | None = Field(None, title="Action")
     call_id: Annotated[str, StringConstraints(max_length=128)] | None = Field(None, title="Call Id")
-    kind: Kind = Field(..., title="Kind")
+    kind: Kind1 = Field(..., title="Kind")
     value: Any | None = Field(None, title="Value")
 
 
@@ -170,6 +398,37 @@ class InputRequiredEvent(BaseModel):
     type: Literal["input_required"] = Field("input_required", title="Type")
 
 
+class Inspect(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    protocol: Literal["builder-semantic-managed-inspect-v1"] = Field(..., title="Protocol")
+    run_id: Annotated[str, StringConstraints(pattern='^run_[a-f0-9]{20,32}$')] = Field(..., title="Run Id")
+    session_id: str = Field(..., title="Session Id")
+    turn_id: str = Field(..., title="Turn Id")
+
+
+class LocalGenerationPin(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    model_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Model Digest")
+    policy: Literal["locked-local-chat-v1"] = Field(..., title="Policy")
+
+
+class Role2(StrEnum):
+    user = "user"
+    assistant = "assistant"
+
+
+class Message(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    content: Annotated[str, StringConstraints(min_length=1, max_length=2000)] = Field(..., title="Content")
+    role: Role2 = Field(..., title="Role")
+
+
 class MessagesRequest(BaseModel):
     """
     /v1/messages 的请求体：类似通用对话补全接口，但绑定到具体 agent_id/agent_version。
@@ -184,37 +443,65 @@ class MessagesRequest(BaseModel):
     stream: bool | None = Field(True, title="Stream")
 
 
+class Status1(StrEnum):
+    verified_matches = "verified_matches"
+    no_verified_matches = "no_verified_matches"
+    unsupported = "unsupported"
+    unavailable = "unavailable"
+
+
+class ModelPin(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    alias: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Alias")
+    deployment_id: Annotated[str, StringConstraints(pattern='^[A-Za-z0-9_.:-]+$', min_length=1, max_length=128)] = Field(..., title="Deployment Id")
+    provider_model: Annotated[str, StringConstraints(min_length=1, max_length=256)] = Field(..., title="Provider Model")
+    provider_version: Annotated[str, StringConstraints(min_length=1, max_length=128)] = Field(..., title="Provider Version")
+    route_sha256: Annotated[str, StringConstraints(pattern='^[0-9a-f]{64}$')] = Field(..., title="Route Sha256")
+    schema_version: Literal[1] = Field(1, title="Schema Version")
+
+
+class Kind2(StrEnum):
+    knowledge = "knowledge"
+    dataset = "dataset"
+
+
+class Mount(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind2 = Field(..., title="Kind")
+    resource_id: Annotated[str, StringConstraints(pattern='^[A-Za-z0-9][A-Za-z0-9._-]*$', min_length=1, max_length=64)] = Field(..., title="Resource Id")
+    sha256: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Sha256")
+    version: Annotated[str, StringConstraints(pattern='^[A-Za-z0-9][A-Za-z0-9._-]*$', min_length=1, max_length=64)] = Field(..., title="Version")
+
+
+class OfflineIn(BaseModel):
+    """
+    Stop new requests while retaining existing runs and snapshots.
+    """
+
+    request_id: Annotated[str, StringConstraints(min_length=8, max_length=96)] = Field(..., title="Request Id")
+
+
 class Prepare(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
     attempt_id: UUID = Field(..., title="Attempt Id")
-    expected_revision: Annotated[int, Field(ge=0, le=2147483646)] = Field(
-        ..., title="Expected Revision"
-    )
+    expected_revision: Annotated[int, Field(ge=0, le=2147483646)] = Field(..., title="Expected Revision")
     run_id: Annotated[str, StringConstraints(min_length=1, max_length=40)] = Field(..., title="Run Id")
     score: Annotated[int, Field(ge=-1, le=1)] = Field(..., title="Score")
 
 
-class Action1(StrEnum):
-    credential = "credential"
-    approve = "approve"
-    reject = "reject"
-    answer = "answer"
-
-
-class PrepareBody(BaseModel):
+class ProfileConfig(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    action: Action1 | None = Field("credential", title="Action")
-    attempt_id: UUID = Field(..., title="Attempt Id")
-    call_id: Annotated[str, StringConstraints(min_length=1, max_length=128)] | None = Field(None, title="Call Id")
-    params_hash: Annotated[str, StringConstraints(min_length=1, max_length=64)] | None = Field(
-        None, title="Params Hash"
-    )
-    run_id: Annotated[str, StringConstraints(min_length=1, max_length=40)] = Field(..., title="Run Id")
-    value: Any | None = Field(None, title="Value")
+    data_class: Literal["public"] = Field(..., title="Data Class")
+    local_generation: LocalGenerationPin
+    tools: list[str] = Field(..., max_length=0, title="Tools")
 
 
 class RolloutAllowlistItem(RootModel[Annotated[str, StringConstraints(max_length=128)]]):
@@ -228,10 +515,67 @@ class PublishIn(BaseModel):
 
     eval_passed: bool | None = Field(None, title="Eval Passed")
     eval_run_ref: str | None = Field(None, title="Eval Run Ref")
-    rollout_allowlist: list[RolloutAllowlistItem] | None = Field(
-        None, max_length=1000, title="Rollout Allowlist"
-    )
+    rollout_allowlist: list[RolloutAllowlistItem] | None = Field(None, max_length=1000, title="Rollout Allowlist")
     rollout_percent: Annotated[int, Field(ge=0, le=100)] | None = Field(100, title="Rollout Percent")
+
+
+class Status2(StrEnum):
+    draft = "draft"
+    published = "published"
+    retired = "retired"
+
+
+class QualityCandidateContext(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    agent_id: str = Field(..., title="Agent Id")
+    agent_version: str = Field(..., title="Agent Version")
+    config_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Config Digest")
+    rollout_percent: Annotated[int, Field(ge=0, le=100)] = Field(..., title="Rollout Percent")
+    snapshot_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Snapshot Digest")
+    status: Status2 = Field(..., title="Status")
+
+
+class Status3(StrEnum):
+    verified_matches = "verified_matches"
+    no_verified_matches = "no_verified_matches"
+    unsupported = "unsupported"
+    unavailable = "unavailable"
+
+
+class RagObservedProfile(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    profile: dict[str, Any] = Field(..., title="Profile")
+    profile_ref: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Profile Ref")
+
+
+class ReceiptBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    fingerprint: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Fingerprint")
+    revision: Annotated[int, Field(ge=1)] = Field(..., title="Revision")
+
+
+class ResourcePin(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind2 = Field(..., title="Kind")
+    resource_id: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Resource Id")
+    sha256: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Sha256")
+    version: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Version")
+
+
+class RestoreBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    checkpoint_seq: Annotated[int, Field(ge=1)] = Field(..., title="Checkpoint Seq")
+    expected_last_seq: Annotated[int, Field(ge=1)] = Field(..., title="Expected Last Seq")
 
 
 class ResumeBody(BaseModel):
@@ -253,9 +597,8 @@ class RolloutIn(BaseModel):
     调整已发布版本的灰度：放量比例与白名单。
     """
 
-    allowlist: list[AllowlistItem] | None = Field(
-        None, max_length=1000, title="Allowlist"
-    )
+    allowlist: list[AllowlistItem] | None = Field(None, max_length=1000, title="Allowlist")
+    eval_run_ref: Annotated[str, StringConstraints(max_length=128)] | None = Field(None, title="Eval Run Ref")
     percent: Annotated[int, Field(ge=0, le=100)] = Field(..., title="Percent")
 
 
@@ -280,6 +623,7 @@ class RunEventType(StrEnum):
     run_created = "run.created"
     run_state_changed = "run.state_changed"
     context_assembled = "context.assembled"
+    rag_retrieved = "rag.retrieved"
     model_request = "model.request"
     model_response = "model.response"
     tool_requested = "tool.requested"
@@ -321,11 +665,12 @@ class RunEventsView(RootModel[list[RunEventView]]):
     GET /v1/runs/{run_id}/events：按 seq 升序的 Run 事件日志。
     """
 
-    root: list[RunEventView] = Field(
-        ...,
-        description="GET /v1/runs/{run_id}/events：按 seq 升序的 Run 事件日志。",
-        title="RunEventsView",
-    )
+    root: list[RunEventView] = Field(..., description="GET /v1/runs/{run_id}/events：按 seq 升序的 Run 事件日志。", title="RunEventsView")
+
+
+class Mode(StrEnum):
+    async_ = "async"
+    inline = "inline"
 
 
 class RunState(StrEnum):
@@ -369,6 +714,82 @@ class RunView(BaseModel):
     subject: str = Field(..., title="Subject")
 
 
+class ScheduleBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    agent_id: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Agent Id")
+    agent_version: Annotated[str, StringConstraints(min_length=1, max_length=32)] = Field(..., title="Agent Version")
+    auto: bool | None = Field(False, title="Auto")
+    due_at: datetime = Field(..., title="Due At")
+    schedule_id: Annotated[str, StringConstraints(pattern='^[a-f0-9-]{36}$')] = Field(..., title="Schedule Id")
+    text: Annotated[str, StringConstraints(min_length=1, max_length=8192)] = Field(..., title="Text")
+
+
+class Search(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    config: dict[str, Any] = Field(..., title="Config")
+    query: Annotated[str, StringConstraints(min_length=1, max_length=2000)] = Field(..., title="Query")
+
+
+class GenerationPolicy(StrEnum):
+    bounded_cited_chat_json_v2 = "bounded-cited-chat-json-v2"
+    bounded_cited_chat_json_v3 = "bounded-cited-chat-json-v3"
+    bounded_cited_chat_json_14b_v4 = "bounded-cited-chat-json-14b-v4"
+
+
+class Mode1(StrEnum):
+    keyword = "keyword"
+    neural_generation = "neural_generation"
+
+
+class Selection(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    document_id: str = Field(..., title="Document Id")
+    generation_policy: GenerationPolicy | None = Field(None, title="Generation Policy")
+    mode: Mode1 = Field(..., title="Mode")
+    sha256: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Sha256")
+    version: Literal["1"] = Field(..., title="Version")
+
+
+class Protocol1(StrEnum):
+    builder_semantic_extract_v3 = "builder-semantic-extract-v3"
+    builder_semantic_extract_v4 = "builder-semantic-extract-v4"
+
+
+class SemanticRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    bundle: dict[str, Any] = Field(..., title="Bundle")
+    protocol: Protocol1 = Field(..., title="Protocol")
+
+
+class SkillPin(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    manifest_sha256: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Manifest Sha256")
+    name: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Name")
+    version: Annotated[str, StringConstraints(min_length=1, max_length=32)] = Field(..., title="Version")
+
+
+class Snapshot(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    agent_id: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Agent Id")
+    config: dict[str, Any] = Field(..., title="Config")
+    harness: Annotated[str, StringConstraints(max_length=32)] | None = Field(..., title="Harness")
+    model_alias: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Model Alias")
+    system_prompt: Annotated[str, StringConstraints(max_length=16384)] = Field(..., title="System Prompt")
+    version: Annotated[str, StringConstraints(min_length=1, max_length=32)] = Field(..., title="Version")
+
+
 class TextEvent(BaseModel):
     """
     模型文本输出的增量片段（流式追加）。
@@ -403,7 +824,15 @@ class ThinkingEvent(BaseModel):
     visibility: Visibility | None = Field("internal", title="Visibility")
 
 
-class Status(StrEnum):
+class ToolPin(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    id: Annotated[str, StringConstraints(min_length=1, max_length=256)] = Field(..., title="Id")
+    name: Annotated[str, StringConstraints(min_length=1, max_length=256)] = Field(..., title="Name")
+
+
+class Status7(StrEnum):
     ok = "ok"
     error = "error"
     denied = "denied"
@@ -421,7 +850,7 @@ class ToolResultEvent(BaseModel):
     call_id: str = Field(..., title="Call Id")
     output: Any | None = Field(None, title="Output")
     output_ref: str | None = Field(None, title="Output Ref")
-    status: Status | None = Field("ok", title="Status")
+    status: Status7 | None = Field("ok", title="Status")
     type: Literal["tool_result"] = Field("tool_result", title="Type")
 
 
@@ -437,6 +866,16 @@ class ToolUseEvent(BaseModel):
     input: dict[str, Any] | None = Field(None, title="Input")
     tool_name: str = Field(..., title="Tool Name")
     type: Literal["tool_use"] = Field("tool_use", title="Type")
+
+
+class Upload(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    content: Annotated[str, StringConstraints(min_length=1, max_length=65536)] = Field(..., title="Content")
+    filename: Annotated[str, StringConstraints(pattern='^[^/\\\\\\x00-\\x1f]+\\.txt$', min_length=5, max_length=128)] = Field(..., title="Filename")
+    request_id: UUID = Field(..., title="Request Id")
+    synthetic: Literal[True] = Field(..., title="Synthetic")
 
 
 class UsageEvent(BaseModel):
@@ -461,6 +900,131 @@ class ValidationError(BaseModel):
     loc: list[str | int] = Field(..., title="Location")
     msg: str = Field(..., title="Message")
     type: str = Field(..., title="Error Type")
+
+
+class AllowlistItem1(RootModel[Annotated[str, StringConstraints(min_length=1, max_length=128)]]):
+    root: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+
+
+class Role3(RootModel[Annotated[str, StringConstraints(min_length=1, max_length=128)]]):
+    root: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+
+
+class VisibilityBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    allowlist: list[AllowlistItem1] | None = Field(None, max_length=1000, title="Allowlist")
+    groups: list[Group] | None = Field(None, max_length=1000, title="Groups")
+    roles: list[Role3] | None = Field(None, max_length=1000, title="Roles")
+
+
+class RuntimeApiBuilderSemanticManagedV1Start(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    binding: dict[str, Any] = Field(..., title="Binding")
+    protocol: Literal["builder-semantic-managed-start-v1"] = Field(..., title="Protocol")
+    run_id: Annotated[str, StringConstraints(pattern='^run_[a-f0-9]{20,32}$')] = Field(..., title="Run Id")
+
+
+class RuntimeApiDraftDebugEvidenceBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    acknowledge_unknown: bool | None = Field(False, title="Acknowledge Unknown")
+    cancel_prepared: bool | None = Field(False, title="Cancel Prepared")
+    console_receipt: ConsoleReceipt | None = None
+    fingerprint: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Fingerprint")
+    revision: Annotated[int, Field(ge=1, le=9007199254740991)] = Field(..., title="Revision")
+
+
+class ExecutionMode(StrEnum):
+    mock_only = "mock_only"
+    local_real = "local_real"
+
+
+class RuntimeApiDraftDebugPrepareBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    attempt_id: Annotated[str, StringConstraints(pattern='^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$')] = Field(..., title="Attempt Id")
+    console_receipt: ConsoleReceipt
+    execution_mode: ExecutionMode | None = Field("mock_only", title="Execution Mode")
+    mock_override: bool | None = Field(False, title="Mock Override")
+    snapshot: Snapshot
+    source_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Source Digest")
+    text: Annotated[str, StringConstraints(min_length=1, max_length=8192)] = Field(..., title="Text")
+
+
+class RuntimeApiQualityCapturePreviewBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    expected_last_seq: Annotated[int, Field(ge=1, le=2000)] = Field(..., title="Expected Last Seq")
+    fields: list[FieldModel] = Field(..., max_length=2, min_length=1, title="Fields")
+    run_id: Annotated[str, StringConstraints(pattern='^[A-Za-z0-9_-]+$', min_length=1, max_length=40)] = Field(..., title="Run Id")
+
+
+class RuntimeApiQualityRegressionsStart(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    agent_id: Annotated[str, StringConstraints(min_length=1, max_length=64)] = Field(..., title="Agent Id")
+    agent_version: Annotated[str, StringConstraints(min_length=1, max_length=32)] = Field(..., title="Agent Version")
+    consent: Literal[True] = Field(..., title="Consent")
+    dataset_id: UUID = Field(..., title="Dataset Id")
+    expected_config_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Expected Config Digest")
+    request_id: UUID = Field(..., title="Request Id")
+
+
+class RuntimeApiRagValidationValidate(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    config: dict[str, Any] = Field(..., title="Config")
+
+
+class RuntimeApiResourceMountsValidate(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    mounts: list[Mount] = Field(..., max_length=8, title="Mounts")
+
+
+class RuntimeApiSyntheticAttachmentsPreviewBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    attachments: list[AttachmentBody] = Field(..., max_length=3, title="Attachments")
+
+
+class RuntimeApiWorkbenchEvidenceBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    fingerprint: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Fingerprint")
+    revision: Annotated[int, Field(ge=1, le=9007199254740991)] = Field(..., title="Revision")
+    value: Any | None = Field(None, title="Value")
+
+
+class Action1(StrEnum):
+    credential = "credential"
+    approve = "approve"
+    reject = "reject"
+    answer = "answer"
+
+
+class RuntimeApiWorkbenchPrepareBody(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    action: Action1 | None = Field("credential", title="Action")
+    attempt_id: UUID = Field(..., title="Attempt Id")
+    call_id: Annotated[str, StringConstraints(min_length=1, max_length=128)] | None = Field(None, title="Call Id")
+    params_hash: Annotated[str, StringConstraints(min_length=1, max_length=64)] | None = Field(None, title="Params Hash")
+    run_id: Annotated[str, StringConstraints(min_length=1, max_length=40)] = Field(..., title="Run Id")
+    value: Any | None = Field(None, title="Value")
 
 
 class ApprovalBody(BaseModel):
@@ -505,27 +1069,11 @@ class CardEvent(BaseModel):
 
 class Event(
     RootModel[
-        TextEvent
-        | ThinkingEvent
-        | ToolUseEvent
-        | ToolResultEvent
-        | CardEvent
-        | InputRequiredEvent
-        | UsageEvent
-        | ErrorEvent
-        | DoneEvent
+        TextEvent | ThinkingEvent | ToolUseEvent | ToolResultEvent | CardEvent | InputRequiredEvent | UsageEvent | ErrorEvent | DoneEvent
     ]
 ):
     root: (
-        TextEvent
-        | ThinkingEvent
-        | ToolUseEvent
-        | ToolResultEvent
-        | CardEvent
-        | InputRequiredEvent
-        | UsageEvent
-        | ErrorEvent
-        | DoneEvent
+        TextEvent | ThinkingEvent | ToolUseEvent | ToolResultEvent | CardEvent | InputRequiredEvent | UsageEvent | ErrorEvent | DoneEvent
     ) = Field(..., discriminator="type", title="Event")
 
 
@@ -542,6 +1090,39 @@ class InputView(BaseModel):
     kind: str = Field(..., title="Kind")
     run_id: str = Field(..., title="Run Id")
     state: RunState
+
+
+class ModelProfile(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    config: ProfileConfig
+    harness: Literal["mock"] = Field(..., title="Harness")
+    manifest_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Manifest Digest")
+    model_alias: Literal["local-qwen"] = Field(..., title="Model Alias")
+    model_id: Annotated[str, StringConstraints(min_length=1, max_length=256)] = Field(..., title="Model Id")
+    profile_id: Literal["local-standalone-generation-v1"] = Field(..., title="Profile Id")
+    revision: Annotated[str, StringConstraints(pattern='^[a-f0-9]{40}$')] = Field(..., title="Revision")
+
+
+class RagObservationContext(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    complete: Literal[False] = Field(..., title="Complete")
+    context_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Context Digest")
+    items: list[RagObservedProfile] = Field(..., max_length=2, title="Items")
+    protocol: Literal["builder-rag-planning-context-v1"] = Field(..., title="Protocol")
+    selection_is_authorization: Literal[False] = Field(..., title="Selection Is Authorization")
+    status: Status3 = Field(..., title="Status")
+
+
+class ResourceContext(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    items: list[ResourcePin] = Field(..., max_length=5, title="Items")
+    status: Status3 = Field(..., title="Status")
 
 
 class RunEvent(BaseModel):
@@ -570,7 +1151,10 @@ class RunListItem(BaseModel):
     agent_id: str = Field(..., title="Agent Id")
     agent_version: str = Field(..., title="Agent Version")
     created_at: str = Field(..., title="Created At")
+    elapsed_ms: int | None = Field(None, title="Elapsed Ms")
+    elapsed_scope: Literal["created_to_terminal_including_wait"] = Field("created_to_terminal_including_wait", title="Elapsed Scope")
     last_seq: int = Field(..., title="Last Seq")
+    mode: Mode | None = Field(None, title="Mode")
     model_alias: str = Field(..., title="Model Alias")
     run_id: str = Field(..., title="Run Id")
     session_id: str | None = Field(None, title="Session Id")
@@ -585,3 +1169,90 @@ class RunListView(BaseModel):
 
     items: list[RunListItem] = Field(..., title="Items")
     next_cursor: str | None = Field(None, title="Next Cursor")
+
+
+class SkillContext(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    items: list[SkillPin] = Field(..., max_length=5, title="Items")
+    status: Status3 = Field(..., title="Status")
+
+
+class ToolContext(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    items: list[ToolPin] = Field(..., max_length=5, title="Items")
+    status: Status3 = Field(..., title="Status")
+
+
+class ModelContext(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    items: list[ModelProfile] = Field(..., max_length=1, title="Items")
+    status: Status1 = Field(..., title="Status")
+
+
+class Capabilities(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    complete: Literal[False] = Field(..., title="Complete")
+    context_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Context Digest")
+    models: ModelContext
+    protocol: Literal["builder-planning-context-v1"] = Field(..., title="Protocol")
+    query: Annotated[str, StringConstraints(min_length=1, max_length=1000)] = Field(..., title="Query")
+    resources: ResourceContext
+    selection_is_authorization: Literal[False] = Field(..., title="Selection Is Authorization")
+    skills: SkillContext
+    tools: ToolContext
+
+
+class CapabilitiesV5(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    complete: Literal[False] = Field(..., title="Complete")
+    context_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Context Digest")
+    models: ModelContext
+    protocol: Literal["builder-planning-context-v2"] = Field(..., title="Protocol")
+    query: Annotated[str, StringConstraints(min_length=1, max_length=1000)] = Field(..., title="Query")
+    rag_profiles: RagObservationContext
+    resources: ResourceContext
+    selection_is_authorization: Literal[False] = Field(..., title="Selection Is Authorization")
+    skills: SkillContext
+    tools: ToolContext
+
+
+class PlanInput(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    baseline: Draft | None = None
+    capabilities: Capabilities | CapabilitiesV5 | None = Field(None, title="Capabilities")
+    history: list[Message] | None = Field(None, max_length=8, title="History")
+    message: Annotated[str, StringConstraints(min_length=1, max_length=2000)] = Field(..., title="Message")
+
+
+class Binding(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    definition_digest: Annotated[str, StringConstraints(pattern='^[a-f0-9]{64}$')] = Field(..., title="Definition Digest")
+    operator_role: OperatorRole = Field(..., title="Operator Role")
+    plan_input: PlanInput
+    protocol: Literal["managed-builder-input-v1"] = Field(..., title="Protocol")
+    session_id: Annotated[str, StringConstraints(pattern='^[a-f0-9]{32,64}$')] = Field(..., title="Session Id")
+    source_bundle: dict[str, Any] | None = Field(None, title="Source Bundle")
+    turn_id: Annotated[str, StringConstraints(pattern='^[a-f0-9]{32}$')] = Field(..., title="Turn Id")
+
+
+class RuntimeApiBuilderManagedRunsStart(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    binding: Binding
+    protocol: Literal["managed-builder-start-v1"] = Field(..., title="Protocol")
+    run_id: Annotated[str, StringConstraints(pattern='^run_[a-f0-9]{20,32}$')] = Field(..., title="Run Id")

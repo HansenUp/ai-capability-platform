@@ -1,0 +1,49 @@
+# 实际目标请求证据与公开D01诊断（B）
+
+本批沿主线第44节继续；WK05/06仅当前受管接线/确认child窄准出，真实质量/发布仍未验，周五风险HIGH。N01/N02 partial、N03实际目标答案FAIL原始记录不修改或重投。
+
+## 根因假设与可证伪范围
+
+- 实际prompt遗漏/替换system或误传user：新的CLI边界会核write后/tokenizer后/generate后实际UTF8文件bytes与预冻结原prompt一致。若不一致拒绝成功。D01本次正确实际文件可排除本次错接，不能倒推N03历史输入。
+- 模型/engine/weight/flags漂移：锁定manifest和经snapshot验证工件摘要、归一化真实argv与usage/archive比对；错误则证据拒绝。artifact证据是本地受信进程的verified-snapshot-manifest，不冒硬件/远端attestation。
+- 小模型对特定人设不稳定：若实际文件/锁/flags正确但输出错误，保留单次错误；D01一次正确只证该请求，不能宣称通用persona或N03根因。
+
+## 新接口与工程验证
+
+local_generation原返回新增独立execution_receipt，protocol local-cli-execution-receipt-v1；raw prompt_file_sha256与旧prompt_text_canonical_digest明确不同域，stdout原字节和最终text摘要分开、历史输出规范化政策显式。父runner将其存入model.response.local_generation_execution_receipt，另绑定原Run/requestseq/agent/version，不改变旧quality schema/既有报告解释。
+
+本路CLI14项fake工程通过：实际临时-f文件/manifest/argv/token证据，含两阶段prompt变更拒绝及self-rehash不能改外部绑定。offline archive validator要求完整snapshot/输入来源/created质量摘要/单request-response序/独立receipt binding，14项工程通过。输入来源必须声明persisted_db_export或frozen_request_reconstruction；后者是冻结原输入与created.initial_messages_hash交叉验证，不声称读取不存在的生产RunInput API。collector纯离线，不把自摘要当来源证明。
+
+## 唯一公开D01 revision2
+
+输入由C冻结于c/public-target-D01-revision2-frozen.json，7keys input_digest=6bae08f82c575d3b052d5a5c1f6be45489969501091648e717b15f46eed588f5；完整文件SHA=a177c13ab8dc88eb608c24ce35ac452cc54d838ba374952d06fd5c49503d5584。旧rev1算术未消费记录保留。父唯一lane调用direct complete一次，非产品、无Run、无服务/UI、不调用远端planner。脚本默认prepare、显式批准输入与完整文件SHA、exclusive全局marker、拒覆盖；先归档原输出/receipt再做绑定和语义判断。
+
+父执行public-target-d01-owner-01原答案SYS_READY_A精确符合预冻结system标记，user为无关标记。B未调用模型，独立只读核实际文件234bytes的SHA、canonical文本摘要、原锁及本机工件验证、receipt外部绑定/usage46输入4输出、4份dispatch源码SHA，全部一致。证据b/public-target-D01-independent-review.json。此仅本次公开actual CLI边界与固定标记服从PASS，不证明N03历史fresh/根因、一般模型能力、Run/UI/质量/发布资格。
+
+## 正式质量门槛只读复核
+
+Runtime report仍要求当前published候选及snapshot/config、冻结dataset revision/digest、policy/evaluator、当前授权/0%本人白名单、全部新子Run证据完整且local-generation全部通过；unknown/未完成/计数不齐均blocked。Console quality_gate仍只接受quality:UUID权威报告与当前config、policy digest、完整计数/比率、COMPLETED/publish_eligible且reasons为空。新CLI回执不替代这些条件，不改旧报告解释。当前未发现需放宽或修复的后端门槛；真实产品阻断需由下一条公开表单链暴露，不能以D01绕过。
+
+## 产品owner与公开表单driver审查
+
+父新增public分支与原TXT case互斥，case/driver/marker严格区分；只读预检及两次driver/criteria hash、全局wx marker、浏览器不继承provider秘密、全部业务写只经UI单次method/path permit。A driver归档原Run事件后才断答案，显式goto原session，不goBack。B发现并反馈两项实际问题：context.close失败会跳过engine.close；public CLI允许plan-save-debug但driver始终full。A已用嵌套finally保证关闭；父已在fixture前拒public非full，旧TXT phase不改。父已补PUBLIC_HELPER精确单key dependencySHA，在fixture前及driver前两核，旧TXT分支直接跳过不改变旧资格。另发现publicdriver未写owner有界保活所需plan_save_debug_pass；已建议A仅在实际CLI/精确答案/本人ack全通过后写true并flush，不能为保活放宽答案。未执行任何新owner/Chrome或额外模型。
+
+
+新增receipt不会重解释旧quality：validate_run仍消费原request.local_generation预期及usage/text，返回原local_generation_evidence schema；stable排除answerSHA/usage，不把原Run/child各自不同的actual receipt拿来跨Run比较。source_digest HMAC绑定各原Run完整events（含新增receipt），original_source仅对该原Run重算，不要求child source_digest相等。新回归child的actual receipt由独立helper逐个核验，正式质量/发布资格不由receipt自动授予。未改旧quality生产文件。
+
+
+C独审发现offline collector外部锁文件须独立核manifest，而不能仅把其files交给receipt validator。已先核canonical锁body（排manifest_digest）==locked_spec.manifest_digest==原snapshot.config.local_generation.model_digest，新增spec.files与receipt一起改且重算自摘要仍拒绝。CLI14+archive14最终组合28PASS；仅fake测试锁改成真实canonical合成锁，生产/D01源码未改。collector显式terminal_state_verified=false，绑定检查不是终态/来源attestation；产品C helper另验created/done/连续seq。证据target-archive-lock-binding-final.log。
+
+
+A公开表单driver最终冻结SHA d621a08563a0f20448c309ec6878d3196530e905d395269d8dca42c105d3ad7f已只读复核：nested finally关闭Chrome；plan_save_debug_pass仅实际receipt/精确答案/本人ack后true；fixture_sha256读H8ready原bytes，与owner固定保留合同一致。父同ready生成profile env并有loopback guard，当前不建议为非阻断额外修改冻结源；等C readiness/父唯一实际执行。B不改父/A文件、不启动浏览器或模型。
+
+
+## 公开表单Q01同对象正式质量/灰度独审
+
+父唯一lane public-form-q01-owner-01正常完成，B仅只读原归档。33项绑定检查通过，证据b/public-form-q01-final-independent-review.json：表单保存四字段=调试source snapshot、登记/执行source摘要一致；原target实际CLI回执及精确答案、本人ack；capture原Run/source/preview摘要、单用例冻结集、一次新回归child≠原target；原/child实际CLI receipt分别验证（Run/requestseq绑定各自不同，deterministic receipt digest相同不要求互异）；新报告1/1/passed、冻结dataset revision/digest、当前child.snapshot/config/policy绑定；只读重算passed后人工10→0，最后同agent/version1 published/revision4/reportref不变、保存四字段不漂移。
+
+原Run完整snapshot由Console归档source加已知detached draft metadata重建并match created.snapshot_digest；输入由冻结public query重建并match created.initial_messages_hash，不声称读取RunInput API。当前published回归child.fullsnapshot摘要不同于原detached draft是预期，报告匹配child当前snapshot，配置digest保持相同；没有把两者误当跨版本或强行要求snapshot互等。
+
+独审发现归档范围细节：浏览器.json再JSON.stringify把后端policy.min_pass_rate=1.0保存成1，Python直接hash归档dict与原policy_digest不同。按照report.policy固定float类型重建1.0后摘要精确匹配；真实后端report重算与10→0均通过，不是后端质量放宽。首检查保留b/public-form-q01-first-binding-check.json，最终明确“backend typed reconstruction”，不改原live或称保留了原raw报告bytes。后续可在driver先存response.text再parse，当前不重投或修改冻结源。
+
+owner DRIVER_FINISHED、3port关闭/正常Chromium回执/私有资源删除报告齐；profile仅ownedBrowser close合同证据、independent=false。无hold、无续跑；B未额外调用API/模型/服务/Chrome。此有界公开表单本地文本参考一致性链通过，不是NL准入/一般persona/事实NLI/真版本回滚；原N01—03失败仍保留，周五风险仍需整体依赖重估。

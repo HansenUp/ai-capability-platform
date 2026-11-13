@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {moduleUrl} from './support/compile-query-modules.mjs';
+const {parseSkillCatalog}=await import(moduleUrl(new URL('../src/capability-catalog.ts',import.meta.url)));
+const scope={agent_id:'a',version:'1',tenant_id:'t',subject:'human:u'},digest='a'.repeat(64);
+const row={name:'service-summary',version:'1.0',manifest_sha256:'b'.repeat(64),risk_level:'read',capabilities:['cap.echo'],requires_approval:false};
+const page={...scope,config_digest:digest,source:'gateway_skill_policy',items:[row],limit:20,complete:false,snapshot_guaranteed:false,checked_at:'2026-11-05T00:00:00Z',selection_status:'verified_matches'};
+test('Skill catalog preserves exact scope, manifest binding and bounded verified subset',()=>assert.deepEqual(parseSkillCatalog(page,scope,digest),page));
+test('Skill empty matching response stays an incomplete subset, not global absence',()=>assert.deepEqual(parseSkillCatalog({...page,items:[],selection_status:'no_verified_matches'},scope,digest).items,[]));
+for(const [name,patch] of [['wrong tenant',{tenant_id:'foreign'}],['wrong user',{subject:'human:other'}],['wrong version',{version:'2'}],['wrong digest',{config_digest:'c'.repeat(64)}],['complete claim',{complete:true}],['wrong source',{source:'listed'}],['duplicate',{items:[row,row]}],['invalid manifest',{items:[{...row,manifest_sha256:'invalid'}]}],['invalid dependency',{items:[{...row,capabilities:[1]}]}],['duplicate dependency',{items:[{...row,capabilities:['x','x']}]}],['missing approval',{items:[{...row,requires_approval:undefined}]}],['invalid risk',{items:[{...row,risk_level:'safe'}]}],['status mismatch',{selection_status:'no_verified_matches'}],['snapshot claim',{snapshot_guaranteed:true}]])test('Skill catalog rejects '+name,()=>assert.throws(()=>parseSkillCatalog({...page,...patch},scope,digest)));

@@ -1,0 +1,65 @@
+{
+  "scope": "local dev SQLite signed-human model-free synthetic TXT keyword extractive RAG",
+  "items": [
+    {
+      "id": "upload",
+      "description": "产品选择合成UTF8 TXT，上传事务持久化",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-20261106/rag-mainline-ui.json"
+    },
+    {
+      "id": "parse-index",
+      "description": "确定性切分、不可变正文/片段索引摘要",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-20261106/rag-mainline-ui.json"
+    },
+    {
+      "id": "retrieve",
+      "description": "当前授权关键词查询并展示实际片段",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-20261106/rag-mainline-ui.json"
+    },
+    {
+      "id": "mount",
+      "description": "Builder显式绑定固定索引并授权保存",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-20261106/rag-mainline-ui.json"
+    },
+    {
+      "id": "run-source",
+      "description": "0%候选正式Run检索及实际来源展示",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-20261106/rag-mainline-ui.json"
+    },
+    {
+      "id": "capture-freeze",
+      "description": "授权预览来源元数据并固化冻结私有集",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-20261106/rag-mainline-ui.json"
+    },
+    {
+      "id": "regression",
+      "description": "真实子Run重新检索及来源/答案核验",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-20261106/rag-mainline-ui.json"
+    },
+    {
+      "id": "release",
+      "description": "权威报告只读重算后实际100%发布",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-20261106/rag-mainline-ui.json"
+    },
+    {
+      "id": "negative",
+      "description": "无命中、停用后旧Run拒读及旧报告阻断",
+      "status": "PASS_REAL_UI_LOCAL_SYNTHETIC",
+      "evidence": "docs/evidence/r2-rag-20261106/rag-mainline-ui.json"
+    }
+  ],
+  "not_completed": [
+    "PDF/OCR/production connectors",
+    "BM25/vector/rerank",
+    "real model semantic generation and faithfulness/recall scoring",
+    "complete R2/R3 knowledge platform"
+  ]
+}

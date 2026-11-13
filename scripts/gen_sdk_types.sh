@@ -28,5 +28,6 @@ for svc in runtime gateway; do
   "$VENV/bin/python" "$ROOT/scripts/normalize_sdk_types.py" "$PY_OUT/types_${svc}.py"
 done
 
-# Web SDK 的生成命令定义在 packages/sdk-web/package.json 的 gen:types 脚本中
-(cd "$ROOT" && pnpm --filter @ai-platform/sdk-web run gen:types)
+# Use the installed generator directly; no Corepack/pnpm bootstrap or network access.
+node "$ROOT/packages/sdk-web/node_modules/openapi-typescript/bin/cli.js" \
+  "$ROOT/docs/api/runtime-openapi.json" -o "$ROOT/packages/sdk-web/src/types/runtime.d.ts"

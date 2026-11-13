@@ -1,0 +1,39 @@
+{
+  "protocol": "context-resumption-checkpoint-v1",
+  "window_start": "2026-11-09T12:40:00Z",
+  "hard_deadline": "2026-11-09T20:40:00Z",
+  "no_long_tasks_after": "2026-11-09T20:10:00Z",
+  "automation_id": "ai-8-2",
+  "state_file": "docs/status/core-mainline-8h-20261109.json",
+  "live_owned_jobs": [],
+  "native_lane": "FREE, actualmodelgeneration0",
+  "oldfixture": "both55687/73936cleaned, sixPIDs gone metadata removed",
+  "source_changes_since_candidate3": [
+    "apps/console-web/src/builder-refusal.ts exactchoicepin",
+    "apps/console-web/src/components/BuilderConversation.vue qualifiedNoRunlogicalcancel+proofconsumption",
+    "packages/contract/src/ai_contract/builder_configuration_roles_v2.py data-headsafe scan",
+    "services/console-api/src/console_api/builder_conversation.py dynamiccollectnativepins+typedSQLCAS",
+    "services/console-api/src/console_api/builder_managed_native_proof.py exactchoicepins"
+  ],
+  "facts_to_preserve": [
+    "originalV21/C05 boundedfullchain PASS; notgeneralNL",
+    "candidate2software1463PASS2skip93Node+coldtypesbuild; notdescriptorready",
+    "C02oneSTARTunknown noRun/native0; consumed cannotretry; originalUIonecancelPASS/resultpreserved",
+    "C03/C04+oldtools/multiturn unsupportedpureinputs remainunchanged/unconsumed",
+    "archive3target41+coldPASS but overallFAIL due authorizedUIdrift; notfinalcurrentcandidate"
+  ],
+  "owners": {
+    "A": "/root/h8_a_planner: typed tool configuration + quality compatibility",
+    "B": "/root/h8_b_conversation: necessary clarification + multi-turn human provenance",
+    "C": "/root/h8_c_product: independent new criteria + actual failure UI",
+    "parent": "shared API/main/SDK/migrations/global/final integration"
+  },
+  "next_actions": "Wait new user authorization; next plan NOT_STARTED, no automatic continuation, oldfacts retained",
+  "updated_at": "2026-11-09T20:41:18.553027+00:00",
+  "current_state": "WINDOW_ENDED_AUTOMATION_PAUSED_MAINLINE_INCOMPLETE",
+  "final_candidate": "v25-fixed-candidate5 archive6d59c849...34ee,666prod0drift",
+  "acceptance_report": "docs/status/core-mainline-8h-20261109-acceptance.md",
+  "next_plan_not_started": "docs/design/core-mainline-after-8h-20261110.md",
+  "automation_status": "PAUSED",
+  "latest_fixture_delta": "candidate5 helper23 + originalfixturepreflight hook only;666produnchanged"
+}

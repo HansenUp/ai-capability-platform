@@ -2,8 +2,10 @@
 import {ref,watch} from "vue";
 import {assessQuery,queryCapabilities,type QueryAssessment} from "../query-assessment";
 import {proposeOrderCompare,compareCapability} from "../order-compare-query";
-const capabilities=[...queryCapabilities,compareCapability];
+import {proposeOrderAmountCompare,amountCompareCapability} from "../order-amount-compare-query";
+const capabilities=[...queryCapabilities,compareCapability,amountCompareCapability];
 function assess(text:string,version:string):QueryAssessment{
+  try{return {status:"supported",reason:"当前合成契约能够生成候选；尚未授权或执行。",missing:[],target:amountCompareCapability.name,route:amountCompareCapability.route,request:proposeOrderAmountCompare(text).request};}catch{/* Continue with other complete parsers. */}
   try{return {status:"supported",reason:"当前合成契约能够生成候选；尚未授权或执行。",missing:[],target:compareCapability.name,route:compareCapability.route,request:proposeOrderCompare(text).request};}
   catch{return assessQuery(text,version);}
 }

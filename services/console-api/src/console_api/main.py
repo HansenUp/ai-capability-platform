@@ -17,34 +17,74 @@ Agent、版本、可见性、归属、审计、节点指令、节点注册、心
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import time
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
-from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select, update
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import delete, exists, func, select, update
 from sqlalchemy.dialects.mysql import insert as mysql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.exc import StaleDataError
 
+from ai_contract.execution_constraints import validate_config as validate_execution_constraints
 from console_api import (
+    agent_preflight,
+    audit_snapshots,
+    builder_cancelled_stop,
+    builder_capabilities,
+    builder_confirmation_bridge_v1,
+    builder_conversation,
+    builder_conversation_start,
+    builder_create_model_profiles,
+    builder_debug,
+    builder_discovery,
+    builder_evaluation_principal_v1,
+    builder_managed_agent,
+    builder_managed_process,
+    builder_managed_terminal_recovery_api,
+    builder_managed_tools,
+    builder_model_profiles,
+    builder_planning_context,
+    builder_quality,
+    builder_rag_candidates,
+    builder_rag_profiles,
+    builder_semantic_runtime_v5,
+    builder_semantic_service_v1,
+    builder_sessions,
+    builder_version_fork,
+    builder_workflow,
+    capability_catalog,
     directory,
+    draft_debug_proxy,
+    draft_service,
     eval_gate,
     feedback_metrics,
     gateway_client,
     isolated_alerts,
     isolated_node_control,
+    lifecycle_batches,
     node_auth,
     owner_metrics,
+    quality_gate,
+    rag_mounts,
+    recovery_drills,
+    resource_mounts,
     routing_auth,
     runtime_client,
     skill_eval,
+    tenant_governance,
     trace_metrics,
 )
 from console_api.auth import Operator, Role, assert_assigned, require
@@ -70,17 +110,72 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if os.environ.get("CONSOLE_ENV", "dev") == "prod" and node_auth.production_problems():
         raise RuntimeError("CONSOLE_ENV=prod 节点鉴权基线未满足：" + "；".join(node_auth.production_problems()))
     await init_db()
-    yield
+    await recovery_drills.start()
+    try:
+        yield
+    finally:
+        await recovery_drills.stop()
 
 
 app = FastAPI(title="AI Capability Platform · Console API", version="0.1.0", lifespan=lifespan)
 
+
+@app.exception_handler(StaleDataError)
+async def snapshot_changed_handler(request: Request, exc: StaleDataError) -> JSONResponse:
+    return JSONResponse(
+        status_code=409,
+        content={
+            "detail": (
+                "snapshot changed concurrently; Runtime may have accepted the previous snapshot; "
+                "read both states and create a new version before retrying"
+            )
+        },
+    )
+
+
 app.include_router(isolated_alerts.router)
 app.include_router(isolated_node_control.router)
 app.include_router(directory.router)
+app.include_router(capability_catalog.router)
+app.include_router(agent_preflight.router)
+app.include_router(draft_debug_proxy.router)
+app.include_router(lifecycle_batches.router)
+app.include_router(tenant_governance.router)
+app.include_router(recovery_drills.router)
+app.include_router(resource_mounts.router)
 app.include_router(trace_metrics.router)
 app.include_router(feedback_metrics.router)
 app.include_router(owner_metrics.router)
+app.include_router(builder_discovery.router)
+app.include_router(builder_sessions.router)
+app.include_router(builder_semantic_service_v1.router)
+app.include_router(builder_conversation.router)
+app.include_router(builder_cancelled_stop.router)
+app.include_router(builder_capabilities.router)
+app.include_router(builder_planning_context.router)
+app.include_router(builder_quality.router)
+app.include_router(builder_workflow.router)
+app.include_router(builder_model_profiles.router)
+app.include_router(builder_create_model_profiles.router)
+app.include_router(builder_rag_profiles.router)
+from . import builder_tool_compatibility_api_v1
+app.include_router(builder_tool_compatibility_api_v1.router)
+from . import builder_execution_preflight_v1
+app.include_router(builder_execution_preflight_v1.router)
+from . import quality_denials_v1
+app.include_router(quality_denials_v1.router)
+app.include_router(builder_rag_candidates.router)
+app.include_router(builder_conversation_start.router)
+app.include_router(builder_version_fork.router)
+app.include_router(builder_debug.router)
+app.include_router(builder_managed_agent.router)
+app.include_router(builder_managed_tools.router)
+app.include_router(builder_managed_terminal_recovery_api.router)
+app.include_router(builder_managed_process.router)
+from . import capability_catalog_proxy_v1  # C批C1：能力目录转发（/mcp/servers、/capabilities、capability-bindings、POST /skills）
+app.include_router(capability_catalog_proxy_v1.router)
+from . import capability_factory_f3_proxy_v1  # F3：Schema 同步评审 / 调用测试台 / Skill 沙箱试跑转发
+app.include_router(capability_factory_f3_proxy_v1.router)
 HEARTBEAT_TIMEOUT_S = int(os.environ.get("HEARTBEAT_TIMEOUT_S", "90"))  # 超过该秒数未心跳的节点从路由表剔除
 
 NodeToken = Depends(node_auth.require_node)  # 节点接口：ai-node-svc 服务令牌（S9.8）
@@ -88,9 +183,15 @@ NodeToken = Depends(node_auth.require_node)  # 节点接口：ai-node-svc 服务
 Subject = Annotated[str, Field(max_length=128)]
 
 
-def _audit(s: AsyncSession, op: Operator, action: str, obj: str, detail: dict[str, Any] | None = None) -> None:
-    """在当前事务中追加一条审计记录（与业务变更一起提交）。"""
-    s.add(Audit(actor=op.user, tenant_id=op.tenant, action=action, object=obj, detail=detail or {}))
+def _audit(
+    s: AsyncSession, op: Operator, action: str, obj: str, detail: dict[str, Any] | None = None, *, agent_id: str | None = None
+) -> None:
+    """Append server-bound resource identity; display strings are never authorization keys."""
+    payload = dict(detail or {})
+    payload.pop("_resource", None)
+    if agent_id is not None:
+        payload["_resource"] = {"protocol": "console-audit-resource-v1", "kind": "agent", "agent_id": agent_id}
+    s.add(Audit(actor=op.user, tenant_id=op.tenant, action=action, object=obj, detail=payload))
 
 
 def _view(v: AgentVersion) -> dict[str, Any]:
@@ -100,6 +201,7 @@ def _view(v: AgentVersion) -> dict[str, Any]:
         "version": v.version,
         "tenant": v.tenant_id,
         "status": v.status,
+        "revision": v.revision,
         "system_prompt": v.system_prompt,
         "model_alias": v.model_alias,
         "harness": v.harness,
@@ -109,69 +211,81 @@ def _view(v: AgentVersion) -> dict[str, Any]:
     }
 
 
-async def _version(s: AsyncSession, op: Operator, agent_id: str, version: str) -> AgentVersion:
+def _config_digest(version: AgentVersion) -> str:
+    value = {
+        "system_prompt": version.system_prompt,
+        "model_alias": version.model_alias,
+        "harness": version.harness,
+        "config": version.config,
+    }
+    return hashlib.sha256(
+        json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
+def _audit_summary(version: AgentVersion) -> dict[str, Any]:
+    return {
+        "status": version.status,
+        "model_alias": version.model_alias,
+        "harness": version.harness,
+        "config_digest": _config_digest(version),
+        "canary_percent": version.canary_percent,
+    }
+
+
+async def _version(s: AsyncSession, op: Operator, agent_id: str, version: str, *, lock: bool = False) -> AgentVersion:
     """取本租户内的版本快照，不存在 404。"""
     q = select(AgentVersion).where(AgentVersion.tenant_id == op.tenant, AgentVersion.agent_id == agent_id, AgentVersion.version == version)
+    if lock:
+        q = q.with_for_update()
     v = (await s.execute(q)).scalars().first()
     if v is None:
         raise HTTPException(404)
     return v
 
 
-async def _sync(method: str, path: str, op: Operator, json: dict[str, Any] | None = None, *, tenant_scoped: bool = True) -> dict[str, Any]:
+async def _sync(
+    method: str, path: str, op: Operator, json: dict[str, Any] | None = None, *, tenant_scoped: bool = True, user_token: str | None = None
+) -> dict[str, Any]:
     """同步到 Runtime；失败映射为 502，调用方随之放弃本次 Console 侧变更。
     tenant_scoped：发布 / 放量 / 回滚带上 ?tenant_id=，版本属于其他租户时 Runtime 按不存在处理。"""
     params = {"tenant_id": op.tenant} if tenant_scoped else None
     try:
+        if user_token is not None:
+            return await runtime_client.call(method, path, user=op.user, tenant=op.tenant, json=json, params=params, user_token=user_token)
         return await runtime_client.call(method, path, user=op.user, tenant=op.tenant, json=json, params=params)
     except runtime_client.RuntimeSyncError as e:
         raise HTTPException(502, f"runtime sync failed: {e}") from e
 
 
 async def _push_snapshot(op: Operator, snapshot: dict[str, Any]) -> None:
-    """把草稿快照写到 Runtime。Runtime 返回 409（该版本已在 Runtime 发布，常见于上次 Runtime 成功而 Console 写库失败）
-    时继续后续的发布调用：Runtime 的发布对已发布版本幂等，且带租户校验，其他租户的同名版本会得到 404。"""
+    """推送快照；409时必须重读同租户摘要并确认内容完全相同，才可恢复后续幂等发布。
+
+    用于Runtime已成功、Console提交丢失的恢复；不同内容的不可变版本不能复用。
+    """
     try:
         await runtime_client.call("POST", "/admin/agents", user=op.user, tenant=op.tenant, json=snapshot)
     except runtime_client.RuntimeSyncError as e:
         if e.status != 409:
             raise HTTPException(502, f"runtime sync failed: {e}") from e
+        # A 409 may be an earlier committed snapshot; only identical content is safe to reuse.
+        observed = await _sync("GET", f"/admin/agents/{snapshot['agent_id']}/versions/{snapshot['version']}/snapshot-digest", op)
+        values = {k: snapshot[k] for k in ("system_prompt", "model_alias", "harness", "config")}
+        expected = hashlib.sha256(
+            json.dumps(values, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        ).hexdigest()
+        if observed.get("snapshot_digest") != expected or observed.get("tenant_id") != op.tenant:
+            raise HTTPException(409, "Runtime already holds a different immutable snapshot") from e
 
 
 # ---- Agent 生命周期 ----
-class AgentDraft(BaseModel):
-    """Agent 版本草稿。"""
-
-    agent_id: str = Field(min_length=1, max_length=64)
-    version: str = Field(min_length=1, max_length=32)
-    system_prompt: str = ""
-    model_alias: str = Field(default="default-chat", min_length=1, max_length=64)  # 模型别名（ADR-0006），发布后锁定
-    harness: str | None = Field(default=None, max_length=32)  # 指定 Harness；空则用节点默认
-    config: dict[str, Any] = Field(default_factory=dict)  # tools / skills / redlines / core_tool_limit 等
+AgentDraft = draft_service.AgentDraft
 
 
 @app.post("/agents", status_code=201)
-async def create_draft(body: AgentDraft, op: Operator = Depends(require(Role.ADMIN))) -> dict[str, Any]:
-    """创建或更新草稿版本；新 Agent 的创建者自动获得归属，已存在的 Agent 需归属校验；已发布版本不可变。"""
-    async with SessionLocal() as s:
-        agent = (await s.execute(select(Agent).where(Agent.tenant_id == op.tenant, Agent.agent_id == body.agent_id))).scalars().first()
-        if agent is None:
-            s.add(Agent(tenant_id=op.tenant, agent_id=body.agent_id, created_by=op.user))
-            s.add(UserAgent(tenant_id=op.tenant, user=op.user, agent_id=body.agent_id))
-        else:
-            await assert_assigned(s, op, body.agent_id)
-        q = select(AgentVersion).where(
-            AgentVersion.tenant_id == op.tenant, AgentVersion.agent_id == body.agent_id, AgentVersion.version == body.version
-        )
-        v = (await s.execute(q)).scalars().first()
-        if v is not None and v.status != "draft":
-            raise HTTPException(409, "published versions are immutable; create a new version")
-        v = v or AgentVersion(tenant_id=op.tenant, agent_id=body.agent_id, version=body.version, status="draft")
-        v.system_prompt, v.model_alias, v.harness, v.config = body.system_prompt, body.model_alias, body.harness, body.config
-        s.add(v)
-        _audit(s, op, "agent.create", f"{body.agent_id}@{body.version}")
-        await s.commit()
-        return _view(v)
+async def create_draft(body: AgentDraft, request: Request, op: Operator = Depends(require(Role.ADMIN))) -> dict[str, Any]:
+    """Form and assisted Builder share the same authorized draft application service."""
+    return await draft_service.save_draft(body, request, op, session_factory=SessionLocal)
 
 
 class PublishIn(BaseModel):
@@ -179,8 +293,18 @@ class PublishIn(BaseModel):
 
     eval_run_ref: str | None = Field(default=None, max_length=128)  # Langfuse 评测运行引用
     eval_passed: bool | None = None  # 评测是否通过；不为 True 时发布被闸门拦截
+    expected_digest: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     canary_percent: int = Field(default=100, ge=0, le=100)  # 灰度流量百分比，100 为全量
     canary_allowlist: list[Subject] = Field(default_factory=list, max_length=1000)  # 灰度白名单主体（如 human:alice）
+
+    expected_revision: int | None = Field(default=None, strict=True, ge=1)
+
+    @field_validator("expected_revision")
+    @classmethod
+    def reject_null_revision(cls, value: int | None) -> int:
+        if value is None:
+            raise ValueError("expected_revision must be omitted or a positive integer")
+        return value
 
 
 @app.get("/agents/{agent_id}/eval-gate")
@@ -194,6 +318,23 @@ async def agent_eval_gate(agent_id: str, op: Operator = Depends(require(Role.ADM
     if invalid:
         raise HTTPException(409, "invalid evaluation gate configuration: " + "; ".join(invalid))
     return eval_gate.policy_snapshot(agent_id)
+
+
+async def _evaluate_release(v: AgentVersion, op: Operator, reference: str | None, passed: bool | None) -> dict[str, Any]:
+    if eval_gate.MODE == "langfuse" and (reference or "").startswith("quality:"):
+        return await eval_gate.evaluate(v.agent_id, v.version, reference, passed, op.tenant)
+    if eval_gate.MODE == "formal" or (reference or "").startswith("quality:"):
+        return await quality_gate.evaluate(
+            v.agent_id, v.version, reference, tenant=op.tenant, user=op.user, expected_config_digest=_config_digest(v)
+        )
+    return await eval_gate.evaluate(v.agent_id, v.version, reference, passed, op.tenant)
+
+
+async def _check_release(v: AgentVersion, op: Operator, reference: str | None, passed: bool | None) -> str | None:
+    if eval_gate.MODE != "formal" and not (reference or "").startswith("quality:"):
+        return await eval_gate.check(v.agent_id, v.version, reference, passed, op.tenant)
+    result = await _evaluate_release(v, op, reference, passed)
+    return str(result.get("reason") or "quality evidence verification failed") if result.get("status") != "passed" else None
 
 
 @app.get("/agents/{agent_id}/versions/{version}/evaluation")
@@ -211,7 +352,7 @@ async def agent_evaluation(
         row = await _version(session, op, agent_id, version)
         reference = eval_run_ref if eval_run_ref is not None else row.eval_run_ref
         stored = row.eval_run_ref
-    result = await eval_gate.evaluate(agent_id, version, reference, None, op.tenant)
+    result = await _evaluate_release(row, op, reference, None)
     if str(result["reason"]).startswith("evaluation run is for"):
         result["reason"] = "evaluation run agent/version mismatch"
     if result["status"] == "unavailable":
@@ -221,21 +362,52 @@ async def agent_evaluation(
         "version": version,
         "eval_run_ref": reference,
         "stored_eval_run_ref": stored,
-        "policy": eval_gate.policy_snapshot(agent_id),
+        "policy": (eval_gate.policy_snapshot(agent_id) | (result.get("policy") or {}) | {"mode": "formal", "datasets": []})
+        if result.get("source") == "runtime-quality-v1"
+        else eval_gate.policy_snapshot(agent_id),
         "checked_at": datetime.now(UTC).isoformat(),
         "scope": "current_policy_read_only_recomputation_not_release_authorization",
     }
 
 
-@app.post("/agents/{agent_id}/versions/{version}/publish")
-async def publish(agent_id: str, version: str, body: PublishIn, op: Operator = Depends(require(Role.ADMIN))) -> dict[str, Any]:
+@app.post("/agents/{agent_id}/versions/{version}/publish", name="publish")
+async def publish_endpoint(
+    agent_id: str, version: str, body: PublishIn, request: Request, op: Operator = Depends(require(Role.ADMIN))
+) -> dict[str, Any]:
+    return await publish(agent_id, version, body, op, request)
+
+
+async def publish(agent_id: str, version: str, body: PublishIn, op: Operator, request: Request | None = None) -> dict[str, Any]:
     """发布版本：评测闸门 → 推送快照并发布到 Runtime（带灰度参数）→ Console 侧标记 published。"""
     async with SessionLocal() as s:
         await assert_assigned(s, op, agent_id)
-        v = await _version(s, op, agent_id, version)
+        await lifecycle_batches.assert_mutation_allowed(s, op, agent_id, version)
+        v = await _version(s, op, agent_id, version, lock=True)
+        if body.expected_revision is not None and v.revision != body.expected_revision:
+            raise HTTPException(409, "version revision changed; read current version before release")
+        if body.expected_digest is not None and _config_digest(v) != body.expected_digest:
+            raise HTTPException(409, "frozen draft configuration changed")
+        user_token = None
+        try:
+            validate_execution_constraints(v.config or {})
+        except ValueError as exc:
+            raise HTTPException(409, f"execution constraints invalid: {exc}") from exc
+        if (v.config or {}).get("resource_mounts") != [] and "resource_mounts" in (v.config or {}):
+            if request is None:
+                raise HTTPException(403, "mounted resource publication requires explicit terminal user authorization; use single release")
+            user_token = await resource_mounts.validate_config(v.config, op, request)
+        if "synthetic_rag" in (v.config or {}) or "synthetic_rag_kb" in (v.config or {}):
+            if request is None:
+                raise HTTPException(403, "RAG publication requires terminal human authorization")
+            user_token = await rag_mounts.validate_config(v.config, op, request)
+        if builder_execution_preflight_v1.publish_gate_required({"config": v.config or {}}):
+            if request is None:
+                raise HTTPException(403, "selected tool publication requires terminal human authorization")
+            await builder_execution_preflight_v1.assert_publish_fresh(agent_id, version, request, op)
+        before = _audit_summary(v)
         # 评测闸门：对外放量（比例大于 0）必须通过；0% + 白名单为预发布，只供评测账号使用，不经闸门
         if body.canary_percent > 0:
-            reason = await eval_gate.check(agent_id, version, body.eval_run_ref, body.eval_passed, op.tenant)
+            reason = await _check_release(v, op, body.eval_run_ref, body.eval_passed)
             if reason:
                 raise HTTPException(409, f"publish gate: {reason}")  # 业务规则拒绝统一用 409
         elif not body.canary_allowlist:
@@ -248,7 +420,7 @@ async def publish(agent_id: str, version: str, body: PublishIn, op: Operator = D
             "rollout_percent": body.canary_percent,
             "rollout_allowlist": body.canary_allowlist,
         }
-        await _sync("POST", f"/admin/agents/{agent_id}/versions/{version}/publish", op, publish_body)
+        await _sync("POST", f"/admin/agents/{agent_id}/versions/{version}/publish", op, publish_body, user_token=user_token)
         v.status, v.eval_run_ref = "published", body.eval_run_ref
         v.canary_percent, v.canary_allowlist = body.canary_percent, list(body.canary_allowlist)
         _audit(
@@ -257,11 +429,14 @@ async def publish(agent_id: str, version: str, body: PublishIn, op: Operator = D
             "agent.publish",
             f"{agent_id}@{version}",
             {
+                "before": before,
+                "after": _audit_summary(v),
                 "eval_run_ref": body.eval_run_ref,
                 "canary": body.canary_percent,
                 "eval_gate": eval_gate.policy_snapshot(agent_id),
                 "eval_checked": body.canary_percent > 0,
             },
+            agent_id=agent_id,
         )
         await s.commit()
         return _view(v)
@@ -275,22 +450,40 @@ class CanaryIn(BaseModel):
     eval_run_ref: str | None = Field(default=None, max_length=128)
     eval_passed: bool | None = None
 
+    expected_revision: int | None = Field(default=None, strict=True, ge=1)
+
+    @field_validator("expected_revision")
+    @classmethod
+    def reject_null_revision(cls, value: int | None) -> int:
+        if value is None:
+            raise ValueError("expected_revision must be omitted or a positive integer")
+        return value
+
 
 @app.put("/agents/{agent_id}/versions/{version}/canary")
 async def set_canary(agent_id: str, version: str, body: CanaryIn, op: Operator = Depends(require(Role.ADMIN))) -> dict[str, Any]:
     """灰度放量：调整已发布版本的比例与白名单（放量到 100 即成为稳定版）。"""
     async with SessionLocal() as s:
         await assert_assigned(s, op, agent_id)
-        v = await _version(s, op, agent_id, version)
+        await lifecycle_batches.assert_mutation_allowed(s, op, agent_id, version)
+        v = await _version(s, op, agent_id, version, lock=True)
+        if body.expected_revision is not None and v.revision != body.expected_revision:
+            raise HTTPException(409, "version revision changed; read current version before release")
+        before_snapshot = audit_snapshots.release_snapshot(v, _config_digest(v))
         if v.status != "published":
             raise HTTPException(409, f"version status is {v.status}")
-        if v.canary_percent == 0 and body.percent > 0:  # 预发布 → 对外放量：过评测闸门
-            reason = await eval_gate.check(agent_id, version, body.eval_run_ref or v.eval_run_ref, body.eval_passed, op.tenant)
+        if body.percent > 0 and (
+            v.canary_percent == 0 or eval_gate.MODE == "formal" or (body.eval_run_ref or v.eval_run_ref or "").startswith("quality:")
+        ):
+            reason = await _check_release(v, op, body.eval_run_ref or v.eval_run_ref, body.eval_passed)
             if reason:
                 raise HTTPException(409, f"publish gate: {reason}")
             v.eval_run_ref = body.eval_run_ref or v.eval_run_ref
         await _sync(
-            "PUT", f"/admin/agents/{agent_id}/versions/{version}/rollout", op, {"percent": body.percent, "allowlist": body.allowlist}
+            "PUT",
+            f"/admin/agents/{agent_id}/versions/{version}/rollout",
+            op,
+            {"percent": body.percent, "allowlist": body.allowlist, "eval_run_ref": body.eval_run_ref or v.eval_run_ref},
         )
         before = v.canary_percent
         v.canary_percent, v.canary_allowlist = body.percent, list(body.allowlist)
@@ -300,39 +493,60 @@ async def set_canary(agent_id: str, version: str, body: CanaryIn, op: Operator =
             "agent.canary",
             f"{agent_id}@{version}",
             {
+                "before": before_snapshot,
+                "after": audit_snapshots.release_snapshot(v, _config_digest(v)),
                 "from": before,
                 "to": body.percent,
                 "eval_run_ref": v.eval_run_ref,
                 "eval_gate": eval_gate.policy_snapshot(agent_id),
                 "eval_checked": before == 0 and body.percent > 0,
             },
+            agent_id=agent_id,
         )
         await s.commit()
         return _view(v)
 
 
 @app.post("/agents/{agent_id}/versions/{version}/rollback")
-async def rollback(agent_id: str, version: str, op: Operator = Depends(require(Role.ADMIN))) -> dict[str, Any]:
-    """一键回滚：目标版本（曾发布过）置为全量稳定版，其余已发布版本置为 retired；先回滚 Runtime 再改 Console。"""
+async def rollback(agent_id: str, version: str, request: Request, op: Operator = Depends(require(Role.ADMIN))) -> dict[str, Any]:
+    """一键回滚：目标版本（曾发布过）置为全量稳定版，其余已发布版本置为 retired；先回滚 Runtime 再改 Console。
+
+    selected 网关工具版本回滚为全量稳定版同样构成发布面变更：与 publish 一致，
+    回滚前重跑 fresh 执行准入（B1交叉审 xreview-b1-server 修复项）。
+    """
     async with SessionLocal() as s:
         await assert_assigned(s, op, agent_id)
-        target = await _version(s, op, agent_id, version)
+        await lifecycle_batches.assert_mutation_allowed(s, op, agent_id, version)
+        target = await _version(s, op, agent_id, version, lock=True)
         if target.status == "draft":
             raise HTTPException(409, "cannot roll back to a draft version")
         if target.canary_percent == 0:
             # 预发布版本（0% + 评测白名单）没有过评测闸门：不能借回滚直接成为全量稳定版，应走放量（过闸门）
             raise HTTPException(409, "cannot roll back to a pre-release version; promote it via canary (evaluation gate)")
-        await _sync("POST", f"/admin/agents/{agent_id}/versions/{version}/rollback", op)
+        if builder_execution_preflight_v1.publish_gate_required({"config": target.config or {}}):
+            await builder_execution_preflight_v1.assert_publish_fresh(agent_id, version, request, op)
         q = select(AgentVersion).where(
             AgentVersion.tenant_id == op.tenant, AgentVersion.agent_id == agent_id, AgentVersion.status == "published"
         )
+        affected = list((await s.execute(q.with_for_update())).scalars())
+        if not any(row.id == target.id for row in affected):
+            affected.append(target)
+        before = audit_snapshots.rollback_snapshot(
+            audit_snapshots.release_snapshot(target, _config_digest(target)),
+            [audit_snapshots.release_snapshot(row, _config_digest(row)) for row in affected],
+        )
+        await _sync("POST", f"/admin/agents/{agent_id}/versions/{version}/rollback", op)
         retired = []
-        for v in (await s.execute(q)).scalars():
+        for v in affected:
             if v.id != target.id:
                 v.status = "retired"
                 retired.append(v.version)
         target.status, target.canary_percent, target.canary_allowlist = "published", 100, []
-        _audit(s, op, "agent.rollback", f"{agent_id}@{version}", {"retired": retired})
+        after = audit_snapshots.rollback_snapshot(
+            audit_snapshots.release_snapshot(target, _config_digest(target)),
+            [audit_snapshots.release_snapshot(row, _config_digest(row)) for row in affected],
+        )
+        _audit(s, op, "agent.rollback", f"{agent_id}@{version}", {"retired": retired, "before": before, "after": after}, agent_id=agent_id)
         await s.commit()
     return {"agent_id": agent_id, "active_version": version, "retired": retired}
 
@@ -380,6 +594,7 @@ async def list_agent_admins(agent_id: str, op: Operator = Depends(require(Role.T
 async def replace_agent_admins(agent_id: str, body: AgentAdminsIn, op: Operator = Depends(require(Role.TENANT_ADMIN))) -> dict[str, Any]:
     users = sorted(set(body.users))
     async with SessionLocal() as session:
+        await lifecycle_batches.assert_mutation_allowed(session, op, agent_id, "*")
         agent = (
             await session.execute(
                 select(Agent)
@@ -392,9 +607,23 @@ async def replace_agent_admins(agent_id: str, body: AgentAdminsIn, op: Operator 
         ).scalar_one_or_none()
         if agent is None:
             raise HTTPException(404)
+        before_users = list(
+            (
+                await session.scalars(
+                    select(UserAgent.user).where(UserAgent.tenant_id == op.tenant, UserAgent.agent_id == agent_id).order_by(UserAgent.user)
+                )
+            ).all()
+        )
         await session.execute(delete(UserAgent).where(UserAgent.tenant_id == op.tenant, UserAgent.agent_id == agent_id))
         session.add_all([UserAgent(tenant_id=op.tenant, agent_id=agent_id, user=user) for user in users])
-        _audit(session, op, "agent.assignment", agent_id, {"users": users})
+        _audit(
+            session,
+            op,
+            "agent.assignment",
+            agent_id,
+            {"users": users, "before": {"users": before_users}, "after": {"users": users}},
+            agent_id=agent_id,
+        )
         await session.commit()
     return {"agent_id": agent_id, "users": users}
 
@@ -412,11 +641,22 @@ async def set_visibility(agent_id: str, body: VisibilityIn, op: Operator = Depen
     """设置 Agent 在门户中的可见范围。"""
     async with SessionLocal() as s:
         await assert_assigned(s, op, agent_id)
+        await lifecycle_batches.assert_mutation_allowed(s, op, agent_id, "*")
         q = select(Visibility).where(Visibility.tenant_id == op.tenant, Visibility.agent_id == agent_id)
         vis = (await s.execute(q)).scalars().first() or Visibility(tenant_id=op.tenant, agent_id=agent_id)
+        if os.environ.get("CONSOLE_VISIBILITY_RUNTIME_SYNC") == "1":
+            await _sync("PUT", f"/admin/agents/{agent_id}/visibility", op, body.model_dump())
+        before = {"groups": list(vis.groups or []), "roles": list(vis.roles or []), "allowlist": list(vis.allowlist or [])}
         vis.groups, vis.roles, vis.allowlist = body.groups, body.roles, body.allowlist
         s.add(vis)
-        _audit(s, op, "permission.change", agent_id, body.model_dump())
+        _audit(
+            s,
+            op,
+            "permission.change",
+            agent_id,
+            {"before": before, "after": body.model_dump(), "runtime_sync": os.environ.get("CONSOLE_VISIBILITY_RUNTIME_SYNC") == "1"},
+            agent_id=agent_id,
+        )
         await s.commit()
     return body.model_dump()
 
@@ -511,7 +751,9 @@ async def list_nodes(op: Operator = Depends(require(Role.TENANT_ADMIN))) -> list
 @app.get("/node-groups")
 async def list_node_groups(op: Operator = Depends(require(Role.TENANT_ADMIN))) -> dict[str, list[str]]:
     async with SessionLocal() as session:
-        groups = {name: [] for name in (await session.execute(select(NodeGroup.name).order_by(NodeGroup.name))).scalars()}
+        groups: dict[str, list[str]] = {
+            name: [] for name in (await session.execute(select(NodeGroup.name).order_by(NodeGroup.name))).scalars()
+        }
         for node in (await session.execute(select(Node).order_by(Node.node_id))).scalars():
             for label in node.labels:
                 groups.setdefault(label, []).append(node.node_id)
@@ -529,7 +771,7 @@ class GroupCreateIn(GroupDescriptionIn):
 async def _lock_node_groups(session: AsyncSession, labels: list[str]) -> None:
     for label in sorted(set(labels)):
         result = await session.execute(update(NodeGroup).where(NodeGroup.name == label).values(name=label))
-        if result.rowcount != 1:
+        if cast(CursorResult[Any], result).rowcount != 1:
             raise HTTPException(409, f"node group not found: {label}")
 
 
@@ -566,6 +808,8 @@ async def edit_node_group(name: str, body: GroupDescriptionIn, op: Operator = De
     async with SessionLocal() as session:
         await _lock_node_groups(session, [name])
         group = await session.get(NodeGroup, name)
+        if group is None:
+            raise HTTPException(409, f"node group not found: {name}")
         group.description = body.description
         _audit(session, op, "node_group.update", name, body.model_dump())
         await session.commit()
@@ -781,7 +1025,7 @@ async def bind(agent_id: str, body: list[BindingIn], op: Operator = Depends(requ
             {"weights": weights},
             ["tenant_id", "agent_id"],
         )
-        _audit(session, op, "agent.bindings", agent_id, weights)
+        _audit(session, op, "agent.bindings", agent_id, weights, agent_id=agent_id)
         await session.commit()
     return weights
 
@@ -967,11 +1211,32 @@ async def revoke_skill(
     return await _gateway_proxy("POST", path, op, token, json=body.model_dump(), audit=audit, admin=True)
 
 
+def _visible_audit(op: Operator) -> Any:
+    if op.role >= Role.TENANT_ADMIN:
+        return Audit.tenant_id == op.tenant
+    resource = Audit.detail["_resource"]
+    assignment = exists(
+        select(UserAgent.id).where(
+            UserAgent.tenant_id == op.tenant,
+            UserAgent.user == op.user,
+            resource["agent_id"].as_string() == UserAgent.agent_id,
+        )
+    )
+    # Legacy unstructured rows can contain ambiguous '@' display IDs. Only a
+    # tenant administrator may read them; do not guess or silently backfill.
+    return (
+        (Audit.tenant_id == op.tenant)
+        & (resource["protocol"].as_string() == "console-audit-resource-v1")
+        & (resource["kind"].as_string() == "agent")
+        & assignment
+    )
+
+
 @app.get("/audit")
 async def audit(limit: int = 100, op: Operator = Depends(require(Role.ADMIN))) -> list[dict[str, Any]]:
     """查询本租户最近的审计记录（按时间正序，最新一条在最后）。"""
     async with SessionLocal() as s:
-        q = select(Audit).where(Audit.tenant_id == op.tenant).order_by(Audit.id.desc()).limit(max(1, min(limit, 1000)))
+        q = select(Audit).where(_visible_audit(op)).order_by(Audit.id.desc()).limit(max(1, min(limit, 1000)))
         rows = list((await s.execute(q)).scalars())
     return [
         {"ts": a.ts.isoformat(), "actor": a.actor, "tenant": a.tenant_id, "action": a.action, "object": a.object, "detail": a.detail}
@@ -994,7 +1259,7 @@ async def search_audit(
         raise HTTPException(422, "audit timestamps require an explicit timezone")
     if since is not None and until is not None and since > until:
         raise HTTPException(422, "since must not be after until")
-    query = select(Audit).where(Audit.tenant_id == op.tenant)
+    query = select(Audit).where(_visible_audit(op))
     if before_id is not None:
         query = query.where(Audit.id < before_id)
     for column, value in ((Audit.actor, actor), (Audit.action, action), (Audit.object, object)):
@@ -1028,8 +1293,9 @@ async def search_audit(
 async def operation_metrics(op: Operator = Depends(require(Role.TENANT_ADMIN))) -> dict[str, Any]:
     async with SessionLocal() as session:
         agents = await session.scalar(select(func.count(Agent.id)).where(Agent.tenant_id == op.tenant))
-        versions = dict(
-            (
+        versions: dict[str, int] = {
+            status: count
+            for status, count in (
                 await session.execute(
                     select(AgentVersion.status, func.count(AgentVersion.id))
                     .where(
@@ -1038,12 +1304,13 @@ async def operation_metrics(op: Operator = Depends(require(Role.TENANT_ADMIN))) 
                     .group_by(AgentVersion.status)
                 )
             ).all()
-        )
+        }
         assignments = await session.scalar(select(func.count(UserAgent.id)).where(UserAgent.tenant_id == op.tenant))
         principals = await session.scalar(select(func.count(func.distinct(UserAgent.user))).where(UserAgent.tenant_id == op.tenant))
         bindings = await session.scalar(select(func.count(NodeBinding.id)).where(NodeBinding.tenant_id == op.tenant))
-        commands = dict(
-            (
+        commands: dict[str, int] = {
+            status: count
+            for status, count in (
                 await session.execute(
                     select(NodeCommand.status, func.count(NodeCommand.id))
                     .where(
@@ -1052,7 +1319,7 @@ async def operation_metrics(op: Operator = Depends(require(Role.TENANT_ADMIN))) 
                     .group_by(NodeCommand.status)
                 )
             ).all()
-        )
+        }
         audits = await session.scalar(select(func.count(Audit.id)).where(Audit.tenant_id == op.tenant))
         prereleases = await session.scalar(
             select(func.count(AgentVersion.id)).where(
@@ -1081,3 +1348,146 @@ async def operation_metrics(op: Operator = Depends(require(Role.TENANT_ADMIN))) 
 async def healthz() -> dict[str, str]:
     """健康检查。"""
     return {"status": "ok"}
+
+
+class OfflineIn(BaseModel):
+    request_id: str = Field(min_length=8, max_length=96)
+    expected_digest: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+
+
+@app.post("/agents/{agent_id}/versions/{version}/offline")
+async def offline(agent_id: str, version: str, body: OfflineIn, op: Operator = Depends(require(Role.ADMIN))) -> dict[str, Any]:
+    async with SessionLocal() as session:
+        await assert_assigned(session, op, agent_id)
+        await lifecycle_batches.assert_mutation_allowed(session, op, agent_id, version)
+        row = await _version(session, op, agent_id, version, lock=True)
+        if body.expected_digest is not None and _config_digest(row) != body.expected_digest:
+            raise HTTPException(409, "frozen configuration changed")
+        if row.status not in {"published", "offline"}:
+            raise HTTPException(409, "only published versions may be taken offline")
+        before = _audit_summary(row)
+        result = await _sync("POST", f"/admin/agents/{agent_id}/versions/{version}/offline", op, {"request_id": body.request_id})
+        row.status = "offline"
+        _audit(
+            session,
+            op,
+            "agent.offline",
+            f"{agent_id}@{version}",
+            {"before": before, "after": _audit_summary(row), "request_id": body.request_id, "inflight": "unchanged"},
+            agent_id=agent_id,
+        )
+        await session.commit()
+        return result
+
+
+@app.get("/agents/{agent_id}/visibility")
+async def get_visibility(agent_id: str, op: Operator = Depends(require(Role.ADMIN))) -> dict[str, Any]:
+    async with SessionLocal() as session:
+        await assert_assigned(session, op, agent_id)
+        agent = await session.scalar(select(Agent).where(Agent.tenant_id == op.tenant, Agent.agent_id == agent_id))
+        if agent is None:
+            raise HTTPException(404)
+        row = await session.scalar(select(Visibility).where(Visibility.tenant_id == op.tenant, Visibility.agent_id == agent_id))
+        return {
+            "agent_id": agent_id,
+            "groups": row.groups if row else [],
+            "roles": row.roles if row else [],
+            "allowlist": row.allowlist if row else [],
+            "runtime_sync_enabled": os.environ.get("CONSOLE_VISIBILITY_RUNTIME_SYNC") == "1",
+        }
+
+
+@app.get("/audit/{audit_id}")
+async def audit_detail(audit_id: int, op: Operator = Depends(require(Role.ADMIN))) -> dict[str, Any]:
+    async with SessionLocal() as session:
+        row = await session.scalar(select(Audit).where(Audit.id == audit_id, _visible_audit(op)))
+        if row is None:
+            raise HTTPException(404)
+        return {
+            "id": row.id,
+            "ts": row.ts.isoformat(),
+            "actor": row.actor,
+            "tenant": row.tenant_id,
+            "action": row.action,
+            "object": row.object,
+            "detail": row.detail,
+        }
+
+
+async def lifecycle_execute(
+    action: str, agent_id: str, version: str, parameters: dict[str, Any], op: Operator, config_digest: str
+) -> dict[str, Any]:
+    if action == "publish":
+        return await publish(agent_id, version, PublishIn(**parameters, expected_digest=config_digest), op)
+    if action == "offline":
+        return await offline(agent_id, version, OfflineIn(**parameters, expected_digest=config_digest), op)
+    if action == "assign_admins":
+        return await replace_agent_admins(agent_id, AgentAdminsIn(**parameters), op)
+    if action == "set_visibility":
+        return await set_visibility(agent_id, VisibilityIn(**parameters), op)
+    raise HTTPException(422, "unknown lifecycle action")
+
+
+async def lifecycle_observe(
+    action: str, agent_id: str, version: str, parameters: dict[str, Any], op: Operator, config_digest: str
+) -> dict[str, Any]:
+    # Current state can be observed, but is never presented as causal proof or a new write receipt.
+    async with SessionLocal() as session:
+        await assert_assigned(session, op, agent_id)
+        row = await _version(session, op, agent_id, version)
+        if action in {"publish", "offline"}:
+            target = "published" if action == "publish" else "offline"
+            return {
+                "observed": row.status == target and _config_digest(row) == config_digest,
+                "evidence": {"source": "console_current_state", "status": row.status, "causal_commit_proof": False},
+            }
+        if action == "assign_admins":
+            current = list(
+                (
+                    await session.scalars(select(UserAgent.user).where(UserAgent.tenant_id == op.tenant, UserAgent.agent_id == agent_id))
+                ).all()
+            )
+            return {
+                "observed": sorted(current) == sorted(set(parameters["users"])),
+                "evidence": {"source": "console_current_assignments", "causal_commit_proof": False},
+            }
+        if action == "set_visibility":
+            current = await session.scalar(select(Visibility).where(Visibility.tenant_id == op.tenant, Visibility.agent_id == agent_id))
+            same = current is not None and all(
+                sorted(set(getattr(current, k))) == sorted(set(parameters[k])) for k in ["groups", "roles", "allowlist"]
+            )
+            return {"observed": same, "evidence": {"source": "console_current_visibility", "causal_commit_proof": False}}
+    return {"observed": False, "evidence": {"reason": "not_observed"}}
+
+
+lifecycle_batches.configure_callbacks(execute=lifecycle_execute, observe=lifecycle_observe)
+
+
+@app.get("/lifecycle-batches")
+async def my_lifecycle_batches(op: Operator = Depends(require(Role.ADMIN))) -> dict[str, Any]:
+    lifecycle_batches._guard()
+    async with SessionLocal() as session:
+        rows = (
+            await session.scalars(
+                select(lifecycle_batches.LifecycleBatch)
+                .where(lifecycle_batches.LifecycleBatch.tenant_id == op.tenant, lifecycle_batches.LifecycleBatch.actor == op.user)
+                .order_by(lifecycle_batches.LifecycleBatch.created_at.desc())
+                .limit(20)
+            )
+        ).all()
+        visible = []
+        for row in rows:
+            try:
+                current = await lifecycle_batches._batch(session, row.batch_id, op)
+            except HTTPException as exc:
+                if exc.status_code not in {403, 404}:
+                    raise
+                continue
+            visible.append(lifecycle_batches._view(current))
+        return {"items": visible, "limit": 20, "complete": False}
+
+# Signed read-only human-confirmation observation for the explicit child Run.
+app.include_router(builder_confirmation_bridge_v1.router)
+
+app.include_router(builder_semantic_runtime_v5.router)
+app.include_router(builder_evaluation_principal_v1.router)

@@ -75,7 +75,7 @@ function rate(value: number | null | undefined) {return value == null ? "未知�
     <p>每次读取核验当前Agent管理权限。撤权后不可浏览历史；未决恢复与本人ACK仍使用上方账本。仅本机诊断，不取得发布资格。</p>
     <p>体验顺序：上方选择冻结数据集 → 登记并显式执行 → 只读核对与本人ACK → 此处读取历史 → 选择左、右记录定位差异。历史读取不触发任何执行。</p>
     <label>历史执行状态 <select v-model="status" :disabled="busy"><option value="">全部状态</option>
-      <option v-for="value in ['PREPARED','EXECUTING','COMMITTED','REJECTED_NO_EFFECT']" :key="value" :value="value">{{value}}</option>
+      <option v-for="value in ['PREPARED','EXECUTING','COMMITTED','REJECTED_NO_EFFECT','STOPPED_PARTIAL']" :key="value" :value="value">{{value}}</option>
     </select></label>
     <button :disabled="busy" @click="read('list')">读取本人评测历史</button>
     <button :disabled="busy || !next" @click="read('list', next!)">下一页评测历史</button>

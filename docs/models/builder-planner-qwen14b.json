@@ -1,0 +1,202 @@
+{
+  "protocol": "builder-planner-gguf-lock-v1",
+  "model_id": "Qwen/Qwen2.5-14B-Instruct-GGUF",
+  "revision": "b466e1f8c07172155743e8e1307507d8a4f91fbd",
+  "license": "apache-2.0",
+  "license_blob_id": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+  "source": "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct-GGUF",
+  "runtime": "llama.cpp",
+  "runtime_release": "b10566",
+  "engine_origin_manifest_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00",
+  "platform": "darwin-arm64",
+  "executable": "engine/llama-completion",
+  "tokenizer_executable": "engine/llama-tokenize",
+  "weight": "qwen2.5-14b-instruct-q4_k_m-00001-of-00003.gguf",
+  "parameters": {
+    "temperature": 0,
+    "seed": 42,
+    "context_tokens": 4096,
+    "max_output_tokens": 512,
+    "threads": 4,
+    "gpu_layers": 0,
+    "timeout_seconds": 180,
+    "prompt_template": "chatml-v1",
+    "native_json_schema": true,
+    "offline": true,
+    "context_shift": false,
+    "device": "none",
+    "kv_offload": false,
+    "op_offload": false
+  },
+  "files": {
+    "engine/LICENSE": {
+      "size": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    "engine/libggml-base.0.21.0.dylib": {
+      "size": 730280,
+      "sha256": "420ffe42b74ddf7f0d248f4a2a815fc34fd72c35f80f25d8938363266dd18205"
+    },
+    "engine/libggml-base.0.dylib": {
+      "size": 730280,
+      "sha256": "420ffe42b74ddf7f0d248f4a2a815fc34fd72c35f80f25d8938363266dd18205"
+    },
+    "engine/libggml-base.dylib": {
+      "size": 730280,
+      "sha256": "420ffe42b74ddf7f0d248f4a2a815fc34fd72c35f80f25d8938363266dd18205"
+    },
+    "engine/libggml-blas.0.21.0.dylib": {
+      "size": 58776,
+      "sha256": "3bc6de095906be6121fb109d48fd177f90b1aec9e0c51d96a6a65e5c2166a51f"
+    },
+    "engine/libggml-blas.0.dylib": {
+      "size": 58776,
+      "sha256": "3bc6de095906be6121fb109d48fd177f90b1aec9e0c51d96a6a65e5c2166a51f"
+    },
+    "engine/libggml-blas.dylib": {
+      "size": 58776,
+      "sha256": "3bc6de095906be6121fb109d48fd177f90b1aec9e0c51d96a6a65e5c2166a51f"
+    },
+    "engine/libggml-cpu.0.21.0.dylib": {
+      "size": 918064,
+      "sha256": "88bf83bba73d7eed1cc48e76d69b167a1c2cf97031af8ed442f74812e969039b"
+    },
+    "engine/libggml-cpu.0.dylib": {
+      "size": 918064,
+      "sha256": "88bf83bba73d7eed1cc48e76d69b167a1c2cf97031af8ed442f74812e969039b"
+    },
+    "engine/libggml-cpu.dylib": {
+      "size": 918064,
+      "sha256": "88bf83bba73d7eed1cc48e76d69b167a1c2cf97031af8ed442f74812e969039b"
+    },
+    "engine/libggml-metal.0.21.0.dylib": {
+      "size": 901144,
+      "sha256": "0cf2cf6a5d955524bbcd5087f855d2fbb22ff187bb80aa22f41743fb22f819d1"
+    },
+    "engine/libggml-metal.0.dylib": {
+      "size": 901144,
+      "sha256": "0cf2cf6a5d955524bbcd5087f855d2fbb22ff187bb80aa22f41743fb22f819d1"
+    },
+    "engine/libggml-metal.dylib": {
+      "size": 901144,
+      "sha256": "0cf2cf6a5d955524bbcd5087f855d2fbb22ff187bb80aa22f41743fb22f819d1"
+    },
+    "engine/libggml-rpc.0.21.0.dylib": {
+      "size": 133792,
+      "sha256": "af6a9ab1db29b6e7d5c421eb39ab6f3da2b6e0b07ec3446c012624ef4b0a3059"
+    },
+    "engine/libggml-rpc.0.dylib": {
+      "size": 133792,
+      "sha256": "af6a9ab1db29b6e7d5c421eb39ab6f3da2b6e0b07ec3446c012624ef4b0a3059"
+    },
+    "engine/libggml-rpc.dylib": {
+      "size": 133792,
+      "sha256": "af6a9ab1db29b6e7d5c421eb39ab6f3da2b6e0b07ec3446c012624ef4b0a3059"
+    },
+    "engine/libggml.0.21.0.dylib": {
+      "size": 59872,
+      "sha256": "ff6664f0778261f54a3bca59a51a05ed5b37aa1a3bafbab8a57a21030fed7e4a"
+    },
+    "engine/libggml.0.dylib": {
+      "size": 59872,
+      "sha256": "ff6664f0778261f54a3bca59a51a05ed5b37aa1a3bafbab8a57a21030fed7e4a"
+    },
+    "engine/libggml.dylib": {
+      "size": 59872,
+      "sha256": "ff6664f0778261f54a3bca59a51a05ed5b37aa1a3bafbab8a57a21030fed7e4a"
+    },
+    "engine/libllama-batched-bench-impl.dylib": {
+      "size": 56224,
+      "sha256": "ff1540e24ca2c3c6f4065a5227c1e15ca8566fb7eace77f0814073f472cca893"
+    },
+    "engine/libllama-bench-impl.dylib": {
+      "size": 321656,
+      "sha256": "bee9119b52925b8c63963f624132ebdfe9652e7db532db4cfbbf260b8177125a"
+    },
+    "engine/libllama-cli-impl.dylib": {
+      "size": 394632,
+      "sha256": "48dd0943592f82a424d8c9f9514cc2b704c76fc913477db7330b28f570d99a3f"
+    },
+    "engine/libllama-common.0.2.0.dylib": {
+      "size": 7932872,
+      "sha256": "318bb0d73e5d03294d34539110ab6322b911b2f0cb7e335e3fe2cb812f3e9c97"
+    },
+    "engine/libllama-common.0.dylib": {
+      "size": 7932872,
+      "sha256": "318bb0d73e5d03294d34539110ab6322b911b2f0cb7e335e3fe2cb812f3e9c97"
+    },
+    "engine/libllama-common.dylib": {
+      "size": 7932872,
+      "sha256": "318bb0d73e5d03294d34539110ab6322b911b2f0cb7e335e3fe2cb812f3e9c97"
+    },
+    "engine/libllama-completion-impl.dylib": {
+      "size": 103840,
+      "sha256": "ad549722021a9ad4d10ffe5f62887d552400046fe03fbcb9bd9f92508063f680"
+    },
+    "engine/libllama-fit-params-impl.dylib": {
+      "size": 55216,
+      "sha256": "7a3aa06c27fa4fba6e7a54670697b29bfc6057eb2c744d3858b802cfc3b9a00d"
+    },
+    "engine/libllama-perplexity-impl.dylib": {
+      "size": 155728,
+      "sha256": "b39e1b936bcf2a96580d91a14058a7024b651e7875d86f8c083c673934117cc5"
+    },
+    "engine/libllama-quantize-impl.dylib": {
+      "size": 96432,
+      "sha256": "75924a25941772a963c8fe75ea01bcf14dab49287c6386321a3b71fd7079c901"
+    },
+    "engine/libllama-server-impl.dylib": {
+      "size": 9547336,
+      "sha256": "5690270d032bd0df6b3c7a6ffd0fe442635b97b0082bd6170f2c1b3b68d2a4a4"
+    },
+    "engine/libllama.0.2.0.dylib": {
+      "size": 2911648,
+      "sha256": "c6b0224282d3d6e2f5a79e6cc4e040ab41418a1bbc1982a9ca3bd8eeebf5fbbf"
+    },
+    "engine/libllama.0.dylib": {
+      "size": 2911648,
+      "sha256": "c6b0224282d3d6e2f5a79e6cc4e040ab41418a1bbc1982a9ca3bd8eeebf5fbbf"
+    },
+    "engine/libllama.dylib": {
+      "size": 2911648,
+      "sha256": "c6b0224282d3d6e2f5a79e6cc4e040ab41418a1bbc1982a9ca3bd8eeebf5fbbf"
+    },
+    "engine/libmtmd.0.2.0.dylib": {
+      "size": 1337808,
+      "sha256": "e094cf43cbc7286139861c472ec8c460ceec6ed96b4e03633cb19d381af0edf2"
+    },
+    "engine/libmtmd.0.dylib": {
+      "size": 1337808,
+      "sha256": "e094cf43cbc7286139861c472ec8c460ceec6ed96b4e03633cb19d381af0edf2"
+    },
+    "engine/libmtmd.dylib": {
+      "size": 1337808,
+      "sha256": "e094cf43cbc7286139861c472ec8c460ceec6ed96b4e03633cb19d381af0edf2"
+    },
+    "engine/llama-completion": {
+      "size": 33472,
+      "sha256": "2eb5b3e164575cb41f51134704df8b7252f182805922769b0bae8710fab70b04"
+    },
+    "engine/llama-tokenize": {
+      "size": 58736,
+      "sha256": "bdb8e159ded199a1fe66dc77f284006cde023bda6d174aa4afda9d4d2b0c0a30"
+    },
+    "LICENSE": {
+      "size": 11343,
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    "qwen2.5-14b-instruct-q4_k_m-00001-of-00003.gguf": {
+      "size": 3991999872,
+      "sha256": "a09ea5e7b1eafb1b30b241726c3cc3c905c96f14ad41e246ffa5f44e53904f68"
+    },
+    "qwen2.5-14b-instruct-q4_k_m-00002-of-00003.gguf": {
+      "size": 3989373504,
+      "sha256": "21b9457d079680d284e90ef69607c4b2d8ef64a09d4729cb7b5e1357bdba41ae"
+    },
+    "qwen2.5-14b-instruct-q4_k_m-00003-of-00003.gguf": {
+      "size": 1006737120,
+      "sha256": "c8d37006760a387a35216e070e6664d7da927f10be8eb870fef2e3d4833d9976"
+    }
+  },
+  "manifest_digest": "68fba811df5d02eddcc99834cedcfc8f203b99a49bff304fc4b842705fbdc8d4"
+}

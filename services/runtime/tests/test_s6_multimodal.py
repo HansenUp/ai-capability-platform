@@ -17,11 +17,13 @@ from typing import Any
 
 import httpx
 import pytest
+from model_pin_fixture import PinFixture
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from test_harness_litellm import Gateway, text_turn
 
 from ai_contract import HookSet, RunEvent, SessionSpec, TurnInput
+from runtime import llm
 from runtime.api import messages
 from runtime.config import settings
 from runtime.harness import registry
@@ -70,13 +72,26 @@ def _artifact(run_id: str, data: bytes, ext: str = "png") -> str:
     return f"artifact://{aid}"
 
 
-def _vision_agent(client: Any) -> tuple[str, Gateway]:
+def _vision_agent(client: Any, monkeypatch: pytest.MonkeyPatch) -> tuple[str, Gateway]:
     """发布一个使用 litellm 适配器（注入模拟网关）的 Agent，返回（agent_id，模拟网关）。"""
     name = f"s6-mm-{uuid.uuid4().hex[:6]}"
     gw = Gateway(text_turn("图里是一张工单截图。"))
-    harness = LiteLLMHarness(client=LLMClient(base_url="http://gw.test", api_key="k", max_retries=0, transport=httpx.MockTransport(gw)))
+    gw.pin_fixture = PinFixture({ALIAS: "synthetic/vision-model-v1"})
+    gw.model_info = httpx.Response(200, json=gw.pin_fixture.info())
+    bound_client = LLMClient(base_url="http://gw.test", api_key="k", max_retries=0, transport=httpx.MockTransport(gw))
+    # Publication and the real adapter request share the same synthetic atomic
+    # gateway; do not disguise LiteLLMHarness as a model-free script.
+    monkeypatch.setattr(llm, "get_client", lambda: bound_client)
+    harness = LiteLLMHarness(client=bound_client)
     registry.register(name, harness)
-    body = {"agent_id": name, "version": "1", "harness": name, "model_alias": ALIAS, "system_prompt": "x"}
+    body = {
+        "agent_id": name,
+        "version": "1",
+        "harness": name,
+        "model_alias": ALIAS,
+        "system_prompt": "x",
+        "config": gw.pin_fixture.config(),
+    }
     assert client.post("/admin/agents", json=body).status_code == 201
     assert client.post(f"/admin/agents/{name}/versions/1/publish", json={"eval_passed": True}).status_code == 200
     return name, gw
@@ -87,13 +102,15 @@ def _chat(client: Any, agent: str, attachments: list[str], headers: dict[str, st
     return client.post("/v1/messages", json=body, headers=headers)
 
 
-def test_image_attachment_sent_as_data_url_and_logged_as_reference(client: Any, vision: None, exporter: InMemorySpanExporter) -> None:
+def test_image_attachment_sent_as_data_url_and_logged_as_reference(
+    client: Any, vision: None, exporter: InMemorySpanExporter, monkeypatch: pytest.MonkeyPatch
+) -> None:
     src = _own_run(client)
     png = _png()
     b64 = base64.b64encode(png).decode()
     ref = _artifact(src, png)
     aid = ref.removeprefix("artifact://")
-    agent, gw = _vision_agent(client)
+    agent, gw = _vision_agent(client, monkeypatch)
     r = _chat(client, agent, [ref])
     assert r.status_code == 200, r.text
     run_id = r.json()["run_id"]
@@ -128,11 +145,11 @@ def test_image_attachment_sent_as_data_url_and_logged_as_reference(client: Any, 
         assert all(b64 not in str(v) for v in (span.attributes or {}).values())
 
 
-def test_text_and_image_attachments_mixed(client: Any, vision: None) -> None:
+def test_text_and_image_attachments_mixed(client: Any, vision: None, monkeypatch: pytest.MonkeyPatch) -> None:
     src = _own_run(client)
     txt = _artifact(src, b'{"x": 1}', "txt")
     img = _artifact(src, _png())
-    agent, gw = _vision_agent(client)
+    agent, gw = _vision_agent(client, monkeypatch)
     r = _chat(client, agent, [txt, img])
     assert r.status_code == 200, r.text
     note = gw.requests[0]["messages"][-1]["content"]
@@ -142,12 +159,12 @@ def test_text_and_image_attachments_mixed(client: Any, vision: None) -> None:
     assert sorted(os.listdir(ws)) == sorted([f"{txt.removeprefix('artifact://')}.txt", f"{img.removeprefix('artifact://')}.png"])
 
 
-def test_jpeg_with_wrong_extension_is_stored_by_actual_type(client: Any, vision: None) -> None:
+def test_jpeg_with_wrong_extension_is_stored_by_actual_type(client: Any, vision: None, monkeypatch: pytest.MonkeyPatch) -> None:
     """类型按文件头判定：扩展名为 .png 的 JPEG 以 image/jpeg 引用、在新工作区落为 .jpg。"""
     src = _own_run(client)
     jpeg = b"\xff\xd8\xff\xe0" + os.urandom(32)
     ref = _artifact(src, jpeg)
-    agent, gw = _vision_agent(client)
+    agent, gw = _vision_agent(client, monkeypatch)
     r = _chat(client, agent, [ref])
     assert r.status_code == 200, r.text
     url = gw.requests[0]["messages"][-1]["content"][1]["image_url"]["url"]
@@ -162,10 +179,10 @@ def test_harness_without_vision_is_400(client: Any, vision: None) -> None:
     assert r.status_code == 400 and r.json()["detail"].startswith("ATTACHMENT_MODALITY_UNSUPPORTED")
 
 
-def test_alias_without_vision_is_400(client: Any) -> None:
+def test_alias_without_vision_is_400(client: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     """VISION_MODEL_ALIASES 默认空：支持图片的 harness 也一律 400（失败关闭）；文本工件不受影响。"""
     src = _own_run(client)
-    agent, gw = _vision_agent(client)
+    agent, gw = _vision_agent(client, monkeypatch)
     r = _chat(client, agent, [_artifact(src, _png())])
     assert r.status_code == 400 and r.json()["detail"].startswith("ATTACHMENT_MODALITY_UNSUPPORTED")
     assert gw.requests == []
@@ -174,7 +191,7 @@ def test_alias_without_vision_is_400(client: Any) -> None:
 
 def test_image_limits(client: Any, vision: None, monkeypatch: pytest.MonkeyPatch) -> None:
     src = _own_run(client)
-    agent, gw = _vision_agent(client)
+    agent, gw = _vision_agent(client, monkeypatch)
     a, b = _artifact(src, _png()), _artifact(src, _png())
     monkeypatch.setattr(messages, "settings", dataclasses.replace(messages.settings, attachment_image_max_count=1))
     r = _chat(client, agent, [a, b])
@@ -189,10 +206,10 @@ def test_image_limits(client: Any, vision: None, monkeypatch: pytest.MonkeyPatch
     assert gw.requests == []
 
 
-def test_other_users_image_is_403(client: Any, vision: None) -> None:
+def test_other_users_image_is_403(client: Any, vision: None, monkeypatch: pytest.MonkeyPatch) -> None:
     """附件归属规则不变：他人的图片工件与不存在同样 403，且先于 vision / 大小校验。"""
     ref = _artifact(_own_run(client, {"X-AI-Subject": "human:s6-other"}), _png())
-    agent, _ = _vision_agent(client)
+    agent, _ = _vision_agent(client, monkeypatch)
     assert _chat(client, agent, [ref]).status_code == 403
 
 

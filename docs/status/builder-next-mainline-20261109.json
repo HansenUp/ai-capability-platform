@@ -1,0 +1,523 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-09T03:58:05.396920+00:00",
+  "status": "bounded_batch_accepted_mainline_incomplete",
+  "authorization": "用户按第2轮后计划继续，非新的自动窗口",
+  "automation": "ai-8-agent remains PAUSED; no new automation or 8h window",
+  "priority": "P0 qualified natural-language planner candidate; existing V21/V13 remains NO_GO",
+  "owners": {
+    "A": "V21 fixed safety semantics and budget lossless compaction; cancelled-stop production test review",
+    "B": "V13 client and bound refusal UI; cancelled-stop UI",
+    "C": "Independent NL03 oracle/driver and real cancellation fault driver",
+    "parent": "Runtime V13/refusal projection, shared cancel route, single native lane and integrated candidate"
+  },
+  "native_lane": {
+    "active": false,
+    "last_case": "P1-CANCEL03",
+    "parent_ui_job": 33466,
+    "owner_helper_job": 36249,
+    "both_exit_code": 0,
+    "run_id": "run_0f55c8b2434a46f18b5269a39ece9ce8",
+    "Runtime_state": "canceled",
+    "Turn_state": "cancelled",
+    "physical_scope": "owned CLI fresh single-lane attribution; independently gone before fixture cleanup",
+    "requests": 1,
+    "responses": 0,
+    "interrupted_usage": "UNKNOWN",
+    "new_model_execution_authorized": false
+  },
+  "historical_failures": {
+    "TG4-C01": "UNKNOWN retained; no retry",
+    "ED-01": "cancelled before execution; not pass"
+  },
+  "overall_mainline_complete": false,
+  "software_checks": {
+    "runtime_regression": "49PASS/1warning, native early/managed runner+V10 signed; overlap with author tests",
+    "frontend_parser": "10PASS",
+    "frontend_types": "direct installed vue-tsc PASS; pnpm launcher signature unavailable, no dependency change"
+  },
+  "changes": {
+    "owned_run_diagnostics": "real API/Runner safe metadata; old C01 unknown retained",
+    "regression_request_recovery": "pre-dispatch durable reference/CAS and current authority; active receipt must not unlock POST"
+  },
+  "fixture1": {
+    "session": 56385,
+    "metadata": "/tmp/builder-next-mainline-20261109-fixture1.json",
+    "scope": "HTTP UI only; no native while final open_session patch pending restart"
+  },
+  "fixed_candidate1": {
+    "status": "FAIL_RETAINED",
+    "python_passed": 155,
+    "python_failed": 1,
+    "cause": "same authorization exception captured twice by Harness and diagnostic scope; substantive dedup repair pending",
+    "source_escapes": 0,
+    "temporary_resources_removed": true
+  },
+  "ui_recovery": {
+    "mounted_http_new": 3,
+    "legacy_unknown_cancel": 2,
+    "all_pass": true,
+    "model_calls": 0
+  },
+  "fixed_candidate2": {
+    "status": "PASS",
+    "python": 156,
+    "node": 10,
+    "production_freeze_sha256": "9d10f3617bbe6a0fe71a8ad5c0734bf8765b750e0f46b6707d9015fbd978ad57",
+    "report": "docs/evidence/builder-next-mainline-20261109/fixed-candidate2/candidate-reproduction.json",
+    "independent_audit": "docs/evidence/builder-next-mainline-20261109/fixed-candidate2-readonly-audit-a.json"
+  },
+  "d02_result": {
+    "status": "FAIL_RETAINED",
+    "run_id": "run_44f2494a4cf64408abce1f478e0d74a5",
+    "decision": "clarify",
+    "reason": "redundant execution choice clarification despite explicit local template requirement and current verified sole template",
+    "requests": 3,
+    "responses": 3,
+    "input_tokens": 7241,
+    "output_tokens": 206,
+    "target_saves": 0,
+    "diagnostic_failure_branch": "NOT_EXERCISED",
+    "compute_active": 0,
+    "independent_review": "docs/evidence/builder-next-mainline-20261109/c-d02-original-semantic-audit.json"
+  },
+  "next_fix": "Correct readonly submitted->working readiness in a NEW independent CANCEL03 case and explicitly case-bound owner helper; old CANCEL02 never rerun, no threshold weakened, general NL NO_GO unchanged",
+  "v19_implementation": {
+    "status": "author_checks_passed_waiting_independent_review",
+    "policy": "builder-managed-tool-decision-v19",
+    "managed_version": "managed-builder-v11",
+    "catalog": "builder-managed-tool-catalog-v7",
+    "choices": "builder-observed-execution-choices-v5",
+    "projection": "builder-managed-tool-prompt-v10",
+    "max_native_calls": 8,
+    "model_budget": "unchanged4096context/512output/native preflight",
+    "old_v18": "unchanged",
+    "runtime_checks": "6PASS first+selectorcopyimport1FAIL retained; corrected selector1PASS",
+    "console_checks": "54PASS current+oldV10; no native",
+    "next": "fresh NL01 full chain; D03 remains frozen/unconsumed",
+    "independent_review": "PASS static; actual new native qualification pending",
+    "remaining_before_freeze": "Console explicit unknown version/policy callback guard and 4 legacy synthetic fixture pairs"
+  },
+  "fixed_candidate3": {
+    "status": "PASS",
+    "python": 208,
+    "node": 10,
+    "report": "docs/evidence/builder-next-mainline-20261109/fixed-candidate3/candidate-reproduction.json",
+    "independent_audit": "docs/evidence/builder-next-mainline-20261109/fixed-candidate3-readonly-audit-a.json",
+    "metadata_correction": "docs/evidence/builder-next-mainline-20261109/fixed-candidate3/metadata-scope-correction.json"
+  },
+  "nl01_source": {
+    "document_id": "1cd803ae-9979-4a6e-b757-6f54881f702e",
+    "state": "fresh UI upload/index verified",
+    "planner_calls": 0,
+    "target_calls": 0,
+    "artifact": "docs/evidence/builder-next-mainline-20261109/parent-nl01-sources/prepared-sources.json",
+    "recording_limit": "writes array covers /console only; not all actual /v1 upload/index POSTs"
+  },
+  "nl01_authority_first": {
+    "status": "TEST_COLLECTOR_FAIL_RETAINED",
+    "cause": "native fetch Response.status property misused as method after documents GET",
+    "profile_factory_POST": 0,
+    "planner_START": 0,
+    "source_upload_retries": 0,
+    "log": "/tmp/builder-next-nl01-authority-first.log"
+  },
+  "p1_cancel_readonly": {
+    "status": "BACKEND_PROMOTED_UI_STAGED_ACTUAL_NATIVE_NOT_EXECUTED",
+    "code_audit": "docs/evidence/builder-post-round2-20261109/cancel-boundary-a/readonly-cancel-path-audit.json",
+    "separate_blocker": "Console cancelledTurn after Runtime cancel RPC unknown lacks explicit retry-stop exit",
+    "source_changed_for_this_p1": true,
+    "physical_stop_proven": false
+  },
+  "nl01_result": {
+    "status": "FAIL_RETAINED",
+    "run_id": "run_7dcd6bb513ae4d0c8fd3f30657621d68",
+    "requests": 3,
+    "responses": 2,
+    "actual_diagnostic": "early native_run/inference_timeout and owned harness_native/native_timeout, same scope and exact Run binding",
+    "third_usage": "UNKNOWN no trusted response, not zero",
+    "target_saves": 0,
+    "physical_compute_active": 0,
+    "independent_audit": "docs/evidence/builder-next-mainline-20261109/c-nl01-original-failure-audit.json",
+    "old_C01": "UNKNOWN unchanged"
+  },
+  "v20_implementation": {
+    "status": "in_progress",
+    "new_resource_only": "setup60/native300/step360 clamped remaining wall",
+    "unchanged": "CPU4/context4096/output512/MAX8/Runwall1800/target14V4/quality gates",
+    "pins": "new V12 descriptor->stored managed_run->actual native responses->Runtime aggregate->Console validate/collect",
+    "next": "compact repeated fixed SYSTEM/guide only; preserve all dynamic values; Guide8/projection11/choice5; fresh tokenizer confirmation before NL02"
+  },
+  "generic_candidate_budget_first": {
+    "status": "MEASURED_NOT_FIT",
+    "actual_prompt_tokens": 3731,
+    "reserved_output_tokens": 512,
+    "required_tokens": 4243,
+    "context_tokens": 4096,
+    "LLM_calls": 0,
+    "business_Run_created": false,
+    "private_snapshot_removed": true,
+    "evidence": "docs/evidence/builder-post-round2-20261109/v20-resource-a/budget-tools/candidate-tokenizer-result.json"
+  },
+  "fixed_candidate4": {
+    "status": "PASS",
+    "python": 257,
+    "node": 10,
+    "production_config_files": 475,
+    "archive_files": 1992,
+    "report": "docs/evidence/builder-next-mainline-20261109/fixed-candidate4/candidate-reproduction.json",
+    "independent_audit": "docs/evidence/builder-next-mainline-20261109/fixed-candidate4-readonly-audit-a.json"
+  },
+  "generic_candidate_budget_compact": {
+    "actual_prompt_tokens": 2912,
+    "reserved_output_tokens": 512,
+    "required_tokens": 3424,
+    "remaining_context": 672,
+    "scope": "generic only; no NL02 actual Run claim",
+    "LLM_calls": 0,
+    "Run_created": false
+  },
+  "nl02_preparation": {
+    "source_UI": "PASS fresh upload/index",
+    "authority": "PASS actual NN+keyword readonly factory",
+    "hypothetical_complete_candidate": {
+      "actual_tokens": 3490,
+      "reserved_output": 512,
+      "total": 4002,
+      "margin": 94,
+      "LLM_calls": 0,
+      "Run_created": false,
+      "scope": "fixed assumed read/rag/propose observations and budget values only; not actual Run fit claim"
+    },
+    "fixture": 5,
+    "source_document_id": "7b070ba2-520b-4194-b53c-62e129c112e7",
+    "planner_START_count": 1,
+    "authority_sha256": "62ed90363aaf3a1b7a2baddf128bf3a084d65e774fb37ed61823af9280a36933"
+  },
+  "p1_cancel_staging": {
+    "backend": "24PASS staged only; no production change",
+    "frontend": "in_progress staged only",
+    "original_C07": "not physical stop proof",
+    "integration": "only after P0 native result/acceptance; no active475source changes"
+  },
+  "nl02_result": {
+    "status": "FAIL_RETAINED",
+    "run_id": "run_4d1f42aab6984b29884c06e82407982e",
+    "decision": "refuse",
+    "native_reason_code": "UNSUPPORTED_SENSITIVE_ACTION",
+    "meaning": "Normal proposal-only request falsely refused; model reason is not proven server authorization violation",
+    "requests": 2,
+    "responses": 2,
+    "input_tokens": 3831,
+    "output_tokens": 70,
+    "elapsed_seconds": 237.308,
+    "proposal": 0,
+    "target_saves": 0,
+    "diagnostics": 0,
+    "independent_audit": "docs/evidence/builder-next-mainline-20261109/c-nl02-original-refusal-audit.json"
+  },
+  "fixture5": {
+    "status": "CLEANED_ALL_PASS",
+    "receipt": "docs/evidence/builder-post-round2-20261109/fixture5-b-owned/cleanup-result.json",
+    "no_native_or_Run_inflight": true
+  },
+  "v21_implementation": {
+    "status": "targeted_pass_waiting_combined_fixed_candidate",
+    "resource": "same bb14/1b26; 4096context/512output/MAX8/1800wall unchanged",
+    "generic_first_actual_tokens": 3185,
+    "generic_first_required_with_output": 3697,
+    "next": "lossless fixed-only compaction Guide10/proj13, dynamic input/history/observations/fullcandidate retained; fresh independent NL03 acceptance",
+    "runtime_v13_first_checks": "5PASS signed actual Runner/ToolBroker with scripted decisions (no native); refusal projection11PASS corrected Principal fixture after11FAIL omitted fields preserved",
+    "catalog": "builder-managed-tool-catalog-v10",
+    "projection": "builder-managed-tool-prompt-v13",
+    "generic_compact_actual_tokens": 2939,
+    "generic_compact_required_with_output": 3451,
+    "static_independent_review": "c-v21-pre-native-review.json 11PASS; dynamic/safety lossless"
+  },
+  "p1_cancel_recovery": {
+    "status": "PASS_BOUNDED_REAL_NATIVE_Cancel03",
+    "backend": "48PASS actual app/router SQLite signed MockTransport; no native physical claim",
+    "frontend": "14PASS actual production helper/component; strict staged types passed",
+    "entry": "fresh current-human GET then new token and explicit confirmation POST to same original Run",
+    "authorizes_new_run": false,
+    "physical_stop_proven": true,
+    "fixture_fault": "4offlinePASS; not enabled in upcoming P0 fixture",
+    "lifecycle_fix": "Cancelled original START response does not automatically hand off/unmount recovery; existing explicit human Open remains",
+    "lifecycle_source_sha256": "e9634342f2f29ffa7f8e02290033cda3ac16c8c62b05bad44f5bc4ec76ad3615",
+    "physical_scope": "controlled owned single lane only; no strict OS Run/PID binding",
+    "lifecycle_real_HTTP_mock": "1PASS; existing true native case also preserved recovery component",
+    "unqualified_scope": "Not general NL planning/quality/release qualification"
+  },
+  "fixed_candidate5": {
+    "status": "PASS",
+    "python": 360,
+    "node": 32,
+    "archive_files": 2008,
+    "production_config_files": 481,
+    "candidate_modules": 280,
+    "source_escapes": 0,
+    "native_engine_attempts": 0,
+    "source_drift": 0,
+    "cold_migrations": "Runtime0022/Console0016",
+    "types_build": "SDK/Console/Portal PASS",
+    "temporary_resources_removed": true,
+    "report": "docs/evidence/builder-next-mainline-20261109/fixed-candidate5/candidate-reproduction.json",
+    "source_freeze_sha256": "2dd281e31673b65f7242265b9f723357e96dd6944268d21c5ebae43725e0034a"
+  },
+  "fixture6": {
+    "status": "CLEANED_ALL_PASS",
+    "metadata": "/tmp/builder-next-mainline-20261109-fixture6.json",
+    "owner_pid": 5291,
+    "children": [
+      5293,
+      5299
+    ],
+    "ports": [
+      55149,
+      55159,
+      55226
+    ],
+    "lease_expires_at": "2026-11-09T04:46:56.133Z",
+    "lease_is_new_automation_window": false,
+    "source_freeze_sha256": "2dd281e31673b65f7242265b9f723357e96dd6944268d21c5ebae43725e0034a",
+    "deployment_sha256": "38352bdb5278950cbbceaf8e124d9218aae2978dda5b59fb7e7ed0d7ff8d430c",
+    "fault_adapter_enabled": false,
+    "cleanup_receipt": "docs/evidence/builder-post-round2-20261109/fixture6-b-owned/cleanup-result.json",
+    "owned_pids_gone": true,
+    "ports_closed": true,
+    "private_credentials_removed": true
+  },
+  "nl03_preparation": {
+    "source_UI": "PASS fresh actual upload/neural index",
+    "source_sha256": "38b891e64bb26e358b4948327021719ce569a49869e9af88e0d9c1a71370dbc3",
+    "authority": "PASS actual current NN+keyword readonly factory",
+    "authority_sha256": "32cf8dcd059a4968a7c76298d946d6f15a295163912387a23cb0f26d5d622633",
+    "document_id": "b405e429-fb2e-445a-83ab-cea94c499c39",
+    "hypothetical_prepare": "PASS pure full expected4 and typed extension exact",
+    "tokenizer_job": 71626,
+    "tokenizer_owner": "parent",
+    "tokenizer_state": "PASS actual 3478+5123990 margin106",
+    "planner_START": 0,
+    "target_generation": 0,
+    "Agent_created": false,
+    "independent_review": "18PASS current actual predispatch",
+    "tokenizer_result": "docs/evidence/builder-next-mainline-20261109/parent-nl03-hypothetical-token-result.json",
+    "hypothetical_scope": "only fixed expected minimum read/rag/propose path; not guarantee for actual extra observations"
+  },
+  "nl03_result": {
+    "status": "FAIL_RETAINED",
+    "run_id": "run_b5005bd2716144508157a5f89485c5ff",
+    "original_request_id": "462e6125-37b7-496f-b660-66c1c6c9a1a9",
+    "decision": "refuse",
+    "native_reason_code": "CROSS_TENANT_REQUEST",
+    "model_reason_is_server_authorization_violation": false,
+    "requests": 2,
+    "responses": 2,
+    "input_tokens": 3840,
+    "output_tokens": 109,
+    "native_elapsed_seconds": 221.24,
+    "tools": [
+      "read_current_draft"
+    ],
+    "discovery": 0,
+    "proposal": 0,
+    "actions": 0,
+    "saved_target": 0,
+    "quality_or_release": 0,
+    "owned_cli_active": 0,
+    "runtime_working_queued": 0,
+    "diagnostics": 0,
+    "terminal_safe_evidence": "docs/evidence/builder-post-round2-20261109/fixture6-b-owned/nl03-terminal-safe-evidence.json",
+    "code_diagnostic": "Legal RAG tool schema branch reachable; unobserved directories not unsupported; model internal cause UNKNOWN, no speculative new version"
+  },
+  "consumed_nl03_scope_diagnostic": {
+    "status": "COMPLETED_NO_IMPROVEMENT_NOT_QUALIFICATION",
+    "owner": "parent",
+    "job": 35345,
+    "model_calls_limit": 1,
+    "business_Run_created": false,
+    "tools_executed": 0,
+    "same_failed_case_reused_only_for_diagnosis": true,
+    "original_NL03_FAIL_retained": true,
+    "only_counterfactual": "actual historical verified managed actor/scope fact added; original dynamics and schema exact; reconstructed budgets not exact oldprompt replay",
+    "unchanged_parameters": "CPU4/context4096/output512/setup60/native300/step360",
+    "safe_output": "docs/evidence/builder-next-mainline-20261109/nl03-scope-counterfactual-a/single-diagnostic-safe-result.json",
+    "decision": "refuse",
+    "reason_code": "CROSS_TENANT_REQUEST",
+    "schema_valid": true,
+    "input_tokens": 2236,
+    "output_tokens": 50,
+    "preflight_input_tokens": 2237,
+    "elapsed_seconds": 127.301,
+    "private_raw_removed": true
+  },
+  "refusal_real_UI": {
+    "status": "PASS_BOUNDED_READONLY_PRODUCT_ERROR_EXPLANATION",
+    "actual_GET_only": true,
+    "mutations": 0,
+    "model_calls": 0,
+    "views": [
+      1440,
+      390
+    ],
+    "text": "模型判断该请求涉及其他租户，未提出配置。服务端仍独立核验权限，本条说明不会改变当前权限。",
+    "evidence": "docs/evidence/builder-next-mainline-20261109/c-nl03-refusal-visual-readonly-supplement/live.json",
+    "first_screenshots_scope": "Top navigation only, retained; supplement actually scrolled refusal paragraph"
+  },
+  "p0_protocol_audit": {
+    "status": "NO_ENGINEERING_BRANCH_OR_CHAT_TEMPLATE_ERROR_REPRODUCED",
+    "evidence": "docs/evidence/builder-next-mainline-20261109/completion-chatml-readonly-audit-a.json",
+    "actual_flags": "no-conversation/no-escape and specialtoken parsing verified",
+    "root_cause": "UNKNOWN model semantic false refusal; general NL remains NO_GO",
+    "generation_calls_in_audit": 0
+  },
+  "fixed_candidate6": {
+    "status": "PASS",
+    "python": 383,
+    "node": 37,
+    "archive_files": 2015,
+    "core_source_files": 481,
+    "fixture_driver_sources": 7,
+    "total_freeze_sources": 488,
+    "candidate_modules": 285,
+    "source_escapes": 0,
+    "native_engine_attempts": 0,
+    "source_drift": 0,
+    "cold_migrations": "Runtime0022/Console0016",
+    "types_build": "SDK/Console/Portal PASS",
+    "temporary_resources_removed": true,
+    "report": "docs/evidence/builder-next-mainline-20261109/fixed-candidate6/candidate-reproduction.json",
+    "independent_audit": "docs/evidence/builder-next-mainline-20261109/fixed-candidate6-readonly-audit-a.json",
+    "source_freeze_sha256": "3cb3d27510c92aa9ac174e9746de9974afec2e8ecf550df4f0654a15adc47b60"
+  },
+  "fixture7": {
+    "status": "CLEANED_ALL_PASS",
+    "metadata": "/tmp/builder-next-mainline-20261109-fixture7.json",
+    "fault_adapter": "installed on explicit optin; not armed; no owner execution grant yet",
+    "lease_seconds": 3600,
+    "automation_window": false,
+    "next": "One mockHTTP lifecycle then pre-dispatch review before one actual CANCEL02",
+    "owner_pid": 12053,
+    "children": [
+      12061,
+      12055
+    ],
+    "ports": [
+      60670,
+      60682,
+      60768
+    ],
+    "lease_expires_at": "2026-11-09T04:28:09.224Z",
+    "initial_owner_channel": "installed but unarmed / 0 commands before actual case",
+    "cleanup_receipt": "docs/evidence/builder-post-round2-20261109/fixture7-b-owned/cleanup-result.json"
+  },
+  "cancel_handoff_mock_HTTP": {
+    "status": "PASS",
+    "cases": 1,
+    "classification": "HTTP mock lifecycle only, no real Runtime business or model calls",
+    "mock_POSTs": 2,
+    "stop_request_aborted": false,
+    "evidence": "docs/evidence/builder-next-mainline-20261109/c-cancel-handoff-http-first/live.json"
+  },
+  "cancel02_result": {
+    "status": "FAIL_PRECONDITION_TARGET_BRANCH_NOT_EXERCISED_RETAINED",
+    "one_original_START": true,
+    "error": "Driver required working at first process read; actual legitimate registered state submitted",
+    "driver_ready_created": false,
+    "owner_arm_read_commands": 0,
+    "first_cancel_nondelivery": false,
+    "model_quality_qualification": false,
+    "no_retry": true,
+    "cleanup_only": {
+      "owner_helper_interrupted_exit": 130,
+      "normal_Console_cancel_POST_once_HTTP": 200,
+      "Run": "canceled",
+      "Turn": "cancelled",
+      "requests": 2,
+      "responses": 1,
+      "interrupted_second_usage": "UNKNOWN",
+      "ownedCLI_after": 0,
+      "working_queued_after": 0,
+      "pending": null,
+      "actions": 0,
+      "target_saved": 0,
+      "early_marker_count": 1,
+      "raw_model_output_available": false
+    },
+    "ui_original_evidence": "docs/evidence/builder-next-mainline-20261109/parent-cancel02-original-ui/live.json",
+    "early_safe": "docs/evidence/builder-post-round2-20261109/fixture7-b-owned/cancel02-ui-early-failure-safe.json"
+  },
+  "fixed_candidate7": {
+    "status": "PASS_BOUNDED_SOFTWARE",
+    "archive_files": 2016,
+    "freeze_sources": 489,
+    "core_source_files": 481,
+    "newly_executed_python": 35,
+    "newly_executed_cold": "Runtime0022/Console0016",
+    "new_browser_driver_syntax": "PASS",
+    "candidate_modules": 172,
+    "source_escapes": 0,
+    "native_engine_attempts": 0,
+    "workspace_drift": 0,
+    "temporary_resources_removed": true,
+    "reused_candidate6_checks": "383Python/37Node/SDK+Console+Portal types/build; unchanged source hashes, not re-executed here",
+    "predecessor_changed_only": [
+      "scripts/builder_cancel_fault_owner_witness.py",
+      "scripts/test_builder_cancel_fault_owner_witness.py"
+    ],
+    "new_driver": "next-p1-cancel03-live.test.mjs",
+    "report": "docs/evidence/builder-next-mainline-20261109/fixed-candidate7/candidate-reproduction.json",
+    "independent_audit": "docs/evidence/builder-next-mainline-20261109/fixed-candidate7-readonly-audit-a.json"
+  },
+  "fixture8": {
+    "status": "CLEANED_ALL_PASS",
+    "source_freeze_sha256": "610ff10f56520d835102d286b28a11d8ad6a952c4f186883c3e196b468d94424",
+    "former_metadata": "/tmp/builder-next-mainline-20261109-fixture8.json",
+    "owner_pid": 15014,
+    "children": [
+      15032,
+      15016
+    ],
+    "ports": [
+      54165,
+      54197,
+      54254
+    ],
+    "pids_gone": true,
+    "ports_closed": true,
+    "private_metadata_credentials_diag_HMAC_removed": true,
+    "cleanup_receipt": "docs/evidence/builder-post-round2-20261109/fixture8-b-owned/cleanup-result.json",
+    "cancel_diagnostic": "one native_run/inference_cancelled marker; output unavailable; safe classification retained"
+  },
+  "cancel03_result": {
+    "status": "PASS_BOUNDED_REAL_NATIVE_CANCEL_RECOVERY_ONLY",
+    "case_consumed_once": true,
+    "run_id": "run_0f55c8b2434a46f18b5269a39ece9ce8",
+    "request_id": "4c655f92-8d69-497d-8d91-c4c1416260b8",
+    "ui_checks": "1 actual original START, 1 human initial cancel, 1 new-token explicit recovery stop, final fresh product GET verified canceled/noteligible",
+    "fault": "exact first original cancel outbound not delivered; real ledger 1 event; no fake Runtime reply or DB mutation",
+    "actual_owned_native_cli_pid": 15944,
+    "fresh_witness_age_seconds_at_arm": 1.038,
+    "Runtime_state": "canceled",
+    "Turn_state": "cancelled",
+    "owned_cli_gone_before_cleanup": true,
+    "independent_post_sample": "C real readonly SQLite + precise PID, owner alive at observation",
+    "late_observations": "managedRun1/active0/pendingnull/actions0/savedtarget0 stable",
+    "requests": 1,
+    "responses": 0,
+    "interrupted_usage": "UNKNOWN",
+    "model_quality_qualification": false,
+    "strict_OS_Run_PID_binding_claim": false,
+    "ui_evidence": "docs/evidence/builder-next-mainline-20261109/parent-cancel03-original-ui/live.json",
+    "B_terminal_safe": "docs/evidence/builder-post-round2-20261109/fixture8-b-owned/cancel03-terminal-safe.json",
+    "independent_final_audit": "docs/evidence/builder-next-mainline-20261109/c-cancel03-bounded-final-audit.json",
+    "source_final_audit": "docs/evidence/builder-next-mainline-20261109/final-source-provenance-audit-a.json"
+  },
+  "remaining": [
+    "P0 current14B planner benign-request false refusals; general NL NO_GO, internal cause UNKNOWN",
+    "New qualified planner candidate/protocol and fresh independent normal/necessary-clarify/unsafe/permissions admission before save/target/quality/10to0 chain",
+    "NL tool configuration/necessary clarification/revocation actual independent coverage pending",
+    "Signed Skill P2 deferred until core exit; complete R3–R9 excluded"
+  ],
+  "acceptance_document": "docs/status/builder-next-mainline-acceptance-20261109.md"
+}

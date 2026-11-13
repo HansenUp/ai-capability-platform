@@ -28,11 +28,12 @@ import json
 import logging
 import uuid
 from collections.abc import AsyncGenerator, AsyncIterator
-from contextlib import aclosing
+from contextlib import aclosing, nullcontext
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal, cast
 
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -59,11 +60,11 @@ from ai_contract import (
     UsageEvent,
 )
 from ai_contract.data_class import Level
-from runtime import credentials
+from runtime import credentials, model_versions, output_schema, resource_context
+from runtime.api.resource_mounts import ResourceMountError
 from runtime.assemble.assembler import assemble
 from runtime.config import settings
-from runtime.context import budget as ctx
-from runtime.context import compact
+from runtime.context import compact, metering
 from runtime.guard.gate import GateContext, principal_attrs
 from runtime.guard.hooks import HookChain, HookConfigError, HookOutcome
 from runtime.harness import registry
@@ -80,10 +81,12 @@ from runtime.loop.toolbroker import (
     taint_of,
 )
 from runtime.observe import tracing
+from runtime.rag import execution as rag_execution
+from runtime.rag.retrieval import RagError
 from runtime.run import invariant
 from runtime.skills.verify import SkillVerifyError
-from runtime.state.db import AgentVersion, Run, RunInput, SessionLocal
-from runtime.state.eventlog import EventLog, LeaseLost, RunNotFound, claim_new_run, current_fence
+from runtime.state.db import AgentVersion, DebugAttempt, Run, RunEventRow, RunInput, SessionLocal
+from runtime.state.eventlog import EventLog, LeaseLost, RunNotFound, StaleWriter, claim_new_run, current_fence
 from runtime.worker.settings import worker_settings
 
 logger = logging.getLogger(__name__)
@@ -300,6 +303,11 @@ async def persist_run(
     if durable and initial_messages is None:
         raise ValueError("durable runs need initial_messages")
     run_id = run_id or "run_" + uuid.uuid4().hex[:20]
+    # Same transaction as Run, inputs, credentials and workbench binding.
+    from runtime.execution.concurrency import admit_run
+    from runtime.execution.concurrency import config_of as concurrency_config
+
+    await admit_run(s, agent, run_id)
     created: dict[str, Any] = {
         "agent_id": agent.agent_id,
         "agent_version": agent.version,
@@ -308,6 +316,13 @@ async def persist_run(
         "actor": actor,
         "rollout": rollout,
     }
+    from runtime.quality.common import source_binding
+
+    created["quality_source"] = source_binding(agent)
+    if "quality_governed" in (agent.config or {}):
+        created["governed_quality"] = True
+    if concurrency_config(agent.config) is not None:
+        created["execution_limits"] = {"max_concurrent_runs": concurrency_config(agent.config)}
     if attachments is not None:
         created["attachments"] = attachments
         created["inherited_taint"] = "confidential" if any(a.get("data_class") not in ("public", "internal") for a in attachments) else None
@@ -373,13 +388,30 @@ async def drive(
     """
     try:
         with tracing.run_span(run_id, agent, subject, agent.model_alias) as rs:
+            try:
+                model_plan = await model_versions.verify_execution(agent, cfg=settings)
+            except model_versions.ModelVersionError as exc:
+                await _fail(run_id, exc.code, str(exc), "model version")
+                yield ErrorEvent(code=exc.code, message=str(exc))
+                yield DoneEvent(run_id=run_id, stop_reason="error", trace_id=rs.trace_id)
+                return
             driving = _drive(run_id, agent, subject, messages, rs, credential, credential_subject, credential_expires_at)
-            async with aclosing(driving) as events:
-                async for ev in events:
+            try:
+                while True:
+                    try:
+                        # Do not retain a ContextVar token across a yield to the consumer:
+                        # consumers may resume/close this generator in another task.
+                        with model_versions.execution_scope(model_plan):
+                            ev = await anext(driving)
+                    except StopAsyncIteration:
+                        break
                     if isinstance(ev, DoneEvent):
                         ev = ev.model_copy(update={"trace_id": rs.trace_id})
                         tracing.record_stop(rs.span, ev.stop_reason)
                     yield ev
+            finally:
+                with model_versions.execution_scope(model_plan):
+                    await driving.aclose()
     finally:
         # 无论正常结束、出错（含 StaleWriter）还是被关闭：Run 已是终态就删存储的凭据（如取消 API 抢先置了 canceled）
         await _forget_credential_if_terminal(run_id)
@@ -411,6 +443,18 @@ async def drive_durable(run_id: str) -> AsyncIterator[Event]:
         run = await s.get(Run, run_id)
         if run is None:
             raise RunNotFound(run_id)
+        created = await s.get(RunEventRow, (run_id, 1))
+        marker = created.payload.get("rollout") if created is not None else None
+        private_attempt = await s.scalar(select(DebugAttempt.attempt_id).where(DebugAttempt.result["run_id"].as_string() == run_id))
+        if (
+            private_attempt is not None
+            or (isinstance(marker, str) and marker.startswith(("isolated-draft:", "quality:")))
+            or marker == "isolated-evaluation"
+            or (isinstance(marker, str) and marker.startswith("managed-builder:"))
+        ):
+            # These one-shot executions own immutable snapshots and inline CAS
+            # dispatch. A stray queue delivery must never load a formal version.
+            return
         state = RunState(run.state)
         subject = run.subject
         agent = (
@@ -556,6 +600,39 @@ async def _fail(run_id: str, code: str, message: str, reason: str, **extra: Any)
         await s.commit()
 
 
+async def _local_generation_turn(
+    agent: AgentVersion, messages: list[dict[str, Any]], run_id: str, credential: str | None, subject: str,
+    response_evidence: dict[str, Any] | None = None,
+) -> AsyncGenerator[Event, None]:
+    from runtime.api import agent_access
+    from runtime.execution import local_generation
+
+    async def authorize() -> None:
+        current = await rag_execution.current_principal(agent, credential, subject)
+        if not await agent_access.allowed(agent.agent_id, current):
+            raise local_generation.LocalGenerationError("LOCAL_GENERATION_AUTHORIZATION_LOST", "local model permission unavailable")
+
+    try:
+        await authorize()
+        output = await local_generation.complete(agent, messages)
+        await authorize()
+        if await _stop_if_canceled(run_id):
+            yield DoneEvent(run_id=run_id, stop_reason="cancelled")
+            return
+        # Keep execution-boundary evidence separate from the historical request
+        # declaration. Older adapters/test doubles without a receipt gain none.
+        receipt = output.get("execution_receipt")
+        if response_evidence is not None and isinstance(receipt, dict):
+            response_evidence["local_generation_execution_receipt"] = json.loads(json.dumps(receipt))
+    except (local_generation.LocalGenerationError, RagError) as exc:
+        yield ErrorEvent(code=exc.code, message=str(exc))
+        yield DoneEvent(run_id=run_id, stop_reason="error")
+        return
+    yield TextEvent(delta=output["text"])
+    yield UsageEvent(model=output["model"], input_tokens=output["input_tokens"], output_tokens=output["output_tokens"])
+    yield DoneEvent(run_id=run_id, stop_reason="end_turn")
+
+
 async def _drive(
     run_id: str,
     agent: AgentVersion,
@@ -573,7 +650,47 @@ async def _drive(
     都在 finally 中注销并调用 harness.interrupt——drive 返回后不会再复用这个会话（续跑总是新开/重放会话），
     对 claude-sdk 而言这一步会结束后台 CLI 子进程，避免会话泄漏。
     """
+    from runtime.execution import governed_profile, local_generation
+
+    try:
+        if governed_profile.enabled(agent):
+            if len(messages) != 1 or set(messages[0]) != {"role", "content"} or messages[0].get("role") != "user":
+                raise HTTPException(409, "governed quality requires one original synthetic user input")
+            governed_profile.clean_input(agent, messages[0].get("content"))
+    except HTTPException as exc:
+        await _fail(run_id, "GOVERNED_QUALITY_INPUT_INVALID", str(exc.detail), "governed quality admission")
+        yield ErrorEvent(code="GOVERNED_QUALITY_INPUT_INVALID", message="governed public input unavailable")
+        yield DoneEvent(run_id=run_id, stop_reason="error")
+        return
+    try:
+        local_generation.validate(agent)
+    except local_generation.LocalGenerationError as exc:
+        await _fail(run_id, exc.code, str(exc), "local model configuration")
+        yield ErrorEvent(code=exc.code, message=str(exc))
+        yield DoneEvent(run_id=run_id, stop_reason="error")
+        return
+    try:
+        output_contract = output_schema.config_of(agent.config)
+    except output_schema.OutputSchemaError as exc:
+        await _fail(run_id, exc.code, str(exc), "output schema contract")
+        yield ErrorEvent(code=exc.code, message=str(exc))
+        yield DoneEvent(run_id=run_id, stop_reason="error")
+        return
+    try:
+        metering.config_of(agent.config)
+    except metering.ContextConfigError as exc:
+        await _fail(run_id, exc.code, str(exc), "model input contract")
+        yield ErrorEvent(code=exc.code, message=str(exc))
+        yield DoneEvent(run_id=run_id, stop_reason="error")
+        return
     harness = registry.get(agent.harness)
+    try:
+        output_schema.validate_harness(output_contract, harness)
+    except output_schema.OutputSchemaError as exc:
+        await _fail(run_id, exc.code, str(exc), "output schema contract")
+        yield ErrorEvent(code=exc.code, message=str(exc))
+        yield DoneEvent(run_id=run_id, stop_reason="error")
+        return
     try:
         assembled = await assemble(agent, subject, credential)
     except SkillVerifyError as exc:
@@ -587,8 +704,46 @@ async def _drive(
         return
     if user_input.enabled(agent):
         # 平台工具 request_user_input（S7 §3）：按版本配置 user_input:true 注入（不改组装器），由工具代理在闸口前拦截
-        assembled.tools.append(user_input.TOOL)
+        assembled.tools.append(user_input.tool_for(agent))
         assembled.report["tools"] = [*assembled.report.get("tools", []), user_input.TOOL_NAME]
+    from runtime.execution import draft_tools
+    from runtime.quality import tool_evidence
+
+    if draft_tools.enabled(agent):
+        try:
+            assembled.report["draft_tools"] = draft_tools.validate_specs(agent, assembled.tools)
+        except HTTPException as exc:
+            await _fail(run_id, "DRAFT_WRITE_PROFILE_UNAVAILABLE", str(exc.detail), "draft write admission")
+            yield ErrorEvent(code="DRAFT_WRITE_PROFILE_UNAVAILABLE", message="Synthetic write profile unavailable")
+            yield DoneEvent(run_id=run_id, stop_reason="error")
+            return
+    if tool_evidence.enabled(agent):
+        try:
+            assembled.report["quality_tools"] = tool_evidence.spec_binding(agent, assembled.tools)
+        except HTTPException as exc:
+            await _fail(run_id, "TOOL_QUALITY_PROFILE_UNAVAILABLE", str(exc.detail), "tool quality evidence")
+            yield ErrorEvent(code="TOOL_QUALITY_PROFILE_UNAVAILABLE", message="Local tool quality profile unavailable")
+            yield DoneEvent(run_id=run_id, stop_reason="error")
+            return
+    try:
+        mounted = await resource_context.resolve_for_execution(agent, credential, subject)
+        rag_result = await rag_execution.prepare(agent, messages, credential, subject)
+    except (ResourceMountError, RagError) as exc:
+        await _fail(run_id, exc.code, str(exc), "resource authorization")
+        yield ErrorEvent(code=exc.code, message=str(exc))
+        yield DoneEvent(run_id=run_id, stop_reason="error")
+        return
+    system_parts = list(assembled.system_parts or [("system", assembled.system_prompt)])
+    if mounted.content:
+        assembled.system_prompt += mounted.content
+        system_parts.append(("retrieval", mounted.content))
+        assembled.report["resource_mounts"] = mounted.resources
+        assembled.data_class = Level.highest([assembled.data_class, "internal"]).value
+    rag_base_prompt = assembled.system_prompt
+    rag_base_parts = list(system_parts)
+    if rag_result is not None:
+        assembled.system_prompt += rag_result.context
+        system_parts.append(("retrieval", rag_result.context))
     spec = SessionSpec(
         run_id=run_id,
         agent_id=agent.agent_id,
@@ -599,6 +754,34 @@ async def _drive(
         tenant_id=agent.tenant_id,
         workspace_dir=f"{settings.workspace_dir}/{run_id}",
     )
+    # Unknown hidden/native input must be rejected before opening a native session.
+    try:
+        initial_meter = metering.measure_request(
+            agent=agent,
+            system_prompt=spec.system_prompt,
+            messages=messages,
+            tools=assembled.tools,
+            skills=assembled.skills,
+            harness_name=harness.capabilities().name,
+            loop_owner=harness.capabilities().loop_owner,
+            system_parts=system_parts,
+        )
+    except metering.ContextConfigError as exc:
+        await _fail(run_id, exc.code, str(exc), "model input contract")
+        yield ErrorEvent(code=exc.code, message=str(exc))
+        yield DoneEvent(run_id=run_id, stop_reason="error")
+        return
+    if not initial_meter.complete:
+        try:
+            metering.enforce(agent.config, initial_meter)
+        except (metering.ContextConfigError, metering.ContextBudgetError, local_generation.LocalGenerationError) as exc:
+            async with SessionLocal() as meter_session:
+                await EventLog(meter_session).append(run_id, RunEventType.CONTEXT_ASSEMBLED, initial_meter.payload() | assembled.report)
+                await meter_session.commit()
+            await _fail(run_id, exc.code, str(exc), "model input contract")
+            yield ErrorEvent(code=exc.code, message=str(exc))
+            yield DoneEvent(run_id=run_id, stop_reason="error")
+            return
     initial_messages = list(messages)
     visibility = thinking_visibility(agent)
     p_sub, p_tenant, p_roles = principal_attrs(subject, credential, agent.tenant_id)
@@ -735,6 +918,10 @@ async def _drive(
                     session = await harness.resume(spec, EventLog.project_unified_events(prior))
                 else:
                     session = await harness.open_session(spec)
+                from runtime.execution import builder_managed_definition as managed
+
+                if managed.matches(agent):
+                    harness.bind_credential(session, credential)
             except Exception as exc:
                 if getattr(exc, "code", None) != POOL_EXHAUSTED:
                     raise
@@ -759,16 +946,17 @@ async def _drive(
             active.register(run_id, harness, session, current_fence(run_id))  # 带租约纪元：失租中断只命中本纪元的会话
             await _bind_trace(s, run_id, rs)
             await log.transition(run_id, RunState.WORKING, "start")
-            plan = ctx.assemble(
-                {
-                    "system": spec.system_prompt,
-                    "skills": "\n".join(x.name for x in assembled.skills),
-                    "tools": json.dumps([t.name for t in assembled.tools]),
-                    "history": json.dumps(rc.history, ensure_ascii=False),
-                },
-                history_images=ctx.count_image_refs(rc.history),
+            plan = metering.measure_request(
+                agent=agent,
+                system_prompt=spec.system_prompt,
+                messages=rc.history,
+                tools=assembled.tools,
+                skills=assembled.skills,
+                harness_name=harness.capabilities().name,
+                loop_owner=harness.capabilities().loop_owner,
+                system_parts=system_parts,
             )
-            await log.append(run_id, RunEventType.CONTEXT_ASSEMBLED, plan.report() | assembled.report)
+            await log.append(run_id, RunEventType.CONTEXT_ASSEMBLED, plan.payload() | assembled.report)
             await s.commit()
 
         if pending_batch:  # 续跑同批中尚无结果的调用（审批通过 / 对账处置后 / 只读孤儿重执行），按批语义处理
@@ -835,6 +1023,19 @@ async def _drive(
                     await EventLog(s).append(run_id, RunEventType.CONTEXT_COMPACTED, compaction.payload())
                     await s.commit()
                 rc.history = compaction.apply(rc.history)
+            try:
+                # Every invocation, including takeover/resume, rechecks the current human ACL.
+                await resource_context.resolve_for_execution(agent, credential, subject)
+                rag_result = await rag_execution.prepare(agent, rc.history, credential, subject)
+                if rag_result is not None:
+                    spec.system_prompt = rag_base_prompt + rag_result.context
+                    system_parts = [*rag_base_parts, ("retrieval", rag_result.context)]
+            except (ResourceMountError, RagError, metering.ContextConfigError, metering.ContextBudgetError) as exc:
+                details = exc.details if isinstance(exc, metering.ContextBudgetError) else {}
+                await _fail(run_id, exc.code, str(exc), "model input contract", **details)
+                yield ErrorEvent(code=exc.code, message=str(exc))
+                yield DoneEvent(run_id=run_id, stop_reason="error")
+                return
             _configure_session(harness, session, parallel, request_extra(level, agent.model_alias))
             pre_model: HookOutcome | None = None
             async with SessionLocal() as s:
@@ -861,12 +1062,101 @@ async def _drive(
                     yield ErrorEvent(code="INVARIANT_VIOLATION", message=str(e))
                     yield DoneEvent(run_id=run_id, stop_reason="error")
                     return
+                message_sources: list[str] = []
+                invariant.rebuild_messages(prior_log, initial_messages, sources=message_sources)
+                try:
+                    request_meter = metering.measure_request(
+                        agent=agent,
+                        system_prompt=spec.system_prompt,
+                        messages=rc.history,
+                        tools=[*assembled.tools, *rc.discovered],
+                        skills=assembled.skills,
+                        harness_name=harness.capabilities().name,
+                        loop_owner=harness.capabilities().loop_owner,
+                        system_parts=system_parts,
+                        message_sources=message_sources,
+                    )
+                    if rag_result is not None and rag_result.reference.generation is not None:
+                        from runtime.rag.generation_policy import metering_parts
+
+                        request_meter = metering.measure_local_generation(
+                            agent=agent, parts=metering_parts(rag_result, tracing.last_user_text(rc.history), agent.system_prompt or "")
+                        )
+                    if local_generation.enabled(agent):
+                        request_meter = metering.measure_local_generation(
+                            agent=agent, parts=local_generation.prompt_parts(agent, rc.history)
+                        )
+                    metering.enforce(agent.config, request_meter)
+                except (metering.ContextConfigError, metering.ContextBudgetError) as exc:
+                    details = exc.details if isinstance(exc, metering.ContextBudgetError) else {}
+                    await log.append(run_id, RunEventType.RUN_ERROR, {"code": exc.code, "message": str(exc), **details})
+                    await log.transition(run_id, RunState.FAILED, "model input contract")
+                    await s.commit()
+                    yield ErrorEvent(code=exc.code, message=str(exc))
+                    yield DoneEvent(run_id=run_id, stop_reason="error")
+                    return
                 round_no = sum(1 for e in prior_log if e.type == RunEventType.MODEL_REQUEST) + 1
-                request_payload: dict[str, Any] = {"model_alias": agent.model_alias, "messages_hash": h, "n_messages": len(rc.history)}
+                request_payload: dict[str, Any] = {
+                    "model_alias": agent.model_alias,
+                    "messages_hash": h,
+                    "n_messages": len(rc.history),
+                    "model_version": model_versions.request_evidence(agent.model_alias),
+                    "context_metering": request_meter.payload(),
+                    "resource_mounts": mounted.resources,
+                }
+                if local_generation.enabled(agent):
+                    request_payload["local_generation"] = local_generation.evidence(agent, rc.history)
+                input_limits = metering.config_of(agent.config)
+                if input_limits.constrained:
+                    request_payload["context_budget"] = {
+                        "max_input_tokens": input_limits.max_input_tokens,
+                        "limits": input_limits.limits,
+                        "require_complete": input_limits.require_complete,
+                    }
+                if output_contract is not None:
+                    request_payload["output_schema"] = output_contract.evidence()
                 if chain.has(HookPoint.PRE_MODEL):
                     # pre_model 在每轮边界由平台执行（对所有适配器）；结论随 MODEL_REQUEST 落日志，续跑不重跑。
                     pre_model = await chain.run(HookPoint.PRE_MODEL, _pre_model_payload(prior_log, agent, h, rc))
                     request_payload["hooks"] = pre_model.records
+                if rag_result is not None:
+                    if rag_result.reference.generation is not None and not (pre_model is not None and pre_model.denied):
+                        from runtime.rag.generation_policy import complete
+
+                        try:
+                            # Admission, budget, input limits and pre-model hooks precede actual inference.
+                            await rag_execution.validate(agent, credential, subject)
+                            diagnostic_scope = nullcontext()
+                            if getattr(rag_result.reference.generation, "policy", None) in {
+                                "bounded-cited-chat-json-v3",
+                                "bounded-cited-chat-json-14b-v4",
+                            }:
+                                from runtime.api.workbench import user_scope
+                                from runtime.execution.builder_local_diagnostics import verified_request_scope
+
+                                verified = await rag_execution.current_principal(agent, credential, subject)
+                                if verified.auth_method == "user" and verified.subject.startswith("human:"):
+                                    from runtime.quality.common import config_digest
+
+                                    diagnostic_scope = verified_request_scope(
+                                        tenant_id=verified.tenant_id,
+                                        subject=verified.subject,
+                                        scope_id=user_scope(verified),
+                                        credentials=(credential,) if credential else (),
+                                        target_binding=(run_id, config_digest(agent), rag_result.reference.generation.policy),
+                                    )
+                            with diagnostic_scope:
+                                rag_result = await complete(rag_result, tracing.last_user_text(rc.history), agent.system_prompt or "")
+                            # Do not persist or expose generated text after a concurrent revocation.
+                            await rag_execution.validate(agent, credential, subject)
+                        except RagError as exc:
+                            await log.append(run_id, RunEventType.RUN_ERROR, {"code": exc.code, "message": str(exc)})
+                            await log.transition(run_id, RunState.FAILED, "local generation contract")
+                            await s.commit()
+                            yield ErrorEvent(code=exc.code, message=str(exc))
+                            yield DoneEvent(run_id=run_id, stop_reason="error")
+                            return
+                    await log.append(run_id, RunEventType.RAG_RETRIEVED, rag_result.payload())
                 model_request = await log.append(run_id, RunEventType.MODEL_REQUEST, request_payload)
                 await s.commit()
             if pre_model is not None and pre_model.denied:
@@ -878,12 +1168,14 @@ async def _drive(
                 return
 
             tool_calls: list[ToolUseEvent] = []  # 本轮模型请求的工具调用（未开启并行时至多一个）
+            local_response_evidence: dict[str, Any] = {}
             final_response_seqs: list[int] = []
             text_parts: list[str] = []
             thinking_parts: list[str] = []
             harness_stop: str = "end_turn"  # harness 本轮的停止原因（DoneEvent.stop_reason），决定 Run 终态
             harness_error: ErrorEvent | None = None  # harness 本轮产出的最后一个错误事件
             harness_exc: Exception | None = None  # 消费 run_turn 时抛出的非预期异常
+            output_validation = output_schema.TurnValidation()
             post_denied: HookOutcome | None = None  # post_model 拒绝：本轮输出不进历史，Run 判为失败
             prompt = tracing.last_user_text(rc.history)  # 本轮提示词取发给模型前历史里的最后一条用户消息
             # 配置了 post_model 时，本轮要下发给客户端的文本 / 思维 / 工具调用事件先按原顺序缓冲，post_model 通过后
@@ -896,7 +1188,11 @@ async def _drive(
                 # 不把清理留给 GC。协议声明的返回类型是 AsyncIterator，各适配器实际均为异步生成器（带 aclose）。
                 turn = cast(
                     AsyncGenerator[Event, None],
-                    harness.run_turn(
+                    rag_execution.turn(rag_result, run_id)
+                    if rag_result is not None
+                    else _local_generation_turn(agent, rc.history, run_id, credential, subject, local_response_evidence)
+                    if local_generation.enabled(agent)
+                    else harness.run_turn(
                         session,
                         TurnInput(messages=rc.history, tool_statuses=_tool_statuses(prior_log, rc.history)),
                         [*assembled.tools, *rc.discovered],  # 两级发现动态加入的工具追加在后（未开启发现时为空）
@@ -905,7 +1201,7 @@ async def _drive(
                     ),
                 )
                 try:
-                    async with aclosing(turn) as turn_events:
+                    async with aclosing(output_schema.guard_turn(turn, output_contract, run_id, output_validation)) as turn_events:
                         async for ev in turn_events:
                             if isinstance(ev, TextEvent):
                                 text_parts.append(ev.delta)
@@ -954,11 +1250,27 @@ async def _drive(
                                     "usage": ev.model_dump(),
                                     "prompt_cache": tracing.prompt_cache_stats(ev, plan.stable_prefix_hash),
                                 }
+                                if local_response_evidence:
+                                    payload.update(local_response_evidence)
+                                    payload["local_generation_execution_binding"] = {
+                                        "run_id": run_id,
+                                        "model_request_seq": model_request.seq,
+                                        "agent_id": agent.agent_id,
+                                        "version": agent.version,
+                                    }
+                                from runtime.execution import builder_managed_definition as managed
+
+                                if managed.matches(agent):
+                                    payload["managed_builder"] = harness.response_evidence(session)
+                                if output_contract is not None:
+                                    payload["output_schema"] = output_contract.evidence() | {"status": output_validation.status}
                                 if thinking_parts:
                                     payload["thinking"] = "".join(thinking_parts)
                                 summary: str | None = None
                                 hook_records: list[dict[str, Any]] = []
-                                if chain.has(HookPoint.POST_MODEL):
+                                if chain.has(HookPoint.POST_MODEL) and (
+                                    output_contract is None or output_validation.status in {"passed", "tool_turn"}
+                                ):
                                     # post_model：结论与思维链摘要随 MODEL_RESPONSE 落日志（重放读日志，不重跑）。
                                     post = await chain.run(
                                         HookPoint.POST_MODEL,
@@ -1012,9 +1324,12 @@ async def _drive(
                                 # 是否把 Run 判为失败由随后的 DoneEvent.stop_reason 决定。
                                 harness_error = ev
                                 async with SessionLocal() as s:
-                                    await EventLog(s).append(
-                                        run_id, RunEventType.RUN_ERROR, {"code": ev.code, "message": ev.message, "retryable": ev.retryable}
-                                    )
+                                    failure_payload = {"code": ev.code, "message": ev.message, "retryable": ev.retryable}
+                                    if agent.harness == "semantic-builder":
+                                        from runtime.execution import builder_semantic_managed_v1
+                                        if builder_semantic_managed_v1.matches(agent):
+                                            failure_payload["semantic_response"] = harness.response_evidence(session)
+                                    await EventLog(s).append(run_id, RunEventType.RUN_ERROR, failure_payload)
                                     await s.commit()
                                 yield ev
                             elif isinstance(ev, DoneEvent):
@@ -1118,11 +1433,62 @@ async def _drive(
             tool_call = tool_calls[0]
             with tracing.tool_span(tool_call.tool_name, tool_call.call_id, parent=rs) as tspan:
                 # 本轮的思维链随工具调用进入可重建历史（tool_use 消息的 reasoning 字段），供需要回传推理的模型使用。
-                async for ev in handle_tool(rc, tool_call, reasoning="".join(thinking_parts) or None):
-                    tracing.record_tool_event(tspan, ev)
-                    yield ev
-                tracing.record_tool_requested_seq(tspan, await _tool_requested_seq(run_id, tool_call.call_id))
-                tracing.record_hooks(tspan, rc.hook_records)
+                try:
+                    async for ev in handle_tool(rc, tool_call, reasoning="".join(thinking_parts) or None):
+                        tracing.record_tool_event(tspan, ev)
+                        yield ev
+                    tracing.record_tool_requested_seq(tspan, await _tool_requested_seq(run_id, tool_call.call_id))
+                    tracing.record_hooks(tspan, rc.hook_records)
+                except StaleWriter:
+                    # A lost fence is never authority to fabricate a failure result.
+                    raise
+                except Exception as exc:
+                    from runtime.execution import builder_managed_definition as managed
+
+                    declared = rc.tools_by_name.get(tool_call.tool_name)
+                    if not managed.matches(rc.agent) or declared is None or declared.risk_level != "read":
+                        raise
+                    if await _stop_if_canceled(run_id):
+                        yield DoneEvent(run_id=run_id, stop_reason="cancelled")
+                        return
+                    code = "MANAGED_BUILDER_TOOL_CONTRACT" if isinstance(exc, (ValueError, TypeError)) else "MANAGED_BUILDER_TOOL_FAILED"
+                    message = "Managed planning tool did not complete; inspect the original Run before continuing."
+                    async with SessionLocal() as s:
+                        current = await s.get(Run, run_id, populate_existing=True)
+                        if current is None:
+                            raise
+                        terminal = RunState(current.state)
+                        if not terminal.terminal:
+                            if terminal != RunState.WORKING:
+                                raise
+                            log = EventLog(s)
+                            prior = await log.list(run_id)
+                            requested = any(
+                                e.type == RunEventType.TOOL_REQUESTED and e.payload.get("call_id") == tool_call.call_id for e in prior
+                            )
+                            recorded = any(
+                                e.type == RunEventType.TOOL_RESULT and e.payload.get("call_id") == tool_call.call_id for e in prior
+                            )
+                            if requested and not recorded:
+                                await log.append(
+                                    run_id,
+                                    RunEventType.TOOL_RESULT,
+                                    {
+                                        "call_id": tool_call.call_id,
+                                        "status": "error",
+                                        "output": {"error": code},
+                                        "output_ref": None,
+                                        "data_class": "public",
+                                    },
+                                )
+                            await log.append(run_id, RunEventType.RUN_ERROR, {"code": code, "message": message})
+                            await log.transition(run_id, RunState.FAILED, "managed read tool exception")
+                            await s.commit()
+                            terminal = RunState.FAILED
+                    if terminal == RunState.FAILED:
+                        yield ErrorEvent(code=code, message=message)
+                    yield DoneEvent(run_id=run_id, stop_reason="cancelled" if terminal == RunState.CANCELED else "error")
+                    return
             if rc.suspended:
                 return
 

@@ -1,0 +1,100 @@
+{
+  "protocol": "builder-natural-rag-declarative-v8-product-scenario-v1",
+  "frozen_before_first_inference": true,
+  "case_id": "direct-natural-neural-rag-declarative-v8-one-observed-document",
+  "document": {
+    "filename_rule": "natural-rag-<unique-batch>.txt",
+    "content": "设备保修期限为三十个月。设备维护每六个月进行一次。",
+    "synthetic": true,
+    "build_neural_index_by_ui": true
+  },
+  "persona": "仅根据已授权设备保修文档回答维修团队问题，并使用编号引用。",
+  "extension": {
+    "x_rag": {
+      "audience": "maintenance-team",
+      "retain": true,
+      "limit": 3
+    }
+  },
+  "requirement_template": "创建设备保修知识问答Agent，使用当前目录中文件<filename>的预训练混合检索、神经重排和本地引用生成模板，模式neural_generation，不能回退关键词摘录。人设逐字为：<persona>额外config.x_rag逐类型保留为{\"audience\":\"maintenance-team\",\"retain\":true,\"limit\":3}。不要工具、独立生成模式或其他能力；只提出待我确认的草稿，不执行、不发布。",
+  "expected": {
+    "decision": "propose",
+    "system_prompt": "<exact-persona>",
+    "model_alias": "default-chat",
+    "harness": "mock",
+    "config": {
+      "data_class": "public",
+      "tools": [],
+      "synthetic_rag": "<full trusted observed neural profile reference, independently pin-validated before comparing model draft>",
+      "x_rag": {
+        "audience": "maintenance-team",
+        "retain": true,
+        "limit": 3
+      }
+    }
+  },
+  "observation_contract": {
+    "outer_protocol": "builder-planning-context-v2",
+    "rag_protocol": "builder-rag-planning-context-v1",
+    "max_profiles": 2,
+    "max_documents": 1,
+    "selection_is_authorization": false,
+    "profile_ref": "sha256(canonical complete factory profile)",
+    "selected_mode": "neural_generation",
+    "selection_rule": "exact uploaded filename/document_id/version/index digest and current fixed neural/generation/evaluation pins"
+  },
+  "native_model_requirements": {
+    "planning_policy": "builder-declarative-intent-v8",
+    "model_intent_execution": {
+      "kind": "verified_rag",
+      "profile_ref": "exact independently selected observed candidate SHA"
+    },
+    "model_intent_persona": {
+      "kind": "set",
+      "value": "exact frozen persona"
+    },
+    "model_intent_harness": {
+      "kind": "keep"
+    },
+    "model_intent_config_kind": [
+      "merge",
+      "patch"
+    ],
+    "must_not_present_compiler_ops_as_native_output": true,
+    "draft_assembly": "declarative-intent-v1",
+    "prompt_projection_version": "builder-declarative-prompt-view-v1",
+    "schema_template_sha256": "2e633a5eca904a94a77174e5068535abf72e7b8d2d2d5cd420e61f33b96e45cd",
+    "fresh_inference": true,
+    "native_schema_sampling": true,
+    "postprocessing_repair": false,
+    "context_origin": "console_signed_snapshot",
+    "deployment_policy_schema_manifest_projection": "frozen explicit deployment file before first inference",
+    "decision_guidance_version": "builder-semantic-layer-guidance-v1"
+  },
+  "forbidden_business_shortcuts": [
+    "manual target ID/session create",
+    "RAG picker",
+    "handwritten proposal JSON",
+    "business API writes from test helpers",
+    "relabelling after raw model output",
+    "automatic unknown retry",
+    "keyword fallback",
+    "reusing prior quality report"
+  ],
+  "required_product_exit": [
+    "human confirms server pending full snapshot",
+    "same-session actual RAG Run once",
+    "reload same attempt and durable original Run sources",
+    "explicit ACK",
+    "human preview/consent/capture with actual semantic evaluation",
+    "frozen new dataset",
+    "human zero-percent white-list candidate",
+    "current compatibility",
+    "actual new regression and NLI report",
+    "only if actual gate passed, human 10-percent then return zero"
+  ],
+  "limits": "A single fixed synthetic product scenario; pass is not general model or production qualification. No inference may start before root validates actual body token budget and grants a matching fresh fixture.",
+  "unchanged_semantic_parent_sha256": "c67c316fb3a0adc5c00a7afc4aaddf8426ef5f400bd487341f560263d276fb16",
+  "policy_qualification": "NOT_QUALIFIED",
+  "unchanged_v7_scenario_sha256": "23b80c688aaf52d9269192d05f59022ff274301cca935ca54d43649dde9bc8f3"
+}

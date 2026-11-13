@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "batch": "mainline-8h-20261108-round2",
+  "status": "fixed_window_stopped_automation_paused_mainline_incomplete",
+  "start_utc": "2026-11-08T14:01:37+00:00",
+  "deadline_utc": "2026-11-08T22:01:37+00:00",
+  "start_beijing": "2026-11-08T22:01:37+08:00",
+  "deadline_beijing": "2026-11-09T06:01:37+08:00",
+  "stop_long_tasks_utc": "2026-11-08T21:31:37+00:00",
+  "duration_hours": 8,
+  "deadline_must_not_slide": true,
+  "automation_id": "ai-8-agent",
+  "automation_status": "PAUSED",
+  "cadence_minutes": 15,
+  "target_thread_id": "01a1b4ee-15bd-7302-9031-3f2afe2748ca",
+  "project": "/Users/mahansen/Work/ai-platform/ai-capability-platform",
+  "plan": "docs/design/mainline-8h-three-agent-plan-20261108-round2.md",
+  "baseline_report": "docs/status/builder-managed-mainline-checkpoint7-20261108.md",
+  "agents": {
+    "A": "/root/h8_a_planner",
+    "B": "/root/h8_b_conversation",
+    "C": "/root/h8_c_product"
+  },
+  "native_lane": {
+    "active": false,
+    "owner": null,
+    "rule": "No further model/tokenizer/NLI. Finalsource frozen. Hardstop22:01:37Z unchanged."
+  },
+  "scope": "R0–R2/Builder B1–B3 local synthetic mainline only",
+  "milestones": [
+    {
+      "id": "first_modules_frozen",
+      "status": "software_only",
+      "generation": "27new+13actualunion+23old=63PASS1deselected;9pinned grammarchecks;0native",
+      "quality": "43diagnosticPASS;69v2/legacy dispatch+reuse+regressionPASS;0native",
+      "product": "13helperPASS/vue-tscPASS;8newindependentcasesfrozen/4purecasesPASS;noactualbrowser/native yet"
+    },
+    {
+      "id": "root_shared_hooks",
+      "status": "landed_and_directed_checks_passed",
+      "checks": [
+        "Explicit GenerationConfigV2 union preserves policy; legacyshape unchanged; unknown/null rejects",
+        "generation_policy wrapper dispatches runner/RAGvalidation/search/current authorization; v2meterfullChatML once",
+        "Capture→Debug explicit new-input event retains oldreport/attempt; no API/execute sideeffect",
+        "40purePASS1deselected +20selectedPASS7deselected (overlap, do not sum); Consolevue-tscPASS after corrected npm invocation"
+      ]
+    }
+  ],
+  "inflight": [],
+  "owned_resources": [
+    {
+      "fixture": "fixture8",
+      "metadata": "/tmp/builder-round2-v2-20261108-ready.json",
+      "owner_pid": 22273,
+      "exec_session": 65160,
+      "frontend_port": 55019,
+      "console_port": 54952,
+      "runtime_port": 54942,
+      "expires_utc": "2026-11-08T16:58:02Z",
+      "teardown_plan": "docs/evidence/mainline-8h-round2-20261108/fixture8-b-owned/teardown-plan.json",
+      "status": "cleaned",
+      "cleanup_result": "docs/evidence/mainline-8h-round2-20261108/fixture8-b-owned/cleanup-result.json",
+      "cleanup_utc": "2026-11-08T16:13:07Z"
+    },
+    {
+      "fixture": "fixture9",
+      "metadata": "/tmp/builder-round2-v3-20261108-ready.json",
+      "owner_pid": 37013,
+      "exec_session": 78163,
+      "frontend_port": 65046,
+      "console_port": 64975,
+      "runtime_port": 64963,
+      "expires_utc": "2026-11-08T18:45:02Z",
+      "status": "cleaned",
+      "cleanup_utc": "2026-11-08T17:01:35Z",
+      "cleanup_result": "docs/evidence/mainline-8h-round2-20261108/fixture9-b-owned/cleanup-result.json"
+    },
+    {
+      "fixture": "fixture10",
+      "metadata": "/tmp/builder-round2-v3b-20261108-ready.json",
+      "owner_pid": 40468,
+      "exec_session": 63416,
+      "frontend_port": 58957,
+      "console_port": 58904,
+      "runtime_port": 58871,
+      "expires_utc": "2026-11-08T19:12:07Z",
+      "status": "cleaned",
+      "cleanup_utc": "2026-11-08T17:42:30Z",
+      "cleanup_result": "docs/evidence/mainline-8h-round2-20261108/fixture10-b-owned/cleanup-result.json"
+    },
+    {
+      "fixture": "fixture11",
+      "metadata": "/tmp/builder-round2-v4-20261108-ready.json",
+      "owner_pid": 45014,
+      "exec_session": 95070,
+      "frontend_port": 55623,
+      "console_port": 55549,
+      "runtime_port": 55529,
+      "expires_utc": "2026-11-08T19:44:03Z",
+      "status": "cleaned",
+      "cleanup_utc": "2026-11-08T18:27:34Z",
+      "cleanup_result": "docs/evidence/mainline-8h-round2-20261108/fixture11-b-owned/cleanup-result.json"
+    },
+    {
+      "fixture": "fixture12",
+      "metadata": "/tmp/builder-round2-target14-20261108-ready.json",
+      "owner_pid": 50900,
+      "exec_session": 61653,
+      "frontend_port": 56670,
+      "console_port": 56627,
+      "runtime_port": 56599,
+      "expires_utc": "2026-11-08T20:27:56Z",
+      "status": "cleaned",
+      "cleanup_utc": "2026-11-08T19:00:15Z",
+      "cleanup_result": "docs/evidence/mainline-8h-round2-20261108/fixture12-b-owned/cleanup-result.json"
+    },
+    {
+      "fixture": "fixture13",
+      "metadata": "/tmp/builder-round2-target14b-20261108-ready.json",
+      "owner_pid": 56512,
+      "exec_session": 87073,
+      "frontend_port": 56712,
+      "console_port": 56663,
+      "runtime_port": 56628,
+      "expires_utc": "2026-11-08T21:12:16Z",
+      "status": "cleaned",
+      "cleanup_utc": "2026-11-08T20:19:20Z",
+      "cleanup_result": "docs/evidence/mainline-8h-round2-20261108/fixture13-b-owned/cleanup-result.json"
+    },
+    {
+      "fixture": "fixture14",
+      "metadata": "/tmp/builder-round2-nl14-20261108-ready.json",
+      "owner_pid": 65354,
+      "exec_session": 29694,
+      "frontend_port": 51025,
+      "console_port": 50969,
+      "runtime_port": 50958,
+      "expires_utc": "2026-11-08T22:21:02Z",
+      "must_cleanup_before_harddeadline": true,
+      "status": "cleaned",
+      "cleanup_utc": "2026-11-08T20:44:14Z",
+      "cleanup_result": "docs/evidence/mainline-8h-round2-20261108/fixture14-b-owned/cleanup-result.json"
+    }
+  ],
+  "remaining": [
+    "Natural-language V18 third-request failure cause UNKNOWN; earlydiagnostics softwarefix needs correctly reachable newindependentverification before substantivefix",
+    "Complete newNL→correctproposal→humanSave→sameactualtargetRun→explicitfreeze/newquality/qualifiedhuman10to0 not achieved",
+    "Lost minimal request breadcrumb across tabs still needs product-only recovery exit",
+    "Remaining NL toolconfiguration/necessaryclarification/refusal plus actualnativeUI cancel/unknown recovery",
+    "Single signedSkill managed adaptation only after coreexit; fullR3–R9 not expanded"
+  ],
+  "stop_policy": "Last30min freeze and integrate; at harddeadline stop new development, bounded cleanup, pause this automation. Never roll deadline or mark unfinished features complete.",
+  "automation_persisted_verified": true,
+  "automation_rrule": "FREQ=MINUTELY;INTERVAL=15;UNTIL=20261108T220137Z",
+  "current_work": {
+    "root": "Finalfrozen consistency+fixeddeadline22:01:37 pause pending",
+    "A": "No runningtask/models/sourceedits",
+    "B": "Allknownownedfixture8–15resourcescleaned",
+    "C": "No runningtask;finalmatrixreviewcomplete"
+  },
+  "agents_verified_running": false,
+  "first_batch_interfaces": {
+    "A": "Independent generation_v2/generative_model_v2; role-separated input + strict native JSON answer; raw structured hash and answerhash distinct; v1 unchanged; no native grant yet",
+    "B": "quality_applicability puretyped diagnostic; applicable_not_evaluated/unsupported/invalid_input; hashbound oldreport reasons; never releaseauthorization; v1 scoring unchanged",
+    "C": "Independent BuilderQualityScopeHint component/helper, fresh cases labels withheld from A; root wires sharedentry"
+  },
+  "last_heartbeat_utc": "2026-11-08T21:56:01.786Z",
+  "updated_at": "2026-11-08T22:02:05.494524+00:00",
+  "first_batch_evidence": {
+    "A": "docs/evidence/mainline-round2-20261108/generation-v2-a/source-freeze-and-contract.json",
+    "A_shared": "docs/evidence/mainline-round2-20261108/generation-v2-a/shared-integration-supplement.json",
+    "B_applicability": "docs/evidence/mainline-8h-round2-20261108/quality-applicability-b/source-freeze-final.json",
+    "B_quality": "docs/evidence/mainline-8h-round2-20261108/quality-v2-b/source-freeze-final.json",
+    "C": "docs/evidence/mainline-8h-round2-20261108/quality-scope-c/source-freeze-first.json",
+    "A_v4": "docs/evidence/mainline-round2-20261108/generation-v4-a/source-freeze-and-contract.json",
+    "B_v4": "docs/evidence/mainline-8h-round2-20261108/quality-v4-b/source-freeze-final.json",
+    "C_v4": "docs/evidence/mainline-8h-round2-20261108/explicit-rag-v4-c/source-freeze-final.json"
+  },
+  "root_source_sha256": {
+    "services/runtime/src/runtime/rag/retrieval.py": "677dab709242ee7f836a18d5e189b150fce935ff97cd443c25a1f65b1aeeb02a",
+    "services/runtime/src/runtime/rag/generation_policy.py": "ab0b07fadf78da9c3e789fc5104f3cdd6d1cdcf160b2faa438be4b07327fc9b3",
+    "services/runtime/src/runtime/rag/execution.py": "359796198d295d0194a26eddaf167f16de9e3e513355e9cda4e3b658b3b9e520",
+    "services/runtime/src/runtime/api/rag_validation.py": "35801679f19a8ea53010203d3b6f0cf800a4aed2365413233cb913775823e6f2",
+    "services/runtime/src/runtime/loop/runner.py": "3c79bee593b7762cd1aa0e3d2cd2e7c299e2bfa54ed0e2fb2917e2bbf1b68296",
+    "apps/console-web/src/components/BuilderQualityCapture.vue": "ba157bd195ac4e35820c41c2ca444ea27d1e74681463f621dd6e32b3c37e42a0",
+    "apps/console-web/src/components/BuilderSessionDebug.vue": "5614952347b70ce0cfcc95f1454f254831cff69624694f24d489b8d9105ec7fc"
+  },
+  "known_limits": [
+    "First V2 actual Run FAILED citation validation; original retained, no usable answer/new quality report; no retries",
+    "Manual explicit V2profile now supported; V15 module unregistered, automatic NL V2selection pendingV7 adapter",
+    "Sourcefreeze8 active155 cannot be edited during nativepilot; newunregistered modules excluded",
+    "ScopeHint precision needs actual same-request boundreport/eval; no-data safelygeneric",
+    "fixture8 cleaned; no livefixture/native lane. V7 integratedsoftware only; V8/V16 explicitV3 NL path not complete/deployed.",
+    "V3 quality report/status reads execute NLI: first applicability >=4 assessments/case, no second targetgeneration; entire UIquality phase must hold model lane and record actualcounts.",
+    "Report harness restores original minimal pending request breadcrumb lost when test browser closed; all success state comes from current authorized service reads. Does not demonstrate arbitrary-new-tab recovery UI."
+  ],
+  "live_source_freeze": {
+    "path": "docs/evidence/mainline-8h-round2-20261108/live-source-freeze14.json",
+    "sha256": "75b8a3b493e769b1e7c15df38eac380443e5a8869c9f668b397b601a76134a9e",
+    "files": 457,
+    "active_policy": "V18/V10",
+    "generation_policy": "bounded-cited-chat-json-14b-v4",
+    "deployment_note": "B fullverify/serviceonlystartgranted;newNLnativeheld"
+  },
+  "first_actual_preparation": {
+    "source_file": "docs/evidence/mainline-8h-round2-20261108/fresh-sources-fixture8/prepared-sources.json",
+    "source_sha256": "22e451924bb403305b2efb6d5377ac2050f6c79e1979eeb8b815bec063ff29eb",
+    "UI_source_test": "1PASS4.05s; realTXTupload+pretrainedindex;0Agent/planner/targetgeneration",
+    "model_case": "TG2-C01 consumed/failed; never rerun"
+  },
+  "root_checks": {
+    "integrated_combination": "195PASS1deselected4.35s, first sharedDBfixture1FAIL194PASS retained/corrected test-only",
+    "source_capture_diagnosis_API": "33PASS3.05s (overlapping subset); signedHTTP18 subset included;0native",
+    "types": "vue-tsc PASS, new6RAGfrontend+2canonical sources independently50purePASS/typesPASS",
+    "capture_fix": "v2 reads originalRun completeevents→strictvalidate no replacementgeneration; A readonlyaudit no newblocker",
+    "server_diagnostic": "one current report computed then readonly loader; actualcaptureHMAC+child/currentpins; Python canonical strings verified inUI to preservefloat encoding",
+    "capture_legacy_no_generation": "A independent sourceaudit+root2SQLite orchestration cases: v2reads originalevents strictvalidate→samecapture metadata, no second generation; legacybranch unchanged",
+    "exact_profile_policy_guard": "52PASS1existingwarning1.79s; V15/candidatesV2/legacy runtime/API; no native",
+    "failed_run_public_code": "23PASS1existingwarning3.33s; original persisted Run last error fixed allowlist only, no raw/message, new candidate only",
+    "v3_shared_preparation": "69oldV2/legacy profile testsPASS4.21s; Consolevue-tscPASS; V3 actual route awaiting A union and directed tests",
+    "failure_ui_integration": "C parent patch dry-run failed; fullwrite exact snippet integration/typesPASS, no original Run rewrite",
+    "target_diagnostic_scope": "V3 only, reverified JWT human/user context around generation; private recorder remains defaultoff/dev/TTL/capacity; no public raw",
+    "capture_v3_and_managed_registration": "41PASS3.66s including realSQLite v2/v3 originalcapture/no replacement;32preceding checksPASS(overlapping)",
+    "managed_v8_registration": "47PASS3.03s;73legacy/callback/profilePASS3.40s;12explicitV2/V3profilePASS2.21s; overlaps not summed; actualV8 chain/callback checks pending",
+    "private_target_diagnostic_binding": "20PASS1.50s incl5new;53priorV3/diagnosticcomboPASS(overlap);fixed Run/snapshot/contract private only; best-effort backend failures, post-complete failure gap retained",
+    "fixture9_source_and_authority": "realUIupload+pretrainedindex1PASS3.46s; signed currentV3factory7pins checked; B24checks/deep4 exactPASS",
+    "fixture9_component_HTTP": "7PASS10.74s; mocks,0native",
+    "admission_allowlist_fix": "Actual signed definition V15/V16 reproduced2FAIL log retained /tmp/round2-root-v8-admission-first.log; fix _enabled whitelist;7profileAPI PASS3.52s; not nativequalification",
+    "actual_signed_full_start": "A1PASS7.72s, realJWT/HMAC+HTTPdefinition/start/inspect+Runner/Broker, scriptdeciderfreshfalse/0native; originalTG3C01failure remains",
+    "cancel_recovery_integrated": "4mounted interceptedHTTP PASS +Consolevue-tscPASS; no actual cancel/model; oldRun bound/freshGET/explicithumanconfirm only",
+    "v9_registration": "27comboPASS4.10s +3actualsigneddefinitionV15/V16/V17PASS1.50s(overlap);ConsoletypesPASS",
+    "cancel_abort_hardening": "SecondfreshGET timeout/abort clears oldfreshproof; C5mountedHTTP/4pure/typesPASS; parentintegrated/typesPASS; no physicalstopclaim",
+    "v4_shared_preparation": "45legacy/V2/V3profile+diagnosticPASS3.20s;newV4factory/backend integration awaiting modules; nativeheld",
+    "v4_shared_integration": "39PASS2.63s actualV2/V3/V4profile and originalcapture noexpectedgeneration plus diagnostic; oldchecks overlapnot summed",
+    "v4_UI_prepare": "First15sdriver timeout kept; sameoriginalsid recoveredpreparePASS17.66s; finaldriver modelwait240s/whole480s no backendbudgetchange",
+    "v4_components": "3mockHTTPPASS4.156s/0realwrites/0LLM",
+    "v4_full_prompt_budget": "Aauthorized1tokenizeronly1136input+512reserved=1648<4096;full3x512sourceuntrimmed;0LLM",
+    "v4_save_window": "9mountbridgePASS0.60s+22bridge/profilecomboPASS1.26s(overlap);75s totalwall/read only V4, lateidentity403stillrejects",
+    "quality_UI_hotfix": "Onefrontendsourceonly7f786e39…96c0;12actualpreview/crosspair/newoldtests/typesPASS;BstrictreviewPASS;hotmanifestc211…8853",
+    "candidate14_compatibility": "A274PASS5.47s/457sources0drift/0LLMtokenizerNLI; bounded11filecombination, finalbuildcoldmigrationstillpending"
+  },
+  "unregistered_next_version": {
+    "decision_module": "builder_tool_decision_v16.py",
+    "status": "registered_as_managed_builder_v8_not_deployed",
+    "contract": "explicit3way discovery;Guide4/choice3/MAX8;historicalV7 only2 selectors",
+    "blocker": "Wait actualV8 Runtime/Console directed checks and new frozen source/fixture before native"
+  },
+  "first_actual_result": {
+    "case": "TG2-C01",
+    "result": "FAIL_RETAINED",
+    "error_code": "RAG_GENERATION_CITATION_INVALID",
+    "human_saved_full4": true,
+    "single_execute": true,
+    "quality_publish_writes": 0,
+    "evidence": "docs/evidence/mainline-8h-round2-20261108/fixture8-b-owned/tg2-c01-first-terminal-safe-audit.json",
+    "raw_output": "Unavailable in original Run; no reconstructed output or inference count claim"
+  },
+  "new_candidate_sources": {
+    "services/runtime/src/runtime/draft_execution.py": "0f673be302f33418b2cf35025b34a38fd17ae384fe23ae6661593da7f8c60dc3",
+    "services/runtime/tests/test_draft_run_error_projection.py": "1c544b5c89ca815aabe07786b298d08b426930b8af0df6bf18f5afbda9e5619d",
+    "services/runtime/src/runtime/execution/builder_rag_candidates.py": "38f08d0722fcd49f049803a3c57c94a664a2744f3204bafa4aa9a5028f3583b4",
+    "services/runtime/tests/test_builder_tool_decision_v15.py": "757af102bde95fc53bf9de4b4a4524b868171e7bd140c2165dfb968c55c3935b",
+    "apps/console-web/src/components/BuilderToolProcess.vue": "8672ebe97666bb813c661d7437bc52392899f98ea4dcaa5516b94de1a5f87ec9",
+    "apps/console-web/src/managed-cancel-recovery.ts": "014895be7a3cfb888088e712c18d6dffbdebd501206d44a0a4097827da8f3f58"
+  },
+  "v3_generation_contract": "docs/evidence/mainline-round2-20261108/generation-v3-a/source-freeze-and-contract.json",
+  "next_independent_case": "NONEthiswindow; no repeattoforcepass. FinalCI+truthfulremainingfacts;hardstop22:01:37Z.",
+  "first_tg3_result": {
+    "session_id": "9e0b3f65250dc8836e8b1945c2d30879f1d55260456cfbd442e609bf633996cc",
+    "turn_id": "bb75deb1dda54f05b1af76f460d9f311",
+    "receipt": "docs/evidence/mainline-8h-round2-20261108/tg3-c01-plan-first/plan-live.json",
+    "audit": "docs/evidence/mainline-8h-round2-20261108/fixture9-b-owned/tg3-first-admission-failure-safe-audit.json",
+    "run_count": 0,
+    "target_saves": 0,
+    "no_retry": true
+  },
+  "tg3_c02_result": {
+    "result": "FAIL_RETAINED",
+    "actual_tools": [
+      "read_current_draft",
+      "discover_rag(generation=structured_v3)"
+    ],
+    "observed_profile_policy_present": true,
+    "failure": "Redundant clarification despite currentV3generation_policy and generation_strategy in prompt_view",
+    "actions": 0,
+    "target_saves": 0,
+    "target_runs": 0,
+    "quality_publish_writes": 0,
+    "audit": "docs/evidence/mainline-8h-round2-20261108/fixture10-b-owned/tg3-c02-terminal-safe-audit.json"
+  },
+  "tg3_t01_result": {
+    "classification": "explicitmanualtarget_only_notNL",
+    "result": "FAIL_RETAINED",
+    "saved_full4_exact": true,
+    "singleexecute": true,
+    "ack200": true,
+    "private_failure_stage": "output_schema",
+    "exception_kind": "validation_error",
+    "input_tokens": 202,
+    "output_tokens": 255,
+    "raw_output_sha256": "08ab6d66c3ac754b7de4249adc970d7daf2106916ddf05fac587e175485eba63",
+    "raw_public": false,
+    "successful_rag_events": 0,
+    "successful_model_response_events": 0,
+    "quality_publish_writes": 0,
+    "audit": "docs/evidence/mainline-8h-round2-20261108/fixture11-b-owned/tg3-target01-terminal-safe-audit.json"
+  },
+  "v4_contract": {
+    "policy": "bounded-cited-chat-json-14b-v4",
+    "schema": "local-generative-rag-v7",
+    "profile_id": "local-neural-generation-14b-json-v4",
+    "targetmanifest": "new independent identity; same existing official14B3shards, no downloads",
+    "limits": "finite<=100decodedchars/max3citedsegments;CPU4/4096context/512out/180s;no output clipping/repair",
+    "qualification": "NOT_QUALIFIED; implementation only; original0.5V3 unchanged",
+    "diagnosis": "originalT01 raw has unterminated string/no citations/repetition; valid grammar prefix incomplete, exactstopcause not inferred from255evalruns"
+  },
+  "tg4_t01_result": {
+    "result": "SAVE_PHASE_FAIL_NO_NATIVE",
+    "driver_exec": 68253,
+    "template_proposal_confirm_posts_each": 1,
+    "prepare_execute_ack_posts": 0,
+    "action_id": "6a8e02228841495d8b09649f393f6d22",
+    "action_state": "pending",
+    "agent_count": 0,
+    "run_count": 0,
+    "snapshot": "originalpendingproposal4retained",
+    "cause": "sharedsaveRAGvalidation default5s cannot accommodate cold14Bassetverify; source diagnosis, originalconfirmHTTP not captured",
+    "quality_publish_writes": 0
+  },
+  "tg4_t02_target_result": {
+    "run_id": "run_574544a850b842c6bc06",
+    "attempt_id": "a356ceec-4d5c-4c35-be16-07c596135304",
+    "status": "PASS_BOUNDED_TARGET",
+    "answer_sha256": "7046ad041dcb398af7aefc18f0bf31fd892d2a58383b044b5de6b619f9fb6963",
+    "actual_input_tokens": 237,
+    "actual_output_tokens": 15,
+    "EOG": "cli-eog-stdout-v4",
+    "proof_checks": 13,
+    "ack200": true,
+    "semantic_review": "root-semantic-review.json",
+    "classification": "manualtarget_notNLqualification"
+  },
+  "quality_first_result": {
+    "first_driver": "FAIL30sDOMwait",
+    "capture_dataset_regression_counts": [
+      0,
+      0,
+      0
+    ],
+    "original_http": "notcaptured_unknown",
+    "diagnostic_once": {
+      "path": "docs/evidence/mainline-8h-round2-20261108/tg4-target02-preview-diagnostic-once/diagnosis.json",
+      "sha256": "0dc92f048b2e21b46bac9101426ed230df78eb941eb1e592e466e49c7c7d6309",
+      "HTTP_status": 200,
+      "elapsed_ms": 6593,
+      "evaluation_status": "passed",
+      "UI_error": "RAG评测来源无效"
+    },
+    "actual_UI_cause": "quality-chain.ts accepts only schema<=local-generative-rag-v4;newv5-v7 missing",
+    "not_quality_threshold_failure": true
+  },
+  "tg4_t02_regression_result": {
+    "regression_id": "d0c83175-6674-42bd-a718-c404af9d64e2",
+    "request_id": "15b76abb-a725-4b6c-b430-dd61b700877e",
+    "dataset_id": "a3053634-0a64-48ef-9cda-dedccd34e03f",
+    "capture_id": "95124964-8982-4637-93c9-952ab5cadbe3",
+    "status": "COMPLETED",
+    "child_run_id": "run_ed661af98cfa45129396",
+    "child_state": "completed",
+    "compute_active": 0,
+    "original_UI_start": "30sDOMFAILretained;notrewritten",
+    "terminal_review": "fixture13-b-owned/tg4-t02-regression-terminal-review.json",
+    "report_status": "notyetaccepted"
+  },
+  "tg4_t02_report_result": {
+    "report_id": "quality:d0c83175-6674-42bd-a718-c404af9d64e2",
+    "status": "COMPLETED",
+    "selected_count": 1,
+    "verified_count": 1,
+    "passed_count": 1,
+    "pass_rate": 1,
+    "publish_eligible": true,
+    "source": "actual-original-report-envelope.json",
+    "original_report_phase": "reportPASS/releasehintDOMFAILretained/PUT0",
+    "hint_cause": "originalstartRPC lost response no serverregressionbookmark;byrequestGETdoesnotremember",
+    "manual_fallback": "ExistingLifecycle真实评测引用 usercopy actualreport;serverrecomputeHTTP200passed;notinjectedbookmark"
+  },
+  "tg4_t02_canary_result": {
+    "status": "PASS_BOUNDED_MANUAL_TARGET_QUALITY_RELEASE",
+    "Console_revision": 4,
+    "runtime_and_console_final_percent": 0,
+    "eval_run_ref": "quality:d0c83175-6674-42bd-a718-c404af9d64e2",
+    "audit_0to10_id": 11,
+    "audit_10to0_id": 12,
+    "sameconfig_and_report": true,
+    "new_runs_or_regressions": 0,
+    "compute_active": 0,
+    "audit": "fixture13-b-owned/tg4-t02-manual-canary-terminal-safe-audit.json",
+    "known_failure_retained": "releasehintno_bookmarkFAIL;manualtrue-reportfieldfallback used"
+  },
+  "tg4_c01_result": {
+    "run_id": "run_4a9cb7d0deb348c98ea8783eec991213",
+    "state": "failed",
+    "turn_state": "failed",
+    "requests": 3,
+    "responses": 2,
+    "actual_tools": [
+      "read_current_draft",
+      "discover_rag(structured_14b_v4)"
+    ],
+    "actual_V4_profile_observed": true,
+    "actions": 0,
+    "target_agents": 0,
+    "compute_active": 0,
+    "private_diagnostic_files": 0,
+    "reason_detail": "UNKNOWN;earlyexceptiongeneralized andno privatecapture;do not infer512orTimeout",
+    "audit": "fixture14-b-owned/tg4-c01-native-terminal-safe-audit.json"
+  },
+  "early_diagnostic_fix": {
+    "status": "integratedsoftwareonly/21testsPASS",
+    "scope": "infer_oncepre-nativeexceptionstage/safehash/defaultoff/verifiedscope;no rawwhenabsent",
+    "not_full_harness_coverage": true,
+    "original_C01_reason_still_unknown": true,
+    "no_rerun": true
+  },
+  "final_candidate": {
+    "source_freeze": "docs/evidence/mainline-8h-round2-20261108/final-source-freeze15.json",
+    "source_freeze_sha256": "50049cdaa64523cf2cc45518684640e906420bf031362fe5a02ecded8fecbd2c",
+    "source_files": 1972,
+    "archive_directory": "docs/evidence/mainline-8h-round2-20261108/final-fixed-candidate16",
+    "exec_session": 96465,
+    "log": "/tmp/mainline-round2-final-candidate16.log",
+    "status": "PASS",
+    "scope": "offlineactualarchivefullreadback/sourceorigin/nativeguard/dualcoldmigration/pythonNode/SDKConsolePortaltypesbuild",
+    "independent_source_audit": "458sources0drift;oldV1–3 unchanged;earlydiag scopedlimitations verified",
+    "portable_UI_fixture": "Cfixedsyntheticfixture4testsPASS/13evidencelinksSHAconsistent",
+    "progress": "Newimmutablearchive16reproductionstarted;sameproductionfreeze15;prior15failurekept",
+    "portability_fix": "Onlytestfixture switchedfromstagedartifact to installedbuilder_quality route;6PASS1.15s/RuffPASS;productionfreeze458unchanged",
+    "archive_sha256": "2113e9db507fb9d82b5fc728bef5820f385a673f9a58d074e5aaf3270a0ccbbe",
+    "python_passed": 3079,
+    "python_warnings": 18,
+    "node_passed": 887,
+    "node_skipped": 0,
+    "candidate_modules": 503,
+    "workspace_source_escapes": 0,
+    "workspace_drift": [],
+    "temporary_resources_removed": true,
+    "model_tokenizer_native_attempts": 0,
+    "dualcoldmigration": "PASS0022/0015",
+    "SDK_Console_Portal_types_builds": "PASS",
+    "report": "docs/evidence/mainline-8h-round2-20261108/final-fixed-candidate16/candidate-reproduction.json",
+    "last_readback": "1972manifestfiles+archiveSHArechecked0drift21:26UTC; no tests rerun"
+  },
+  "final_resource_audit": {
+    "status": "ALL_PASS",
+    "fixtures": "8–14",
+    "owned_pids_gone": 20,
+    "ports_closed": 21,
+    "metadata_temp_token_private_dirs_absent": 7,
+    "audit": "docs/evidence/mainline-8h-round2-20261108/b-final-owned-resources-audit.json",
+    "scope": "Knownownedresourcesonly;no unrelatedprototype181/serviceoperations"
+  },
+  "final_candidate15_preserved": {
+    "status": "FAIL",
+    "source_files": 1972,
+    "python_passed": 3073,
+    "setup_errors": 6,
+    "cause": "bookmarkteststillloadedstageddocsartifact absentfromportablearchive",
+    "native_engine_attempts": 0,
+    "workspace_drift": [],
+    "temporary_resources_removed": true,
+    "report": "docs/evidence/mainline-8h-round2-20261108/final-fixed-candidate15/candidate-reproduction.json"
+  },
+  "active_subagents": [],
+  "closeout_report": "docs/status/mainline-8h-round2-closeout-20261109.md",
+  "next_mainline_plan": "docs/design/builder-next-mainline-after-round2-20261109.md",
+  "overall_mainline_complete": false,
+  "shutdown": {
+    "fixed_deadline_utc": "2026-11-08T22:01:37+00:00",
+    "freeze_long_tasks_utc": "2026-11-08T21:31:37+00:00",
+    "automation_pause_status": "PAUSED_VERIFIED",
+    "no_window_extension": true,
+    "at_last_2156_heartbeat": "Keep turn open with <=60s bounded waits until deadline then automation_update PAUSED and readback",
+    "last_readback": "PAUSED persisted automation verified after fixed 22:01:37Z deadline; no window extension",
+    "pause_verified_at_utc": "2026-11-08T22:02:05.494524+00:00"
+  },
+  "operational_probe_ED01": {
+    "status": "CANCELLED_BEFORE_EXECUTION",
+    "reason": "MissingassetswouldberejectedbyRunner.verify_executionbeforeearlycheckpoint;do not change oracle",
+    "UI_API_model_tokenizer_calls": 0,
+    "count_as_pass": false,
+    "fixture15": "startup_only_cleaned21:18:39Z",
+    "production_changes": 0
+  },
+  "startup_only_cleanup15": {
+    "status": "ALL_PASS",
+    "owner_pids_gone": [
+      72626,
+      72628,
+      72642
+    ],
+    "ports_closed": [
+      58131,
+      58141,
+      58217
+    ],
+    "temporary_meta_token_private_emptyroot_absent": true,
+    "old_weights_untouched": true,
+    "receipt": "docs/evidence/mainline-8h-round2-20261108/fixture15-b-owned/cleanup-result.json"
+  },
+  "freeze_policy": {
+    "effective_now": true,
+    "mandatory_no_long_tasks_from": "2026-11-08T21:31:37+00:00",
+    "new_model_jobs_allowed": false,
+    "new_development_allowed": false,
+    "remaining_actions": "Only bounded artifact/state consistency and fixed-deadline automation pause/readback",
+    "pre_final_consistency": "docs/evidence/mainline-8h-round2-20261108/pre-final30-consistency-check.json",
+    "mandatory_window_active": true
+  }
+}

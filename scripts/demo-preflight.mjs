@@ -5,7 +5,7 @@ import {fileURLToPath} from "node:url";
 import {createRequire} from "node:module";
 
 export async function preflight({root, args, env, resolveModule}) {
-  const modes = ["--f10-readonly", "--b3-read", "--f6-readonly", "--analytics-readonly", "--sales-readonly", "--ticket-readonly"];
+  const modes = ["--governance-experience", "--f10-readonly", "--b3-read", "--f6-readonly", "--analytics-readonly", "--sales-readonly", "--ticket-readonly"];
   const allowed = new Set([...modes, "--verify-only", "--preflight-only"]);
   const lifetimeArgs = args.filter(arg => arg.startsWith("--lifetime-seconds="));
   const ordinaryArgs = args.filter(arg => !arg.startsWith("--lifetime-seconds="));

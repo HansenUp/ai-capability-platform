@@ -13,7 +13,7 @@ import os
 import time
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from alembic import command
 from alembic.config import Config
@@ -38,7 +38,16 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from capability_gateway.catalog import Catalog, CatalogConflict, ConnectorTool, ConnectorVersion, OutboxEvent
+from capability_gateway.catalog import (
+    Catalog,
+    CatalogConflict,
+    ConnectorTool,
+    ConnectorVersion,
+    InvokeTestRecord,
+    OutboxEvent,
+    SchemaSyncRecord,
+    SkillSandboxRecord,
+)
 from capability_gateway.registry import Binding, Capability
 from capability_gateway.skill_repo import SkillConflict, SkillEvent, SkillRepo, SkillVersion
 
@@ -133,6 +142,73 @@ class OutboxRow(Base):
     created_at: Mapped[float] = mapped_column(Float)
 
 
+class SchemaSyncRow(Base):
+    """手动 Schema 同步快照（F3）：内容列写入后不再更新，评审只改 status / reviewed_at / reviewed_by / review_note。"""
+
+    __tablename__ = "cg_schema_sync"
+    __table_args__ = (Index("ix_cg_schema_sync_connector", "connector", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    connector: Mapped[str] = mapped_column(String(128))
+    connector_version: Mapped[str] = mapped_column(String(32))
+    base_manifest_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    tools: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    tools_digest: Mapped[str] = mapped_column(String(64))
+    diff: Mapped[dict[str, Any]] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String(16), default="pending", index=True)
+    created_at: Mapped[float] = mapped_column(Float)
+    reviewed_at: Mapped[float | None] = mapped_column(Float, nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    review_note: Mapped[str | None] = mapped_column(String(512), nullable=True)
+
+
+class InvokeTestRow(Base):
+    """调用测试台试跑审计（F3-R4，append-only；不是 Run）。"""
+
+    __tablename__ = "cg_invoke_test"
+    __table_args__ = (Index("ix_cg_invoke_test_cap", "capability_id", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    capability_id: Mapped[str] = mapped_column(String(128))
+    tool: Mapped[str] = mapped_column(String(128))
+    tenant: Mapped[str] = mapped_column(String(64), default="default")
+    actor: Mapped[str] = mapped_column(String(256), default="")
+    operator: Mapped[str] = mapped_column(String(256), default="")
+    risk_level: Mapped[str] = mapped_column(String(16), default="read")
+    dry_run_declared: Mapped[bool] = mapped_column(Boolean, default=False)
+    status_code: Mapped[int] = mapped_column(Integer, default=0)
+    ok: Mapped[bool] = mapped_column(Boolean, default=False)
+    duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
+    output_digest: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    output_preview: Mapped[Any] = mapped_column(JSON, default=dict)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[float] = mapped_column(Float)
+
+
+class SkillSandboxRow(Base):
+    """Skill 沙箱试跑审计（F3-SKL-02，append-only；与 S9 状态机分离）。"""
+
+    __tablename__ = "cg_skill_sandbox"
+    __table_args__ = (Index("ix_cg_skill_sandbox_skill", "name", "version", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(64))
+    version: Mapped[str] = mapped_column(String(32))
+    tenant: Mapped[str] = mapped_column(String(64), default="default")
+    actor: Mapped[str] = mapped_column(String(256), default="")
+    operator: Mapped[str] = mapped_column(String(256), default="")
+    mode: Mapped[str] = mapped_column(String(16), default="instructional")
+    entrypoint: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    sample_input_digest: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    output_digest: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    output_preview: Mapped[Any] = mapped_column(JSON, default=dict)
+    exit_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    timed_out: Mapped[bool] = mapped_column(Boolean, default=False)
+    duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[float] = mapped_column(Float)
+
+
 class SkillRow(Base):
     """Skill 名称归属：名称全局唯一，属于首次上传者的租户。"""
 
@@ -203,6 +279,18 @@ def _cap(row: CapabilityRow) -> Capability:
 
 def _cv(row: ConnectorRow) -> ConnectorVersion:
     return ConnectorVersion.model_validate({f: getattr(row, f) for f in ConnectorVersion.model_fields})
+
+
+def _schema_sync(row: SchemaSyncRow) -> SchemaSyncRecord:
+    return SchemaSyncRecord.model_validate({f: getattr(row, f) for f in SchemaSyncRecord.model_fields})
+
+
+def _invoke_test(row: InvokeTestRow) -> InvokeTestRecord:
+    return InvokeTestRecord.model_validate({f: getattr(row, f) for f in InvokeTestRecord.model_fields})
+
+
+def _sandbox(row: SkillSandboxRow) -> SkillSandboxRecord:
+    return SkillSandboxRecord.model_validate({f: getattr(row, f) for f in SkillSandboxRecord.model_fields})
 
 
 def normalize_database_url(url: str) -> URL:
@@ -425,6 +513,73 @@ class SqlCatalog(Catalog):
                 ConnectorTool(connector=r.connector, version=r.version, name=r.name, spec=r.spec, read_only=r.read_only, errors=r.errors)
                 for r in rows
             ]
+
+    # ---- Schema 快照 ----
+    async def create_schema_sync(self, rec: SchemaSyncRecord) -> SchemaSyncRecord:
+        try:
+            async with self.session.begin() as s:
+                s.add(SchemaSyncRow(**rec.model_dump()))
+        except IntegrityError as e:  # 快照不可变：同 id 不可再写
+            raise KeyError(rec.id) from e
+        return rec
+
+    async def _all_schema_syncs(self) -> list[SchemaSyncRecord]:
+        async with self.session() as s:
+            rows = (await s.execute(select(SchemaSyncRow).order_by(SchemaSyncRow.created_at, SchemaSyncRow.id))).scalars().all()
+            return [_schema_sync(r) for r in rows]
+
+    async def list_schema_syncs(self, name: str) -> list[SchemaSyncRecord]:
+        q = select(SchemaSyncRow).where(SchemaSyncRow.connector == name).order_by(SchemaSyncRow.created_at, SchemaSyncRow.id)
+        async with self.session() as s:
+            rows = (await s.execute(q)).scalars().all()
+            return [_schema_sync(r) for r in rows]
+
+    async def review_schema_sync(self, sync_id: str, *, decision: Literal["confirmed", "rejected"], reviewer: str,
+                                 note: str | None) -> SchemaSyncRecord:
+        async with self.session.begin() as s:
+            row = await s.get(SchemaSyncRow, sync_id, with_for_update=True)
+            if row is None:
+                raise KeyError(sync_id)
+            if row.status != "pending":
+                raise ValueError(f"schema sync '{sync_id}' is already {row.status}")
+            # 只写评审字段：内容列（tools / tools_digest / diff / base_manifest_hash）不在更新集内
+            row.status, row.reviewed_at, row.reviewed_by = decision, time.time(), reviewer
+            row.review_note = note[:512] if note else None
+            await s.flush()
+            return _schema_sync(row)
+
+    # ---- 调用测试台审计 ----
+    async def create_invoke_test(self, rec: InvokeTestRecord) -> InvokeTestRecord:
+        async with self.session.begin() as s:
+            s.add(InvokeTestRow(**rec.model_dump()))
+        return rec
+
+    async def list_invoke_tests(self, *, capability_id: str | None = None, limit: int = 50) -> list[InvokeTestRecord]:
+        q = select(InvokeTestRow)
+        if capability_id is not None:
+            q = q.where(InvokeTestRow.capability_id == capability_id)
+        q = q.order_by(InvokeTestRow.created_at.desc(), InvokeTestRow.id.desc()).limit(max(1, min(limit, 500)))
+        async with self.session() as s:
+            rows = (await s.execute(q)).scalars().all()
+            return [_invoke_test(r) for r in rows]
+
+    # ---- Skill 沙箱试跑审计 ----
+    async def create_sandbox_run(self, rec: SkillSandboxRecord) -> SkillSandboxRecord:
+        async with self.session.begin() as s:
+            s.add(SkillSandboxRow(**rec.model_dump()))
+        return rec
+
+    async def list_sandbox_runs(self, *, name: str | None = None, version: str | None = None,
+                                limit: int = 50) -> list[SkillSandboxRecord]:
+        q = select(SkillSandboxRow)
+        if name is not None:
+            q = q.where(SkillSandboxRow.name == name)
+        if version is not None:
+            q = q.where(SkillSandboxRow.version == version)
+        q = q.order_by(SkillSandboxRow.created_at.desc(), SkillSandboxRow.id.desc()).limit(max(1, min(limit, 500)))
+        async with self.session() as s:
+            rows = (await s.execute(q)).scalars().all()
+            return [_sandbox(r) for r in rows]
 
 
 def _naive(dt: datetime | None) -> datetime | None:

@@ -26,5 +26,11 @@ docs/evidence/
 
 # Local-only process docs (not tracked)
 docs/*
+!docs/status/
+!docs/design/
 !docs/architecture/
 !docs/api/
+
+# Downloaded local pretrained RAG weights; immutable lock stays in docs/models.
+.local/
+!docs/models/

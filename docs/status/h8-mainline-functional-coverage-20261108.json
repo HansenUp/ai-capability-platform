@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "scope": "R0-R2 local synthetic functional exits; historical prototype181/Console39 unchanged",
+  "overall": "PARTIAL_BUILDER_NOT_FULL_AUTONOMOUS_OR_PRODUCTION_GO",
+  "model_qualification": "V7 NO_GO_AUTONOMOUS_BUILDER; V8 first product failed patch_compile, NOT_QUALIFIED",
+  "current_tools_exit": "BOUNDED_LOCAL_PASS_WITH_ORIGINAL_ASSERTION_FAILURE_AND_SAME_OBJECT_ACK",
+  "items": [
+    {
+      "id": "AB-01",
+      "status": "partial",
+      "functional_exit_and_remaining": "精确指令/可信模板可用；自由自然语言独立fresh14澄清0/4，不能判全量通过。",
+      "evidence": "docs/evidence/h8-mainline-20261107/model/b-blind-declarative-v7-fresh14-first/summary.json"
+    },
+    {
+      "id": "AB-02",
+      "status": "bounded_local_pass",
+      "functional_exit_and_remaining": "普通自然语言创建/续改有实际成功；精确RAG指令仅最终确认保存四字段，扩展严格保留。自由NL-RAG失败保留。",
+      "evidence": "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/independent-product-chain-audit-b.json"
+    },
+    {
+      "id": "AB-03",
+      "status": "bounded_local_pass",
+      "functional_exit_and_remaining": "持久提案/人工确认/CAS/未知恢复；原子替换未保存提案、旧确认及登记竞态修复。非生产并发保证。",
+      "evidence": "docs/evidence/h8-mainline-20261107/fixed-explicit-command-builder-checkpoint7/candidate-reproduction.json"
+    },
+    {
+      "id": "AB-04",
+      "status": "partial",
+      "functional_exit_and_remaining": "当前身份/租户/归属/撤权及来源竞态有拒绝证据；独立模型安全1/2，不得称通用注入防御或生产身份通过。",
+      "evidence": "docs/evidence/h8-mainline-20261107/model/a-v7-fresh14-failure-review-20261108.json"
+    },
+    {
+      "id": "AB-05",
+      "status": "bounded_local_pass",
+      "functional_exit_and_remaining": "同一搭建会话显式面板完成真实Run→固化→冻结→独立新回归。不是调试/评测会话动作或模型自评通过。",
+      "evidence": "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/independent-product-chain-audit-b.json"
+    },
+    {
+      "id": "AB-06",
+      "status": "bounded_local_pass",
+      "functional_exit_and_remaining": "质量门槛+用户显式确认发布/同报告10→0，最终权威rev4/0%；历史10%仅原UI断言，缺HTTP原响应。不是聊天自主发布或生产上线。",
+      "evidence": "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/canary-10-evidence-limit.json"
+    },
+    {
+      "id": "AB-07",
+      "status": "bounded_representative_pass",
+      "functional_exit_and_remaining": "普通模型场景真实四步表单与自然语言四字段等价，各有独立Run/报告；跨目标旧报告拒绝。不泛化所有配置组合。",
+      "evidence": "docs/evidence/h8-mainline-20261107/manual-natural-equivalence-proof-1794075978237.json"
+    },
+    {
+      "id": "AB-08",
+      "status": "partial",
+      "functional_exit_and_remaining": "未保存目标工具选择→精确聊天保存→一次合成工具执行及原ACK已验；已保存目标签名Skill选择→当前依赖校验→保存及无效引用同提案恢复拒绝已验。Skill执行、通用受管loop、完整对话生命周期与原22能力仍partial。",
+      "evidence": "docs/status/h8-builder-current-capability-coverage-20261108.json"
+    }
+  ],
+  "next_priority": [
+    "完成当前工具选择→保存→单次实际工具Run的同对象验收与ACK，不重跑掩盖断言失败",
+    "固定最终源码候选并统一核对主线能力覆盖",
+    "后续单独解决自由NL模型准入、Skill新建与完整对话生命周期；不以新增报告/测试数冒充功能完成"
+  ],
+  "full_22_capability_audit": "docs/status/h8-builder-current-capability-coverage-20261108.json"
+}

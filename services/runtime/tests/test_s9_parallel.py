@@ -16,6 +16,7 @@ from typing import Any
 
 import httpx
 import pytest
+from model_pin_fixture import PinFixture
 from test_harness_litellm import ALIAS, Gateway, delta, make_harness, sse, text_turn, usage
 
 from ai_contract import CardEvent, CardType, DoneEvent, RunEvent, RunEventType, RunState, ToolUseEvent, TurnInput
@@ -79,7 +80,7 @@ def _publish(client: Any, name: str, tools: list[str], **cfg: Any) -> None:
         "harness": "litellm",
         "model_alias": ALIAS,
         "system_prompt": "你是 S9 并行测试助手。",
-        "config": {"tools": tools, "parallel_tool_calls": True, **cfg},
+        "config": {"tools": tools, "parallel_tool_calls": True, **cfg, **PinFixture({ALIAS: "deepseek/deepseek-v4-pro"}).config()},
     }
     assert client.post("/admin/agents", json=body).status_code == 201
     r = client.post(f"/admin/agents/{name}/versions/1/publish", json={"eval_passed": True})

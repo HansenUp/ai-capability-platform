@@ -16,6 +16,8 @@ _REGISTRY: dict[str, HarnessAdapter] = {}  # 进程内已加载的 harness 适�
 # registry 可加载的全部 harness 名 → 其契约探针工厂入口（"模块:属性"，由门禁 `python -m ai_harness_probe.gate`
 # 按需延迟导入，S5 §1.3 / D86）。新增 harness 必须同时登记探针工厂，否则 _load 拒绝加载、门禁测试失败。
 KNOWN: dict[str, str] = {
+    'semantic-builder': 'runtime.harness.builder_semantic_v5:probe_factory',
+    'managed-builder': 'runtime.harness.builder_managed:probe_factory',
     "mock": "runtime.harness.mock:probe_factory",
     "litellm": "runtime.harness.mock:litellm_probe_factory",
     "claude-sdk": "ai_harness_claude_sdk.testing:probe_factory",
@@ -45,6 +47,15 @@ def _load(key: str) -> None:
     仅在实际选用时才导入，避免未安装对应扩展包时影响其他 harness 的可用性。不在 KNOWN 中的名字一律拒绝。"""
     if key not in KNOWN:
         raise KeyError(f"unknown harness '{key}'")
+    if key == 'semantic-builder':
+        from runtime.harness.builder_semantic_v5 import SemanticBuilderHarness
+        register(key, SemanticBuilderHarness())
+        return
+    if key == 'managed-builder':
+        from runtime.harness.builder_managed import ManagedBuilderHarness
+
+        register(key, ManagedBuilderHarness())
+        return
     if key == "mock":
         from runtime.harness.mock import MockHarness
 

@@ -1,6 +1,8 @@
 """Console API 测试：发布闸门与归属校验、Runtime 同步（发布 / 灰度 / 回滚）、持久化与租户隔离、节点控制面。"""
 
 import asyncio
+import hashlib
+import json
 
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
@@ -110,10 +112,16 @@ def test_publish_retry_after_runtime_already_published(c, runtime):
     """评审项：Runtime 已发布、Console 写库失败后重试——快照写入返回 409 时继续发布（Runtime 发布幂等且带租户校验）。"""
     assert c.post("/agents", json={"agent_id": "rp", "version": "1"}, headers=TADMIN).status_code == 201
     runtime.fail_paths[("POST", "/admin/agents")] = 409
+    # Simulate the identical immutable snapshot retained by Runtime after a lost Console commit.
+    values = {"system_prompt": "", "model_alias": "default-chat", "harness": None, "config": {}}
+    digest = hashlib.sha256(json.dumps(values, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    key = ("GET", "/admin/agents/rp/versions/1/snapshot-digest")
+    runtime.responses[key] = {"tenant_id": "default", "snapshot_digest": digest}
     try:
         r = c.post("/agents/rp/versions/1/publish", json={"eval_passed": True}, headers=TADMIN)
     finally:
         runtime.fail_paths.clear()
+        runtime.responses.pop(key, None)
     assert r.status_code == 200 and r.json()["status"] == "published"
     assert runtime.params[-1] == {"tenant_id": "default"}  # 发布带租户校验
 

@@ -1,0 +1,68 @@
+{
+  "mainline_alignment": "上一批真实检索/神经重排到摘录质量发布已通；本批补真实本地生成及引用，不扩R3",
+  "roles": [
+    "A模型下载/适配",
+    "B生成执行/引用",
+    "C质量回归",
+    "D知识页",
+    "EAgent/来源",
+    "F真实UI",
+    "G独立安全",
+    "H独立主线"
+  ],
+  "max_active_children": 3,
+  "chain": [
+    {
+      "step": "上传/解析合成TXT",
+      "state": "verified_by_representative_local_ui",
+      "evidence": "docs/evidence/r2-rag-generative-20261106/mainline-ui-answer.log"
+    },
+    {
+      "step": "固定神经索引/当前授权",
+      "state": "verified_by_representative_local_ui",
+      "evidence": "docs/evidence/r2-rag-generative-20261106/mainline-ui-answer.log"
+    },
+    {
+      "step": "混合检索/神经重排",
+      "state": "verified_by_representative_local_ui",
+      "evidence": "docs/evidence/r2-rag-generative-20261106/mainline-ui-answer.log"
+    },
+    {
+      "step": "显式绑定生成模型/Agent人设",
+      "state": "verified_by_representative_local_ui",
+      "evidence": "docs/evidence/r2-rag-generative-20261106/mainline-ui-answer.log"
+    },
+    {
+      "step": "实际生成答案/编号引用/实际token",
+      "state": "verified_by_representative_local_ui",
+      "evidence": "docs/evidence/r2-rag-generative-20261106/mainline-ui-answer.log"
+    },
+    {
+      "step": "完整Run来源读回/固化冻结",
+      "state": "verified_by_representative_local_ui",
+      "evidence": "docs/evidence/r2-rag-generative-20261106/mainline-ui-answer.log"
+    },
+    {
+      "step": "实际子Run有界数字事实回归",
+      "state": "verified_by_representative_local_ui",
+      "evidence": "docs/evidence/r2-rag-generative-20261106/mainline-ui-answer.log"
+    },
+    {
+      "step": "权威报告/发布重验/100%放量",
+      "state": "verified_by_representative_local_ui",
+      "evidence": "docs/evidence/r2-rag-generative-20261106/mainline-ui-answer.log"
+    },
+    {
+      "step": "无命中/撤权/坏模型/取消/审计兼容",
+      "state": "verified_by_representative_local_ui",
+      "evidence": "docs/evidence/r2-rag-generative-20261106/mainline-ui-answer.log"
+    }
+  ],
+  "r2_overall_complete": false,
+  "console39": {
+    "bounded": 16,
+    "partial": 23
+  },
+  "prototype_ids": 181,
+  "final_combination_and_fixed_candidate": "See unified acceptance report and acceptance.json; this map records the first actual generated mainline and bounded branch checks, not general semantic accuracy."
+}

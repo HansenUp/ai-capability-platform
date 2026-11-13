@@ -1,0 +1,1752 @@
+{
+ "plan_id": "weekly-builder-friday-20261113",
+ "status": "weekly_bounded_delivery_accepted_pending_user_demo",
+ "scope_direction_approved": true,
+ "implementation_started": true,
+ "timezone": "Asia/Shanghai",
+ "deadline": "2026-11-13T12:00:00+08:00",
+ "deadline_basis": "周五上午按北京时间12:00前作排期边界，属于目标而非完成声明",
+ "feature_freeze": "2026-11-12T15:00:00+08:00",
+ "wednesday_go_no_go": "2026-11-11T18:00:00+08:00",
+ "max_active_subagents": 3,
+ "model_lane_concurrency": 1,
+ "automation": "PAUSED; no new automation",
+ "source_ledger": "docs/status/mainline-builder-tasks-20261110.json",
+ "tasks": [
+  {
+   "id": "WK-01",
+   "owner": "父",
+   "target_checkpoint": "2026-11-10T23:59:00+08:00",
+   "depends_on": [],
+   "title": "冻结本周支持范围、现有实现差异与共享合同",
+   "source_tasks": [
+    "ML-001",
+    "ML-002"
+   ],
+   "acceptance": "明确文本/既有本地单文档RAG/最小受管循环；复用handler，不另建状态机",
+   "status": "accepted",
+   "implementation_started": true,
+   "file_claims": [
+    "docs/design/weekly-builder-kickoff-contract-20261110.md",
+    "docs/evidence/weekly-builder-20261110/kickoff/source-baseline.json"
+   ],
+   "evidence": [
+    "docs/evidence/weekly-builder-20261110/kickoff/source-baseline.json",
+    "docs/evidence/weekly-builder-20261110/kickoff/baseline-checks.json",
+    "docs/status/weekly-builder-c-criteria-20261110.md"
+   ],
+   "blockers": [],
+   "attempts": []
+  },
+  {
+   "id": "WK-02",
+   "owner": "C",
+   "target_checkpoint": "2026-11-10T23:59:00+08:00",
+   "depends_on": [
+    "WK-01"
+   ],
+   "title": "冻结新独立判据、证据分类与文件认领",
+   "source_tasks": [
+    "ML-003",
+    "ML-004"
+   ],
+   "acceptance": "正常、澄清、更正、恢复及RAG判据先冻结；每文件唯一作者；C冻结独立判据，父最终确认文件唯一作者、共享合同及资源认领",
+   "status": "accepted",
+   "implementation_started": true,
+   "file_claims": [
+    "docs/status/weekly-builder-c-criteria-20261110.md",
+    "docs/status/weekly-builder-c-criteria-20261110.json"
+   ],
+   "evidence": [
+    "docs/status/weekly-builder-c-criteria-20261110.md",
+    "docs/status/weekly-builder-c-criteria-20261110.json"
+   ],
+   "blockers": [],
+   "attempts": [],
+   "parent_approval": "判据及本批精确文件认领已由父确认；产品case未消费"
+  },
+  {
+   "id": "WK-03",
+   "owner": "A",
+   "target_checkpoint": "2026-11-11T18:00:00+08:00",
+   "depends_on": [
+    "WK-02"
+   ],
+   "title": "必要澄清、多轮更正及完整字段来源",
+   "source_tasks": [
+    "ML-101",
+    "ML-102"
+   ],
+   "acceptance": "原文和supersedes可追溯，未改字段/扩展保留；长输入明确出口",
+   "status": "in_progress",
+   "implementation_started": true,
+   "file_claims": [
+    "packages/contract/src/ai_contract/builder_semantic_extract_v5.py",
+    "services/console-api/src/console_api/builder_semantic_versions_v1.py",
+    "services/console-api/src/console_api/builder_semantic_preview_v1.py",
+    "services/console-api/src/console_api/builder_semantic_service_v1.py"
+   ],
+   "evidence": [
+    "docs/evidence/weekly-builder-20261110/native-public-04/summary.json",
+    "docs/evidence/weekly-builder-20261110/native-public-05/summary.json",
+    "docs/evidence/weekly-builder-20261110/native-public-06/summary.json",
+    "docs/evidence/weekly-builder-20261110/c/v8-final-engineering.json",
+    "docs/evidence/weekly-builder-20261110/four-exits-c/nl-mt02-independent-stage-audit.json",
+    "docs/evidence/weekly-builder-20261110/a/section47-a-engineering.json",
+    "docs/evidence/weekly-builder-20261110/a/pending-unicode-final-http",
+    "docs/status/section48-integrated-acceptance-20261110.md"
+   ],
+   "blockers": [
+    "必要澄清/更正/keep真实MT02已有；长输入/旧pending为实际SFC受控HTTP工程通过，未扩大通用NL准入"
+   ],
+   "attempts": [],
+   "next_action": "长输入原文与边界出口",
+   "active_slice": "第47节用户授权：优先正式RAG质量，三路唯一作者并行，待定向与统一验收",
+   "slice_note": "仅工程完成；真实产品保存/确认child/目标Run/质量发布待验，旧v5失败/v6预览/v7截断与旧Chrome失败保留",
+   "section47_scope_note": "必要澄清/更正/keep真实MT02已有；长输入/旧pending为实际SFC受控HTTP工程通过，未扩大通用NL准入",
+   "section48_exit": "bounded accepted; retain original weekly/full-scope status"
+  },
+  {
+   "id": "WK-04",
+   "owner": "B",
+   "target_checkpoint": "2026-11-11T18:00:00+08:00",
+   "depends_on": [
+    "WK-02"
+   ],
+   "title": "工具模式、执行兼容与当前授权预检",
+   "source_tasks": [
+    "ML-201",
+    "ML-202"
+   ],
+   "acceptance": "none/inherit/selected正确，撤权/Schema漂移阻断；不要求本周selected完整质量链",
+   "status": "in_progress",
+   "implementation_started": true,
+   "file_claims": [
+    "services/console-api/src/console_api/builder_execution_preflight_v1.py",
+    "services/console-api/tests/test_builder_execution_preflight_v1.py"
+   ],
+   "evidence": [
+    "docs/status/weekly-builder-b-20261110.md",
+    "docs/evidence/weekly-builder-20261110/b/targeted-tests-final.log",
+    "docs/evidence/weekly-builder-20261110/b/source-checks.json",
+    "docs/status/weekly-builder-c-criteria-20261110.json",
+    "docs/evidence/weekly-builder-20261110/native-public-06/summary.json",
+    "docs/evidence/weekly-builder-20261110/c/v8-final-engineering.json",
+    "docs/status/section48-integrated-acceptance-20261110.md"
+   ],
+   "blockers": [
+    "已验切片：C04双入口none→inherit人工确认→selected→当前许可/文本兼容分列、Schema漂移409、撤权403（S48-01/02，evidence docs/evidence/weekly-builder-20261110/section48-ui-c04-owner-01）",
+    "完整范围仍partial：selected工具保存/执行时更广权限准入/质量组合（S48-C02完整判据）及本周文本profile对inherit/selected的执行资格留后续"
+   ],
+   "attempts": [],
+   "active_slice": "第47节用户授权：优先正式RAG质量，三路唯一作者并行，待定向与统一验收",
+   "next_action": "当前撤权/兼容/Schema/CAS与unknown出口",
+   "slice_note": "仅工程完成；真实产品保存/确认child/目标Run/质量发布待验，旧v5失败/v6预览/v7截断与旧Chrome失败保留",
+   "section48_exit": "bounded accepted; retain original weekly/full-scope status"
+  },
+  {
+   "id": "WK-05",
+   "owner": "父",
+   "target_checkpoint": "2026-11-11T18:00:00+08:00",
+   "depends_on": [
+    "WK-02"
+   ],
+   "title": "受管循环最小共享注册/路由/持久确认接线",
+   "source_tasks": [
+    "ML-301"
+   ],
+   "acceptance": "使用已冻结合同；真实AgentVersion、原Run、待确认动作和原回执唯一绑定",
+   "status": "accepted",
+   "implementation_started": true,
+   "file_claims": [
+    "services/runtime/src/runtime/execution/builder_semantic_managed_v1.py",
+    "services/runtime/src/runtime/harness/builder_semantic_v5.py",
+    "services/runtime/src/runtime/api/builder_semantic_managed_v1.py",
+    "services/console-api/src/console_api/builder_semantic_runtime_v5.py",
+    "services/runtime/src/runtime/execution/builder_managed_definition.py",
+    "services/runtime/src/runtime/harness/registry.py",
+    "services/runtime/src/runtime/loop/toolbroker.py",
+    "services/runtime/src/runtime/main.py",
+    "services/console-api/src/console_api/main.py"
+   ],
+   "evidence": [
+    "docs/evidence/weekly-builder-20261110/native-public-04/summary.json",
+    "docs/evidence/weekly-builder-20261110/native-public-05/summary.json",
+    "docs/evidence/weekly-builder-20261110/native-public-06/summary.json",
+    "docs/evidence/weekly-builder-20261110/c/v8-final-engineering.json",
+    "docs/evidence/weekly-builder-20261110/native-public-10/summary.json",
+    "docs/evidence/weekly-builder-20261110/c/public10-independent-audit.json",
+    "docs/evidence/weekly-builder-20261110/b/product-txt-n01-independent-review.json"
+   ],
+   "blockers": [],
+   "attempts": [],
+   "next_action": "保持当前共享候选；共享修改影响时重验，WK06/07独立继续",
+   "active_slice": "accepted bounded unique registered version/original Run/human Action/save receipt",
+   "slice_note": "当前v9 revision2+named政策下本地有界切片已验；仅工程/待真实保存child的旧描述已被public10和TXT-N01/N02/N03原证据取代；完整质量产品链仍未验",
+   "acceptance_scope": "bounded: current v9 revision2 + named native policy, local synthetic shared registration/routing/persistent confirmation unique binding only; not WK06 child or full Builder qualification"
+  },
+  {
+   "id": "WK-06",
+   "owner": "B",
+   "target_checkpoint": "2026-11-11T18:00:00+08:00",
+   "depends_on": [
+    "WK-04",
+    "WK-05"
+   ],
+   "title": "最小真实受管发现、提案及人工确认恢复",
+   "source_tasks": [
+    "ML-302",
+    "ML-303"
+   ],
+   "acceptance": "Runtime/runner/Broker真实调用；人工确认后权威结果读回；同Run或明确parent/action关联",
+   "status": "accepted",
+   "implementation_started": true,
+   "file_claims": [
+    "services/console-api/src/console_api/builder_confirmation_observation_v1.py",
+    "services/console-api/tests/test_builder_confirmation_observation_v1.py",
+    "services/runtime/src/runtime/execution/builder_confirmation_result_v1.py",
+    "services/runtime/tests/test_builder_confirmation_result_v1.py"
+   ],
+   "evidence": [
+    "docs/status/weekly-builder-b-20261110.md",
+    "docs/evidence/weekly-builder-20261110/b/targeted-tests-final.log",
+    "docs/evidence/weekly-builder-20261110/b/source-checks.json",
+    "docs/status/weekly-builder-c-criteria-20261110.json",
+    "docs/evidence/weekly-builder-20261110/native-public-04/summary.json",
+    "docs/evidence/weekly-builder-20261110/native-public-05/summary.json",
+    "docs/evidence/weekly-builder-20261110/native-public-06/summary.json",
+    "docs/evidence/weekly-builder-20261110/c/v8-final-engineering.json",
+    "docs/evidence/weekly-builder-20261110/product-txt-n02-owner-01/case/live.json",
+    "docs/evidence/weekly-builder-20261110/b/product-txt-n02-independent-review.json",
+    "docs/evidence/weekly-builder-20261110/c/txt-n02-independent-original-result.json"
+   ],
+   "blockers": [],
+   "attempts": [],
+   "slice_note": "当前v9 revision2+named政策下本地有界切片已验；仅工程/待真实保存child的旧描述已被public10和TXT-N01/N02/N03原证据取代；完整质量产品链仍未验",
+   "active_slice": "accepted bounded real runner/Broker and explicit parent/action new confirmation child; not sameRun or later permission",
+   "next_action": "保持当前受管闭环，异常页面与固定候选另由WK12/WK14-16验收",
+   "acceptance_scope": "bounded: current local v9rev2+named policy real discovery/proposal, human save and authoritative new confirmation child explicitly linked to original parent/action; not same-Run resume or downstream quality"
+  },
+  {
+   "id": "WK-07",
+   "owner": "A",
+   "target_checkpoint": "2026-11-11T18:00:00+08:00",
+   "depends_on": [
+    "WK-03",
+    "WK-04"
+   ],
+   "title": "双入口配置/澄清卡片与人工保存交接",
+   "source_tasks": [
+    "ML-103",
+    "ML-305"
+   ],
+   "acceptance": "实际保存，同对象同revision打开表单；旧提案更正后确认失效",
+   "status": "in_progress",
+   "implementation_started": true,
+   "file_claims": [
+    "apps/console-web/src/builder-semantic-intent.ts",
+    "apps/console-web/src/components/BuilderSemanticIntent.vue",
+    "apps/console-web/tests/browser/weekly-builder-multiturn-http.test.mjs",
+    "apps/console-web/tests/weekly-builder-semantic-history.test.mjs"
+   ],
+   "evidence": [
+    "docs/status/weekly-builder-a-20261110.md",
+    "docs/evidence/weekly-builder-20261110/a/slice-summary.json",
+    "docs/evidence/weekly-builder-20261110/a/history-unit.log",
+    "docs/status/weekly-builder-c-criteria-20261110.json",
+    "docs/evidence/weekly-builder-20261110/native-public-04/summary.json",
+    "docs/evidence/weekly-builder-20261110/native-public-05/summary.json",
+    "docs/evidence/weekly-builder-20261110/native-public-06/summary.json",
+    "docs/evidence/weekly-builder-20261110/c/v8-final-engineering.json",
+    "docs/evidence/weekly-builder-20261110/a/product-exits-summary.json",
+    "docs/evidence/weekly-builder-20261110/core-next/receipt-integration-first.xml",
+    "docs/status/weekly-builder-core-exit-20261110.md",
+    "docs/evidence/weekly-builder-20261110/four-exits-c/nl-mt02-independent-stage-audit.json",
+    "docs/evidence/weekly-builder-20261110/a/section47-a-engineering.json",
+    "docs/status/section48-integrated-acceptance-20261110.md"
+   ],
+   "blockers": [
+    "真实双入口保存/同r1表单已有；本批旧pending取消→新确认/save/full4为实际SFC工程，尚非同一真实v9旧action整链"
+   ],
+   "attempts": [],
+   "slice_note": "仅工程完成；真实产品保存/确认child/目标Run/质量发布待验，旧v5失败/v6预览/v7截断与旧Chrome失败保留",
+   "active_slice": "第47节用户授权：优先正式RAG质量，三路唯一作者并行，待定向与统一验收",
+   "next_action": "复现修旧pending更正输入口及旧action失效",
+   "section47_scope_note": "真实双入口保存/同r1表单已有；本批旧pending取消→新确认/save/full4为实际SFC工程，尚非同一真实v9旧action整链",
+   "section48_exit": "bounded accepted; retain original weekly/full-scope status"
+  },
+  {
+   "id": "WK-08",
+   "owner": "父",
+   "target_checkpoint": "2026-11-11T18:00:00+08:00",
+   "depends_on": [
+    "WK-06",
+    "WK-07"
+   ],
+   "title": "周三集成并检查最小文本链",
+   "source_tasks": [
+    "ML-203",
+    "ML-306"
+   ],
+   "acceptance": "新NL保存且目标Run完成；C核最小受管循环；缺口当日列证，不延后到周五",
+   "status": "accepted",
+   "implementation_started": true,
+   "file_claims": [],
+   "evidence": [
+    "docs/status/weekly-builder-checkpoint-20261110.md",
+    "docs/evidence/weekly-builder-20261110/c/txt-n02-independent-original-result.json",
+    "docs/evidence/weekly-builder-20261110/c/txt-n03-independent-original-result.json",
+    "docs/status/weekly-builder-core-exit-20261110.md",
+    "docs/evidence/weekly-builder-20261110/four-exits-c/nl-mt02-independent-stage-audit.json",
+    "docs/evidence/weekly-builder-20261110/four-exits-c/nl-mt02-independent-final-audit.json",
+    "docs/evidence/weekly-builder-20261110/four-exits-c/version-rb01-independent-final-audit.json"
+   ],
+   "blockers": [],
+   "attempts": [],
+   "next_action": "第46节按四出口三路推进；先新判据/软件，再父单lane实际整链验收",
+   "active_slice": "第46节独立有界验收通过；完整周任务仍未完成",
+   "acceptance_scope": "本周公开合成普通文本切片：Q01表单+MT02必要澄清/create/update/keep及完整质量灰度，RB01同Agent双版本真回滚；不含长输入/旧pending/全异常或RAG"
+  },
+  {
+   "id": "WK-09",
+   "owner": "C",
+   "target_checkpoint": "2026-11-12T12:00:00+08:00",
+   "depends_on": [
+    "WK-08"
+   ],
+   "title": "文本表单/对话的完整产品链独立验收",
+   "source_tasks": [
+    "ML-401",
+    "ML-403"
+   ],
+   "acceptance": "新建/修改/必要澄清按冻结场景；同对象Run→固化冻结→新回归→匹配报告→人工灰度及回滚",
+   "status": "accepted",
+   "implementation_started": true,
+   "file_claims": [],
+   "evidence": [
+    "docs/status/weekly-builder-checkpoint-20261110.md",
+    "docs/evidence/weekly-builder-20261110/c/txt-n02-independent-original-result.json",
+    "docs/evidence/weekly-builder-20261110/c/txt-n03-independent-original-result.json",
+    "docs/status/weekly-builder-core-exit-20261110.md",
+    "docs/evidence/weekly-builder-20261110/four-exits-c/nl-mt02-independent-stage-audit.json",
+    "docs/evidence/weekly-builder-20261110/four-exits-c/nl-mt02-independent-final-audit.json",
+    "docs/evidence/weekly-builder-20261110/four-exits-c/version-rb01-independent-final-audit.json"
+   ],
+   "blockers": [],
+   "attempts": [],
+   "next_action": "第46节按四出口三路推进；先新判据/软件，再父单lane实际整链验收",
+   "active_slice": "第46节独立有界验收通过；完整周任务仍未完成",
+   "acceptance_scope": "本周公开合成普通文本切片：Q01表单+MT02必要澄清/create/update/keep及完整质量灰度，RB01同Agent双版本真回滚；不含长输入/旧pending/全异常或RAG"
+  },
+  {
+   "id": "WK-10",
+   "owner": "父",
+   "target_checkpoint": "2026-11-11T18:00:00+08:00",
+   "depends_on": [
+    "WK-02"
+   ],
+   "title": "既有本地单文档RAG配置/模型/质量复核与补接线",
+   "source_tasks": [],
+   "acceptance": "仅固定本地模型和新合成文档，明确表单和对话配置/交接路径；不用远端索引",
+   "status": "in_progress",
+   "implementation_started": true,
+   "file_claims": [],
+   "evidence": [
+    "docs/evidence/weekly-builder-20261110/kickoff/local-rag-artifacts.json",
+    "docs/evidence/weekly-builder-20261110/local-rag05-owner-01",
+    "docs/evidence/weekly-builder-20261110/four-exits-c/local-rag05-independent-final-audit.json",
+    "docs/evidence/weekly-builder-20261110/local-rag08-owner-01",
+    "docs/evidence/weekly-builder-20261110/b/rag08-independent-final-review.json",
+    "docs/status/weekly-builder-quality-recovery-20261110.md",
+    "docs/status/section48-integrated-acceptance-20261110.md"
+   ],
+   "blockers": [
+    "完整本周双入口RAG配置/权限等价覆盖未全部复核；本批单对象same-revision四字段表单读取通过，不能提升所有操作路径"
+   ],
+   "attempts": [],
+   "slice_note": "四类本地模型锁工件与依赖校验通过，未执行推理/新文档/质量产品链；不计完整WK-10通过",
+   "next_action": "显式V2评测配置/API/产品选择与锁定来源",
+   "active_slice": "第47节用户授权：优先正式RAG质量，三路唯一作者并行，待定向与统一验收",
+   "section47_scope_note": "RAG08真实保存/target/固化冻结/唯一POST原request未知GET恢复/新child/report1of1/人工10→0有界通过；完整双入口RAG等价范围仍保留partial，不扩自主NL/任意知识格式",
+   "accepted_slices": [
+    {
+     "state": "PASS_BOUNDED_LOCAL_RAG_TYPED_QUALITY_AND_UNKNOWN_RECOVERY",
+     "agent_id": "local-rag08-1794310878268",
+     "version": "1",
+     "target_run_id": "run_2d72b090de654e4dbc2a",
+     "child_run_id": "run_6519ff4fc92546599827",
+     "dataset_id": "393f1fcf-3cf7-48cd-877a-8a169e302f14",
+     "request_id": "da790344-9e43-44e2-aa4f-ec04ea5ec368",
+     "request_raw_sha256": "d53970854760375ac782ee8b6671c845408b99315b5b8584004baeec6edd448d",
+     "regression_id": "68d78137-ab34-4e59-9123-9cd2be2e7fa0",
+     "report_id": "quality:68d78137-ab34-4e59-9123-9cd2be2e7fa0",
+     "selected": 1,
+     "verified": 1,
+     "passed": 1,
+     "original_response_unknown": true,
+     "original_request_verified": true,
+     "regression_post_count": 1,
+     "model_retries": 0,
+     "human_canary": [
+      0,
+      10,
+      0
+     ],
+     "final_status": "published",
+     "final_revision": 4,
+     "same_version_canary_withdrawal": true,
+     "true_version_rollback": false,
+     "native_json_raw_independently_read": false,
+     "total_actual_native_generation_calls": "unknown_not_inferred",
+     "scope": "new single synthetic TXT; locked local pretrained retrieval/rerank/14B V4; explicit typed-record finite grammar canonical wholeclaim NLI; not arbitrary RAG/general NL or whole R2",
+     "evidence": "docs/evidence/weekly-builder-20261110/local-rag08-owner-01",
+     "author_review": "docs/evidence/weekly-builder-20261110/b/rag08-independent-final-review.json",
+     "visual_review": "docs/evidence/weekly-builder-20261110/a/rag08-final-visual-review.json",
+     "cleanup": true,
+     "source_binding": "docs/evidence/weekly-builder-20261110/a/candidate09-rag08-source-binding.json",
+     "independent_audit": "docs/evidence/weekly-builder-20261110/section47-c/local-rag08-independent-final-audit.json",
+     "independent_audit_sha256": "df6aa03883c3b44862cdef9c9bd7d9150becdb17413236b896960eb6bdf2602a"
+    }
+   ],
+   "section48_exit": "bounded accepted; retain original weekly/full-scope status"
+  },
+  {
+   "id": "WK-11",
+   "owner": "C",
+   "target_checkpoint": "2026-11-12T12:00:00+08:00",
+   "depends_on": [
+    "WK-08",
+    "WK-10"
+   ],
+   "title": "既有本地单文档RAG产品链复核",
+   "source_tasks": [],
+   "acceptance": "实际检索/来源/生成证据、新回归和匹配报告；表单与对话配置等价，仍人工确认；不冒远端或通用NL RAG准入",
+   "status": "in_progress",
+   "implementation_started": true,
+   "file_claims": [],
+   "evidence": [
+    "docs/evidence/weekly-builder-20261110/local-rag05-owner-01",
+    "docs/evidence/weekly-builder-20261110/four-exits-c/local-rag05-independent-final-audit.json",
+    "docs/evidence/weekly-builder-20261110/local-rag08-owner-01",
+    "docs/evidence/weekly-builder-20261110/b/rag08-independent-final-review.json",
+    "docs/status/weekly-builder-quality-recovery-20261110.md",
+    "docs/status/section48-integrated-acceptance-20261110.md"
+   ],
+   "blockers": [
+    "完整本周双入口RAG配置/权限等价覆盖未全部复核；本批单对象same-revision四字段表单读取通过，不能提升所有操作路径"
+   ],
+   "attempts": [],
+   "next_action": "V2独立NLI准入后同原事实实际完整RAG质量链",
+   "active_slice": "第47节用户授权：优先正式RAG质量，三路唯一作者并行，待定向与统一验收",
+   "section47_scope_note": "RAG08真实保存/target/固化冻结/唯一POST原request未知GET恢复/新child/report1of1/人工10→0有界通过；完整双入口RAG等价范围仍保留partial，不扩自主NL/任意知识格式",
+   "accepted_slices": [
+    {
+     "state": "PASS_BOUNDED_LOCAL_RAG_TYPED_QUALITY_AND_UNKNOWN_RECOVERY",
+     "agent_id": "local-rag08-1794310878268",
+     "version": "1",
+     "target_run_id": "run_2d72b090de654e4dbc2a",
+     "child_run_id": "run_6519ff4fc92546599827",
+     "dataset_id": "393f1fcf-3cf7-48cd-877a-8a169e302f14",
+     "request_id": "da790344-9e43-44e2-aa4f-ec04ea5ec368",
+     "request_raw_sha256": "d53970854760375ac782ee8b6671c845408b99315b5b8584004baeec6edd448d",
+     "regression_id": "68d78137-ab34-4e59-9123-9cd2be2e7fa0",
+     "report_id": "quality:68d78137-ab34-4e59-9123-9cd2be2e7fa0",
+     "selected": 1,
+     "verified": 1,
+     "passed": 1,
+     "original_response_unknown": true,
+     "original_request_verified": true,
+     "regression_post_count": 1,
+     "model_retries": 0,
+     "human_canary": [
+      0,
+      10,
+      0
+     ],
+     "final_status": "published",
+     "final_revision": 4,
+     "same_version_canary_withdrawal": true,
+     "true_version_rollback": false,
+     "native_json_raw_independently_read": false,
+     "total_actual_native_generation_calls": "unknown_not_inferred",
+     "scope": "new single synthetic TXT; locked local pretrained retrieval/rerank/14B V4; explicit typed-record finite grammar canonical wholeclaim NLI; not arbitrary RAG/general NL or whole R2",
+     "evidence": "docs/evidence/weekly-builder-20261110/local-rag08-owner-01",
+     "author_review": "docs/evidence/weekly-builder-20261110/b/rag08-independent-final-review.json",
+     "visual_review": "docs/evidence/weekly-builder-20261110/a/rag08-final-visual-review.json",
+     "cleanup": true,
+     "source_binding": "docs/evidence/weekly-builder-20261110/a/candidate09-rag08-source-binding.json",
+     "independent_audit": "docs/evidence/weekly-builder-20261110/section47-c/local-rag08-independent-final-audit.json",
+     "independent_audit_sha256": "df6aa03883c3b44862cdef9c9bd7d9150becdb17413236b896960eb6bdf2602a"
+    }
+   ],
+   "section48_exit": "bounded accepted; retain original weekly/full-scope status"
+  },
+  {
+   "id": "WK-12",
+   "owner": "C",
+   "target_checkpoint": "2026-11-12T12:00:00+08:00",
+   "depends_on": [
+    "WK-08",
+    "WK-10"
+   ],
+   "title": "权限、冲突、未知、取消及质量拒绝验证",
+   "source_tasks": [
+    "ML-501"
+   ],
+   "acceptance": "撤权/Schema漂移/CAS/丢响应/取消/越权及注入/质量失败或unknown均有产品出口；覆盖文本、既有本地RAG及最小受管循环，相关源码改变则重验",
+   "status": "in_progress",
+   "implementation_started": true,
+   "file_claims": [],
+   "evidence": [
+    "docs/evidence/weekly-builder-20261110/section47-c/critical-390-independent-audit.json",
+    "docs/evidence/weekly-builder-20261110/section47-c/release-resource-scope-independent-summary.json",
+    "docs/evidence/weekly-builder-20261110/section47-root/release-token-http-03",
+    "docs/status/section48-integrated-acceptance-20261110.md"
+   ],
+   "blockers": [
+    "已验切片：S48-05最小跨主线异常矩阵八切片+C04两UI409/两UI403/真实四计数0（evidence docs/evidence/weekly-builder-20261110/section48-root、section48-ui-c04-owner-01）",
+    "完整范围仍partial：撤权/Schema漂移/CAS/取消/跨租户注入在文本、RAG和受管循环全组合范围未齐"
+   ],
+   "attempts": [],
+   "active_slice": "第47节用户授权：优先正式RAG质量，三路唯一作者并行，待定向与统一验收",
+   "next_action": "C独立阴性与实际产品异常/取消/质量拒绝",
+   "section47_scope_note": "真实08原request unknown→GET恢复/唯一POST/当前资源授权/质量闸门通过；当前4SQLite+390工程有界，三种主线全套异常组合仍待",
+   "section48_exit": "bounded accepted; retain original weekly/full-scope status"
+  },
+  {
+   "id": "WK-13",
+   "owner": "C",
+   "target_checkpoint": "2026-11-12T12:00:00+08:00",
+   "depends_on": [
+    "WK-08",
+    "WK-10"
+   ],
+   "title": "双宽度页面与双入口等价复核",
+   "source_tasks": [
+    "ML-502"
+   ],
+   "acceptance": "1440/390、焦点/名称、空态/错误；配置权限与闸门一致；覆盖文本、既有本地RAG及最小受管循环，相关源码改变则重验",
+   "status": "in_progress",
+   "implementation_started": true,
+   "file_claims": [],
+   "evidence": [
+    "docs/status/weekly-builder-core-exit-20261110.md",
+    "docs/evidence/weekly-builder-20261110/a/product-exits-http-01/product-exits-http.json",
+    "docs/evidence/weekly-builder-20261110/a/typed-quality-profile-engineering.json",
+    "docs/evidence/weekly-builder-20261110/section47-c/critical-390-independent-audit.json",
+    "docs/status/section48-integrated-acceptance-20261110.md"
+   ],
+   "blockers": [
+    "已验切片：S48-04 390深层质量证据可读宽度、确认/展开/unknown恢复焦点可操作（evidence docs/evidence/weekly-builder-20261110/section48-root/quality390-http-02、independent390-http-01）",
+    "完整范围仍partial：全部390操作/异常/双入口/RAG视觉等价未全复核"
+   ],
+   "attempts": [],
+   "slice_note": "1440实际公开表单链与1440/390最终截图/无横溢、组件身份恢复工程通过；全部390操作/异常/双入口/RAG视觉未通过",
+   "active_slice": "第47节用户授权：优先正式RAG质量，三路唯一作者并行，待定向与统一验收",
+   "next_action": "A/C实际390操作和截图异常核验",
+   "section47_scope_note": "RAG08桌面全操作与1440/390终态截图已独审；390深层证据窄列长滚动保留，非完整390操作验收",
+   "section48_exit": "bounded accepted; retain original weekly/full-scope status"
+  },
+  {
+   "id": "WK-14",
+   "owner": "父",
+   "target_checkpoint": "2026-11-12T15:00:00+08:00",
+   "depends_on": [
+    "WK-09",
+    "WK-11",
+    "WK-12",
+    "WK-13"
+   ],
+   "title": "周四下午功能冻结并归档候选",
+   "source_tasks": [
+    "ML-503"
+   ],
+   "acceptance": "锁定源码/模型声明/判据/版本；C清点未关闭阻断；仅允许定向阻断修复",
+   "status": "accepted",
+   "implementation_started": true,
+   "file_claims": [
+    "docs/evidence/weekly-builder-delivery-20261113/freeze/freeze-declaration.json"
+   ],
+   "evidence": [
+    "docs/evidence/weekly-builder-delivery-20261113/freeze/freeze-declaration.json",
+    "docs/status/weekly-builder-delivery-acceptance-20261113.md#hb05"
+   ],
+   "blockers": [],
+   "attempts": [],
+   "accepted_scope": "candidate12续冻（HB00-HB05零生产代码改动）；模型声明/判据版本/支持范围/未关闭清单锁定；重核0生产漂移"
+  },
+  {
+   "id": "WK-15",
+   "owner": "父",
+   "target_checkpoint": "2026-11-13T10:00:00+08:00",
+   "depends_on": [
+    "WK-14"
+   ],
+   "title": "干净环境复现、冷迁移及受影响构建回归",
+   "source_tasks": [
+    "ML-503"
+   ],
+   "acceptance": "当前候选绑定产品证据；修行为须重验；SDK/双端构建、来源漂移检查及清理",
+   "status": "accepted",
+   "implementation_started": true,
+   "file_claims": [],
+   "evidence": [
+    "docs/evidence/weekly-builder-20261110/fixed-candidate-05/report.json",
+    "docs/status/section48-integrated-acceptance-20261110.md",
+    "docs/evidence/weekly-builder-delivery-20261113/hb06-reproduction/report.json"
+   ],
+   "blockers": [],
+   "attempts": [],
+   "prework_evidence": {
+    "state": "PASS_ENGINEERING_ONLY",
+    "report": "docs/evidence/weekly-builder-20261110/fixed-candidate-07/report.json",
+    "files": 2138,
+    "tests_passed": 1031,
+    "tests_skipped": 2,
+    "warnings": 1,
+    "candidate_modules": 342,
+    "workspace_escape": 0,
+    "source_drift": 0,
+    "cold_migrations": "runtime+console passed",
+    "builds": "SDK+Console/Portal types/build passed",
+    "temporary_resources_removed": true,
+    "independent_audit": "docs/evidence/weekly-builder-20261110/four-exits-c/fixed07-independent-member-source-audit.json",
+    "does_not_accept_rag_product_quality": true
+   },
+   "candidate09_completed_slice": {
+    "state": "PASS_ENGINEERING_ONLY",
+    "report": "docs/evidence/weekly-builder-20261110/fixed-candidate-09/report.json",
+    "files": 2206,
+    "python_passed": 1337,
+    "python_skipped": 2,
+    "python_warnings": 9,
+    "node_passed": 210,
+    "candidate_modules": 372,
+    "workspace_escape": 0,
+    "source_hashes_unchanged": true,
+    "cold_migrations": "runtime+console passed",
+    "builds": "SDK+Console/Portal types/build passed",
+    "temporary_resources_removed": true,
+    "independent_audit": "docs/evidence/weekly-builder-20261110/a/candidate09-final-engineering-review.json",
+    "actual_rag08_source_files_bound": 32,
+    "delivery_metadata_only_postfreeze_updates": [
+     "PROJECT_STATUS.md",
+     "docs/design/implementation-plan.md",
+     "docs/design/acceptance-matrix.csv"
+    ]
+   },
+   "section48_exit": "bounded accepted; retain original weekly/full-scope status",
+   "accepted_scope": "干净环境完整复现：1402/2/9 Python+254Node+四冷迁移+全部构建，与候选12原始计数逐项一致；临时资源清理"
+  },
+  {
+   "id": "WK-16",
+   "owner": "C",
+   "target_checkpoint": "2026-11-13T11:00:00+08:00",
+   "depends_on": [
+    "WK-15"
+   ],
+   "title": "独立准出与可演示范围确认",
+   "source_tasks": [
+    "ML-504"
+   ],
+   "acceptance": "双链产品与最小受管循环分别结论；全部本周必验出口通过，否则明确未达项",
+   "status": "accepted",
+   "implementation_started": true,
+   "file_claims": [],
+   "evidence": [
+    "docs/status/section48-integrated-acceptance-20261110.md",
+    "docs/evidence/weekly-builder-delivery-20261113/hb06-independent-b3/b3-pre-audit.json"
+   ],
+   "blockers": [],
+   "attempts": [],
+   "section48_exit": "bounded accepted; retain original weekly/full-scope status",
+   "accepted_scope": "本周M1-M4有界必验出口全部通过（B3独立15项检查12pass/3concern/0fail，concern闭环）；完整26项/R2不称完成"
+  },
+  {
+   "id": "WK-17",
+   "owner": "父",
+   "target_checkpoint": "2026-11-13T12:00:00+08:00",
+   "depends_on": [
+    "WK-16"
+   ],
+   "title": "周五上午交付演示步骤与剩余任务清单",
+   "source_tasks": [
+    "ML-504"
+   ],
+   "acceptance": "给出固定候选、启动/用户操作步骤、证据和剩余差异；不自动提交/部署",
+   "status": "accepted",
+   "implementation_started": true,
+   "file_claims": [],
+   "evidence": [
+    "docs/runbooks/weekly-builder-demo-20261113.md",
+    "docs/status/weekly-builder-delivery-acceptance-20261113.md"
+   ],
+   "blockers": [],
+   "attempts": [],
+   "accepted_scope": "runbook+集中验收记录+证据索引+剩余清单+全局回写；不提交/不部署"
+  }
+ ],
+ "deferred_source_tasks": [
+  "ML-304",
+  "ML-402",
+  "ML-601",
+  "ML-602",
+  "ML-603"
+ ],
+ "parent_acceptance_policy": "周任务完成仅接受对应切片；原26项完整任务只有满足其完整出口才可accepted",
+ "independent_review": "17项依赖/日期/切片口径通过；已补RAG异常/页面覆盖依赖与周五串行检查点",
+ "execution_authorized": true,
+ "execution_note": "用户明确按本周计划及3子agent并行执行；先合同/判据冻结，再首切片实现，模型单lane",
+ "execution_assignments": {
+  "A": "/root/weekly_a",
+  "B": "/root/weekly_b",
+  "C": "/root/design_review",
+  "parent": "/root"
+ },
+ "model_lane": {
+  "status": "idle",
+  "actual_model_dispatches_this_batch": 0,
+  "services_started_this_batch": true,
+  "services_status": "all batch-owned services/Chrome/private resources cleaned"
+ },
+ "next_batch": "用户按runbook演示验收；后续批：6项必要完善（WK-07真实v9整链/WK-12全组合/WK-13全量390/M3表单侧typed/MT02 harness/Form旧缓存CAS UI）及selected完整质量链",
+ "checkpoint_report": "docs/status/section48-integrated-acceptance-20261110.md",
+ "delivery_risk": {
+  "level": "medium",
+  "deadline": "2026-11-13T12:00:00+08:00",
+  "reason": [
+   "HB00-HB07全部完成，0阻断，冻结+复现+独立预审通过",
+   "剩余为6项必要完善与外依赖，非周五演示阻断",
+   "不因测试数量评级；基于真实剩余出口"
+  ],
+  "next_gate": "本周支持范围与演示链统一冻结/交付准出；复用candidate12与既有正链，不扩算法/生产",
+  "scope_reduced": false,
+  "deadline_extended": false
+ },
+ "latest_integration": {
+  "protocol": "builder-semantic-extract-v9",
+  "contract_revision": 2,
+  "contract_digest": "1c112b9dc66bd9a37ec42217782d27992d6e554dcf0d365e4cdb7476683d7860",
+  "named_tool_policy": "required record_semantic_extraction_v9, explicit provider/canonical config; old5-8 unchanged",
+  "wk05": "accepted bounded unique registered version/original Run/human Action/save receipt",
+  "wk06": "accepted bounded real runner/Broker and explicit parent/action new confirmation child; not sameRun or later permission",
+  "public_model_gate": "native-public-10 PASS; previous failures retained",
+  "product_cases": {
+   "TXT-N01": "consumed_partial_failed: real UI save passed, driver token ordering failed before child",
+   "TXT-N02": "consumed_partial_failed: child+exact target Run+capture/freeze+0%candidate passed, driver navigation failed before regression",
+   "TXT-N03": "consumed_target_answer_failed: save+child passed; wrong target output, no ack/quality/publish; original full model.request not archived"
+  },
+  "model_evidence_counts": {
+   "public_verified_planner_responses": 7,
+   "public_unknown_dispatch_cases": [
+    "native-public-05"
+   ],
+   "independent_verified_planner_responses": 3,
+   "independent_local_runs_with_fresh_request_evidence": 1,
+   "independent_declared_local_real_runs_missing_full_events": [
+    "TXT-N03"
+   ],
+   "exact_total_native_calls": null
+  },
+  "prompt_engineering": "current DB/runner/prompt and fake CLI boundaries native0 passed; artifact-independent fixture corrected; no historical N03 fresh/causal claim",
+  "ui_engineering": "A46Node/types + actual GET-only Chrome original session URL restore passed; original fixture failures kept; full1440/390 not accepted",
+  "fixed_candidate": {
+   "state": "PASS_ENGINEERING_ONLY",
+   "report": "docs/evidence/weekly-builder-20261110/fixed-candidate-05/report.json",
+   "files": 2113,
+   "tests_passed": 863,
+   "tests_skipped": 2,
+   "warnings": 1,
+   "candidate_modules": 330,
+   "workspace_source_escape": 0,
+   "code_config_drift": 0,
+   "cold_migrations_init": "runtime+console passed",
+   "builds": "SDK + Console/Portal types/build passed",
+   "temporary_resources_removed": true,
+   "does_not_accept_full_week_or_NL": true
+  },
+  "all_owned_product_services_cleaned": true,
+  "product_or_quality_accepted": false,
+  "checkpoint_report": "docs/status/weekly-builder-core-exit-20261110.md",
+  "public_form_quality": {
+   "state": "PASS_BOUNDED_PUBLIC_FORM_REFERENCE_CONSISTENCY",
+   "agent_id": "public-form-1794297259637",
+   "version": "1",
+   "target_run_id": "run_888cf910ca9f4261b1f2",
+   "child_run_id": "run_b39a134543e345ba9288",
+   "report_id": "quality:bf27c634-6485-4f84-aef7-db7923901833",
+   "selected": 1,
+   "verified": 1,
+   "passed": 1,
+   "human_canary": [
+    0,
+    10,
+    0
+   ],
+   "final_revision": 4,
+   "true_version_rollback": false,
+   "nl_qualification": false,
+   "evidence": "docs/evidence/weekly-builder-20261110/public-form-q01-owner-01/case/live.json",
+   "report_raw_json_bytes_preserved": false,
+   "independent_audit": "docs/evidence/weekly-builder-20261110/c/public-form-q01-independent-final-audit.json"
+  },
+  "product_or_quality_accepted_scope_note": "本周整体仍未接受；第47节RAG08及第46节文本/回滚切片分别有界通过，不提升完整Builder/R2或原26项",
+  "section46": {
+   "version_rollback": {
+    "state": "PASS_BOUNDED_TRUE_TWO_VERSION_ROLLBACK",
+    "evidence": "docs/evidence/weekly-builder-20261110/version-rb01-owner-01",
+    "independent_audit": "docs/evidence/weekly-builder-20261110/four-exits-c/version-rb01-independent-final-audit.json",
+    "agent_id": "version-rb-1794300035844",
+    "versions": [
+     "1",
+     "2"
+    ],
+    "each_version_new_report": true,
+    "actual_rollback_to": "1",
+    "catalog_and_audit_verified": true,
+    "cleanup": true,
+    "source_exception": "1 of 8 dispatch hashes differed: later semantic history UI rendering, outside rollback flow; original exact component bytes unavailable"
+   },
+   "nl_multiturn": {
+    "state": "PASS_BOUNDED_WITH_CONTROLLED_BROWSER_FINALIZATION",
+    "evidence": "docs/evidence/weekly-builder-20261110/nl-mt02-owner-01",
+    "independent_audit": "docs/evidence/weekly-builder-20261110/four-exits-c/nl-mt02-independent-stage-audit.json",
+    "clarify_create_update": true,
+    "saves": 2,
+    "target_run_id": "run_41a3e79b09564ca490da",
+    "report_id": "quality:7dba8502-4226-48cb-9122-3947a3deb056",
+    "report_passed": 1,
+    "canary_zero_http_receipt": true,
+    "harness_issue": "incidental response.text drain before final flush; no business re-dispatch",
+    "cleanup": true,
+    "harness_intervention": "readonly final collection then SIGTERM only original owned Chrome; original driver flush/exit0/cleanup true, incidental warning1"
+   },
+   "local_rag05": {
+    "state": "TARGET_FACT_CITATION_PASS_FORMAL_QUALITY_FAILED",
+    "agent_id": "local-rag05-1794302369887",
+    "version": "1",
+    "target_run_id": "run_ea4613e9641a4223ad45",
+    "answer": "澄湾站点的复核等待期是23天[1]。",
+    "policy": "bounded-cited-chat-json-14b-v4",
+    "generator_manifest": "7431da2cfb5c92e288a2193b52e90cdd9443eb363b7aee8cf719bd6a2c9bd676",
+    "input_unchanged_from_rag03_rag04": true,
+    "formal_quality_passed": false,
+    "reasons": [
+     "QUESTION_RELEVANCE_OR_TARGET_UNSUPPORTED",
+     "QUANTITY_OR_UNIT_UNSUPPORTED"
+    ],
+    "source_selected": "title sentence; fact sentence full NLI distribution not archived",
+    "new_capture_dataset_child_report": false,
+    "services_browser_private_cleanup": true,
+    "evidence": "docs/evidence/weekly-builder-20261110/local-rag05-owner-01",
+    "independent_audit": "docs/evidence/weekly-builder-20261110/four-exits-c/local-rag05-independent-final-audit.json"
+   },
+   "candidate07": {
+    "state": "PASS_ENGINEERING_ONLY",
+    "report": "docs/evidence/weekly-builder-20261110/fixed-candidate-07/report.json",
+    "files": 2138,
+    "tests_passed": 1031,
+    "tests_skipped": 2,
+    "warnings": 1,
+    "candidate_modules": 342,
+    "workspace_escape": 0,
+    "source_drift": 0,
+    "cold_migrations": "runtime+console passed",
+    "builds": "SDK+Console/Portal types/build passed",
+    "temporary_resources_removed": true,
+    "independent_audit": "docs/evidence/weekly-builder-20261110/four-exits-c/fixed07-independent-member-source-audit.json",
+    "does_not_accept_rag_product_quality": true
+   },
+   "overall": "PARTIAL_NOT_FOUR_EXITS_COMPLETE",
+   "independent_recommendation": "docs/evidence/weekly-builder-20261110/four-exits-c/four-exits-independent-final-recommendation.json"
+  },
+  "section47_candidate08": {
+   "state": "PASS_ENGINEERING_ONLY",
+   "report": "docs/evidence/weekly-builder-20261110/fixed-candidate-08/report.json",
+   "files": 2199,
+   "python_passed": 1337,
+   "python_skipped": 2,
+   "python_warnings": 9,
+   "node_passed": 183,
+   "candidate_modules": 372,
+   "workspace_escape": 0,
+   "source_hashes_unchanged": true,
+   "cold_migrations": "runtime+console passed",
+   "builds": "SDK+Console/Portal types/build passed",
+   "temporary_resources_removed": true,
+   "does_not_accept_product_quality": true,
+   "metadata_note": "frozen source preserved; status/matrix/plan may receive explicit post-freeze delivery updates, production/source behavior must remain exact"
+  },
+  "section47_rag07": {
+   "state": "PARTIAL_FORMAL_REPORT_PASSED_NO_CANARY",
+   "target_run_id": "run_0f773ea156ae41798950",
+   "child_run_id": "run_fca459187bab45109a22",
+   "request_id": "bf464f94-9c4b-43dd-8dc8-ccb2c2ba2edb",
+   "regression_id": "a04815f3-3854-42b0-bd6e-db99abd68937",
+   "report_id": "quality:a04815f3-3854-42b0-bd6e-db99abd68937",
+   "selected": 1,
+   "verified": 1,
+   "passed": 1,
+   "canary_executed": false,
+   "original_driver": "DRIVER_FAILED",
+   "same_object_readonly_recovery": "PASS_8_GET_NO_WRITES",
+   "continuations": "stage2 hint timeout / stage3 original owner cleanup, both 0 writes",
+   "independent_audit": "docs/evidence/weekly-builder-20261110/section47-c/local-rag07-independent-final-audit.json",
+   "cleanup": true,
+   "whole_rag_exit_accepted": false
+  },
+  "section47_rag08": {
+   "state": "PASS_BOUNDED_LOCAL_RAG_TYPED_QUALITY_AND_UNKNOWN_RECOVERY",
+   "agent_id": "local-rag08-1794310878268",
+   "version": "1",
+   "target_run_id": "run_2d72b090de654e4dbc2a",
+   "child_run_id": "run_6519ff4fc92546599827",
+   "dataset_id": "393f1fcf-3cf7-48cd-877a-8a169e302f14",
+   "request_id": "da790344-9e43-44e2-aa4f-ec04ea5ec368",
+   "request_raw_sha256": "d53970854760375ac782ee8b6671c845408b99315b5b8584004baeec6edd448d",
+   "regression_id": "68d78137-ab34-4e59-9123-9cd2be2e7fa0",
+   "report_id": "quality:68d78137-ab34-4e59-9123-9cd2be2e7fa0",
+   "selected": 1,
+   "verified": 1,
+   "passed": 1,
+   "original_response_unknown": true,
+   "original_request_verified": true,
+   "regression_post_count": 1,
+   "model_retries": 0,
+   "human_canary": [
+    0,
+    10,
+    0
+   ],
+   "final_status": "published",
+   "final_revision": 4,
+   "same_version_canary_withdrawal": true,
+   "true_version_rollback": false,
+   "native_json_raw_independently_read": false,
+   "total_actual_native_generation_calls": "unknown_not_inferred",
+   "scope": "new single synthetic TXT; locked local pretrained retrieval/rerank/14B V4; explicit typed-record finite grammar canonical wholeclaim NLI; not arbitrary RAG/general NL or whole R2",
+   "evidence": "docs/evidence/weekly-builder-20261110/local-rag08-owner-01",
+   "author_review": "docs/evidence/weekly-builder-20261110/b/rag08-independent-final-review.json",
+   "visual_review": "docs/evidence/weekly-builder-20261110/a/rag08-final-visual-review.json",
+   "cleanup": true,
+   "source_binding": "docs/evidence/weekly-builder-20261110/a/candidate09-rag08-source-binding.json",
+   "independent_audit": "docs/evidence/weekly-builder-20261110/section47-c/local-rag08-independent-final-audit.json",
+   "independent_audit_sha256": "df6aa03883c3b44862cdef9c9bd7d9150becdb17413236b896960eb6bdf2602a"
+  },
+  "section47_candidate09": {
+   "state": "PASS_ENGINEERING_ONLY",
+   "report": "docs/evidence/weekly-builder-20261110/fixed-candidate-09/report.json",
+   "files": 2206,
+   "python_passed": 1337,
+   "python_skipped": 2,
+   "python_warnings": 9,
+   "node_passed": 210,
+   "candidate_modules": 372,
+   "workspace_escape": 0,
+   "source_hashes_unchanged": true,
+   "cold_migrations": "runtime+console passed",
+   "builds": "SDK+Console/Portal types/build passed",
+   "temporary_resources_removed": true,
+   "independent_audit": "docs/evidence/weekly-builder-20261110/a/candidate09-final-engineering-review.json",
+   "actual_rag08_source_files_bound": 32,
+   "delivery_metadata_only_postfreeze_updates": [
+    "PROJECT_STATUS.md",
+    "docs/design/implementation-plan.md",
+    "docs/design/acceptance-matrix.csv"
+   ]
+  },
+  "section48": {
+   "status": "accepted_bounded",
+   "report": "docs/status/section48-integrated-acceptance-20261110.md",
+   "candidate": "docs/evidence/weekly-builder-20261110/fixed-candidate-12/report.json",
+   "C04": "6 UI writes/2 faults/4 separate diagnostic GETs/original driver exit0/all counters0/cleanup",
+   "not_claimed": "full weekly/R2/selected execution quality"
+  }
+ },
+ "updated_at": "2026-11-13T03:00:00+00:00",
+ "integration_history_checkpoints": [
+  {
+   "archived_at": "2026-11-10T07:19:41.873896+00:00",
+   "historical_only": true,
+   "value": {
+    "v5_contract": "unchanged; real public numeric-offset FAIL retained",
+    "runtime_registration_bridge": "v5/v6 engineering real runner/Broker and signed bridge passed; v7 dynamic registration implemented, verification pending",
+    "confirmation_bridge": "B role-bound signed bridge85 passed, C review in progress",
+    "actual_model_calls": "7 verified public native responses (02/04/06/07/08/09/10) plus05 unknown; product case count pending",
+    "native_preflight_failure": "native-public-01 sandbox loopback bind PermissionError; planning HTTP0/native0; original kept; necessary authorized elevated owner02 started",
+    "v6_contract": "real single native public preview PASS; no human save/target Run/quality/publish",
+    "v7_contract": "frozen;06 native1952input/512output finish length + fields string strictFAIL, original Runfailed/Turnunknown logicalcancel200; no save",
+    "startup": "B38 CAS race cases PASS plus v8 version boundary124PASS; original first failures retained",
+    "v7_public05": "planning HTTP1 returned503, Turnunknown, missing v7 baseline interface identified/fixed, native count unknown; original failed evidence and cleanup retained",
+    "v8_contract": "frozen;07 valid compact JSON418tokens/tool_calls but all r unresolved with extract, strictFAIL; signed originalfailed/cancel200/portsclosed",
+    "product_principal": "current verified identity selection endpoint/main and UI implemented; B19 independent C19 and A handler3 within combination, no new browser evidence",
+    "v9_contract": "C184 multi-version contract/runner + B136 version boundaries + A44Node/types PASS; one new native08 pending",
+    "v9_public08": "Runtimecompleted/model correct421tokens; Console rebind failed from JSON object key order; original Turnunknown/cancel200, exact revision1 source snapshot retained, not accepted",
+    "v9_revision2": "C60 order/DBroundtrip/runner PASS, A46Node/types PASS, Console actual sorted-hop save/update8PASS2skip; new public09 issued, product0",
+    "v9_public09": "native1 content-only JSON447tokens/stop, no tool_calls, strictFAIL; original Runfailed/Turnunknown/cancel200, launcher+ports+private cleanup verified",
+    "named_native_policy": "C79 real runner/HTTP + content-only strict refusal; B121 combined client/version boundaries PASS; new public10 issued, no product dispatch",
+    "public10": "PASS: named native1,2789input426output,Console200,Runtimecompleted, correct candidate/current binding; independent C audit; no save/targetRun",
+    "product_owner01": "preflight CalledProcessError resolving local Playwright; no fixture/Chrome/model/case dispatch; original FAIL retained",
+    "product_owner02": "explicit already-installed Playwright module; isolated UI full chain running, frozen case/input/oracle unchanged",
+    "product_txt_n01": "consumed_partial_failed: real UI start/intent/save200 targetrevision1; driver failed before token refill consumer checkbox; no child/Run/quality. No replay.",
+    "product_txt_n02": "consumed_partial_failed: real UI save/parent-action-linked confirmation child/targetRun exact/capture/dataset/freeze/0%prepublish PASS; driver goBack navigation failed before regression; original kept, no replay; all owned cleanup verified",
+    "wk05": "accepted bounded shared wiring based on public10+TXT01 unique original action/receipt evidence; does not promote WK06/07 or source full backlog",
+    "wk06": "accepted bounded current real Runtime/runner/Broker parent+explicit new confirmation child; same_run_resume=false; formal quality not accepted",
+    "navigation_recovery": "actual Chrome engineering PASS: actual BuilderAssistant+Vue Router, same saved session from actual product URL, GET-only no model/writes; original two fixture/selector failures kept",
+    "product_txt_n03": "consumed_real_target_answer_failed: real save+confirmationchild passed, local_real Run completed/usage45in5out but wrong exact answer; no ack/capture/quality/publish; no retry; all owned services/browser cleaned; fresh request events not archived",
+    "prompt_path_engineering": "current code DB/runner→complete→captured prompt/manifest2PASS and fake CLI boundary4PASS; native0; does not repair N03 historical missing evidence",
+    "fixed_candidate": {
+     "state": "PASS_ENGINEERING_ONLY",
+     "report": "docs/evidence/weekly-builder-20261110/fixed-candidate-04/report.json",
+     "files": 2104,
+     "tests_passed": 805,
+     "tests_skipped": 2,
+     "warnings": 1,
+     "candidate_modules": 310,
+     "workspace_source_escape": 0,
+     "code_config_drift": 0,
+     "cold_migrations_init": "runtime+console passed",
+     "builds": "SDK build + Console/Portal types/build passed",
+     "temporary_resources_removed": true,
+     "does_not_accept_product_or_quality": true,
+     "prior_three_failures_retained": true
+    }
+   }
+  },
+  {
+   "section": 48,
+   "status": "accepted_bounded",
+   "at": "2026-11-10T13:41:14.060827+00:00",
+   "report": "docs/status/section48-integrated-acceptance-20261110.md",
+   "candidate": "docs/evidence/weekly-builder-20261110/fixed-candidate-12/report.json",
+   "preserved": "C01-C03 original FAIL and bounded continuations remain separate"
+  }
+ ],
+ "section47_progress": {
+  "A": "旧pending取消/新确认save/full4与Unicode三入口工程通过；新hint actualSFC工程通过；08桌面产品+390终态视觉独审，深层证据窄列/长滚动保留差异",
+  "B": "08显式本地14B V4+typed质量产品链通过：unknown原request GET恢复/唯一POST/新child/report1of1/人工10→0；原nativeJSON未独存，生成总调用数不推断",
+  "C": "D04 actual40有界准入与08完整原bytes/9pairs/来源/参考/报告/人工灰度独审，原06/07与D01–D03失败保留；整周仍partial",
+  "shared": "candidate09独立工程PASS 2206files/1337Python+210Node/双冷+SDK双端构建，372模块零workspace逃逸，32实际源三方绑定；服务/browser/private清理true",
+  "evidence_root": "docs/evidence/weekly-builder-20261110/section47-root"
+ },
+ "active_batch": "R-KB rag factory F1+F2 (autonomous, user-approved)",
+ "section48": {
+  "status": "accepted_bounded",
+  "independent_criteria": "docs/status/section48-independent-criteria-c-20261110.json",
+  "prior_accepted_baseline": "RAG08/candidate09 unchanged historical",
+  "assignments": {
+   "A": [
+    "BuilderQualityCapture.vue",
+    "BuilderQualityRegression.vue",
+    "FaithfulnessEvidence.vue",
+    "dual-entry390 HTTP/source fixture"
+   ],
+   "B": [
+    "new Console builder_tool_compatibility_v1.py",
+    "new Runtime execution/builder_tool_compatibility_v1.py",
+    "directed tests"
+   ],
+   "C": [
+    "independent criteria/real SQLite denial/390 operations driver"
+   ],
+   "parent": [
+    "shared routes/main/entry/toolmode controls/fixture/final candidate/ledger"
+   ]
+  },
+  "tasks": [
+   {
+    "id": "S48-01",
+    "week": [
+     "WK-04"
+    ],
+    "owner": "B+parent",
+    "status": "accepted",
+    "exit": "current scoped three-mode compatibility API",
+    "scope": "representative section48 exits; not all weekly/R2",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   },
+   {
+    "id": "S48-02",
+    "week": [
+     "WK-04",
+     "WK-12"
+    ],
+    "owner": "B+C",
+    "status": "accepted",
+    "exit": "fresh deny/schema drift/unavailable no fallback",
+    "scope": "accepted bounded readonly observation; broader selected-tool save/execution authorization combinations remain partial",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   },
+   {
+    "id": "S48-03",
+    "week": [
+     "WK-07",
+     "WK-10",
+     "WK-13"
+    ],
+    "owner": "parent+A",
+    "status": "accepted",
+    "exit": "same-revision dual-entry full4/tool mode equivalence",
+    "scope": "representative section48 exits; not all weekly/R2",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   },
+   {
+    "id": "S48-04",
+    "week": [
+     "WK-12",
+     "WK-13"
+    ],
+    "owner": "A",
+    "status": "accepted",
+    "exit": "390 deep quality evidence and confirmation/unknown focus",
+    "scope": "representative section48 exits; not all weekly/R2",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   },
+   {
+    "id": "S48-05",
+    "week": [
+     "WK-12"
+    ],
+    "owner": "C",
+    "status": "accepted",
+    "exit": "minimal cross-mainline exception matrix",
+    "scope": "representative section48 exits; not all weekly/R2",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   },
+   {
+    "id": "S48-06",
+    "week": [
+     "WK-13",
+     "WK-15",
+     "WK-16"
+    ],
+    "owner": "parent+C",
+    "status": "accepted",
+    "exit": "actual product operations and fixed candidate independent acceptance",
+    "scope": "representative section48 exits; not all weekly/R2",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   }
+  ],
+  "model_lane": "idle",
+  "real_model_dispatches": 0,
+  "owned_services": "all C01-C04/continuation own services/Chrome/private directories cleaned; no model",
+  "risk": "high",
+  "independent_c01_audit": "docs/evidence/weekly-builder-20261110/section48-c/real-ui-c01-independent-final-audit.json",
+  "report": "docs/status/section48-integrated-acceptance-20261110.md",
+  "software_checks": {
+   "api_business": 54,
+   "owner_preflight": 10,
+   "recovery_identity_actual_handlers": 8,
+   "node_tool_and_recovery": 36,
+   "first_save_http": "03 PASS latest source",
+   "native_keyboard_http": "after02 PASS390/1440; before01 reproduced original implicit proposal",
+   "candidate10": "PASS;2230 files;1402Python/2skip/9warnings+254Node; cold migrations/types/builds; cleanup verified"
+  },
+  "product_c02": {
+   "original_driver": "FAIL retained",
+   "same_object_tail": "PASS independent audit",
+   "total_business_writes": 6,
+   "total_faults": 2,
+   "final_revision": 4,
+   "final_mode": "none",
+   "api_stale409": "actual both API raw; Form old-cache UI not performed",
+   "latest_four_counters": 0,
+   "original_fixture_cleanup": true
+  },
+  "candidate11": "PASS SOFTWARE;2232files/1402Python+254Node/cold/types/build/cleanup",
+  "product_c03": "5realwrites/2faults/twoUI409+twoUI403/4separateAPIbodydiagnostics; originaldriverFAIL CDPbodyassociation; r4notdispatched",
+  "candidate12": "PASS2234files/1402Python2skip9warnings+254Node/coldtypesbuildclean",
+  "product_c03_tail": "PASS same original object1write0fault/exactResponse.text/new4zero/cleanup; originalFAIL retained",
+  "product_c04": {
+   "status": "PASS_BOUNDED_DUAL_ENTRY_CURRENT_TOOL_OBSERVATION_ONLY",
+   "driver_exit_code": 0,
+   "writes": 6,
+   "faults": 2,
+   "separate_readonly_diagnostics": 4,
+   "final_revision": 4,
+   "original_browser_error_body_collected": false,
+   "counter_exact_int0": true,
+   "all_owned_cleanup": true,
+   "evidence": "docs/evidence/weekly-builder-20261110/section48-ui-c04-owner-01",
+   "C_audit": "docs/evidence/weekly-builder-20261110/section48-c/real-ui-c04-independent-final-audit.json"
+  },
+  "accepted_at": "2026-11-10T13:41:14.060827+00:00",
+  "independent_final_review": "docs/status/section48-independent-final-review-c-20261110.json",
+  "source_candidate": "docs/evidence/weekly-builder-20261110/fixed-candidate-12/manifest.json",
+  "remaining_weekly": [
+   "WK14 scope/feature freeze",
+   "WK16 weekly independent exit",
+   "WK17 demo and remaining delivery list"
+  ],
+  "parallel": {
+   "child_agents": 3,
+   "roles": [
+    "A UI/390",
+    "B API/current authorization",
+    "C independent criteria"
+   ],
+   "integration_owner": "root",
+   "state": "completed_this_batch"
+  },
+  "superseded_history": [
+   {
+    "layer": "C01-era counters",
+    "case": "section48-ui-c01 original + continuation01 (both FAIL retained permanently)",
+    "values": {
+     "accepted_product_writes": 2,
+     "faults_executed": 0,
+     "attempts": [
+      "C01 original: r1 saved201; missing saved receipt card, FAIL",
+      "C01 continuation01: original r1 and new session201; unpermitted mutation fenced during native keyboard, FAIL"
+     ]
+    },
+    "source": "docs/evidence/weekly-builder-20261110/section48-c/real-ui-c01-independent-final-audit.json",
+    "superseded_by": "later chronological layers product_c02 -> product_c03 -> product_c03_tail -> product_c04 in this block; latest authoritative counters are product_c04 (writes=6/faults=2/separate_readonly_diagnostics=4, all four counters exact int 0)",
+    "recorded_in_ledger_at": "2026-11-10T13:41:14.060827+00:00",
+    "archived_to_history_by": "coding agent B HB01",
+    "archived_at": "2026-11-11T01:18:51+00:00"
+   },
+   {
+    "layer": "candidate10 pointers",
+    "values": {
+     "candidate_manifest": "docs/evidence/weekly-builder-20261110/fixed-candidate-10/manifest.json",
+     "candidate_report": "docs/evidence/weekly-builder-20261110/fixed-candidate-10/report.json",
+     "software_checks_candidate10": "PASS;2230 files;1402Python/2skip/9warnings+254Node; cold migrations/types/builds; cleanup verified"
+    },
+    "superseded_by": "source_candidate = docs/evidence/weekly-builder-20261110/fixed-candidate-12/manifest.json (archive SHA256 0077380d15405daef8a2349e23e0ae8a4893efecb7b6b6741cf4672ac1cd7339); candidate12 is the accepted software baseline",
+    "recorded_in_ledger_at": "2026-11-10T13:41:14.060827+00:00",
+    "archived_to_history_by": "coding agent B HB01",
+    "archived_at": "2026-11-11T01:18:51+00:00"
+   },
+   {
+    "layer": "C03 tail next (stale)",
+    "values": {
+     "next": "same originalC03 r3 tail1write0fault with exactResponse.text; then maxone finalclean reproducibility; no source/businessoracle reduction"
+    },
+    "resolution": "completed: product_c03_tail PASS (same original object, 1 write/0 fault, exact Response.text, new four counters 0, cleanup) followed by product_c04 original driver exit0 full sequence; no further C03 continuation is planned and none is required",
+    "recorded_in_ledger_at": "2026-11-10T13:41:14.060827+00:00",
+    "archived_to_history_by": "coding agent B HB01",
+    "archived_at": "2026-11-11T01:18:51+00:00"
+   }
+  ]
+ },
+ "coding_agent_b_handoff": {
+  "receiver": "coding agent B (new primary; not historical weekly_b)",
+  "status": "in_progress",
+  "prepared_on": "2026-11-11",
+  "timezone": "Asia/Shanghai",
+  "plan": "docs/design/coding-agent-b-handoff-20261111.md",
+  "prompt": "docs/design/coding-agent-b-start-prompt-20261111.txt",
+  "metadata": "docs/status/coding-agent-b-handoff-20261111.json",
+  "requires_new_approval_for_existing_scope": false,
+  "automation": "PAUSED; no new window",
+  "deadline": "2026-11-13T12:00:00+08:00",
+  "started_at": "2026-11-11T01:18:51+00:00"
+ },
+ "handoff_tasks": [
+  {
+   "id": "HB00",
+   "owner": "primary B",
+   "status": "completed",
+   "completed_at": "2026-11-11T01:18:51+00:00",
+   "exit": "源码/环境/未提交改动/资源认领摘要已给出；候选12归档SHA256与sidecar核对一致；无重复进程/未授权调用",
+   "evidence": [
+    "docs/status/coding-agent-b-handoff-20261111.json#hb00_result"
+   ]
+  },
+  {
+   "id": "HB01",
+   "owner": "primary B",
+   "status": "completed",
+   "completed_at": "2026-11-11T01:18:51+00:00",
+   "exit": "第4节残留校准：C01计数/candidate10指针/C03尾段next移入superseded_history；WK04/12/13 blocker改已验切片+完整partial；26项账本加weekly_progress_reflection不改状态",
+   "evidence": [
+    "docs/status/weekly-builder-tasks-20261110.json#section48.superseded_history",
+    "docs/status/mainline-builder-tasks-20261110.json#weekly_progress_reflection"
+   ]
+  },
+  {
+   "id": "HB02",
+   "owner": "B1/B2/B3",
+   "status": "completed",
+   "started_at": "2026-11-11T01:18:51+00:00",
+   "exit_definition": "逐M1–M4核WK03/04/07/10/11/12/13，缺口分阻断/必要完善/后续外依赖，产出出口矩阵",
+   "completed_at": "2026-11-11T02:05:30+00:00",
+   "evidence": [
+    "docs/evidence/weekly-builder-20261110/handoff-hb02/ (b1/b2/b3 matrices, 45 rows, 0 blockers)"
+   ]
+  },
+  {
+   "id": "HB03",
+   "owner": "B1/B2",
+   "status": "skipped_no_confirmed_blockers",
+   "depends_on": [
+    "HB02"
+   ],
+   "decision_at": "2026-11-11T02:05:30+00:00"
+  },
+  {
+   "id": "HB04",
+   "owner": "primary B+B3",
+   "status": "completed",
+   "depends_on": [
+    "HB02",
+    "HB03 if required"
+   ],
+   "completed_at": "2026-11-11T02:05:30+00:00",
+   "evidence": [
+    "docs/status/weekly-builder-delivery-acceptance-20261113.md",
+    "docs/evidence/weekly-builder-delivery-20261113/hb04-smoke/smoke-record.json"
+   ]
+  },
+  {
+   "id": "HB05",
+   "owner": "primary B",
+   "status": "completed",
+   "depends_on": [
+    "HB04"
+   ],
+   "started_at": "2026-11-11T02:05:30+00:00",
+   "completed_at": "2026-11-11T02:20:00+00:00",
+   "evidence": [
+    "docs/evidence/weekly-builder-delivery-20261113/freeze/freeze-declaration.json",
+    "docs/status/weekly-builder-delivery-acceptance-20261113.md#hb05"
+   ]
+  },
+  {
+   "id": "HB06",
+   "owner": "primary B+B3",
+   "status": "completed",
+   "depends_on": [
+    "HB05"
+   ],
+   "started_at": "2026-11-11T02:20:00+00:00",
+   "completed_at": "2026-11-11T03:15:00+00:00"
+  },
+  {
+   "id": "HB07",
+   "owner": "primary B",
+   "status": "completed",
+   "depends_on": [
+    "HB06"
+   ],
+   "completed_at": "2026-11-11T03:15:00+00:00"
+  },
+  {
+   "id": "P0-SEL",
+   "owner": "primary B + B1/B2/B3",
+   "title": "selected工具完整生命周期链（推荐顺序第1批）",
+   "plan": "docs/design/selected-full-chain-three-agent-plan-20261111.md",
+   "status": "accepted_api_level_bounded_with_partials",
+   "started_at": "2026-11-11T03:40:00+00:00",
+   "priority": "P0核心功能",
+   "subtasks": [
+    {
+     "id": "P0-B3",
+     "owner": "B3",
+     "slice": "判据冻结",
+     "status": "first_slice_completed",
+     "started_at": "2026-11-11T03:40:00+00:00",
+     "output": "docs/status/selected-full-chain-criteria-b3-20261111.json",
+     "first_slice_completed_at": "2026-11-11T04:20:00+00:00"
+    },
+    {
+     "id": "P0-B2",
+     "owner": "B2",
+     "slice": "服务端接线摸底(只读)",
+     "status": "first_slice_completed",
+     "started_at": "2026-11-11T03:40:00+00:00",
+     "output": "docs/evidence/weekly-builder-delivery-20261113/selected-p0/b2-server-wiring-map.md",
+     "first_slice_completed_at": "2026-11-11T04:20:00+00:00"
+    },
+    {
+     "id": "P0-B1",
+     "owner": "B1",
+     "slice": "产品页面流映射(只读)",
+     "status": "first_slice_completed",
+     "started_at": "2026-11-11T03:40:00+00:00",
+     "output": "docs/evidence/weekly-builder-delivery-20261113/selected-p0/b1-product-flow-map.md",
+     "first_slice_completed_at": "2026-11-11T04:20:00+00:00"
+    },
+    {
+     "id": "P0-B2-IMPL",
+     "owner": "B2",
+     "slice": "服务端准入实现(新接口+Run/发布接入+定向测试)",
+     "status": "completed",
+     "started_at": "2026-11-11T04:20:00+00:00",
+     "completed_at": "2026-11-11T05:35:00+00:00",
+     "note": "30定向测试绿；路由经父注册；后续两次真实缺陷修复+proxy误修纠正"
+    },
+    {
+     "id": "P0-B1-IMPL",
+     "owner": "B1",
+     "slice": "页面准入展示+执行入口+定向测试",
+     "status": "completed",
+     "started_at": "2026-11-11T04:20:00+00:00",
+     "completed_at": "2026-11-11T05:35:00+00:00",
+     "note": "UI全绿；adapter契约对齐由父完成（B1额度受限，单点接缝留痕）"
+    },
+    {
+     "id": "P0-PARENT-E2E",
+     "owner": "primary B",
+     "slice": "交叉审/共享接线/单lane冻结场景验收",
+     "status": "completed_with_bounded_results",
+     "frozen_scenario": "docs/status/selected-full-chain-scenario-frozen-20261111.md",
+     "started_at": "2026-11-11T05:35:00+00:00",
+     "completed_at": "2026-11-11T09:30:00+00:00"
+    },
+    {
+     "id": "P0-E2E-FINAL",
+     "owner": "primary B",
+     "slice": "SEL-E2E-01c全链PASS",
+     "status": "completed",
+     "completed_at": "2026-11-11T12:30:00+00:00"
+    }
+   ],
+   "exit_definition": "同对象selected保存→准入(真授权)→真实执行→固化/回归/报告→异人审批→发布 + 四阴性出口；候选13重验",
+   "boundary": "本地合成；先冻结判据再改行为；新写子Run新异人审批；不提交推送",
+   "integration_checkpoint": "docs/evidence/weekly-builder-delivery-20261113/selected-p0/parent-integration-checkpoint.md",
+   "next_action": "P1片：C-SEL-01页面三态卡保存 / C-SEL-02正式Run+回归子Run准入与开关默认 / C-SEL-08协议字段与真续跑 / C-SEL-05·06页面级出口 / C-SEL-04 ticket.search固化覆盖",
+   "e2e_result": {
+    "executed_at": "2026-11-11T09:30:00+00:00",
+    "evidence": "docs/evidence/weekly-builder-delivery-20261113/selected-p0/parent-e2e/",
+    "SEL-E2E-01": "FAIL_at_step3: 冻结NL输入无ticket工具调用（fixture无NL规划路径，mock harness仅认!tool约定前缀）；步骤1-2 PASS（selected持久化+准入200可执行）；步骤4-5未执行",
+    "NEG-01": "PASS_WITH_CODE_DEVIATION: 三点位403零副作用；code=UNAVAILABLE非REVOKED（fixture撤权=目录绑定删除，PDP基线恒allow）",
+    "NEG-02": "PASS_API_LEVEL: 409 SCHEMA_STALE+对象保留+reset恢复",
+    "NEG-03": "PASS_API_LEVEL: CAS 409；同内容保存幂等不进revision（发现）",
+    "NEG-04": "PASS_API_LEVEL: unknown→只读恢复COMMITTED→acknowledge，单次派发无重发（fixture计数+1实证）",
+    "product_findings": [
+     "①正向链阻断=无NL→工具规划路径（需语义路由/已准入规划模型/或修订冻结输入为!tool约定——技术原因明确，属场景修订非改答案）",
+     "②/manage/releases对selected网关工具版本无terminal token输入（AgentLifecycle.vue L557仅rag/resource_mounts渲染），页面publish预计401——UI缺口",
+     "③draft_debug_proxy.py L74-78 execute线吞Runtime准入原因码",
+     "④同driver浏览器挂起多次，NEG已降级API级如实标注"
+    ],
+    "cleanup": "fixture SIGTERM+孤儿补杀+3端口0+临时目录清理，他lane未触碰"
+   },
+   "e2e_final": {
+    "executed_at": "2026-11-11T12:30:00+00:00",
+    "evidence": "docs/evidence/weekly-builder-delivery-20261113/selected-p0/parent-e2e-f/",
+    "steps": {
+     "3": "PASS run_d56ba4cc7d9d479b833b(ticket.get) run_2fdf90f2629349e0af70(ticket.search) 全链5阶段completed",
+     "4": "PASS capture e116cda9→dataset f908c1b5 frozen→regression 78730fbf→child run_87e7cbd5dae6441eb765→report quality:78730fbf 1/1 publish_eligible",
+     "5": "PASS bob异人审批→0%预发布rev2→admin摘要与owner一致1/1/1(parity)→PUT canary 100% HTTP200首次→final published/rev3/canary100/eval_run_ref绑定/重算passed 1/1"
+    },
+    "http_calls": "27次全200/201，零重试，模型派发0",
+    "defects_found_and_fixed": [
+     "质量固化绑定异源(LOCAL_TOOLS vs 网关目录) → 修为Run冻结绑定权威+fresh复验+不可达回退",
+     "admin复核无principal重算工具证据(0/1 vs owner 1/1) → 修为service_binding复用报告固化证据+目录fresh比较+篡改/缺失/漂移仍拒"
+    ],
+    "cleanup": "launcher SIGTERM+显式终止PID45299，端口63249/63257/63297无监听，本run临时目录与ready.json删除，他批目录未动"
+   },
+   "acceptance_report": "docs/status/selected-full-chain-acceptance-20261111.md",
+   "independent_verdict": "docs/evidence/weekly-builder-delivery-20261113/selected-p0/b3-final-verdict.json",
+   "verdict": "PASS_WITH_PARTIAL: 3 PASS_API_LEVEL(03/04/07) + 5 PARTIAL(01/02/05/06/08) + 0 FAIL",
+   "candidates": {
+    "authoritative": "docs/evidence/weekly-builder-delivery-20261113/fixed-candidate-13b (PASS, archive sha256 bd591c54…, 2249 files)",
+    "superseded": "docs/evidence/weekly-builder-delivery-20261113/fixed-candidate-13 (PASS, pre-proxy-fix)"
+   }
+  },
+  {
+   "id": "P1-SEL",
+   "owner": "primary B + B1/B2/B3",
+   "title": "P1片：selected链partial补齐（正式Run准入/页面三态保存/协议恢复字段）",
+   "plan": "docs/design/selected-p1-three-agent-plan-20261111.md",
+   "status": "accepted_pass_with_partial",
+   "started_at": "2026-11-11T13:50:00+00:00",
+   "priority": "P1（安全优先）",
+   "baseline_candidate": "docs/evidence/weekly-builder-delivery-20261113/fixed-candidate-13b (bd591c54…)",
+   "subtasks": [
+    {
+     "id": "P1-B3",
+     "owner": "B3",
+     "slice": "冻结C-SEL-11..15判据",
+     "status": "completed",
+     "started_at": "2026-11-11T13:50:00+00:00",
+     "output": "docs/status/selected-p1-criteria-b3-20261111.json",
+     "completed_at": "2026-11-12T03:45:00+00:00"
+    },
+    {
+     "id": "P1-A",
+     "owner": "B2",
+     "slice": "正式Run派发+回归子Run接入准入+开关默认策略（安全）",
+     "status": "in_progress",
+     "started_at": "2026-11-11T13:50:00+00:00"
+    },
+    {
+     "id": "P1-B",
+     "owner": "B1",
+     "slice": "页面三态卡显式选择+人工保存+双入口同revision/full4",
+     "status": "in_progress",
+     "started_at": "2026-11-11T13:50:00+00:00"
+    },
+    {
+     "id": "P1-C",
+     "owner": "待派",
+     "slice": "C-SEL-08 execution_kind/dispatch_state/continuation_available+恢复语义",
+     "status": "completed",
+     "completed_at": "2026-11-12T03:45:00+00:00"
+    }
+   ],
+   "exit_definition": "撤权后正式Run/子Run拒绝且零副作用；页面显式三态选择+保存+双入口一致；协议字段补齐且恢复语义如实；B3独立判定；候选14打包重验",
+   "boundary": "判据冻结前不改生产行为；不降判据；单lane验收；不提交推送",
+   "progress": {
+    "P1-B3": "判据冻结 C-SEL-11..15（完成）",
+    "P1-A": "正式Run/子Run准入零副作用+安全默认（完成）+ 父接线 workbench AdmissionRejected（完成）",
+    "P1-B": "页面三态卡显式选择+人工保存+双入口一致（完成，01 PASS_PRODUCT）",
+    "P1-C": "协议三字段+readonly_recovery（完成，04 PASS_API_LEVEL）",
+    "E2E_01": "PASS_PRODUCT（页面显式保存 rev1→2→3，tools→none）",
+    "E2E_02": "PASS_PRODUCT（SQLite计数全等/撤权403/恢复4→5）",
+    "E2E_03a": "PASS（child run_b005395d…, pass_rate=1, parent rev3）",
+    "E2E_03c": "PASS（恢复后 run_cc8c0822…）",
+    "E2E_04": "PASS_API_LEVEL（purpose映射全对/伪造422/readonly_recovery）",
+    "E2E_03b": "FAIL_ORACLE_SHAPE → B3裁决A(with R1..R5)。R1修订已冻结；R2 code同源(完成)+页面可见(B1完成)；R3留痕(完成)；R4重取中；R5待"
+   },
+   "defects_fixed": [
+    "D1 execution_kind 跨服务异源→purpose单一映射",
+    "D2 reuse.py 本地注册表比对→复用_fresh_binding",
+    "质量409无code→稳定code透传（同类第3次，统一出口待建）",
+    "拒绝无留痕（审计缺口）→ t_audit两路径留痕+只读端点+Console转发+页面展示"
+   ],
+   "open_followup": [
+    "同类code吞码第3次：建议建立Console统一拒绝出口（父层收口）",
+    "browser受控HTTP拒绝留痕UI用例未做（本机无Playwright）"
+   ],
+   "acceptance_report": "docs/status/selected-p1-acceptance-20261112.md",
+   "independent_verdict": "docs/evidence/weekly-builder-delivery-20261113/selected-p1/b3-final-verdict.json",
+   "verdict": "PASS_WITH_PARTIAL: 3 PASS_PRODUCT(11/13/14) + 1 PASS_API_LEVEL(12) + 1 PARTIAL(15); 0 blockers; 9 punch items",
+   "candidate": {
+    "id": "fixed-candidate-14",
+    "archive_sha256": "df31608f82f3a4e3fcf71ccbd5d6b438d734c0c5705cc2a8ac63e5ffdcad226e",
+    "files": 2262,
+    "path": "docs/evidence/weekly-builder-delivery-20261113/fixed-candidate-14"
+   },
+   "evidence_corrections": [
+    "page_shows_code true→false（截图未显示code，原陈述失实）",
+    "api/b-052..055 为401空转待重取",
+    "relay范围更正为3模块4处，非Console统一出口"
+   ],
+   "punch_list_count": 9
+  },
+  {
+   "id": "C-CAP",
+   "owner": "primary B + B1/B2/B3",
+   "title": "C批：能力目录产品化（MCP工具/Skill/RAG知识库录入→目录→建Agent选用→运行见效）",
+   "source": "用户完整体验反馈（2026-11-12）：能力目录缺失，需完整录入mcp/skill/RAG知识库保证新Agent实际运行效果",
+   "plan": "docs/design/capability-catalog-three-agent-plan-20261112.md",
+   "status": "accepted_pass_with_partial",
+   "started_at": "2026-11-12T05:10:00+00:00",
+   "priority": "用户反馈驱动，优先于punch清单（punch 1-4中同页面项并入本批）",
+   "phases": {
+    "C0": "判据冻结+双路摸底（只读，不干扰体验fixture）",
+    "C1": "三入口录入+统一目录页",
+    "C2": "Builder第3步从目录选取",
+    "C3": "自建能力运行见效+阴性"
+   },
+   "subtasks": [
+    {
+     "id": "C0-B3",
+     "owner": "B3",
+     "slice": "冻结C-CAP-01..09判据",
+     "status": "completed",
+     "started_at": "2026-11-12T05:10:00+00:00",
+     "output": "docs/status/capability-catalog-criteria-b3-20261112.json",
+     "completed_at": "2026-11-12T05:40:00+00:00"
+    },
+    {
+     "id": "C0-B2",
+     "owner": "B2",
+     "slice": "服务端接线摸底(只读)",
+     "status": "completed",
+     "started_at": "2026-11-12T05:10:00+00:00",
+     "output": "docs/evidence/weekly-builder-delivery-20261113/capability-catalog/b2-server-map.md",
+     "completed_at": "2026-11-12T05:40:00+00:00"
+    },
+    {
+     "id": "C0-B1",
+     "owner": "B1",
+     "slice": "产品面映射(只读)",
+     "status": "completed",
+     "started_at": "2026-11-12T05:10:00+00:00",
+     "output": "docs/evidence/weekly-builder-delivery-20261113/capability-catalog/b1-product-map.md",
+     "completed_at": "2026-11-12T05:40:00+00:00"
+    },
+    {
+     "id": "C1C2-B2",
+     "owner": "B2",
+     "slice": "目录转发4组+准入目录派生+token注入",
+     "status": "in_progress",
+     "started_at": "2026-11-12T05:40:00+00:00"
+    },
+    {
+     "id": "C1C2-B1",
+     "owner": "B1",
+     "slice": "/manage/capabilities目录页+Skills录入+Builder目录化选取",
+     "status": "in_progress",
+     "started_at": "2026-11-12T05:40:00+00:00"
+    },
+    {
+     "id": "C1C2-PARENT",
+     "owner": "primary B",
+     "slice": "路由接线/token入fixture/交叉审",
+     "status": "pending"
+    }
+   ],
+   "exit_definition": "录入→目录→选用→运行见效全链产品页完成；自建MCP/Skill/知识各一条端到端证据+撤权阴性；候选15",
+   "boundary": "仅本地合成；复用S9/网关/RAG/准入不另建；C0只读；不提交推送",
+   "c0_result": {
+    "completed_at": "2026-11-12T05:40:00+00:00",
+    "criteria": "C-CAP-01..09 + 16场景(CAP-S1..S16) + 46反例 已冻结",
+    "b3_map": "docs/status/capability-catalog-criteria-b3-20261112.json",
+    "b2_map": "docs/evidence/weekly-builder-delivery-20261113/capability-catalog/b2-server-map.md",
+    "b1_map": "docs/evidence/weekly-builder-delivery-20261113/capability-catalog/b1-product-map.md",
+    "parent_rulings": [
+     "Console照_gateway_proxy加4组转发（网关零改动）",
+     "准入白名单三处硬编码→网关目录published∩租户fresh派生（双端同源，不可达fail-closed回退ticket.*并标注）",
+     "工具无新审核状态机（注册→探活→active/inactive；绑定ADMIN=授权）",
+     "ADMIN token服务端env注入不经前端",
+     "Skill生效=发布时lock（S9语义，判据照此）",
+     "RAG不重建，C2只做挂载选取"
+    ],
+    "key_risks": [
+     "CONSOLE_GATEWAY_ADMIN_TOKEN需fixture注入（父）",
+     "Cedar对新system判定待C3验证",
+     "Q6 toolbroker目录工具同形待C3实证"
+    ]
+   },
+   "next_action": "C1/C2实现返回后父集成→C3端到端验收",
+   "verdict": "PASS_WITH_PARTIAL: C-CAP-01 PASS_API_LEVEL, 02-09 PARTIAL, 0 FAIL; 3 blockers(合成执行器通道待冻结/Skill链级联/知识复用口径); punch 7项; 46反例25实证+1推定+20未覆盖",
+   "independent_verdict": "docs/evidence/weekly-builder-delivery-20261113/capability-catalog/b3-final-verdict.json",
+   "candidate": {
+    "id": "fixed-candidate-15",
+    "archive_sha256": "653ab9210c33718e5b7f10e102e6bffdb5e6677c3c4db44456d14c11696dc609",
+    "files": 2273,
+    "frozen": "1402 passed/2 skipped + 254 Node; cold 0023/0018; builds",
+    "supplementary": "console 42 + runtime 47 + web 17"
+   },
+   "e2e_highlights": "用户核心诉求实证：MCP注册真实探活入目录→Builder选自建工具→准入gateway_catalog派生→五阶段Run(decision经真实网关PDP,执行为合成基线如实降档)→下架阴性零副作用+审计留痕；Skill录入S9复用；知识库复用RAG08"
+  },
+  {
+   "id": "R-KB",
+   "owner": "primary B + B1/B2/B3",
+   "title": "R-KB批：RAG知识库工厂（F1+F2合并：KB对象/向导/召回工作台/EvalSet回归/回滚/D8契约）",
+   "source": "用户设计评审通过D1-D8并指示F1+F2合并三路自动执行（2026-11-12）",
+   "plan": "docs/design/rag-factory-f1f2-three-agent-plan-20261112.md",
+   "design": "docs/design/capability-factory-design-20261112.md",
+   "baseline_candidate": "fixed-candidate-15 (653ab921…)",
+   "status": "accepted_bounded",
+   "started_at": "2026-11-12T10:30:00+00:00",
+   "autonomy": "用户授权边界内自动运行：仅本地合成/不真实业务付费生产通知/不提交推送/判据先行/不降标准；切片间不需逐步确认",
+   "subtasks": [
+    {
+     "id": "RKB-B3",
+     "owner": "B3",
+     "slice": "冻结R-KB-01..12判据+反例",
+     "status": "done",
+     "started_at": "2026-11-12T10:30:00+00:00",
+     "output": "docs/status/rag-factory-criteria-b3-20261112.json"
+    },
+    {
+     "id": "RKB-B2",
+     "owner": "B2",
+     "slice": "KB模型+不可变索引+向导API+工作台API+EvalSet回归+回滚+D8预检",
+     "status": "done",
+     "started_at": "2026-11-12T10:30:00+00:00"
+    },
+    {
+     "id": "RKB-B1",
+     "owner": "B1",
+     "slice": "KB管理页+四步向导+召回工作台UI+Builder D8展示",
+     "status": "done",
+     "started_at": "2026-11-12T10:30:00+00:00"
+    },
+    {
+     "id": "RKB-PARENT",
+     "owner": "primary B",
+     "slice": "迁移审批/接线/单lane E2E/候选16",
+     "status": "done",
+     "output": "docs/evidence/weekly-builder-delivery-20261113/fixed-candidate-16/（候选16）+ rag-factory/parent-e2e/live.json"
+    }
+   ],
+   "exit_definition": "新KB全链页面证据（上传→切分预览→选模型→索引版本→召回调参→EvalSet冻结→回归报告→挂Agent回答带引用）+错配阴性+旧RAG08兼容复现+B3判定+候选16",
+   "accepted_at": "2026-11-12T16:40:00+00:00",
+   "result_candidate": "fixed-candidate-16 (6dca5abb…, 2286文件=2273+13新/13改/0删)",
+   "verdict": "B3终局12/12 PASS_API_LEVEL、0 PARTIAL、0 FAIL（docs/status/rag-factory-b3-final-verdict-20261112.json）",
+   "evidence": "docs/evidence/weekly-builder-delivery-20261113/rag-factory/（parent-e2e live.json 26步 + api/ 100证据 + b1/b2-implementation + S11零回归基线）",
+   "notes": "父补齐4处集成缺口：console rag_mounts KB门禁分支（B2零改动论断不成立）/quality.py KB回归分支/regression.py evalset绑定/AgentBuilder保存令牌；夹具限制如实：section48屏障误伤旧search非产品缺陷、neural KB本机503未页面级验证；F3/F4留后续批"
+  },
+  {
+   "id": "F3",
+   "owner": "primary B + B1/B2/B3",
+   "title": "F3批：MCP Schema同步评审+调用测试台+Skill沙箱试跑（能力工厂三部曲收官+C批blocker收口）",
+   "source": "用户指示（2026-11-13）：暂缓验收，先执行F3与后续工作，多子agent并行",
+   "plan": "docs/design/capability-factory-f3-three-agent-plan-20261113.md",
+   "design": "docs/design/capability-factory-design-20261112.md",
+   "baseline_candidate": "fixed-candidate-16 (6dca5abb…)",
+   "status": "accepted_api_level_bounded_with_partials",
+   "started_at": "2026-11-13T01:20:00+00:00",
+   "autonomy": "用户授权边界内自动运行：仅本地合成/不真实业务付费生产通知/不提交推送/判据先行/不降标准",
+   "subtasks": [
+    {
+     "id": "F3-B3",
+     "owner": "B3",
+     "slice": "冻结F3判据+反例 + C-CAP-03/07重判addendum",
+     "status": "done",
+     "output": "docs/status/capability-factory-f3-criteria-b3-20261113.{json,md}（10组×5判据+43反例，FROZEN_UNISSUED）+ capability-catalog-c-cap03-07-rejudgment-addendum-20261113.{json,md}（C-CAP-03/07 改判PASS_API_LEVEL）",
+     "parent_qa": "父审签通过：判据结构完整（组级pass_tier_rules+必备反例）；改判依据独立核实成立（parent-e2e/api/s12-03-run-events.json 真实含 local-synthetic-kb-search-v1/index_digest/rag.retrieved/抽取式model.response；s1-01..11/s09-05..12 存在）"
+    },
+    {
+     "id": "F3-B2",
+     "owner": "primary B（原子agent额度到限后父串行接手）",
+     "slice": "Schema同步/快照/diff/评审+调用测试台+Skill沙箱API+迁移0025",
+     "status": "done",
+     "blocked_reason": "子agent额度到限（1310，重置2026-11-17T10:16:27）——未产出任何文件（含切片0设计）",
+     "output": "services/capability-gateway: catalog/db schema-sync+invoke-test+sandbox 模型与存储、migrations 0004/0005/0006、connectors.py 三端点+diff、invoke_test.py、skill_sandbox.py、tests 16 项"
+    },
+    {
+     "id": "F3-B1",
+     "owner": "primary B（原子agent额度到限后父串行接手）",
+     "slice": "diff评审视图+测试台UI+沙箱UI+撤权动作/准入code可见",
+     "status": "done",
+     "blocked_reason": "子agent额度到限（1310，重置2026-11-17T10:16:27）——仅交付切片0只读设计",
+     "output": "apps/console-web: capability-f3.ts adapter、CapabilitySchemaSync.vue、CapabilityInvokeBench.vue、SkillSandbox.vue、目录页撤权动作、tests 11 项、build 通过"
+    },
+    {
+     "id": "F3-PARENT",
+     "owner": "primary B",
+     "slice": "迁移0025审批/接线/单lane E2E含Skill全链+Schema漂移/候选17/账本",
+     "status": "done",
+     "output": "scripts/verify_f3_e2e.py + parent-e2e/live.json（S1-S4）+ 迁移0004-0006审批执行"
+    }
+   ],
+   "exit_definition": "三能力各自端到端证据（同步→diff→评审→生效/漂移拒绝；测试台真实调用回环server+test标记+write防护+审计；沙箱试跑观测+S9零改动）+Skill真实全链（解锁C-CAP-02高档/05/08）+C-CAP-03/07重判+B3终局+候选17",
+   "blocked_note": "F3实现（B2服务端+B1前端）因额度到限未执行；判据已冻结可续用（FROZEN_UNISSUED未消费，不构成重投）。交接包见 docs/design/capability-factory-f3-handoff-20261113.md",
+   "accepted_at": "2026-11-13T03:00:00+00:00",
+   "result": "服务端三切片+Console转发+前端三UI+单lane E2E（S1-S4 PASS_API_LEVEL）全部完成；网关276 passed、console 2881 passed（1既有h8失败）、console-web 1202/1202+build、迁移head=0006三表就位",
+   "evidence": "docs/evidence/weekly-builder-delivery-20261113/capability-factory-f3/parent-e2e/live.json + api/s01..s20",
+   "defects_fixed": "1个：MCP tools/call 数组输出导致审计/回执预览 dict-only 校验 500（InvokeTestRecord/InvokeTestOut.output_preview 放宽为任意 JSON + 回归测试）",
+   "not_covered": [
+    "F3-SKL-03 Skill 真实全链（eval回放/异人审批/listed/挂载/运行行为差异/revoke）——需 Runtime+模型 lane",
+    "F3-MCP-04 准入侧 SCHEMA_STALE 产品级可达性（Runtime 单测覆盖）",
+    "页面级 PASS_PRODUCT（浏览器操作取证）"
+   ]
+  }
+ ]
+}

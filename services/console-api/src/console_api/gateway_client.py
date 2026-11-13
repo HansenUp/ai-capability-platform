@@ -65,7 +65,11 @@ async def request(
     params: dict[str, Any] | None = None,
     timeout_s: float = TIMEOUT_S,
     admin: bool = False,
+    files: Any = None,
+    operator: str | None = None,
 ) -> httpx.Response:
+    """files：multipart 转发（C批C1 POST /skills 源包上传）；operator：F3 评审/试跑的操作者标识
+    （注入 ``X-Operator``，网关据此记 reviewed_by；不接受前端自称他人身份）。令牌处理与其余参数一致。"""
     try:
         async with httpx.AsyncClient(timeout=timeout_s, transport=_transport) as c:
             svc = await _service_token(c)
@@ -76,6 +80,8 @@ async def request(
             admin_token = os.environ.get("CONSOLE_GATEWAY_ADMIN_TOKEN")
             if admin and admin_token:
                 headers["X-Gateway-Admin-Token"] = admin_token
-            return await c.request(method, f"{base_url()}{path}", json=json, params=params, headers=headers)
+            if operator:
+                headers["X-Operator"] = operator[:256]
+            return await c.request(method, f"{base_url()}{path}", json=json, params=params, files=files, headers=headers)
     except httpx.HTTPError as e:
         raise GatewayError(f"gateway unreachable: {type(e).__name__}") from e

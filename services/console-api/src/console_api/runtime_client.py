@@ -71,12 +71,17 @@ async def call(
     json: dict[str, Any] | None = None,
     params: dict[str, str] | None = None,
     timeout_s: float = TIMEOUT_S,
+    user_token: str | None = None,
 ) -> dict[str, Any]:
     """调用 Runtime 管理接口，返回 JSON 响应体（timeout_s：/v1/messages 等含模型调用的请求需要更长超时）。"""
     try:
         async with httpx.AsyncClient(base_url=RUNTIME_ADMIN_URL, timeout=timeout_s, transport=_transport) as client:
             token = await _bearer(client)
             headers = {"Authorization": f"Bearer {token}"} if token else {"X-AI-Subject": f"human:{user}", "X-AI-Tenant": tenant}
+            if user_token is not None:
+                if not user_token or any(c in user_token for c in "\r\n"):
+                    raise RuntimeSyncError("invalid terminal user credential")
+                headers["X-AI-User-Token"] = user_token
             r = await client.request(method, path, json=json, headers=headers, params=params)
     except httpx.HTTPError as e:
         raise RuntimeSyncError(f"runtime unreachable: {type(e).__name__}") from e

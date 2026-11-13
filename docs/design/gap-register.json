@@ -1,0 +1,458 @@
+[
+  {
+    "id": "console.agents",
+    "domain": "Agent Console",
+    "module": "Agent 列表",
+    "entry": "/manage/agents",
+    "implemented": "新增Agent跨版本并发准入与高级编辑、终态释放和挂起占槽；模型pin/授权资源及既有生命周期复用；本批列表区分未读/加载/拒绝/超时/真实空/筛选空、只读角色入口与显式重试，真实授权快照双区及窄屏堆叠；本批模型pin表单、独立Token预算滑杆及非法原文保护",
+    "gap": "原型完整比例分配、真实模型漂移/厂商证明/组织树、全量趋势/错误率及MySQL/物理provider并发仍保留；当前本地配置声明不等于生产核验",
+    "priority": "P0",
+    "subviews": 7,
+    "current_closeout_evidence": "docs/status/r2-console-closeout-acceptance-20261106.md",
+    "local_gaps_increment_evidence": "docs/status/r2-local-gaps-acceptance-20261106.md"
+  },
+  {
+    "id": "console.builder",
+    "domain": "Agent Console",
+    "module": "零代码搭建",
+    "entry": "/manage/builder",
+    "implemented": "四步表单/工具Skill资源选择；并发、严格输出Schema、实际输入七分区和总量预算编辑、非法输入保留/阻止保存；服务端共享校验；本批读取失败预览不伪就绪，角色/权限失效禁写、15秒读截止与未知写只读恢复；本批独立Token上限滑杆与跨步骤高级JSON修正、模型pin结构表单",
+    "gap": "静态配置不伪造最终输入；完整原型比例分配/组织树及真实连接器仍缺，严格Schema有限子集",
+    "priority": "P0",
+    "subviews": 5,
+    "current_closeout_evidence": "docs/status/r2-console-closeout-acceptance-20261106.md",
+    "local_gaps_increment_evidence": "docs/status/r2-local-gaps-acceptance-20261106.md"
+  },
+  {
+    "id": "console.debug",
+    "domain": "Agent Console",
+    "module": "调试台",
+    "entry": "/manage/debug",
+    "implemented": "正式Run严格输出先验证后交付；Schema通过/失败/取消/工具轮和分区预算拒绝明确展示；实际输入计量及既有轨迹/审批复用；本批正式本人public/model-free文本Run授权清洗固化、私有冻结数据集和权威回归质量报告",
+    "gap": "严格输出不提供未验证逐Token流；质量链仅model-free/public/无辅助上下文；共享样例成员权限、通用DLP、真实模型语义/红线评测及精确provider/媒体计量仍缺",
+    "priority": "P0",
+    "subviews": 5,
+    "current_closeout_evidence": "docs/status/r2-console-closeout-acceptance-20261106.md",
+    "local_gaps_increment_evidence": "docs/status/r2-local-gaps-acceptance-20261106.md"
+  },
+  {
+    "id": "console.release",
+    "domain": "Agent Console",
+    "module": "发布与灰度",
+    "entry": "/manage/releases",
+    "implemented": "共享保存/发布执行约束校验、原子模型pin/资源重验/revisionCAS；严格Schema/并发/预算冻结入发布快照；持久化质量引用强制重算，配置/快照/数据集/规则绑定；formal模式不信客户端通过标记，发布和放量两端重验",
+    "gap": "质量链仅有界本机精确文本回归；完整规范/红线/语义评分、共享评测治理、全量视觉仍缺；生产仍沿既有Langfuse门槛，跨服务提交非原子",
+    "priority": "P0",
+    "subviews": 5,
+    "current_closeout_evidence": "docs/status/r2-console-closeout-acceptance-20261106.md",
+    "local_gaps_increment_evidence": "docs/status/r2-local-gaps-acceptance-20261106.md"
+  },
+  {
+    "id": "console.runs",
+    "domain": "Agent Console",
+    "module": "Run 运行记录",
+    "entry": "/manage/runs",
+    "implemented": "原有状态/检查点/恢复复用，增加冻结并发元数据、严格输出同Schema摘要单轮状态、实际分区限额及拒绝来源",
+    "gap": "跨节点大工件恢复/精确成本/生产调度留存仍未完成；取消终态可能先于实际下游物理停止，不声称物理并发上限",
+    "priority": "P1",
+    "subviews": 6,
+    "current_closeout_evidence": "docs/status/r2-console-closeout-acceptance-20261106.md",
+    "local_gaps_increment_evidence": "docs/status/r2-local-gaps-acceptance-20261106.md"
+  },
+  {
+    "id": "console.approval",
+    "domain": "Agent Console",
+    "module": "审批中心",
+    "entry": "/manage/approvals",
+    "implemented": "受限待批队列；结构化dry-run逐对象持久预演；本机显式截止/倒计时/过期拒绝与expire；授权历史分页和审计回执",
+    "gap": "任意真实工具预演、生产等待SLA/自动超时任务未实现；旧记录/无来源保持未知，预演最多20对象，不推测结果",
+    "priority": "P0",
+    "subviews": 4,
+    "current_closeout_evidence": "docs/status/r2-console-closeout-acceptance-20261106.md",
+    "local_gaps_increment_evidence": "docs/status/r2-local-gaps-acceptance-20261106.md"
+  },
+  {
+    "id": "console.audit-ops",
+    "domain": "Agent Console",
+    "module": "操作审计",
+    "entry": "/manage/audit",
+    "implemented": "时间与操作者/动作/对象筛选、授权详情、已有before/after对照、当前页元信息安全CSV导出及保留说明",
+    "gap": "旧记录无前后值不能补造；全量/跨域日志导出、固定正式留存策略与自动删除未实现",
+    "priority": "P1",
+    "subviews": 3,
+    "current_closeout_evidence": "docs/status/r2-console-closeout-acceptance-20261106.md",
+    "local_gaps_increment_evidence": "docs/status/r2-local-gaps-acceptance-20261106.md"
+  },
+  {
+    "id": "console.tenant",
+    "domain": "Agent Console",
+    "module": "租户与成员",
+    "entry": "/manage/tenant；/manage/directory；/manage/lifecycle",
+    "implemented": "租户信息与Agent数量配额/创建事务校验；本租户治理组及成员；实际admins归属；逐项批量可见范围与Runtime新Run访问控制",
+    "gap": "正式IdP组织/成员生命周期/角色授予及全资源配额未实现；治理组不自动变成令牌groups或Runtime许可，Owner描述不授ACL",
+    "priority": "P1",
+    "subviews": 4,
+    "current_closeout_evidence": "docs/status/r2-console-closeout-acceptance-20261106.md",
+    "local_gaps_increment_evidence": "docs/status/r2-local-gaps-acceptance-20261106.md"
+  },
+  {
+    "id": "portal.market",
+    "domain": "统一 AI 门户",
+    "module": "Agent 市场",
+    "entry": "apps/portal-web/src/views/AgentList.vue",
+    "implemented": "发布Agent目录、搜索、版本与打开入口",
+    "gap": "推荐、收藏及原型市场详情/展示布局待补",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "portal.chat",
+    "domain": "统一 AI 门户",
+    "module": "我的会话",
+    "entry": "apps/portal-web/src/views/Chat.vue",
+    "implemented": "会话、任务定位、独立任务/续聊与合成附件路径",
+    "gap": "完整原型会话交互和真实附件/多模态接入未验收",
+    "priority": "P1",
+    "subviews": 6
+  },
+  {
+    "id": "portal.sdk",
+    "domain": "统一 AI 门户",
+    "module": "Web SDK 嵌入",
+    "entry": "packages/sdk-web",
+    "implemented": "Web组件与Run客户端、测试页面嵌入",
+    "gap": "原型SDK嵌入配置/预览/代码生成产品页待实现",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "portal.desktop",
+    "domain": "统一 AI 门户",
+    "module": "桌面端助手",
+    "entry": "无对应完整产品页",
+    "implemented": "仅设计原型",
+    "gap": "桌面助手安装、唤起与系统集成产品流程未实现",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "gateway.catalog",
+    "domain": "能力网关",
+    "module": "能力目录",
+    "entry": "services/capability-gateway",
+    "implemented": "后端能力与工具基础；现有工具引用可读取",
+    "gap": "完整统一能力目录、详情和管理产品页待实现",
+    "priority": "P1",
+    "subviews": 5
+  },
+  {
+    "id": "gateway.discovery",
+    "domain": "能力网关",
+    "module": "两级发现沙盘",
+    "entry": "/a2a-host；services/runtime",
+    "implemented": "隔离Agent发现与协议宿主",
+    "gap": "原型两级工具发现沙盘及上下文占用可视化未实现",
+    "priority": "P1",
+    "subviews": 5
+  },
+  {
+    "id": "gateway.authz",
+    "domain": "能力网关",
+    "module": "授权判定调试器",
+    "entry": "packages/policy-cedar；DataViews.vue",
+    "implemented": "服务端策略校验与受限数据授权流程",
+    "gap": "通用授权判定调试器页面与逐条策略解释待实现",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "gateway.mcp",
+    "domain": "能力网关",
+    "module": "MCP 平台",
+    "entry": "/mcp-host",
+    "implemented": "受限MCP协议工作台、发现、任务回执恢复",
+    "gap": "MCP服务注册、工具治理和原型平台管理体验未完整实现",
+    "priority": "P1",
+    "subviews": 5
+  },
+  {
+    "id": "gateway.skill",
+    "domain": "能力网关",
+    "module": "Skill 商店",
+    "entry": "/manage/skills",
+    "implemented": "包扫描/评测信息、审核、吊销；搭建可读取上架Skill",
+    "gap": "Skill商店浏览、安装详情与版本订阅体验待补",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "gateway.knowledge",
+    "domain": "能力网关",
+    "module": "知识库平台",
+    "entry": "无对应完整产品页",
+    "implemented": "已有knowledge.search工具基础",
+    "gap": "知识库上传、切分、索引、版本与挂载管理产品流程待实现",
+    "priority": "P1",
+    "subviews": 5
+  },
+  {
+    "id": "gateway.datahub",
+    "domain": "能力网关",
+    "module": "Agent Data Hub",
+    "entry": "/manage/data-views；/manage/query-workspace",
+    "implemented": "受限视图、审核授权与查询；订单指标和对比",
+    "gap": "统一数据集目录、业务连接器和完整Agent Data Hub工作台未完成；真实连接器暂不执行",
+    "priority": "P1",
+    "subviews": 5
+  },
+  {
+    "id": "model.providers",
+    "domain": "模型网关",
+    "module": "模型接入",
+    "entry": "services/model-gateway/config.yaml",
+    "implemented": "模型别名配置与网关基础",
+    "gap": "原型模型接入、供应商管理、健康和部署管理页面未实现",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "model.routing",
+    "domain": "模型网关",
+    "module": "模型组与路由",
+    "entry": "services/model-gateway/config.yaml",
+    "implemented": "静态路由与fallback配置基础",
+    "gap": "模型组与路由管理工作台未实现",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "model.keys",
+    "domain": "模型网关",
+    "module": "虚拟 Key",
+    "entry": "无对应完整产品页",
+    "implemented": "无完整虚拟Key管理产品页",
+    "gap": "虚拟Key发行、权限范围、轮换、吊销和审计UI待实现",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "model.quota",
+    "domain": "模型网关",
+    "module": "配额与限流",
+    "entry": "services/model-gateway",
+    "implemented": "网关配置基础",
+    "gap": "配额/限流管理、预算预警和限流监控页面待实现",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "model.cost",
+    "domain": "模型网关",
+    "module": "成本与对账",
+    "entry": "/manage/operations",
+    "implemented": "已有授权Trace用量与费用只读汇总",
+    "gap": "模型账单、定价、成本归因和对账工作台未实现",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "model.version",
+    "domain": "模型网关",
+    "module": "模型版本锁定",
+    "entry": "/manage/releases",
+    "implemented": "发布快照显式模型版本锁、原子部署/路由hash请求约束、历史快照只读盘点及漂移拒绝（R2最小支撑）",
+    "gap": "完整模型版本管理/漂移UI及真实网关原子实现/厂商不可变权重验证未完成；不等于完整R5",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "observe.trace",
+    "domain": "观测 · 运营 · 评测",
+    "module": "Trace 检索与详情",
+    "entry": "/manage/runs；/manage/operations",
+    "implemented": "Run事件、Trace链接与授权只读汇总",
+    "gap": "平台内Trace检索、瀑布详情与原型完整交互未实现",
+    "priority": "P1",
+    "subviews": 5
+  },
+  {
+    "id": "observe.logs",
+    "domain": "观测 · 运营 · 评测",
+    "module": "运行日志",
+    "entry": "/manage/runs",
+    "implemented": "可按Run读取持久化事件",
+    "gap": "跨服务日志检索、筛选与关联工作台未实现",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "observe.northstar",
+    "domain": "观测 · 运营 · 评测",
+    "module": "北极星看板",
+    "entry": "/manage/operations；/manage/owner-operations",
+    "implemented": "控制面计数、授权Trace/反馈汇总",
+    "gap": "完整北极星指标口径、趋势、业务结果看板与原型布局待补",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "observe.context",
+    "domain": "观测 · 运营 · 评测",
+    "module": "上下文与缓存",
+    "entry": "services/runtime/src/runtime/assemble",
+    "implemented": "上下文组装与缓存相关后端基础",
+    "gap": "上下文区块、预算、缓存命中和优化管理页面未实现",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "observe.alert",
+    "domain": "观测 · 运营 · 评测",
+    "module": "告警与远程运维",
+    "entry": "/manage/alerts；/manage/node-control",
+    "implemented": "合成告警认领处理与隔离节点操作",
+    "gap": "原型完整告警规则、通知策略与远程运维管理待补；不接真实通知",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "observe.eval",
+    "domain": "观测 · 运营 · 评测",
+    "module": "评测闭环",
+    "entry": "/manage/evaluations；/manage/releases",
+    "implemented": "合成数据集、冻结、评测账本、历史/差异与发布闸门",
+    "gap": "完整真实评测集/评分/回归产品体验及Run一键固化未完成",
+    "priority": "P1",
+    "subviews": 6
+  },
+  {
+    "id": "identity.subjects",
+    "domain": "身份 · 权限 · 审计",
+    "module": "主体管理",
+    "entry": "/manage/directory；services/identity",
+    "implemented": "用户角色目录和Keycloak基础",
+    "gap": "完整主体类型、组织关系与生命周期工作台待补",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "identity.token",
+    "domain": "身份 · 权限 · 审计",
+    "module": "Token 交换演示",
+    "entry": "services/identity；packages/sdk-web",
+    "implemented": "Token相关身份基础和用户令牌执行",
+    "gap": "原型Token交换演示、受众/范围解释与权限链路工作台待实现",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "identity.policy",
+    "domain": "身份 · 权限 · 审计",
+    "module": "策略即代码",
+    "entry": "packages/policy-cedar；/manage/data-views",
+    "implemented": "服务端Cedar策略与特定数据授权UI",
+    "gap": "通用策略编辑/版本/判定调试工作台待实现",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "identity.security",
+    "domain": "身份 · 权限 · 审计",
+    "module": "安全管控",
+    "entry": "services/runtime/src/runtime/guard",
+    "implemented": "服务端红线/工具/上下文防护基础",
+    "gap": "统一安全配置、检测、事件与原型工作台待实现",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "identity.audit",
+    "domain": "身份 · 权限 · 审计",
+    "module": "审计检索",
+    "entry": "/manage/audit",
+    "implemented": "真实Console审计检索与分页",
+    "gap": "跨域审计关联、时间筛选和原型完整工作台待补",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "node.nodes",
+    "domain": "节点与部署",
+    "module": "节点注册表",
+    "entry": "/manage/nodes",
+    "implemented": "节点注册表、状态与路由展示",
+    "gap": "原型节点详情与运行指标管理体验待补",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "node.groups",
+    "domain": "节点与部署",
+    "module": "分组与权重",
+    "entry": "/manage/nodes",
+    "implemented": "已有分组与路由管理",
+    "gap": "权重/策略交互与原型全流程待逐项收口",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "node.topology",
+    "domain": "节点与部署",
+    "module": "部署拓扑",
+    "entry": "docs；无对应完整产品页",
+    "implemented": "架构与部署文档",
+    "gap": "交互部署拓扑、链路及节点状态图待实现",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "node.drill",
+    "domain": "节点与部署",
+    "module": "故障演练",
+    "entry": "/manage/node-control",
+    "implemented": "隔离节点排空、恢复与并发控制账本",
+    "gap": "原型完整故障注入、演练编排和结果报告未实现",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "arch.func",
+    "domain": "架构总览",
+    "module": "功能与技术架构",
+    "entry": "/manage/overview；docs",
+    "implemented": "实现功能首页与架构文档",
+    "gap": "原型功能/技术架构交互视图未等价实现",
+    "priority": "P1",
+    "subviews": 4
+  },
+  {
+    "id": "arch.links",
+    "domain": "架构总览",
+    "module": "核心链路与数据架构",
+    "entry": "docs",
+    "implemented": "核心链路与数据设计文档",
+    "gap": "原型核心链路、时序与数据架构交互页面待实现",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "arch.roadmap",
+    "domain": "架构总览",
+    "module": "建设路线",
+    "entry": "docs/design/implementation-plan.md",
+    "implemented": "本次建立按原型推进的阶段计划",
+    "gap": "原型内建设路线交互页尚未实现",
+    "priority": "P1",
+    "subviews": 3
+  },
+  {
+    "id": "arch.walkthrough",
+    "domain": "架构总览",
+    "module": "端到端走查",
+    "entry": "scripts；docs/evidence",
+    "implemented": "本地合成环境可走通部分端到端业务链路",
+    "gap": "原型完整端到端走查产品界面、角色/步骤联动未实现",
+    "priority": "P1",
+    "subviews": 7
+  }
+]

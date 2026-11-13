@@ -29,6 +29,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/agents/{agent_id}/versions/{version}/offline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Offline */
+        post: operations["offline_admin_agents__agent_id__versions__version__offline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/agents/{agent_id}/versions/{version}/publish": {
         parameters: {
             query?: never;
@@ -110,6 +127,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/agents/{agent_id}/versions/{version}/snapshot-digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Snapshot Digest View */
+        get: operations["snapshot_digest_view_admin_agents__agent_id__versions__version__snapshot_digest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/agents/{agent_id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Access */
+        put: operations["set_access_admin_agents__agent_id__visibility_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/model-version-inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Model Version Inventory
+         * @description Read-only old snapshots. Never backfill pins or claim a fresh validation.
+         */
+        get: operations["model_version_inventory_admin_model_version_inventory_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/model-versions/{alias}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current Model Version
+         * @description Resolve a fresh enforceable pin without exposing routing credentials.
+         */
+        get: operations["current_model_version_admin_model_versions__alias__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/node": {
         parameters: {
             query?: never;
@@ -123,6 +214,57 @@ export interface paths {
          */
         get: operations["node_status_admin_node_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/quality/reports/{regression_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Report */
+        get: operations["admin_report_admin_quality_reports__regression_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/resource-versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create */
+        post: operations["create_admin_resource_versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/resource-versions/{kind}/{resource_id}/{version}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Access */
+        put: operations["set_access_admin_resource_versions__kind___resource_id___version__access_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -165,6 +307,669 @@ export interface paths {
         get: operations["list_my_agents_v1_agents_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Approval Inbox
+         * @description 按当前资格逐次过滤后做键集分页；列表不是授权快照，详情与变更须再次校验。
+         */
+        get: operations["approval_inbox_v1_approvals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/approvals/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approval History */
+        get: operations["approval_history_v1_approvals_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/approvals/{run_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Evidence */
+        get: operations["read_evidence_v1_approvals__run_id__evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/approvals/{run_id}/expire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Expire Approval */
+        post: operations["expire_approval_v1_approvals__run_id__expire_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/managed-definition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get Definition */
+        post: operations["get_definition_v1_builder_managed_definition_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/managed-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_v1_builder_managed_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/managed-runs/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_v1_builder_managed_runs_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/managed-runs/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inspect */
+        post: operations["inspect_v1_builder_managed_runs_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/model-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profiles */
+        get: operations["profiles_v1_builder_model_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan */
+        post: operations["plan_v1_builder_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/rag/candidate-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profiles */
+        get: operations["profiles_v1_builder_rag_candidate_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/rag/candidate-profiles-v2": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versioned Profiles */
+        get: operations["versioned_profiles_v1_builder_rag_candidate_profiles_v2_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/rag/candidate-profiles-v3": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versioned Profiles V3 */
+        get: operations["versioned_profiles_v3_v1_builder_rag_candidate_profiles_v3_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/rag/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documents */
+        get: operations["documents_v1_builder_rag_documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/rag/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Profile */
+        post: operations["profile_v1_builder_rag_profiles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/semantic-extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extract */
+        post: operations["extract_v1_builder_semantic_extract_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/semantic-managed-provider": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Provider */
+        get: operations["provider_v1_builder_semantic_managed_provider_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/semantic-managed-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_v1_builder_semantic_managed_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/semantic-managed-runs/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inspect */
+        post: operations["inspect_v1_builder_semantic_managed_runs_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/semantic-provider": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Provider
+         * @description Read effective config/egress after fixture initialization, without inference.
+         */
+        get: operations["provider_v1_builder_semantic_provider_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/builder/tool-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current Tool Profile
+         * @description Current local registry/readiness, never a grant or model execution.
+         */
+        get: operations["current_tool_profile_v1_builder_tool_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/draft-debug/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ledger */
+        get: operations["ledger_v1_draft_debug_attempts_get"];
+        put?: never;
+        /** Prepare */
+        post: operations["prepare_v1_draft_debug_attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/draft-debug/attempts/{attempt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect */
+        get: operations["inspect_v1_draft_debug_attempts__attempt_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/draft-debug/attempts/{attempt_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge */
+        post: operations["acknowledge_v1_draft_debug_attempts__attempt_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/draft-debug/attempts/{attempt_id}/case": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Case */
+        post: operations["save_case_v1_draft_debug_attempts__attempt_id__case_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/draft-debug/attempts/{attempt_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events */
+        get: operations["events_v1_draft_debug_attempts__attempt_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/draft-debug/attempts/{attempt_id}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Execute */
+        post: operations["execute_v1_draft_debug_attempts__attempt_id__execute_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/draft-debug/attempts/{attempt_id}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reconcile
+         * @description 仅将过期执行租约标为未知，不重新调用Harness，也不解除本人写锁。
+         */
+        post: operations["reconcile_v1_draft_debug_attempts__attempt_id__reconcile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/draft-debug/attempts/{attempt_id}/run-evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Run Evidence
+         * @description Read original persisted RAG events from this exact isolated snapshot Run.
+         */
+        get: operations["run_evidence_v1_draft_debug_attempts__attempt_id__run_evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/draft-debug/attempts/{attempt_id}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream */
+        get: operations["stream_v1_draft_debug_attempts__attempt_id__stream_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/draft-debug/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cases */
+        get: operations["cases_v1_draft_debug_cases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/local-run-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Schedules */
+        get: operations["list_schedules_v1_local_run_schedules_get"];
+        put?: never;
+        /** Prepare Schedule */
+        post: operations["prepare_schedule_v1_local_run_schedules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/local-run-schedules/{schedule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Schedule */
+        get: operations["get_schedule_v1_local_run_schedules__schedule_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/local-run-schedules/{schedule_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge Schedule */
+        post: operations["acknowledge_schedule_v1_local_run_schedules__schedule_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/local-run-schedules/{schedule_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Schedule */
+        post: operations["cancel_schedule_v1_local_run_schedules__schedule_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/local-run-schedules/{schedule_id}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Execute Schedule */
+        post: operations["execute_schedule_v1_local_run_schedules__schedule_id__execute_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/local-run-schedules/{schedule_id}/observe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Observe Schedule */
+        post: operations["observe_schedule_v1_local_run_schedules__schedule_id__observe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/local-run-schedules/{schedule_id}/reauthorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reauthorize Schedule */
+        post: operations["reauthorize_schedule_v1_local_run_schedules__schedule_id__reauthorize_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -239,6 +1044,538 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/quality/agents/{agent_id}/versions/{version}/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Candidate Context
+         * @description Read the exact authorized version and the same digests used by regression.
+         */
+        get: operations["candidate_context_v1_quality_agents__agent_id__versions__version__context_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/captures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm */
+        post: operations["confirm_v1_quality_captures_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/captures/by-request/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Capture By Request
+         * @description Recover a known confirmation receipt without creating or replaying work.
+         */
+        get: operations["capture_by_request_v1_quality_captures_by_request__request_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/captures/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_v1_quality_captures_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Datasets */
+        get: operations["list_datasets_v1_quality_datasets_get"];
+        put?: never;
+        /** Create Dataset */
+        post: operations["create_dataset_v1_quality_datasets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/datasets/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Request */
+        get: operations["get_request_v1_quality_datasets_requests__request_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/datasets/{dataset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dataset */
+        get: operations["get_dataset_v1_quality_datasets__dataset_id__get"];
+        /** Edit Dataset */
+        put: operations["edit_dataset_v1_quality_datasets__dataset_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/datasets/{dataset_id}/compatibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dataset Compatibility
+         * @description Read-only reuse check; ready never implies regression or publication passed.
+         */
+        get: operations["dataset_compatibility_v1_quality_datasets__dataset_id__compatibility_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/datasets/{dataset_id}/freeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Freeze Dataset */
+        post: operations["freeze_dataset_v1_quality_datasets__dataset_id__freeze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/regressions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_v1_quality_regressions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/regressions/by-request/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** By Request */
+        get: operations["by_request_v1_quality_regressions_by_request__request_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/regressions/{regression_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["get_v1_quality_regressions__regression_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/regressions/{regression_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_v1_quality_regressions__regression_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/regressions/{regression_id}/continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Continue Regression */
+        post: operations["continue_regression_v1_quality_regressions__regression_id__continue_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/regressions/{regression_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owner Report */
+        get: operations["owner_report_v1_quality_regressions__regression_id__report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/regressions/{regression_id}/report-applicability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Owner Report Applicability
+         * @description One current report and its read-only, same-source applicability diagnosis.
+         */
+        get: operations["owner_report_applicability_v1_quality_regressions__regression_id__report_applicability_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalog */
+        get: operations["catalog_v1_rag_documents_get"];
+        put?: never;
+        /** Upload */
+        post: operations["upload_v1_rag_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/documents/by-request/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** By Request */
+        get: operations["by_request_v1_rag_documents_by_request__request_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document */
+        get: operations["document_v1_rag_documents__document_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/documents/{document_id}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Access State
+         * @description Owner-only recovery read remains available after the owner revokes consumption.
+         */
+        get: operations["access_state_v1_rag_documents__document_id__access_get"];
+        /** Access */
+        put: operations["access_v1_rag_documents__document_id__access_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/documents/{document_id}/chunks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Chunks */
+        get: operations["document_chunks_v1_rag_documents__document_id__chunks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/documents/{document_id}/neural-index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build */
+        post: operations["build_v1_rag_documents__document_id__neural_index_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/documents/{document_id}/vector-index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ensure Vector Index
+         * @description Explicit owner backfill for old documents; an existing index is never overwritten.
+         */
+        post: operations["ensure_vector_index_v1_rag_documents__document_id__vector_index_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/evaluation-model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Evaluation Model */
+        get: operations["evaluation_model_v1_rag_evaluation_model_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/generative-model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Generative Model */
+        get: operations["generative_model_v1_rag_generative_model_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Models */
+        get: operations["models_v1_rag_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search */
+        post: operations["search_v1_rag_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rag/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate */
+        post: operations["validate_v1_rag_validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/resources/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalog */
+        get: operations["catalog_v1_resources_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/resources/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate */
+        post: operations["validate_v1_resources_validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/runs": {
         parameters: {
             query?: never;
@@ -256,6 +1593,7 @@ export interface paths {
         /**
          * Create Run
          * @description 创建一个持久化 Run 并入队，立即返回 202（已接受），由 Worker 抢租约后执行（S7，D105）。
+         *     Agent并发准入失败返回409 AGENT_CONCURRENCY_LIMIT（constraint含limit/active），不创建Run或入队；挂起Run仍占槽。
          *     t_run（durable=1、session_id）、t_run_input（初始消息，附件只存规范化引用）与发起人令牌（加密）同一事务写入后才入队；
          *     入队失败（如 Redis 暂不可用）仍返回 202，由 reaper 兜底重投。
          *     input 的 content 与 attachments 规则同 /v1/messages：content 只能是字符串或纯文本块列表，否则 400
@@ -409,6 +1747,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/runs/{run_id}/inspector": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspector */
+        get: operations["inspector_v1_runs__run_id__inspector_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/runs/{run_id}/reject": {
         parameters: {
             query?: never;
@@ -424,6 +1779,23 @@ export interface paths {
          *     与 approve 同样要求 Run 处于 auth-required 且参数指纹匹配，否则 409；Run 不存在 404。
          */
         post: operations["reject_v1_runs__run_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs/{run_id}/restore-checkpoint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Checkpoint */
+        post: operations["restore_checkpoint_v1_runs__run_id__restore_checkpoint_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -488,6 +1860,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workbench/attachment-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_v1_workbench_attachment_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workbench/attempts": {
         parameters: {
             query?: never;
@@ -540,6 +1929,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workbench/attempts/{attempt_id}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Receipt */
+        get: operations["receipt_v1_workbench_attempts__attempt_id__attachments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workbench/attempts/{attempt_id}/execute": {
         parameters: {
             query?: never;
@@ -551,6 +1957,40 @@ export interface paths {
         put?: never;
         /** Execute */
         post: operations["execute_v1_workbench_attempts__attempt_id__execute_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workbench/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Conversations */
+        get: operations["list_conversations_v1_workbench_conversations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workbench/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Conversation */
+        get: operations["read_conversation_v1_workbench_conversations__conversation_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -697,6 +2137,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Access */
+        Access: {
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+            /** Groups */
+            groups?: string[];
+            /** Roles */
+            roles?: string[];
+            /** Subjects */
+            subjects?: string[];
+        };
         /**
          * AgentVersionIn
          * @description 创建/更新一个 Agent 版本快照的请求体。
@@ -765,6 +2219,49 @@ export interface components {
             params_hash: string;
         };
         /**
+         * ApprovalInboxItem
+         * @description 审批入口最小披露；不包含发起主体、输入、工具参数或可信度未证明的预演。
+         */
+        ApprovalInboxItem: {
+            /** Agent Id */
+            agent_id: string;
+            /** Agent Version */
+            agent_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Pending Deadline */
+            pending_deadline?: string | null;
+            /**
+             * Preview Status
+             * @default unavailable
+             * @enum {string}
+             */
+            preview_status: "unavailable" | "available" | "not_supported";
+            /** Run Id */
+            run_id: string;
+            /**
+             * State
+             * @constant
+             */
+            state: "auth-required";
+        };
+        /** ApprovalInboxView */
+        ApprovalInboxView: {
+            /** Items */
+            items: components["schemas"]["ApprovalInboxItem"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /**
+             * Snapshot Guaranteed
+             * @default false
+             * @constant
+             */
+            snapshot_guaranteed: false;
+        };
+        /**
          * ApprovalView
          * @description 批准后返回：Run 回到 working。持久化执行的 Run（S7，D108）已入队由 Worker 以发起人凭据自动续跑；发起人也可调用
          *     resume 指向的地址（抢到租约则内联执行，否则尾随事件流）。
@@ -775,6 +2272,90 @@ export interface components {
             /** Run Id */
             run_id: string;
             state: components["schemas"]["RunState"];
+        };
+        /** AttachmentBody */
+        AttachmentBody: {
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
+        };
+        /** Binding */
+        Binding: {
+            /** Definition Digest */
+            definition_digest: string;
+            /**
+             * Operator Role
+             * @enum {string}
+             */
+            operator_role: "ADMIN" | "TENANT_ADMIN" | "PLATFORM_ADMIN";
+            plan_input: components["schemas"]["PlanInput"];
+            /**
+             * Protocol
+             * @constant
+             */
+            protocol: "managed-builder-input-v1";
+            /** Session Id */
+            session_id: string;
+            /** Source Bundle */
+            source_bundle?: {
+                [key: string]: unknown;
+            } | null;
+            /** Turn Id */
+            turn_id: string;
+        };
+        /** Capabilities */
+        Capabilities: {
+            /**
+             * Complete
+             * @constant
+             */
+            complete: false;
+            /** Context Digest */
+            context_digest: string;
+            models: components["schemas"]["ModelContext"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            protocol: "builder-planning-context-v1";
+            /** Query */
+            query: string;
+            resources: components["schemas"]["ResourceContext"];
+            /**
+             * Selection Is Authorization
+             * @constant
+             */
+            selection_is_authorization: false;
+            skills: components["schemas"]["SkillContext"];
+            tools: components["schemas"]["ToolContext"];
+        };
+        /** CapabilitiesV5 */
+        CapabilitiesV5: {
+            /**
+             * Complete
+             * @constant
+             */
+            complete: false;
+            /** Context Digest */
+            context_digest: string;
+            models: components["schemas"]["ModelContext"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            protocol: "builder-planning-context-v2";
+            /** Query */
+            query: string;
+            rag_profiles: components["schemas"]["RagObservationContext"];
+            resources: components["schemas"]["ResourceContext"];
+            /**
+             * Selection Is Authorization
+             * @constant
+             */
+            selection_is_authorization: false;
+            skills: components["schemas"]["SkillContext"];
+            tools: components["schemas"]["ToolContext"];
         };
         /**
          * CardEvent
@@ -798,6 +2379,117 @@ export interface components {
          * @enum {string}
          */
         CardType: "impact_preview" | "form" | "choice" | "reconciliation_required";
+        /** CaseBody */
+        CaseBody: {
+            /** Confirm */
+            confirm: boolean;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Label */
+            label: string;
+            /** Revision */
+            revision: number;
+        };
+        /** CompatibilityCase */
+        CompatibilityCase: {
+            /** Case Id */
+            case_id: string;
+            /** Compatible */
+            compatible: boolean;
+            /** Reason Codes */
+            reason_codes: string[];
+        };
+        /** ConfirmBody */
+        ConfirmBody: {
+            /**
+             * Consent
+             * @constant
+             */
+            consent: true;
+            /** Expected Last Seq */
+            expected_last_seq: number;
+            /** Fields */
+            fields: ("input" | "output")[];
+            /** Preview Digest */
+            preview_digest: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Run Id */
+            run_id: string;
+        };
+        /** ConsoleReceipt */
+        ConsoleReceipt: {
+            /** Issued At */
+            issued_at: number;
+            /** Signature */
+            signature: string;
+        };
+        /** Continue */
+        Continue: {
+            /** Child Run Id */
+            child_run_id: string;
+            /**
+             * Consent
+             * @constant
+             */
+            consent: true;
+            /** Expected Last Seq */
+            expected_last_seq: number;
+        };
+        /** Control */
+        Control: {
+            /**
+             * Operator Role
+             * @enum {string}
+             */
+            operator_role: "ADMIN" | "TENANT_ADMIN" | "PLATFORM_ADMIN";
+            /**
+             * Protocol
+             * @enum {string}
+             */
+            protocol: "managed-builder-inspect-v1" | "managed-builder-cancel-v1";
+            /** Run Id */
+            run_id: string;
+            /** Session Id */
+            session_id: string;
+            /** Turn Id */
+            turn_id: string;
+        };
+        /** Create */
+        Create: {
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+            /** Content */
+            content: string;
+            /** Groups */
+            groups?: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "knowledge" | "dataset";
+            /** Resource Id */
+            resource_id: string;
+            /** Roles */
+            roles?: string[];
+            /** Subjects */
+            subjects?: string[];
+            /**
+             * Synthetic
+             * @constant
+             */
+            synthetic: true;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
+        };
         /** CreateBody */
         CreateBody: {
             /** Agent Id */
@@ -807,8 +2499,87 @@ export interface components {
              * Format: uuid
              */
             attempt_id: string;
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Selected Run Ids */
+            selected_run_ids?: string[];
+            /** Synthetic Attachments */
+            synthetic_attachments?: components["schemas"]["AttachmentBody"][];
             /** Text */
             text: string;
+        };
+        /** CreateDataset */
+        CreateDataset: {
+            /** Agent Id */
+            agent_id: string;
+            /** Capture Ids */
+            capture_ids?: string[];
+            /** Name */
+            name: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+        };
+        /** DatasetCompatibility */
+        DatasetCompatibility: {
+            /** Agent Id */
+            agent_id: string;
+            /** Agent Version */
+            agent_version: string;
+            /** Case Count */
+            case_count: number;
+            /** Cases */
+            cases: components["schemas"]["CompatibilityCase"][];
+            /** Compatible */
+            compatible: boolean;
+            /** Compatible Cases */
+            compatible_cases: number;
+            /** Config Digest */
+            config_digest: string;
+            /** Dataset Digest */
+            dataset_digest: string | null;
+            /** Dataset Id */
+            dataset_id: string;
+            /**
+             * Next Action
+             * @enum {string}
+             */
+            next_action: "run_regression" | "capture_current_candidate" | "resolve_unavailable";
+            /** Policy Digest */
+            policy_digest: string | null;
+            /** Reason Codes */
+            reason_codes: string[];
+            /**
+             * Schema
+             * @constant
+             */
+            schema: "quality-dataset-compatibility-v1";
+            /** Snapshot Digest */
+            snapshot_digest: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "recapture_required" | "unavailable";
+        };
+        /** DefinitionRequest */
+        DefinitionRequest: {
+            /**
+             * Operator Role
+             * @enum {string}
+             */
+            operator_role: "ADMIN" | "TENANT_ADMIN" | "PLATFORM_ADMIN";
+            /**
+             * Protocol
+             * @constant
+             */
+            protocol: "managed-builder-definition-request-v1";
+            /** Session Id */
+            session_id: string;
+            /** Turn Id */
+            turn_id: string;
         };
         /**
          * DoneEvent
@@ -833,6 +2604,33 @@ export interface components {
              * @enum {string}
              */
             type: "done";
+        };
+        /** Draft */
+        Draft: {
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Harness */
+            harness: string | null;
+            /** Model Alias */
+            model_alias: string;
+            /** System Prompt */
+            system_prompt: string;
+        };
+        /** EditDataset */
+        EditDataset: {
+            /** Capture Ids */
+            capture_ids?: string[];
+            /** Expected Revision */
+            expected_revision: number;
+            /** Name */
+            name: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
         };
         /**
          * ErrorDetail
@@ -866,14 +2664,10 @@ export interface components {
         };
         /** Event */
         Event: components["schemas"]["TextEvent"] | components["schemas"]["ThinkingEvent"] | components["schemas"]["ToolUseEvent"] | components["schemas"]["ToolResultEvent"] | components["schemas"]["CardEvent"] | components["schemas"]["InputRequiredEvent"] | components["schemas"]["UsageEvent"] | components["schemas"]["ErrorEvent"] | components["schemas"]["DoneEvent"];
-        /** EvidenceBody */
-        EvidenceBody: {
-            /** Fingerprint */
-            fingerprint: string;
-            /** Revision */
-            revision: number;
-            /** Value */
-            value?: unknown;
+        /** ExpireBody */
+        ExpireBody: {
+            /** Expected Last Seq */
+            expected_last_seq: number;
         };
         /**
          * FeedbackBody
@@ -889,6 +2683,16 @@ export interface components {
             correction?: string | null;
             /** Score */
             score: number;
+        };
+        /** FreezeDataset */
+        FreezeDataset: {
+            /** Expected Revision */
+            expected_revision: number;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -958,6 +2762,40 @@ export interface components {
             run_id: string;
             state: components["schemas"]["RunState"];
         };
+        /** Inspect */
+        Inspect: {
+            /**
+             * Protocol
+             * @constant
+             */
+            protocol: "builder-semantic-managed-inspect-v1";
+            /** Run Id */
+            run_id: string;
+            /** Session Id */
+            session_id: string;
+            /** Turn Id */
+            turn_id: string;
+        };
+        /** LocalGenerationPin */
+        LocalGenerationPin: {
+            /** Model Digest */
+            model_digest: string;
+            /**
+             * Policy
+             * @constant
+             */
+            policy: "locked-local-chat-v1";
+        };
+        /** Message */
+        Message: {
+            /** Content */
+            content: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+        };
         /**
          * MessagesRequest
          * @description /v1/messages 的请求体：类似通用对话补全接口，但绑定到具体 agent_id/agent_version。
@@ -985,6 +2823,92 @@ export interface components {
              */
             stream: boolean;
         };
+        /** ModelContext */
+        ModelContext: {
+            /** Items */
+            items: components["schemas"]["ModelProfile"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified_matches" | "no_verified_matches" | "unsupported" | "unavailable";
+        };
+        /** ModelPin */
+        ModelPin: {
+            /** Alias */
+            alias: string;
+            /** Deployment Id */
+            deployment_id: string;
+            /** Provider Model */
+            provider_model: string;
+            /** Provider Version */
+            provider_version: string;
+            /** Route Sha256 */
+            route_sha256: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+        };
+        /** ModelProfile */
+        ModelProfile: {
+            config: components["schemas"]["ProfileConfig"];
+            /**
+             * Harness
+             * @constant
+             */
+            harness: "mock";
+            /** Manifest Digest */
+            manifest_digest: string;
+            /**
+             * Model Alias
+             * @constant
+             */
+            model_alias: "local-qwen";
+            /** Model Id */
+            model_id: string;
+            /**
+             * Profile Id
+             * @constant
+             */
+            profile_id: "local-standalone-generation-v1";
+            /** Revision */
+            revision: string;
+        };
+        /** Mount */
+        Mount: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "knowledge" | "dataset";
+            /** Resource Id */
+            resource_id: string;
+            /** Sha256 */
+            sha256: string;
+            /** Version */
+            version: string;
+        };
+        /**
+         * OfflineIn
+         * @description Stop new requests while retaining existing runs and snapshots.
+         */
+        OfflineIn: {
+            /** Request Id */
+            request_id: string;
+        };
+        /** PlanInput */
+        PlanInput: {
+            baseline?: components["schemas"]["Draft"] | null;
+            /** Capabilities */
+            capabilities?: (components["schemas"]["Capabilities"] | components["schemas"]["CapabilitiesV5"]) | null;
+            /** History */
+            history?: components["schemas"]["Message"][];
+            /** Message */
+            message: string;
+        };
         /** Prepare */
         Prepare: {
             /**
@@ -999,27 +2923,16 @@ export interface components {
             /** Score */
             score: number;
         };
-        /** PrepareBody */
-        PrepareBody: {
+        /** ProfileConfig */
+        ProfileConfig: {
             /**
-             * Action
-             * @default credential
-             * @enum {string}
+             * Data Class
+             * @constant
              */
-            action: "credential" | "approve" | "reject" | "answer";
-            /**
-             * Attempt Id
-             * Format: uuid
-             */
-            attempt_id: string;
-            /** Call Id */
-            call_id?: string | null;
-            /** Params Hash */
-            params_hash?: string | null;
-            /** Run Id */
-            run_id: string;
-            /** Value */
-            value?: unknown;
+            data_class: "public";
+            local_generation: components["schemas"]["LocalGenerationPin"];
+            /** Tools */
+            tools: string[];
         };
         /**
          * PublishIn
@@ -1037,6 +2950,98 @@ export interface components {
              * @default 100
              */
             rollout_percent: number;
+        };
+        /** QualityCandidateContext */
+        QualityCandidateContext: {
+            /** Agent Id */
+            agent_id: string;
+            /** Agent Version */
+            agent_version: string;
+            /** Config Digest */
+            config_digest: string;
+            /** Rollout Percent */
+            rollout_percent: number;
+            /** Snapshot Digest */
+            snapshot_digest: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "published" | "retired";
+        };
+        /** RagObservationContext */
+        RagObservationContext: {
+            /**
+             * Complete
+             * @constant
+             */
+            complete: false;
+            /** Context Digest */
+            context_digest: string;
+            /** Items */
+            items: components["schemas"]["RagObservedProfile"][];
+            /**
+             * Protocol
+             * @constant
+             */
+            protocol: "builder-rag-planning-context-v1";
+            /**
+             * Selection Is Authorization
+             * @constant
+             */
+            selection_is_authorization: false;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified_matches" | "no_verified_matches" | "unsupported" | "unavailable";
+        };
+        /** RagObservedProfile */
+        RagObservedProfile: {
+            /** Profile */
+            profile: {
+                [key: string]: unknown;
+            };
+            /** Profile Ref */
+            profile_ref: string;
+        };
+        /** ReceiptBody */
+        ReceiptBody: {
+            /** Fingerprint */
+            fingerprint: string;
+            /** Revision */
+            revision: number;
+        };
+        /** ResourceContext */
+        ResourceContext: {
+            /** Items */
+            items: components["schemas"]["ResourcePin"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified_matches" | "no_verified_matches" | "unsupported" | "unavailable";
+        };
+        /** ResourcePin */
+        ResourcePin: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "knowledge" | "dataset";
+            /** Resource Id */
+            resource_id: string;
+            /** Sha256 */
+            sha256: string;
+            /** Version */
+            version: string;
+        };
+        /** RestoreBody */
+        RestoreBody: {
+            /** Checkpoint Seq */
+            checkpoint_seq: number;
+            /** Expected Last Seq */
+            expected_last_seq: number;
         };
         /**
          * ResumeBody
@@ -1057,6 +3062,8 @@ export interface components {
         RolloutIn: {
             /** Allowlist */
             allowlist?: string[];
+            /** Eval Run Ref */
+            eval_run_ref?: string | null;
             /** Percent */
             percent: number;
         };
@@ -1115,7 +3122,7 @@ export interface components {
          * @description Run 事件日志中每一行记录的事件类型，覆盖 Run 生命周期的全部关键节点。
          * @enum {string}
          */
-        RunEventType: "run.created" | "run.state_changed" | "context.assembled" | "model.request" | "model.response" | "tool.requested" | "tool.decision" | "tool.approved" | "tool.rejected" | "tool.executing" | "tool.executed" | "tool.result" | "context.compacted" | "input.requested" | "input.provided" | "capabilities.discovered" | "run.error" | "run.done";
+        RunEventType: "run.created" | "run.state_changed" | "context.assembled" | "rag.retrieved" | "model.request" | "model.response" | "tool.requested" | "tool.decision" | "tool.approved" | "tool.rejected" | "tool.executing" | "tool.executed" | "tool.result" | "context.compacted" | "input.requested" | "input.provided" | "capabilities.discovered" | "run.error" | "run.done";
         /**
          * RunEventView
          * @description 事件日志中的一行，字段与契约 RunEvent 完全相同。
@@ -1157,8 +3164,18 @@ export interface components {
             agent_version: string;
             /** Created At */
             created_at: string;
+            /** Elapsed Ms */
+            elapsed_ms?: number | null;
+            /**
+             * Elapsed Scope
+             * @default created_to_terminal_including_wait
+             * @constant
+             */
+            elapsed_scope: "created_to_terminal_including_wait";
             /** Last Seq */
             last_seq: number;
+            /** Mode */
+            mode?: ("async" | "inline") | null;
             /** Model Alias */
             model_alias: string;
             /** Run Id */
@@ -1218,6 +3235,103 @@ export interface components {
             /** Subject */
             subject: string;
         };
+        /** ScheduleBody */
+        ScheduleBody: {
+            /** Agent Id */
+            agent_id: string;
+            /** Agent Version */
+            agent_version: string;
+            /**
+             * Auto
+             * @default false
+             */
+            auto: boolean;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Schedule Id */
+            schedule_id: string;
+            /** Text */
+            text: string;
+        };
+        /** Search */
+        Search: {
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Query */
+            query: string;
+        };
+        /** Selection */
+        Selection: {
+            /** Document Id */
+            document_id: string;
+            /** Generation Policy */
+            generation_policy?: ("bounded-cited-chat-json-v2" | "bounded-cited-chat-json-v3" | "bounded-cited-chat-json-14b-v4") | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "keyword" | "neural_generation";
+            /** Sha256 */
+            sha256: string;
+            /**
+             * Version
+             * @constant
+             */
+            version: "1";
+        };
+        /** SemanticRequest */
+        SemanticRequest: {
+            /** Bundle */
+            bundle: {
+                [key: string]: unknown;
+            };
+            /**
+             * Protocol
+             * @enum {string}
+             */
+            protocol: "builder-semantic-extract-v3" | "builder-semantic-extract-v4";
+        };
+        /** SkillContext */
+        SkillContext: {
+            /** Items */
+            items: components["schemas"]["SkillPin"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified_matches" | "no_verified_matches" | "unsupported" | "unavailable";
+        };
+        /** SkillPin */
+        SkillPin: {
+            /** Manifest Sha256 */
+            manifest_sha256: string;
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+        };
+        /** Snapshot */
+        Snapshot: {
+            /** Agent Id */
+            agent_id: string;
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Harness */
+            harness: string | null;
+            /** Model Alias */
+            model_alias: string;
+            /** System Prompt */
+            system_prompt: string;
+            /** Version */
+            version: string;
+        };
         /**
          * TextEvent
          * @description 模型文本输出的增量片段（流式追加）。
@@ -1252,6 +3366,23 @@ export interface components {
              * @enum {string}
              */
             visibility: "internal" | "summary" | "full";
+        };
+        /** ToolContext */
+        ToolContext: {
+            /** Items */
+            items: components["schemas"]["ToolPin"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified_matches" | "no_verified_matches" | "unsupported" | "unavailable";
+        };
+        /** ToolPin */
+        ToolPin: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
         };
         /**
          * ToolResultEvent
@@ -1301,6 +3432,23 @@ export interface components {
              */
             type: "tool_use";
         };
+        /** Upload */
+        Upload: {
+            /** Content */
+            content: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Synthetic
+             * @constant
+             */
+            synthetic: true;
+        };
         /**
          * UsageEvent
          * @description 一轮模型调用的 token 用量与成本统计，用于计费和观测。
@@ -1349,6 +3497,161 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VisibilityBody */
+        VisibilityBody: {
+            /** Allowlist */
+            allowlist?: string[];
+            /** Groups */
+            groups?: string[];
+            /** Roles */
+            roles?: string[];
+        };
+        /** Start */
+        runtime__api__builder_managed_runs__Start: {
+            binding: components["schemas"]["Binding"];
+            /**
+             * Protocol
+             * @constant
+             */
+            protocol: "managed-builder-start-v1";
+            /** Run Id */
+            run_id: string;
+        };
+        /** Start */
+        runtime__api__builder_semantic_managed_v1__Start: {
+            /** Binding */
+            binding: {
+                [key: string]: unknown;
+            };
+            /**
+             * Protocol
+             * @constant
+             */
+            protocol: "builder-semantic-managed-start-v1";
+            /** Run Id */
+            run_id: string;
+        };
+        /** EvidenceBody */
+        runtime__api__draft_debug__EvidenceBody: {
+            /**
+             * Acknowledge Unknown
+             * @default false
+             */
+            acknowledge_unknown: boolean;
+            /**
+             * Cancel Prepared
+             * @default false
+             */
+            cancel_prepared: boolean;
+            console_receipt?: components["schemas"]["ConsoleReceipt"] | null;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Revision */
+            revision: number;
+        };
+        /** PrepareBody */
+        runtime__api__draft_debug__PrepareBody: {
+            /** Attempt Id */
+            attempt_id: string;
+            console_receipt: components["schemas"]["ConsoleReceipt"];
+            /**
+             * Execution Mode
+             * @default mock_only
+             * @enum {string}
+             */
+            execution_mode: "mock_only" | "local_real";
+            /**
+             * Mock Override
+             * @default false
+             */
+            mock_override: boolean;
+            snapshot: components["schemas"]["Snapshot"];
+            /** Source Digest */
+            source_digest: string;
+            /** Text */
+            text: string;
+        };
+        /** PreviewBody */
+        runtime__api__quality_capture__PreviewBody: {
+            /** Expected Last Seq */
+            expected_last_seq: number;
+            /** Fields */
+            fields: ("input" | "output")[];
+            /** Run Id */
+            run_id: string;
+        };
+        /** Start */
+        runtime__api__quality_regressions__Start: {
+            /** Agent Id */
+            agent_id: string;
+            /** Agent Version */
+            agent_version: string;
+            /**
+             * Consent
+             * @constant
+             */
+            consent: true;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Expected Config Digest */
+            expected_config_digest: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+        };
+        /** Validate */
+        runtime__api__rag_validation__Validate: {
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+        };
+        /** Validate */
+        runtime__api__resource_mounts__Validate: {
+            /** Mounts */
+            mounts: components["schemas"]["Mount"][];
+        };
+        /** PreviewBody */
+        runtime__api__synthetic_attachments__PreviewBody: {
+            /** Attachments */
+            attachments: components["schemas"]["AttachmentBody"][];
+        };
+        /** EvidenceBody */
+        runtime__api__workbench__EvidenceBody: {
+            /** Fingerprint */
+            fingerprint: string;
+            /** Revision */
+            revision: number;
+            /** Value */
+            value?: unknown;
+        };
+        /** PrepareBody */
+        runtime__api__workbench__PrepareBody: {
+            /**
+             * Action
+             * @default credential
+             * @enum {string}
+             */
+            action: "credential" | "approve" | "reject" | "answer";
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            /** Call Id */
+            call_id?: string | null;
+            /** Params Hash */
+            params_hash?: string | null;
+            /** Run Id */
+            run_id: string;
+            /** Value */
+            value?: unknown;
         };
     };
     responses: never;
@@ -1429,6 +3732,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    offline_admin_agents__agent_id__versions__version__offline_post: {
+        parameters: {
+            query?: {
+                tenant_id?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                agent_id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfflineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -1624,6 +3971,170 @@ export interface operations {
             };
         };
     };
+    snapshot_digest_view_admin_agents__agent_id__versions__version__snapshot_digest_get: {
+        parameters: {
+            query?: {
+                tenant_id?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                agent_id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_access_admin_agents__agent_id__visibility_put: {
+        parameters: {
+            query: {
+                tenant_id: string;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisibilityBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    model_version_inventory_admin_model_version_inventory_get: {
+        parameters: {
+            query?: {
+                tenant_id?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_model_version_admin_model_versions__alias__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                alias: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPin"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     node_status_admin_node_get: {
         parameters: {
             query?: never;
@@ -1636,6 +4147,130 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_report_admin_quality_reports__regression_id__get: {
+        parameters: {
+            query: {
+                tenant_id: string;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                regression_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    create_admin_resource_versions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Create"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_access_admin_resource_versions__kind___resource_id___version__access_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                kind: "knowledge" | "dataset";
+                resource_id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Access"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1716,6 +4351,1542 @@ export interface operations {
             };
         };
     };
+    approval_inbox_v1_approvals_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalInboxView"];
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    approval_history_v1_approvals_history_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    read_evidence_v1_approvals__run_id__evidence_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    expire_approval_v1_approvals__run_id__expire_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpireBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"] | components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    get_definition_v1_builder_managed_definition_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefinitionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_v1_builder_managed_runs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__builder_managed_runs__Start"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_v1_builder_managed_runs_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Control"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inspect_v1_builder_managed_runs_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Control"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profiles_v1_builder_model_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_v1_builder_plan_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profiles_v1_builder_rag_candidate_profiles_get: {
+        parameters: {
+            query?: {
+                query?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    versioned_profiles_v1_builder_rag_candidate_profiles_v2_get: {
+        parameters: {
+            query?: {
+                generation?: string;
+                query?: string;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    versioned_profiles_v3_v1_builder_rag_candidate_profiles_v3_get: {
+        parameters: {
+            query?: {
+                generation?: string;
+                query?: string;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    documents_v1_builder_rag_documents_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_v1_builder_rag_profiles_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Selection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extract_v1_builder_semantic_extract_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SemanticRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    provider_v1_builder_semantic_managed_provider_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_v1_builder_semantic_managed_runs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__builder_semantic_managed_v1__Start"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inspect_v1_builder_semantic_managed_runs_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Inspect"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    provider_v1_builder_semantic_provider_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_tool_profile_v1_builder_tool_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ledger_v1_draft_debug_attempts_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    prepare_v1_draft_debug_attempts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__draft_debug__PrepareBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    inspect_v1_draft_debug_attempts__attempt_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    acknowledge_v1_draft_debug_attempts__attempt_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__draft_debug__EvidenceBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    save_case_v1_draft_debug_attempts__attempt_id__case_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    events_v1_draft_debug_attempts__attempt_id__events_get: {
+        parameters: {
+            query?: {
+                since_seq?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    execute_v1_draft_debug_attempts__attempt_id__execute_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__draft_debug__EvidenceBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    reconcile_v1_draft_debug_attempts__attempt_id__reconcile_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__draft_debug__EvidenceBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    run_evidence_v1_draft_debug_attempts__attempt_id__run_evidence_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    stream_v1_draft_debug_attempts__attempt_id__stream_get: {
+        parameters: {
+            query?: {
+                since_seq?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    cases_v1_draft_debug_cases_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    list_schedules_v1_local_run_schedules_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"] | {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    prepare_schedule_v1_local_run_schedules_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"] | {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    get_schedule_v1_local_run_schedules__schedule_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"] | {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    acknowledge_schedule_v1_local_run_schedules__schedule_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"] | {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    cancel_schedule_v1_local_run_schedules__schedule_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"] | {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    execute_schedule_v1_local_run_schedules__schedule_id__execute_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"] | {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    observe_schedule_v1_local_run_schedules__schedule_id__observe_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"] | {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    reauthorize_schedule_v1_local_run_schedules__schedule_id__reauthorize_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"] | {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
     messages_v1_messages_post: {
         parameters: {
             query?: never;
@@ -1762,6 +5933,15 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Agent concurrency or workbench conflict; AGENT_CONCURRENCY_LIMIT creates no Run. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1853,6 +6033,1413 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    candidate_context_v1_quality_agents__agent_id__versions__version__context_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                agent_id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityCandidateContext"];
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    confirm_v1_quality_captures_post: {
+        parameters: {
+            query?: {
+                include_request_binding?: boolean;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    capture_by_request_v1_quality_captures_by_request__request_id__get: {
+        parameters: {
+            query?: {
+                include_request_binding?: boolean;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    preview_v1_quality_captures_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__quality_capture__PreviewBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    list_datasets_v1_quality_datasets_get: {
+        parameters: {
+            query: {
+                agent_id: string;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    create_dataset_v1_quality_datasets_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDataset"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    get_request_v1_quality_datasets_requests__request_id__get: {
+        parameters: {
+            query: {
+                action: "create" | "edit" | "freeze";
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    get_dataset_v1_quality_datasets__dataset_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    edit_dataset_v1_quality_datasets__dataset_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditDataset"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    dataset_compatibility_v1_quality_datasets__dataset_id__compatibility_get: {
+        parameters: {
+            query: {
+                agent_version: string;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetCompatibility"];
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    freeze_dataset_v1_quality_datasets__dataset_id__freeze_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FreezeDataset"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    start_v1_quality_regressions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__quality_regressions__Start"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    by_request_v1_quality_regressions_by_request__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    get_v1_quality_regressions__regression_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                regression_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    cancel_v1_quality_regressions__regression_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                regression_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    continue_regression_v1_quality_regressions__regression_id__continue_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                regression_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Continue"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Current owner authorization required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bound quality execution unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Approval, sequence or one-shot execution state differs */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    owner_report_v1_quality_regressions__regression_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                regression_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    owner_report_applicability_v1_quality_regressions__regression_id__report_applicability_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                regression_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    catalog_v1_rag_documents_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    upload_v1_rag_documents_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Upload"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    by_request_v1_rag_documents_by_request__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    document_v1_rag_documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    access_state_v1_rag_documents__document_id__access_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    access_v1_rag_documents__document_id__access_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Access"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    document_chunks_v1_rag_documents__document_id__chunks_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    build_v1_rag_documents__document_id__neural_index_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    ensure_vector_index_v1_rag_documents__document_id__vector_index_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    evaluation_model_v1_rag_evaluation_model_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    generative_model_v1_rag_generative_model_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    models_v1_rag_models_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    search_v1_rag_search_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Search"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    validate_v1_rag_validate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__rag_validation__Validate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Private validation rejection; input values are never echoed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    catalog_v1_resources_catalog_get: {
+        parameters: {
+            query?: {
+                kind?: ("knowledge" | "dataset") | null;
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_v1_resources_validate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__resource_mounts__Validate"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1971,6 +7558,15 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Agent concurrency conflict; constraint contains limit and active counts; no Run created. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2377,6 +7973,45 @@ export interface operations {
             };
         };
     };
+    inspector_v1_runs__run_id__inspector_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"] | {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
     reject_v1_runs__run_id__reject_post: {
         parameters: {
             query?: never;
@@ -2430,6 +8065,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_checkpoint_v1_runs__run_id__restore_checkpoint_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Invalid request: validation errors or a private, sanitized rejection. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"] | {
+                        detail: string;
+                    };
                 };
             };
         };
@@ -2556,6 +8232,45 @@ export interface operations {
             };
         };
     };
+    preview_v1_workbench_attachment_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["runtime__api__synthetic_attachments__PreviewBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     attempts_v1_workbench_attempts_get: {
         parameters: {
             query?: never;
@@ -2604,7 +8319,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PrepareBody"];
+                "application/json": components["schemas"]["runtime__api__workbench__PrepareBody"];
             };
         };
         responses: {
@@ -2682,9 +8397,46 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EvidenceBody"];
+                "application/json": components["schemas"]["runtime__api__workbench__EvidenceBody"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receipt_v1_workbench_attempts__attempt_id__attachments_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -2723,9 +8475,88 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EvidenceBody"];
+                "application/json": components["schemas"]["runtime__api__workbench__EvidenceBody"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conversations_v1_workbench_conversations_get: {
+        parameters: {
+            query: {
+                agent_id: string;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_conversation_v1_workbench_conversations__conversation_id__get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-ai-subject"?: string | null;
+                "x-ai-tenant"?: string | null;
+            };
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -2916,7 +8747,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EvidenceBody"];
+                "application/json": components["schemas"]["runtime__api__workbench__EvidenceBody"];
             };
         };
         responses: {
@@ -2957,7 +8788,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EvidenceBody"];
+                "application/json": components["schemas"]["runtime__api__workbench__EvidenceBody"];
             };
         };
         responses: {
@@ -2998,7 +8829,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EvidenceBody"];
+                "application/json": components["schemas"]["runtime__api__workbench__EvidenceBody"];
             };
         };
         responses: {

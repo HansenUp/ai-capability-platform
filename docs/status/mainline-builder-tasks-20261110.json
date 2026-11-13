@@ -1,0 +1,1064 @@
+{
+  "schema_version": 1,
+  "plan_id": "mainline-builder-tracking-20261110",
+  "status": "backlog_with_approved_weekly_scope",
+  "implementation_started": false,
+  "source_design": "docs/design/mainline-builder-review-20261110.md",
+  "max_active_subagents": 3,
+  "model_lane_concurrency": 1,
+  "automation": "PAUSED; no new window",
+  "task_statuses": [
+    "awaiting_review",
+    "planned",
+    "ready",
+    "in_progress",
+    "implemented",
+    "in_review",
+    "needs_changes",
+    "verified",
+    "accepted",
+    "blocked",
+    "deferred"
+  ],
+  "file_ownership": {
+    "A": {
+      "write_scope": [
+        "多轮来源/语义合同的任务专用模块",
+        "澄清、更正、动作恢复的专用组件及其定向测试"
+      ],
+      "read_only": [
+        "B服务模块",
+        "共享入口/迁移/SDK/全局清单"
+      ],
+      "reviewer": "B审合同；C独立验收"
+    },
+    "B": {
+      "write_scope": [
+        "工具兼容、当前授权、受管工具回调/适配的任务专用模块",
+        "对应定向测试"
+      ],
+      "read_only": [
+        "A来源/组件",
+        "共享入口/迁移/SDK/全局清单"
+      ],
+      "reviewer": "A审合同；C独立验收"
+    },
+    "C": {
+      "write_scope": [
+        "独立场景/判据",
+        "独立测试、证据与审查报告"
+      ],
+      "read_only": [
+        "全部生产实现"
+      ],
+      "reviewer": "父核验独立性与证据；C不修被审生产代码"
+    },
+    "父": {
+      "write_scope": [
+        "main/router等共享入口",
+        "共享Contract/SDK/版本注册",
+        "DB/迁移",
+        "共享CSS与页面入口接线",
+        "全局状态/清单/固定候选"
+      ],
+      "read_only": [],
+      "reviewer": "C独立复核共享集成"
+    }
+  },
+  "tasks": [
+    {
+      "id": "ML-001",
+      "parent": "T0",
+      "title": "核对R03固定候选、工作区及当前能力基线",
+      "priority": "P0",
+      "owner": "父",
+      "reviewer": "C独立复核共享集成",
+      "batch": "B0",
+      "depends_on": [],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "核对R03固定候选、工作区及当前能力基线",
+      "acceptance": "记录源码范围、既有改动、证据版本；历史成功与失败分开",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-01"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-002",
+      "parent": "T0",
+      "title": "冻结共享动作到实际handler/权限/状态/错误的映射",
+      "priority": "P0",
+      "owner": "父",
+      "reviewer": "C独立复核共享集成",
+      "batch": "B0",
+      "depends_on": [
+        "ML-001"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "冻结共享动作到实际handler/权限/状态/错误的映射",
+      "acceptance": "每项注明可发现/提案/执行/人工确认/异人审批；空dispatcher标unsupported",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-01"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-003",
+      "parent": "T0",
+      "title": "冻结独立场景与能力覆盖矩阵",
+      "priority": "P0",
+      "owner": "C",
+      "reviewer": "父核验独立性与证据；C不修被审生产代码",
+      "batch": "B0",
+      "depends_on": [
+        "ML-001"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "冻结独立场景与能力覆盖矩阵",
+      "acceptance": "语义辅助L1a与受管循环L1b分别判定；正常/澄清/更正/工具/恢复判据执行前冻结",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-02"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-004",
+      "parent": "T0",
+      "title": "分配文件唯一作者并冻结共享合同",
+      "priority": "P0",
+      "owner": "父",
+      "reviewer": "C独立复核共享集成",
+      "batch": "B0",
+      "depends_on": [
+        "ML-002",
+        "ML-003"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "分配文件唯一作者并冻结共享合同",
+      "acceptance": "具体文件登记完成；共享接口、迁移、SDK和模型lane均有负责人，方可开发",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-02"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-101",
+      "parent": "T1",
+      "title": "必要澄清与完整多轮来源服务",
+      "priority": "P0",
+      "owner": "A",
+      "reviewer": "B审合同；C独立验收",
+      "batch": "B1",
+      "depends_on": [
+        "ML-004"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "必要澄清与完整多轮来源服务",
+      "acceptance": "原human/assistant历史、目标路径与版本绑定；不代答；歧义不保存",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-01",
+        "AB-02",
+        "AB-03"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-03"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-102",
+      "parent": "T1",
+      "title": "精确字段更正和supersedes合同",
+      "priority": "P0",
+      "owner": "A",
+      "reviewer": "B审合同；C独立验收",
+      "batch": "B1",
+      "depends_on": [
+        "ML-101"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "精确字段更正和supersedes合同",
+      "acceptance": "新建/修改保持未改字段、扩展、null/数组；来源冲突拒绝；长输入不截断修补",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-01",
+        "AB-02",
+        "AB-03"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-03"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-103",
+      "parent": "T1",
+      "title": "澄清/修订卡片与四步表单交接",
+      "priority": "P0",
+      "owner": "A",
+      "reviewer": "B审合同；C独立验收",
+      "batch": "B2",
+      "depends_on": [
+        "ML-102",
+        "ML-201"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "澄清/修订卡片与四步表单交接",
+      "acceptance": "真实双轮保存后表单同对象同revision；待确认方案修订使旧确认失效",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-01",
+        "AB-02",
+        "AB-03"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-07"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-201",
+      "parent": "T2",
+      "title": "none/inherit/selected和执行模式统一预检",
+      "priority": "P0",
+      "owner": "B",
+      "reviewer": "A审合同；C独立验收",
+      "batch": "B1",
+      "depends_on": [
+        "ML-004"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "none/inherit/selected和执行模式统一预检",
+      "acceptance": "新建无基线不猜inherit；selected精确绑定当前资源；不兼容组合明确澄清",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-04",
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-04"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-202",
+      "parent": "T2",
+      "title": "保存/执行前重验权限、Schema与质量适用性",
+      "priority": "P0",
+      "owner": "B",
+      "reviewer": "A审合同；C独立验收",
+      "batch": "B1",
+      "depends_on": [
+        "ML-201"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "保存/执行前重验权限、Schema与质量适用性",
+      "acceptance": "撤权/Schema漂移拒绝旧提案；Skill/挂载依赖重验；unknown不授予执行或发布资格",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-04",
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-04"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-203",
+      "parent": "T2",
+      "title": "工具兼容与质量合同独立审查",
+      "priority": "P0",
+      "owner": "C",
+      "reviewer": "父核验独立性与证据；C不修被审生产代码",
+      "batch": "B1",
+      "depends_on": [
+        "ML-102",
+        "ML-202"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "工具兼容与质量合同独立审查",
+      "acceptance": "审查冻结场景、矩阵及原型出口；A/B交付后定向验收，不替代真实UI全链",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-04",
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-08"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-301",
+      "parent": "T3",
+      "title": "共享动作持久确认与单一执行方接线",
+      "priority": "P0",
+      "owner": "父",
+      "reviewer": "C独立复核共享集成",
+      "batch": "B2",
+      "depends_on": [
+        "ML-102",
+        "ML-202",
+        "ML-203"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "共享动作持久确认、单一执行方及受管循环最小接线",
+      "acceptance": "确认绑定目标/revision/参数/身份；派发前回执持久化；模型无confirm/approve权限；父前置完成ML-302所需版本注册、路由及必要最小迁移，不等待ML-306",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-03",
+        "AB-04",
+        "AB-05",
+        "AB-06"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-05"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-302",
+      "parent": "T3",
+      "title": "最小Runtime受管发现/提案循环",
+      "priority": "P0",
+      "owner": "B",
+      "reviewer": "A审合同；C独立验收",
+      "batch": "B2",
+      "depends_on": [
+        "ML-301"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "最小Runtime受管发现/提案循环",
+      "acceptance": "注册AgentVersion、Run、runner、Broker实际轨迹；descriptor/helper不得替代；当前资源真实发现",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-03",
+        "AB-04",
+        "AB-05",
+        "AB-06"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-06"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-303",
+      "parent": "T3",
+      "title": "人工确认后的同会话恢复与原操作对账",
+      "priority": "P0",
+      "owner": "B",
+      "reviewer": "A审合同；C独立验收",
+      "batch": "B2",
+      "depends_on": [
+        "ML-302"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "人工确认后的同会话恢复与原操作对账",
+      "acceptance": "确认结果读回到循环；同Run挂起/恢复有证，或显式parent/action新Run；断连不重复副作用",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-03",
+        "AB-04",
+        "AB-05",
+        "AB-06"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-06"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-304",
+      "parent": "T3",
+      "title": "调试/固化/回归/发布准备工具适配",
+      "priority": "P0",
+      "owner": "B",
+      "reviewer": "A审合同；C独立验收",
+      "batch": "B3",
+      "depends_on": [
+        "ML-303"
+      ],
+      "status": "deferred",
+      "implementation_started": false,
+      "deliverable": "调试/固化/回归/发布准备工具适配",
+      "acceptance": "复用现有服务；每个动作唯一执行方；目标Run/dataset/regression/report可追溯；发布变更仍人工确认",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-03",
+        "AB-04",
+        "AB-05",
+        "AB-06"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-305",
+      "parent": "T3",
+      "title": "统一动作卡片、进度、停止与恢复界面",
+      "priority": "P0",
+      "owner": "A",
+      "reviewer": "B审合同；C独立验收",
+      "batch": "B3",
+      "depends_on": [
+        "ML-103",
+        "ML-301"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "统一动作卡片、进度、停止与恢复界面",
+      "acceptance": "冲突/撤权/未知/刷新有出口；长任务可停止；逻辑取消与物理停止明确区分",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-03",
+        "AB-04",
+        "AB-05",
+        "AB-06"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-07"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-306",
+      "parent": "T3",
+      "title": "完成共享路由/版本/SDK/最小迁移集成",
+      "priority": "P0",
+      "owner": "父",
+      "reviewer": "C独立复核共享集成",
+      "batch": "B3",
+      "depends_on": [
+        "ML-304",
+        "ML-305"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "完成共享路由/版本/SDK/最小迁移集成",
+      "acceptance": "服务端状态一致；旧语义辅助入口兼容；新增接口和迁移定向验证通过；本项仅后续生命周期与最终SDK汇总，最小受管运行接线已由ML-301完成",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-03",
+        "AB-04",
+        "AB-05",
+        "AB-06"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-08"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-401",
+      "parent": "T4",
+      "title": "新建/修改/必要澄清的真实文本产品链",
+      "priority": "P0",
+      "owner": "C",
+      "reviewer": "父核验独立性与证据；C不修被审生产代码",
+      "batch": "B4",
+      "depends_on": [
+        "ML-306"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "新建/修改/必要澄清的真实文本产品链",
+      "acceptance": "原文判据→确认保存→同目标Run→显式冻结→新child回归→匹配报告→人工灰度/回滚",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-01",
+        "AB-02",
+        "AB-05",
+        "AB-06",
+        "AB-07"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-09"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-402",
+      "parent": "T4",
+      "title": "selected合成工具的真实产品链",
+      "priority": "P0",
+      "owner": "C",
+      "reviewer": "父核验独立性与证据；C不修被审生产代码",
+      "batch": "B4",
+      "depends_on": [
+        "ML-306"
+      ],
+      "status": "deferred",
+      "implementation_started": false,
+      "deliverable": "selected合成工具的真实产品链",
+      "acceptance": "配置/当前授权/实际调用/质量适用性一致；无可执行兼容模式则记录阻断，不缩成仅保存",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-01",
+        "AB-02",
+        "AB-05",
+        "AB-06",
+        "AB-07"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-403",
+      "parent": "T4",
+      "title": "受管循环与页面交接分别独立判定",
+      "priority": "P0",
+      "owner": "C",
+      "reviewer": "父核验独立性与证据；C不修被审生产代码",
+      "batch": "B4",
+      "depends_on": [
+        "ML-306"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "受管循环与页面交接分别独立判定",
+      "acceptance": "L1a和L1b各列原Run/Broker/人工确认/回执证据；模型执行与HTTP/mock证据分开",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-01",
+        "AB-02",
+        "AB-05",
+        "AB-06",
+        "AB-07"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-09"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-501",
+      "parent": "T5",
+      "title": "异常与双入口等价验证",
+      "priority": "P0",
+      "owner": "C",
+      "reviewer": "父核验独立性与证据；C不修被审生产代码",
+      "batch": "B4",
+      "depends_on": [
+        "ML-306"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "异常与双入口等价验证",
+      "acceptance": "跨租户/注入/撤权/Schema漂移/CAS冲突/丢响应/取消/质量失败及unknown逐项有出口",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-03",
+        "AB-04",
+        "AB-06",
+        "AB-07",
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-12"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-502",
+      "parent": "T5",
+      "title": "真实页面与必要可访问性复核",
+      "priority": "P0",
+      "owner": "C",
+      "reviewer": "父核验独立性与证据；C不修被审生产代码",
+      "batch": "B4",
+      "depends_on": [
+        "ML-306"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "真实页面与必要可访问性复核",
+      "acceptance": "1440/390布局、键盘/焦点/名称、空态失败状态；表单对话配置权限与闸门等价",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-03",
+        "AB-04",
+        "AB-06",
+        "AB-07",
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-13"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-503",
+      "parent": "T5",
+      "title": "冻结候选并复现受影响回归/冷迁移/构建",
+      "priority": "P0",
+      "owner": "父",
+      "reviewer": "C独立复核共享集成",
+      "batch": "B5",
+      "depends_on": [
+        "ML-401",
+        "ML-402",
+        "ML-403",
+        "ML-501",
+        "ML-502"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "冻结候选并复现受影响回归/冷迁移/构建",
+      "acceptance": "候选摘要、受影响检查、SDK/双端构建、零源码漂移/逃逸和清理结果齐全；B4产品证据与当前源码摘要逐项核对，行为修订使相关证据待重验，不自动继承",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-03",
+        "AB-04",
+        "AB-06",
+        "AB-07",
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-14",
+        "WK-15"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-504",
+      "parent": "T5",
+      "title": "独立结论收口与下一阶段评审",
+      "priority": "P0",
+      "owner": "父",
+      "reviewer": "C独立复核共享集成",
+      "batch": "B5",
+      "depends_on": [
+        "ML-503"
+      ],
+      "status": "planned",
+      "implementation_started": false,
+      "deliverable": "独立结论收口与下一阶段评审",
+      "acceptance": "强制场景通过且阻断0；失败保留；更新能力矩阵/清单/状态；未准出不标完成",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-03",
+        "AB-04",
+        "AB-06",
+        "AB-07",
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [
+        "WK-16",
+        "WK-17"
+      ],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-601",
+      "parent": "T6",
+      "title": "远端provider身份/可变性与索引合同",
+      "priority": "P1",
+      "owner": "父",
+      "reviewer": "C独立复核共享集成",
+      "batch": "R0",
+      "depends_on": [
+        "ML-004"
+      ],
+      "status": "deferred",
+      "implementation_started": false,
+      "deliverable": "远端provider身份/可变性与索引合同",
+      "acceptance": "准确响应身份、4096维、模型/参数/索引/报告摘要政策冻结；不伪称不可变revision",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-04",
+        "AB-05",
+        "AB-06",
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-602",
+      "parent": "T6",
+      "title": "新远端索引/检索/重排与来源绑定",
+      "priority": "P1",
+      "owner": "B",
+      "reviewer": "A审合同；C独立验收",
+      "batch": "R1",
+      "depends_on": [
+        "ML-601",
+        "ML-504"
+      ],
+      "status": "deferred",
+      "implementation_started": false,
+      "deliverable": "新远端索引/检索/重排与来源绑定",
+      "acceptance": "新建独立索引与新证据；身份/维度/权限/参数漂移拒绝，不借旧本地索引和报告",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-04",
+        "AB-05",
+        "AB-06",
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    },
+    {
+      "id": "ML-603",
+      "parent": "T6",
+      "title": "远端RAG真实合成闭环独立验收",
+      "priority": "P1",
+      "owner": "C",
+      "reviewer": "父核验独立性与证据；C不修被审生产代码",
+      "batch": "R2",
+      "depends_on": [
+        "ML-602",
+        "ML-504"
+      ],
+      "status": "deferred",
+      "implementation_started": false,
+      "deliverable": "远端RAG真实合成闭环独立验收",
+      "acceptance": "新来源→Run→新回归→匹配质量报告→发布交接，负向验证与独立固定候选；不阻塞L1准出",
+      "design_ref": "docs/design/mainline-builder-review-20261110.md",
+      "acceptance_refs": [
+        "AB-04",
+        "AB-05",
+        "AB-06",
+        "AB-08"
+      ],
+      "file_claims": [],
+      "file_claim_state": "required_before_start",
+      "evidence": [],
+      "blockers": [],
+      "attempts": [],
+      "last_updated": "2026-11-10",
+      "weekly_slices": [],
+      "scope_note": "完整出口仍按原任务；周切片单独验收，不自动接受完整任务"
+    }
+  ],
+  "weekly_plan": "docs/design/weekly-builder-delivery-20261110.md",
+  "weekly_ledger": "docs/status/weekly-builder-tasks-20261110.json",
+  "weekly_progress_reflection": {
+    "note": "26项为完整范围总账。本映射仅回映周账本切片证据，不改变本文件任何任务状态或implementation_started；周切片acceptance按parent_acceptance_policy不自动提升原完整任务。不能据此说全部未开工，也不能据此批量改accepted。",
+    "reflected_on": "2026-11-11T01:18:51+00:00",
+    "reflected_by": "coding agent B HB01",
+    "weekly_ledger": "docs/status/weekly-builder-tasks-20261110.json",
+    "mappings": [
+      {
+        "ml": [
+          "ML-001",
+          "ML-002"
+        ],
+        "weekly": "WK-01",
+        "weekly_status": "accepted"
+      },
+      {
+        "ml": [
+          "ML-003",
+          "ML-004"
+        ],
+        "weekly": "WK-02",
+        "weekly_status": "accepted"
+      },
+      {
+        "ml": [
+          "ML-101",
+          "ML-102"
+        ],
+        "weekly": "WK-03",
+        "weekly_status": "in_progress",
+        "slice": "MT02必要澄清/更正/keep真实产品链+长输入受控HTTP工程（section46/47/48有界）"
+      },
+      {
+        "ml": [
+          "ML-201",
+          "ML-202"
+        ],
+        "weekly": "WK-04",
+        "weekly_status": "in_progress",
+        "slice": "C04三态none/inherit/selected+409/403只读观察（S48-01/02有界）"
+      },
+      {
+        "ml": [
+          "ML-301"
+        ],
+        "weekly": "WK-05",
+        "weekly_status": "accepted (bounded slice)"
+      },
+      {
+        "ml": [
+          "ML-302",
+          "ML-303"
+        ],
+        "weekly": "WK-06",
+        "weekly_status": "accepted (bounded slice)"
+      },
+      {
+        "ml": [
+          "ML-103",
+          "ML-305"
+        ],
+        "weekly": "WK-07",
+        "weekly_status": "in_progress",
+        "slice": "真实双入口保存/同r1表单已有；旧pending取消→新确认/save/full4为SFC工程（section47/48）"
+      },
+      {
+        "ml": [
+          "ML-203",
+          "ML-306"
+        ],
+        "weekly": "WK-08",
+        "weekly_status": "accepted (bounded: Q01/MT02/RB01)"
+      },
+      {
+        "ml": [
+          "ML-401",
+          "ML-403"
+        ],
+        "weekly": "WK-09",
+        "weekly_status": "accepted (bounded: Q01+MT02+RB01独立审计)"
+      },
+      {
+        "ml": [],
+        "weekly": "WK-10",
+        "weekly_status": "in_progress",
+        "slice": "RAG08真实保存/target/固化冻结/新child/report/人工10→0有界通过（section47）"
+      },
+      {
+        "ml": [],
+        "weekly": "WK-11",
+        "weekly_status": "in_progress",
+        "slice": "同WK-10 RAG08切片；完整双入口RAG等价仍partial"
+      },
+      {
+        "ml": [
+          "ML-501"
+        ],
+        "weekly": "WK-12",
+        "weekly_status": "in_progress",
+        "slice": "S48-05八切片最小异常矩阵+C04 409/403（section48有界）"
+      },
+      {
+        "ml": [
+          "ML-502"
+        ],
+        "weekly": "WK-13",
+        "weekly_status": "in_progress",
+        "slice": "S48-04 390窄列/焦点（section48有界）"
+      },
+      {
+        "ml": [
+          "ML-503"
+        ],
+        "weekly": "WK-14",
+        "weekly_status": "planned (owner primary B)"
+      },
+      {
+        "ml": [
+          "ML-503"
+        ],
+        "weekly": "WK-15",
+        "weekly_status": "planned; prework candidate09/12 cold reproduction PASS_ENGINEERING_ONLY"
+      },
+      {
+        "ml": [
+          "ML-504"
+        ],
+        "weekly": "WK-16",
+        "weekly_status": "planned"
+      },
+      {
+        "ml": [
+          "ML-504"
+        ],
+        "weekly": "WK-17",
+        "weekly_status": "planned"
+      }
+    ],
+    "deferred_mapping": {
+      "ML-304": "本周使用现有控件，全套模型工具自动衔接后续（weekly deferred）",
+      "ML-402": "selected完整质量链后续批（weekly deferred）",
+      "ML-601": "远端RAG支线后续（weekly deferred）",
+      "ML-602": "远端RAG支线后续（weekly deferred）",
+      "ML-603": "远端RAG支线后续（weekly deferred）"
+    }
+  }
+}

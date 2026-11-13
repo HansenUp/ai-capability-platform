@@ -5,6 +5,7 @@ import { isLoggedIn, login } from "./auth";
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
+    { path: "/scenarios", component: () => import("./views/Scenarios.vue") },
     { path: "/queries", component: () => import("./views/Queries.vue") },
     { path: "/tasks", component: () => import("./views/Tasks.vue") },
     { path: "/", component: () => import("./views/AgentList.vue") },           // 可用 Agent 列表

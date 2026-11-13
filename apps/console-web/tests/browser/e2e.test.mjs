@@ -16,7 +16,7 @@ test("隔离真实 Console/Runtime：创建→发布→同 Run 对话→他人�
   });
   const agent = `s12-e2e-${Date.now()}`;
   try {
-    await page.goto(`${profile.url}/manage/agents`);
+    await page.goto(`${profile.url}/manage/advanced-agent`);
     await page.getByLabel("Agent ID", { exact: true }).fill(agent);
     await page.getByLabel("版本", { exact: true }).fill("1");
     await page.getByLabel("完整 config JSON（高级编辑，保留扩展字段）", { exact: true }).fill(JSON.stringify({ tools: ["ticket.close_batch"], user_input: true }));

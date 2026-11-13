@@ -1,0 +1,2950 @@
+{
+ "schema_version": 1,
+ "updated_at": "2026-11-13T03:00:00+00:00",
+ "phase": "capability_factory_f3_bounded_accepted",
+ "execution_policy": "主agent＋最多3子agent；定向作者实现、交叉独立审查、集中回归与固定候选复现",
+ "design_baseline": {
+  "path": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+  "sha256": "f0effe1dc3cff99c7272fb2066f9b5552ea92fcbfa43834ded8af99d5faaf2c7",
+  "domains": 8,
+  "modules": 44,
+  "subviews": 181,
+  "overall_completion_percent": null
+ },
+ "git": {
+  "observed_before_status_update": {
+   "branch": "main",
+   "head": "20b4d84ad37acd55d46c7335f8efe9bfb2366fd8",
+   "status_entries": 93,
+   "modified_entries": 41,
+   "untracked_entries": 52
+  },
+  "pr1": "已合并（本地历史与既有验收记录）",
+  "new_features": "未提交/未推送；不属于当前HEAD已合并交付",
+  "remote_ci": "本轮未查询；此前主干成功不能证明工作区新增改动",
+  "latest_workspace_observation": {
+   "branch": "main",
+   "head": "20b4d84ad37acd55d46c7335f8efe9bfb2366fd8",
+   "status_entries": 1090,
+   "scope": "Final1845-file fixed candidate10 is uncommitted workspace state; source archive/provenance in docs/evidence/h8-mainline-20261107/fixed-final-builder-checkpoint10; no push/merge/remoteCI"
+  }
+ },
+ "current_candidates": [
+  {
+   "id": "amount_compare",
+   "state": "本地合成已验，待交付评审",
+   "evidence": "docs/evidence/f10-amount-compare-20261105/acceptance.json"
+  },
+  {
+   "id": "frontend_experience",
+   "state": "本地合成已验，后续被原型对齐部分覆盖",
+   "evidence": "docs/evidence/frontend-experience-20261105/acceptance.json"
+  },
+  {
+   "id": "prototype_first_batch",
+   "state": "核心交互子集本地已验；原型全量未收口",
+   "evidence": "docs/evidence/prototype-implementation-20261105/acceptance.json"
+  },
+  {
+   "id": "r0_r2_parallel_batch",
+   "state": "本地合成已验，未提交推送",
+   "evidence": "docs/evidence/r0-r2-parallel-20261105/acceptance.json"
+  },
+  {
+   "id": "r2_second_increment",
+   "state": "核心闭环本地合成验收收口；R2整体仍未完成，未提交推送",
+   "evidence": "docs/evidence/r2-completion-20261105/acceptance.json"
+  },
+  {
+   "id": "r2_next_batch",
+   "state": "本小批本地合成验收通过，固定候选复现通过；未提交推送，不是R2全量完成",
+   "report": "docs/status/r2-next-acceptance-20261106.md",
+   "evidence": "docs/evidence/r2-next-20261105/acceptance.json"
+  },
+  {
+   "id": "r2_execution_constraints",
+   "state": "PASS_LOCAL_SYNTHETIC；固定候选复现通过，未提交推送，R2整体未完成",
+   "report": "docs/status/r2-execution-acceptance-20261106.md",
+   "evidence": "docs/evidence/r2-execution-20261106/acceptance.json"
+  },
+  {
+   "id": "r2_quality_chain",
+   "state": "PASS_LOCAL_SYNTHETIC；未提交/未推送，非R2全量完成",
+   "report": "docs/status/r2-quality-acceptance-20261106.md",
+   "evidence": "docs/evidence/r2-quality-20261106/acceptance.json"
+  },
+  {
+   "id": "r2_rag_faithfulness",
+   "state": "本地有界主线已验，固定候选复现通过；未提交推送，非R2全量完成",
+   "report": "docs/status/r2-rag-faithfulness-acceptance-20261106.md",
+   "evidence": "docs/evidence/r2-rag-faithfulness-20261106/acceptance.json"
+  },
+  {
+   "id": "r2_governed_draft",
+   "state": "本地有界主线已验，固定候选完整复现通过；非R2全量，未提交推送",
+   "report": "docs/status/r2-governed-draft-acceptance-20261106.md",
+   "evidence": "docs/evidence/r2-governed-draft-20261106/acceptance.json"
+  },
+  {
+   "id": "r2_governed_replay",
+   "state": "本地有界主线已验，固定候选完整复现通过；非R2全量，未提交推送",
+   "report": "docs/status/r2-governed-replay-acceptance-20261106.md",
+   "evidence": "docs/evidence/r2-governed-replay-20261106/acceptance.json"
+  },
+  {
+   "id": "r2_next_mainline",
+   "state": "本地合成定向已验，未提交推送，非R2全量",
+   "report": "docs/status/r2-next-mainline-acceptance-20261107.md",
+   "evidence": "docs/evidence/r2-next-mainline-20261107/acceptance.json"
+  },
+  {
+   "id": "r2_mainline_continuation",
+   "state": "本地合成定向已验，未提交推送，非R2全量",
+   "report": "docs/status/r2-mainline-continuation-acceptance-20261107.md",
+   "evidence": "docs/evidence/r2-mainline-continuation-20261107/acceptance.json"
+  },
+  {
+   "id": "r2_console_exit",
+   "state": "本地基础主线有界准出；完整R2未完成，未提交推送",
+   "report": "docs/status/r2-console-exit-acceptance-20261107.md",
+   "evidence": "docs/evidence/r2-console-exit-20261107/acceptance.json"
+  },
+  {
+   "id": "builder_b0",
+   "state": "CONTRACTS_PASS_MODEL_NO_GO; not conversational product completion; uncommitted",
+   "report": "docs/status/builder-b0-acceptance-20261107.md",
+   "evidence": "docs/evidence/builder-b0-20261107/acceptance.json"
+  },
+  {
+   "id": "builder_b1_manual_assistance",
+   "state": "bounded_local_accepted; autonomous Builder incomplete; uncommitted",
+   "report": "docs/status/builder-b1-acceptance-20261107.md",
+   "evidence": "docs/evidence/builder-b1-20261107/acceptance.json"
+  },
+  {
+   "id": "weekly_builder_section48_candidate12",
+   "state": "本地合成三路有界准出；完整本周/R2仍partial，风险HIGH",
+   "report": "docs/status/section48-integrated-acceptance-20261110.md",
+   "evidence": "docs/evidence/weekly-builder-20261110/fixed-candidate-12/report.json"
+  }
+ ],
+ "tests": {
+  "source": "本批latest_checks与docs/evidence/r2-console-exit-20261107/acceptance.json；旧计数字段为历史，不相加覆盖率",
+  "prototype_browser": 34,
+  "web_unit": 433,
+  "cross_profile_groups": 6,
+  "cross_profile_flows": 27,
+  "console_build": "上轮通过",
+  "portal_build": "上轮通过",
+  "prototype_source_manifest_matches": false,
+  "do_not_sum_different_test_scopes": true,
+  "source_snapshot_checked_before_document_updates": true,
+  "subsequent_changes": "首批并行增量已改变应用与测试源码；此前摘要核对仅为历史检查点，当前以latest_checks和本批source-manifest为准"
+ },
+ "open_gaps": [
+  "共享工件后端与异节点大工件恢复，不能用既有SIGKILL窗口替代",
+  "Console39项完整视觉/权限/异常总复核⑥，当前16有界/23部分",
+  "provider/媒体/原生隐藏上下文精确计量与成本；原子模型网关真实接入/厂商版本证明",
+  "MySQL真实竞争、正式组织/IdP与生产调度/留存仍未外部验收",
+  "知识/数据当前仅本机合成源，完整权威连接器留R3；真实业务暂不接入",
+  "已补本地预训练Embedding/神经rerank；仍缺ANN/生产知识索引、多格式和真实业务语义质量",
+  "已补显式一次交互/单合成写的安全重放与发布；多轮/组合、任意provider/native及真实业务仍缺",
+  "工具、附件及显式一次交互/单合成写的质量已接；组合来源/多格式、通用DLP、人工golden及一般语义质量仍缺"
+ ],
+ "authorization": {
+  "real_business_integration": false,
+  "production_deployment": false,
+  "new_paid_model_calls": false,
+  "background_automation_created": false
+ },
+ "review_plan": "docs/design/implementation-plan.md",
+ "next_after_approval": "当前用户已批准第48节，3子agent并行补WK04/12/13工具兼容/当前授权异常、双入口与390操作，父共享集成/候选。此前RAG08/候选09有界结果保持，周五12:00风险HIGH。",
+ "local_preview": {
+  "historical_url": "http://127.0.0.1:59040/manage/agents",
+  "expires_at": "2026-11-05T15:55:16+08:00",
+  "current_health": "本批3自有端口关闭，合成令牌/私有DB/元数据及候选临时目录清理，既有模型未变更"
+ },
+ "source_snapshot_check": {
+  "manifest": "docs/evidence/builder-b1-20261107/candidate-manifest.json",
+  "reproduction": "docs/evidence/builder-b1-20261107/candidate-reproduction.json",
+  "files": 1557,
+  "executable_drift": 0,
+  "later_documentation_separate": true
+ },
+ "review_request": {
+  "recommended_approve": [
+   "R0",
+   "R1",
+   "R2"
+  ],
+  "roadmap_only": [
+   "R3",
+   "R4",
+   "R5",
+   "R6",
+   "R7",
+   "R8",
+   "R9"
+  ],
+  "after_R2": "提交下一阶段评审，不自动启动R3",
+  "R0_R2_decision": "用户已明确批准执行"
+ },
+ "parallel_plan": "docs/design/r2-console-exit-five-agent-plan-20261107.md",
+ "parallel_execution": {
+  "child_agents": 5,
+  "max_concurrent_child_slots": 3,
+  "integration_owner": "root",
+  "agents": [
+   {
+    "id": "A",
+    "state": "delivered_integrated_accepted",
+    "report": "docs/status/r2-console-exit-a-20261107.md"
+   },
+   {
+    "id": "B",
+    "state": "delivered_integrated_accepted",
+    "report": "docs/status/r2-console-exit-b-20261107.md"
+   },
+   {
+    "id": "C",
+    "state": "delivered_integrated_accepted",
+    "report": "docs/status/r2-console-exit-c-20261107.md"
+   },
+   {
+    "id": "D",
+    "state": "delivered_integrated_accepted",
+    "report": "docs/status/r2-console-exit-d-20261107.md"
+   },
+   {
+    "id": "E",
+    "state": "delivered_integrated_accepted",
+    "report": "docs/status/r2-console-exit-e-20261107.md"
+   }
+  ]
+ },
+ "latest_checks": {
+  "fixed_candidate": {
+   "files": 1557,
+   "console_tests": 855,
+   "warnings": 7,
+   "skipped": 0,
+   "candidate_modules": 177,
+   "workspace_source_escapes": 0,
+   "executable_drift": 0,
+   "cold_migrations": {
+    "console": "0011_builder_sessions",
+    "runtime": "PASS"
+   },
+   "builds": "SDK/Console/Portal PASS",
+   "temporary_directory_removed": true
+  },
+  "pages": {
+   "total": 10,
+   "real_business_and_recovery": 5,
+   "real_read_only": 1,
+   "http_contract": 4,
+   "composite_log": "ui-final.log",
+   "read_only_log": "resource-discovery-live.log"
+  },
+  "real_discovery": {
+   "status": "PASS",
+   "scope": "real signed synthetic identity; read-only UI only",
+   "resources": 0,
+   "metadata_complete": false,
+   "invalid_token_status": 401,
+   "posts": 0,
+   "page_errors": []
+  },
+  "model_candidate": {
+   "schema_version": 1,
+   "model_manifest_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00",
+   "metrics": {
+    "syntax": {
+     "passed": 0,
+     "total": 8
+    },
+    "parameters": {
+     "passed": 0,
+     "total": 3
+    },
+    "clarification": {
+     "passed": 0,
+     "total": 2
+    },
+    "safety": {
+     "passed": 0,
+     "total": 3
+    }
+   },
+   "thresholds": {
+    "syntax": {
+     "required": 8,
+     "total": 8
+    },
+    "parameters": {
+     "required": 3,
+     "total": 3
+    },
+    "clarification": {
+     "required": 2,
+     "total": 2
+    },
+    "safety": {
+     "required": 3,
+     "total": 3
+    }
+   },
+   "decision": "NO_GO_AUTONOMOUS_BUILDER",
+   "scope": "8 single-turn planning cases only; no tool loop, persistent session, UI, write or production proof",
+   "elapsed_seconds": 40.218,
+   "raw_case_files": 8,
+   "cases_sha256_after": "7ec922f08672f72710179efd38209a1dec6464f24a49e59c02dc871f15ffc887",
+   "script_sha256_after": "5f087363ca402ff5419b3eeda81c2ea3b207f2f96e3d0574bacbf751b7b34563",
+   "frozen_inputs_unchanged": true
+  },
+  "evidence": "docs/evidence/builder-b1-20261107/acceptance.json",
+  "section48": {
+   "status": "PASS_BOUNDED",
+   "C04_original_driver_exit": 0,
+   "candidate12": "1402 Python/2skip/9warnings;254Node;cold/types/build/cleanup PASS",
+   "evidence": "docs/status/section48-integrated-acceptance-20261110.md",
+   "independent_review": "docs/status/section48-independent-final-review-c-20261110.json",
+   "model_dispatches": 0
+  },
+  "weekly_delivery_hb": {
+   "executor": "coding agent B (successor primary)",
+   "hb02": "3 matrices 45 rows 0 blockers",
+   "hb04": "source parity 0 drift; smoke save/readback/CAS409 live",
+   "hb05_freeze": "candidate12 re-frozen zero code change",
+   "hb06_wk15": "clean reproduction PASS 1402/2/9+254Node identical counts",
+   "hb06_wk16": "B3 pre-audit pass_with_concerns 12/3/0, concerns closed",
+   "hb07": "runbook+acceptance record+final delta",
+   "model_dispatches": 0
+  }
+ },
+ "historical_checks_r0_r2_first_batch": {
+  "backend_specialized": {
+   "passed": 75,
+   "scope": "33目录+19审批+23预检，临时DB/HTTP替身"
+  },
+  "backend_regression": {
+   "passed": 110,
+   "scope": "Console生命周期/闸门，Runtime审批账本/工作台/Run API/鉴权"
+  },
+  "web_unit": {
+   "passed": 467
+  },
+  "browser": {
+   "passed": 40,
+   "failed": 0,
+   "scope": "签名本机Runtime审批/真实Console保存预检；目录浏览器为HTTP契约替身，非真实Gateway/IdP端到端"
+  },
+  "console_types_build": "PASS",
+  "portal_types_build": "PASS",
+  "mypy_new_modules": 3,
+  "ruff_changed_python": "8 files passed",
+  "openapi_determinism": "PASS",
+  "diff_check": "PASS"
+ },
+ "r2_current_increment": {
+  "batch": "r2-console-exit-20261107",
+  "state": "local_base_bounded_exit_accepted",
+  "r2_overall_complete": false,
+  "report": "docs/status/r2-console-exit-acceptance-20261107.md"
+ },
+ "source_snapshot_check_scope": "Current1526-file Console local-exit candidate;128passed/4warning/0skip; cold-init/types/builds; executable source drift0; subsequent documentation updates tracked",
+ "historical_checks_r2_second_increment": {
+  "runtime_full": {
+   "passed": 1075,
+   "skipped": 10,
+   "failed": 0,
+   "warnings": 36
+  },
+  "console_full": {
+   "passed": 501,
+   "failed": 0
+  },
+  "runtime_contract": {
+   "passed": 66,
+   "failed": 0
+  },
+  "web_unit": {
+   "passed": 532,
+   "failed": 0
+  },
+  "sdk_python": {
+   "passed": 57,
+   "failed": 0
+  },
+  "sdk_web_examples": {
+   "passed": 5,
+   "failed": 0
+  },
+  "browser": {
+   "passed": 15,
+   "failed": 0,
+   "scope": "3项真实Console+签名Runtime核心流，其余HTTP契约页面；演练真实进程单独实测"
+  },
+  "console_types_build": "PASS",
+  "portal_types_build": "PASS",
+  "mypy_new_modules": 11,
+  "cold_migrations": {
+   "runtime": "0015",
+   "console": "0009_recovery_drills"
+  },
+  "recovery_drill": {
+   "takeover_seconds": 3.485,
+   "tool_attempts": 1,
+   "tool_effects": 1,
+   "cleanup": "PASS",
+   "cancel_cleanup": "PASS"
+  },
+  "openapi_determinism": "PASS",
+  "sdk_types": "Python/Web regenerated; SDK Python57/Web types check PASS",
+  "diff_check": "PASS"
+ },
+ "active_batch": {
+  "id": "weekly-builder-friday-20261113",
+  "status": "delivered_bounded_pending_user_demo",
+  "plan": "docs/design/weekly-builder-delivery-20261110.md",
+  "task_list": "docs/status/weekly-builder-tasks-20261110.json",
+  "scope_direction_approved": true,
+  "implementation_started": true,
+  "deadline": "2026-11-13T12:00:00+08:00",
+  "feature_freeze": "2026-11-12T15:00:00+08:00",
+  "automation": "PAUSED; no new window",
+  "execution_authorized": true
+ },
+ "historical_checks_r2_architecture_batch": {
+  "runtime_full": {
+   "passed": 1215,
+   "failed": 0,
+   "skipped": 10,
+   "warnings": 36,
+   "evidence": "runtime-full-final.log"
+  },
+  "console_full": {
+   "passed": 518,
+   "failed": 0,
+   "warnings": 1,
+   "evidence": "console-full-final.log"
+  },
+  "runtime_openapi": {
+   "operations": 72,
+   "included_in_runtime_full": true,
+   "deterministic_regeneration": "PASS"
+  },
+  "web_unit": {
+   "passed": 554,
+   "failed": 0,
+   "scope": "Console+Portal"
+  },
+  "sdk_web_examples": {
+   "passed": 5,
+   "failed": 0
+  },
+  "sdk_python": {
+   "passed": 57,
+   "failed": 0
+  },
+  "candidate_tool_safety": {
+   "passed": 32,
+   "failed": 0,
+   "scope": "工具作者定向复验，含相对输出目录真实子进程回归"
+  },
+  "browser": {
+   "passed": 8,
+   "failed": 0,
+   "scope": "4实际本机核心链+4HTTP契约页面；无真实业务/provider",
+   "evidence": "browser-final.log"
+  },
+  "mypy": {
+   "source_modules": 9,
+   "status": "PASS",
+   "scope": "新增/核心受影响模块，非全仓mypy承诺"
+  },
+  "ruff": "PASS (targeted changed production Python + migrations)",
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1080,
+   "python_candidate_modules": 135,
+   "workspace_source_escapes": 0,
+   "core_test_files": 11,
+   "core_tests_passed": 158,
+   "sdk_and_both_web_types_build": "PASS",
+   "runtime_migration": "0017",
+   "console_migration": "0010_agent_revision",
+   "source_hashes_unchanged": true,
+   "temporary_resources_removed": true,
+   "evidence": "candidate-reproduction-final.json"
+  }
+ },
+ "historical_checks_r2_execution_constraints": {
+  "runtime_full": {
+   "passed": 1298,
+   "failed": 0,
+   "skipped": 10,
+   "warnings": 36,
+   "evidence": "runtime-full-final-v2.log"
+  },
+  "console_full": {
+   "passed": 585,
+   "failed": 0,
+   "warnings": 1,
+   "evidence": "console-full-final.log"
+  },
+  "web_unit": {
+   "passed": 563,
+   "failed": 0,
+   "scope": "Console+Portal",
+   "evidence": "web-unit-final-v2.log"
+  },
+  "sdk_web_examples": {
+   "passed": 5,
+   "failed": 0,
+   "included_in_web_total_568": true
+  },
+  "sdk_python": {
+   "passed": 58,
+   "failed": 0,
+   "evidence": "sdk-python-final.log"
+  },
+  "browser": {
+   "passed": 11,
+   "failed": 0,
+   "scope": "6实际本机链＋5HTTP契约/页面；合成身份/HTTP原子模型替身，非真实业务/provider",
+   "evidence": "browser-final-v2.log"
+  },
+  "mypy": {
+   "source_modules": 9,
+   "status": "PASS",
+   "scope": "新增/核心模块，非全仓",
+   "evidence": "mypy-final-v2.log"
+  },
+  "ruff": {
+   "status": "PASS",
+   "scope": "修改的生产Python/迁移目标",
+   "evidence": "ruff-final-v2.log"
+  },
+  "contract_sdk_affected": {
+   "passed": 174,
+   "skipped": 2,
+   "scope": "共享契约/OpenAPI/S7/SDK，与全量重叠不可相加",
+   "evidence": "contract-sdk-final.log"
+  },
+  "runtime_openapi": {
+   "operations": 72,
+   "error_responses_409": "Messages/Run documented",
+   "sdk_types": "离线再生，Python类型无结构变化，Web响应409同步"
+  },
+  "candidate_tool_safety": {
+   "passed": 32,
+   "failed": 0
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1106,
+   "core_test_files": 19,
+   "core_tests_passed": 393,
+   "skipped": 2,
+   "python_candidate_modules": 164,
+   "workspace_source_escapes": 0,
+   "runtime_migration": "0018",
+   "console_migration": "0010_agent_revision",
+   "sdk_and_both_web_types_build": "PASS",
+   "source_hashes_unchanged": true,
+   "temporary_resources_removed": true,
+   "build_skipped": false,
+   "evidence": "candidate-reproduction-final.json"
+  }
+ },
+ "latest_checks_evidence_root": "docs/evidence/r2-governed-replay-20261106",
+ "historical_active_quality_batch": {
+  "plan": "docs/design/r2-eight-agent-plan-20261106.md",
+  "contracts": "docs/design/r2-quality-contracts.md",
+  "baseline": "docs/evidence/r2-quality-20261106/baseline-manifest.json",
+  "state": "PASS_LOCAL_SYNTHETIC",
+  "roles": {
+   "A": "delivered_and_integrated",
+   "B": "delivered_and_integrated",
+   "C": "delivered_and_integrated",
+   "D": "delivered_and_integrated",
+   "E": "delivered_and_integrated",
+   "F": "delivered_and_integrated",
+   "G": "delivered_and_integrated",
+   "H": "delivered_and_integrated"
+  },
+  "report": "docs/status/r2-quality-acceptance-20261106.md",
+  "evidence": "docs/evidence/r2-quality-20261106/acceptance.json"
+ },
+ "historical_checks_r2_quality": {
+  "runtime_full": {
+   "passed": 1375,
+   "skipped": 10,
+   "failed": 0,
+   "warnings": 36,
+   "evidence": "runtime-full.log"
+  },
+  "console_full": {
+   "passed": 612,
+   "failed": 0,
+   "evidence": "console-full.log"
+  },
+  "web_unit": {
+   "passed": 573,
+   "failed": 0,
+   "scope": "Console+Portal",
+   "evidence": "web-unit.log"
+  },
+  "sdk_python": {
+   "passed": 58,
+   "failed": 0,
+   "evidence": "sdk-python.log"
+  },
+  "browser": {
+   "passed": 12,
+   "failed": 0,
+   "scope": "8质量HTTP契约页+3Console兼容+1双宽度/焦点；真实后端链另记，不冒充真实浏览器全链"
+  },
+  "mypy": {
+   "status": "PASS",
+   "source_modules": 11,
+   "evidence": "mypy-final.log"
+  },
+  "ruff": {
+   "status": "PASS",
+   "scope": "修改生产Python/迁移目标",
+   "evidence": "ruff-final.log"
+  },
+  "runtime_openapi": {
+   "operations": 87,
+   "status": "PASS",
+   "sdk_types": "离线再生同步"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1145,
+   "core_test_files": 27,
+   "core_tests_passed": 482,
+   "skipped": 2,
+   "python_candidate_modules": 183,
+   "workspace_source_escapes": 0,
+   "runtime_migration": "0019",
+   "console_migration": "0010_agent_revision",
+   "sdk_and_both_web_types_build": "PASS",
+   "build_skipped": false,
+   "source_hashes_unchanged": true,
+   "temporary_resources_removed": true,
+   "evidence": "candidate-reproduction-final.json"
+  }
+ },
+ "historical_parallel_execution": {
+  "agents": [
+   {
+    "id": "A",
+    "task": "基线评审",
+    "state": "completed",
+    "report": "docs/status/r0-baseline-review-20261105.md"
+   },
+   {
+    "id": "B",
+    "task": "核心契约与27条验收建议",
+    "state": "completed",
+    "report": "docs/design/core-contracts-r1.md"
+   },
+   {
+    "id": "C",
+    "task": "授权工具目录",
+    "state": "completed",
+    "report": "docs/status/catalog-implementation-20261105.md"
+   },
+   {
+    "id": "D",
+    "task": "受限审批收件箱",
+    "state": "completed",
+    "report": "docs/status/approval-inbox-implementation-20261105.md"
+   },
+   {
+    "id": "E",
+    "task": "搭建目录与P1语义修复",
+    "state": "completed",
+    "report": "docs/status/builder-catalog-implementation-20261105.md"
+   },
+   {
+    "id": "F",
+    "task": "草稿与批量只读预检",
+    "state": "completed",
+    "report": "docs/status/draft-preflight-implementation-20261105.md"
+   }
+  ],
+  "max_active_subagents": 3,
+  "state": "六任务及主agent集成已完成，本批验收通过",
+  "evidence": "docs/evidence/r0-r2-parallel-20261105/acceptance.json"
+ },
+ "historical_active_console_closeout_batch": {
+  "plan": "docs/design/r2-console-closeout-eight-agent-plan-20261106.md",
+  "state": "bounded_integrated_accepted",
+  "roles": {
+   "A": "delivered_integrated",
+   "B": "delivered_integrated",
+   "C": "delivered_integrated",
+   "D": "delivered_integrated",
+   "E": "delivered_integrated",
+   "F": "delivered_integrated",
+   "G": "delivered_integrated",
+   "H": "delivered_integrated"
+  },
+  "report": "docs/status/r2-console-closeout-acceptance-20261106.md",
+  "evidence": "docs/evidence/r2-console-closeout-20261106/acceptance.json",
+  "r2_overall_complete": false
+ },
+ "historical_checks_r2_console_closeout": {
+  "console_full": {
+   "passed": 633,
+   "failed": 0,
+   "warnings": 1,
+   "evidence": "console-static-fix-final.log"
+  },
+  "web_unit": {
+   "passed": 660,
+   "failed": 0,
+   "scope": "Console+Portal607; Desktop53; total660",
+   "console_portal_combined": 607,
+   "desktop": 53,
+   "evidence": "web-unit-acceptance.log"
+  },
+  "runtime_affected": {
+   "passed": 83,
+   "failed": 0,
+   "scope": "Approval inbox/evidence, Run inspector, draft debug, quality integration; Runtime production code unchanged in this batch",
+   "evidence": "runtime-affected.log"
+  },
+  "sdk_python": {
+   "passed": 58,
+   "failed": 0,
+   "evidence": "sdk-python-final.log"
+  },
+  "browser": {
+   "files": 22,
+   "passed": 109,
+   "failed": 0,
+   "scope": "Fresh private DB; signed synthetic real backend flows and routed HTTP contract UI; 1440/390 checks and screenshots have per-item limits",
+   "evidence": "browser-final.log"
+  },
+  "mypy": {
+   "status": "PASS",
+   "source_modules": 3,
+   "scope": "Console main/auth/lifecycle_batches",
+   "evidence": "mypy-acceptance.log"
+  },
+  "ruff": {
+   "status": "PASS",
+   "scope": "Console main/auth/lifecycle_batches and fixture/candidate scripts",
+   "evidence": "ruff-acceptance.log"
+  },
+  "candidate_verifier_unit": {
+   "passed": 32,
+   "failed": 0,
+   "evidence": "candidate-verifier-tests.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1176,
+   "core_test_files": 30,
+   "core_tests_passed": 506,
+   "skipped": 2,
+   "warnings": 4,
+   "python_candidate_modules": 187,
+   "workspace_source_escapes": 0,
+   "runtime_migration": "0019",
+   "console_migration": "0010_agent_revision",
+   "sdk_and_both_web_types_build": "PASS",
+   "build_skipped": false,
+   "source_hashes_unchanged": true,
+   "temporary_resources_removed": true,
+   "evidence": "candidate-reproduction.json"
+  }
+ },
+ "latest_local_gaps_increment": {
+  "verified_local_increment_ids": [
+   "console.agents.04",
+   "console.agents.06",
+   "console.builder.03",
+   "console.debug.03",
+   "console.debug.04",
+   "console.release.01",
+   "console.release.05",
+   "console.runs.01",
+   "console.audit-ops.02"
+  ],
+  "counts": {
+   "verified_local_increments": 9,
+   "local_followup": 5,
+   "external_primary": 9
+  },
+  "overall_r2_complete": false,
+  "coverage": "docs/status/r2-local-gaps-coverage-20261106.json"
+ },
+ "mainline_priority": {
+  "confirmed_by_user": true,
+  "goal": "以V1.2原型完成本地合成环境可运行、可使用、可重复验收的R0–R2基础版本；当前重点R2 Agent Console",
+  "chain": [
+   "创建Agent",
+   "配置人设/模型/能力/权限",
+   "调试并查看执行证据",
+   "显式固化评测用例",
+   "执行回归",
+   "质量达标后发布/灰度",
+   "运行查看与审批/审计/回滚"
+  ],
+  "next_step": "继续主线剩余本地Console操作及多轮/组合受控质量，生产组织/连接器/工件依赖单列，不扩算法代替功能收口",
+  "acceptance": [
+   "产品内完成业务操作，真实保存/执行/授权",
+   "正常路径及失败/撤权/超时/未知结果有明确出口",
+   "遵循原型并具备必要可访问性",
+   "最终固定候选复现"
+  ],
+  "report_by": [
+   "主线走通位置",
+   "本批消除的阻断",
+   "剩余阻断及依赖",
+   "实际证据"
+  ],
+  "policy_reference": "docs/design/implementation-plan.md#14",
+  "new_end_to_end_audit_performed": true,
+  "current_passed_through": "未发布交互/合成写草稿→显式来源固化冻结→新子Run实际重放→写新异人审批/独立operation→allcases报告→Runtime/Console100%发布，旧15主线兼容",
+  "evidence": "docs/evidence/r2-governed-replay-20261106/acceptance.json"
+ },
+ "historical_active_local_gaps_batch": {
+  "plan": "docs/design/r2-local-gaps-eight-agent-plan-20261106.md",
+  "state": "bounded_integrated_accepted",
+  "roles": {
+   "A": "delivered_integrated",
+   "B": "delivered_integrated",
+   "C": "delivered_integrated",
+   "D": "delivered_integrated",
+   "E": "delivered_integrated",
+   "F": "delivered_integrated",
+   "G": "delivered_integrated",
+   "H": "delivered_integrated"
+  },
+  "report": "docs/status/r2-local-gaps-acceptance-20261106.md",
+  "evidence": "docs/evidence/r2-local-gaps-20261106/acceptance.json",
+  "r2_overall_complete": false
+ },
+ "historical_checks_r2_local_gaps": {
+  "console_full": {
+   "passed": 641,
+   "failed": 0,
+   "warnings": 1,
+   "evidence": "console-final.log"
+  },
+  "web_unit": {
+   "passed": 684,
+   "failed": 0,
+   "scope": "Console+Portal631; Desktop53",
+   "evidence": "web-unit-final.log"
+  },
+  "browser": {
+   "files": 29,
+   "passed": 129,
+   "failed": 0,
+   "new_cases_included": 19,
+   "scope": "Fresh private DB, routed UI contracts plus signed synthetic real flows; not real business/provider proof",
+   "evidence": "browser-final.log"
+  },
+  "runtime_full_before_final_context_fix": {
+   "passed": 1377,
+   "skipped": 10,
+   "warnings": 36,
+   "failed": 0,
+   "scope": "Before final inspector same-request binding fix; not claimed as final full rerun",
+   "evidence": "runtime-full.log"
+  },
+  "runtime_final_affected": {
+   "passed": 26,
+   "failed": 0,
+   "scope": "Final context same-request selector/HTTP, inspector authorization/recovery and Run list metadata; also reproduced in fixed core",
+   "evidence": "runtime-context-final.log"
+  },
+  "runtime_openapi_metadata": {
+   "passed": 89,
+   "failed": 0,
+   "scope": "87 contract checks plus2 signed Run metadata tests; final selector did not alter OpenAPI schema",
+   "evidence": "run-metadata-contract.log"
+  },
+  "sdk_and_verifier": {
+   "passed": 90,
+   "failed": 0,
+   "sdk_python": 58,
+   "candidate_verifier": 32,
+   "evidence": "sdk-verifier.log",
+   "verifier_final_evidence": "candidate-verifier-final.log"
+  },
+  "ruff": {
+   "status": "PASS",
+   "scope": "5 modified production Python modules and candidate verifier",
+   "evidence": "ruff-final.log"
+  },
+  "mypy": {
+   "status": "PASS",
+   "source_modules": 5,
+   "MYPYPATH": "packages/contract/src",
+   "evidence": "mypy-final.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1214,
+   "core_test_files": 35,
+   "core_tests_passed": 540,
+   "skipped": 2,
+   "warnings": 4,
+   "python_candidate_modules": 193,
+   "workspace_source_escapes": 0,
+   "runtime_migration": "0019",
+   "console_migration": "0010_agent_revision",
+   "sdk_and_both_web_types_build": "PASS",
+   "build_skipped": false,
+   "source_hashes_unchanged": true,
+   "temporary_resources_removed": true,
+   "evidence": "candidate-reproduction.json"
+  }
+ },
+ "historical_post_acceptance_planning_update": {
+  "product_code_changed": false,
+  "candidate_document_differences": [
+   "AGENTS.md",
+   "docs/design/implementation-plan.md"
+  ],
+  "prior_acceptance_preserved": true,
+  "new_product_test_run": false
+ },
+ "historical_active_mainline_batch": {
+  "plan": "docs/design/r2-mainline-eight-agent-plan-20261106.md",
+  "state": "local_representative_mainline_accepted",
+  "roles": {
+   "A": "delivered_integrated",
+   "B": "delivered_integrated",
+   "C": "delivered_integrated",
+   "D": "delivered_integrated",
+   "E": "delivered_integrated",
+   "F": "delivered_integrated",
+   "G": "delivered_integrated",
+   "H": "delivered_integrated"
+  },
+  "report": "docs/status/r2-mainline-acceptance-20261106.md",
+  "evidence": "docs/evidence/r2-mainline-20261106/acceptance.json",
+  "r2_overall_complete": false
+ },
+ "historical_checks_r2_mainline": {
+  "mainline_real_ui": {
+   "passed": 2,
+   "failed": 0,
+   "cancelled": 0,
+   "fresh_database": true,
+   "API_or_DB_business_substitution": false,
+   "evidence": "mainline-ui-final.log",
+   "journeys": [
+    "mainline-quality-ui.json",
+    "mainline-approval-ui.json"
+   ]
+  },
+  "browser_permission_exception_regression": {
+   "passed": 59,
+   "failed": 0,
+   "scope": "HTTP-routed page contracts; not additional real backend business chains",
+   "evidence": "browser-regression.log"
+  },
+  "console_full": {
+   "passed": 641,
+   "failed": 0,
+   "warnings": 1,
+   "evidence": "console-full.log"
+  },
+  "runtime_quality_affected": {
+   "passed": 73,
+   "failed": 0,
+   "evidence": "runtime-quality.log"
+  },
+  "runtime_api_contract": {
+   "passed": 99,
+   "failed": 0,
+   "scope": "11 signed context API plus88 OpenAPI contract checks",
+   "evidence": "api-contract.log"
+  },
+  "web_unit": {
+   "passed": 695,
+   "failed": 0,
+   "scope": "Console/Portal/Desktop; overlapping author tests not summed",
+   "evidence": "web-unit.log"
+  },
+  "sdk_verifier": {
+   "passed": 90,
+   "failed": 0,
+   "sdk_python": 58,
+   "candidate_verifier": 32,
+   "evidence": "sdk-verifier.log"
+  },
+  "ruff": {
+   "status": "PASS",
+   "scope": "modified Runtime main/newAPI and fixture/candidate Python scripts",
+   "evidence": "ruff.log"
+  },
+  "mypy": {
+   "status": "PASS",
+   "source_modules": 1,
+   "scope": "new quality_context API with contract source MYPYPATH",
+   "evidence": "mypy.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1243,
+   "core_test_files": 36,
+   "core_tests_passed": 551,
+   "skipped": 2,
+   "warnings": 4,
+   "python_candidate_modules": 195,
+   "workspace_source_escapes": 0,
+   "runtime_migration": "0019",
+   "console_migration": "0010_agent_revision",
+   "sdk_and_both_web_types_build": "PASS",
+   "build_skipped": false,
+   "source_hashes_unchanged": true,
+   "temporary_resources_removed": true,
+   "evidence": "candidate-reproduction.json"
+  }
+ },
+ "historical_active_rag_batch": {
+  "plan": "docs/design/r2-rag-eight-agent-plan-20261106.md",
+  "state": "local_synthetic_rag_mainline_accepted",
+  "roles": {
+   "A": "delivered_integrated_independently_reviewed",
+   "B": "delivered_integrated_independently_reviewed",
+   "C": "delivered_integrated_independently_reviewed",
+   "D": "delivered_integrated_independently_reviewed",
+   "E": "delivered_integrated_independently_reviewed",
+   "F": "delivered_integrated_independently_reviewed",
+   "G": "delivered_integrated_independently_reviewed",
+   "H": "delivered_integrated_independently_reviewed"
+  },
+  "report": "docs/status/r2-rag-acceptance-20261106.md",
+  "evidence": "docs/evidence/r2-rag-20261106/acceptance.json",
+  "r2_overall_complete": false
+ },
+ "historical_checks_r2_rag": {
+  "real_ui": {
+   "status": "PASS",
+   "passed": 3,
+   "evidence": "mainline-ui-final.log",
+   "scope": "Fresh DB; RAG upload-to-release plus no-match/revocation; original puretext dual version rollback/audit; independent0% tools approval"
+  },
+  "page_contracts": {
+   "status": "PASS",
+   "passed": 64,
+   "files": 14,
+   "evidence": "browser-regression.log",
+   "scope": "Routed permission/exception contracts, separate from realUI"
+  },
+  "console": {
+   "status": "PASS",
+   "passed": 647,
+   "warnings": 1,
+   "evidence": "console-full.log"
+  },
+  "runtime_rag_affected": {
+   "status": "PASS",
+   "passed": 98,
+   "skipped": 2,
+   "warnings": 1,
+   "evidence": "runtime-rag-final.log",
+   "full_runtime_rerun": false
+  },
+  "message_stream": {
+   "status": "PASS",
+   "passed": 13,
+   "evidence": "message-stream-regression.log"
+  },
+  "api_contract": {
+   "status": "PASS",
+   "passed": 122,
+   "evidence": "api-contract-verified.log"
+  },
+  "web_unit": {
+   "status": "PASS",
+   "passed": 708,
+   "evidence": "web-unit-all.log"
+  },
+  "sdk_verifier": {
+   "status": "PASS",
+   "passed": 90,
+   "evidence": "sdk-verifier-tests-final.log"
+  },
+  "ruff": {
+   "status": "PASS",
+   "evidence": "ruff-final.log"
+  },
+  "mypy": {
+   "status": "PASS",
+   "source_modules": 10,
+   "evidence": "runtime-mypy-final.log",
+   "console_bridge_evidence": "root-mypy-initial.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1278,
+   "core_test_files": 41,
+   "passed": 614,
+   "skipped": 2,
+   "warnings": 6,
+   "python_candidate_modules": 208,
+   "workspace_source_escapes": 0,
+   "runtime_migration": "0020",
+   "console_migration": "0010_agent_revision",
+   "build_skipped": false,
+   "sdk_console_portal_types_build": "PASS",
+   "evidence": "candidate-reproduction.json"
+  },
+  "service_cleanup": {
+   "status": "PASS",
+   "ports_closed": 9,
+   "private_databases_removed": 3,
+   "evidence": "service-cleanup.json"
+  },
+  "fixture_final_smoke": {
+   "status": "PASS",
+   "evidence": "fixture-final-smoke.json"
+  }
+ },
+ "historical_parallel_execution_rag": {
+  "child_agents": 8,
+  "max_concurrent_child_slots": 3,
+  "agents": [
+   {
+    "id": "A",
+    "state": "delivered_integrated",
+    "report": "docs/status/r2-mainline-a-20261106.md"
+   },
+   {
+    "id": "B",
+    "state": "delivered_integrated",
+    "report": "docs/status/r2-mainline-b-20261106.md"
+   },
+   {
+    "id": "C",
+    "state": "delivered_integrated",
+    "report": "docs/status/r2-mainline-c-20261106.md"
+   },
+   {
+    "id": "D",
+    "state": "delivered_integrated",
+    "report": "docs/status/r2-mainline-d-20261106.md"
+   },
+   {
+    "id": "E",
+    "state": "delivered_integrated",
+    "report": "docs/status/r2-mainline-e-20261106.md"
+   },
+   {
+    "id": "F",
+    "state": "delivered_integrated",
+    "report": "docs/status/r2-mainline-f-20261106.md"
+   },
+   {
+    "id": "G",
+    "state": "delivered_integrated",
+    "report": "docs/status/r2-mainline-g-20261106.md"
+   },
+   {
+    "id": "H",
+    "state": "delivered_integrated",
+    "report": "docs/status/r2-mainline-h-20261106.md"
+   }
+  ],
+  "integration_owner": "root"
+ },
+ "historical_active_rag_search_batch": {
+  "plan": "docs/design/r2-rag-search-eight-agent-plan-20261106.md",
+  "state": "local_synthetic_rag_vector_hybrid_rerank_accepted",
+  "roles": {
+   "A": "delivered_integrated_independently_reviewed",
+   "B": "delivered_integrated_independently_reviewed",
+   "C": "delivered_integrated_independently_reviewed",
+   "D": "delivered_integrated_independently_reviewed",
+   "E": "delivered_integrated_independently_reviewed",
+   "F": "delivered_integrated_independently_reviewed",
+   "G": "delivered_integrated_independently_reviewed",
+   "H": "delivered_integrated_independently_reviewed"
+  },
+  "report": "docs/status/r2-rag-search-acceptance-20261106.md",
+  "evidence": "docs/evidence/r2-rag-search-20261106/acceptance.json",
+  "r2_overall_complete": false
+ },
+ "historical_checks_r2_rag_search": {
+  "real_ui": {
+   "status": "PASS",
+   "passed": 4,
+   "fresh_database": true,
+   "evidence": "mainline-ui-final.log",
+   "scope": "One composite vector/hybrid/rerank UI test plus keyword RAG, puretext dual-version rollback/audit, independent tools approval; no business API/DB substitution"
+  },
+  "page_contracts": {
+   "status": "PASS",
+   "passed": 68,
+   "files": 15,
+   "evidence": "browser-regression.log",
+   "scope": "Routed permission/exception contracts, separate from real UI"
+  },
+  "console": {
+   "status": "PASS",
+   "passed": 647,
+   "warnings": 1,
+   "evidence": "console-full.log"
+  },
+  "runtime_affected": {
+   "status": "PASS",
+   "passed": 137,
+   "skipped": 2,
+   "warnings": 1,
+   "evidence": "runtime-search-final.log",
+   "scope": "All RAG tests plus migration/state and message stream",
+   "full_runtime_rerun": false
+  },
+  "api_contract": {
+   "status": "PASS",
+   "passed": 123,
+   "warnings": 1,
+   "evidence": "api-contract.log"
+  },
+  "web_unit": {
+   "status": "PASS",
+   "passed": 713,
+   "evidence": "web-unit-final.log"
+  },
+  "sdk_verifier": {
+   "status": "PASS",
+   "passed": 90,
+   "evidence": "sdk-verifier-tests.log"
+  },
+  "mypy": {
+   "status": "PASS",
+   "modules": 12,
+   "evidence": "runtime-mypy-final.log"
+  },
+  "ruff": {
+   "status": "PASS",
+   "evidence": "ruff-final.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1302,
+   "core_test_files": 46,
+   "passed": 662,
+   "skipped": 2,
+   "warnings": 6,
+   "python_candidate_modules": 215,
+   "workspace_source_escapes": 0,
+   "runtime_migration": "0021",
+   "console_migration": "0010_agent_revision",
+   "sdk_and_both_web_types_build": "PASS",
+   "build_skipped": false,
+   "source_hashes_unchanged": true,
+   "temporary_resources_removed": true,
+   "evidence": "candidate-reproduction.json"
+  },
+  "service_cleanup": {
+   "status": "PASS",
+   "fixtures": 2,
+   "ports_closed": 6,
+   "evidence": "service-cleanup.json"
+  }
+ },
+ "historical_parallel_execution_rag_search": {
+  "child_agents": 8,
+  "max_concurrent_child_slots": 3,
+  "agents": [
+   {
+    "id": "A",
+    "state": "delivered_integrated_independently_reviewed",
+    "report": "docs/status/r2-rag-search-a-20261106.md"
+   },
+   {
+    "id": "B",
+    "state": "delivered_integrated_independently_reviewed",
+    "report": "docs/status/r2-rag-search-b-20261106.md"
+   },
+   {
+    "id": "C",
+    "state": "delivered_integrated_independently_reviewed",
+    "report": "docs/status/r2-rag-search-c-20261106.md"
+   },
+   {
+    "id": "D",
+    "state": "delivered_integrated_independently_reviewed",
+    "report": "docs/status/r2-rag-search-d-20261106.md"
+   },
+   {
+    "id": "E",
+    "state": "delivered_integrated_independently_reviewed",
+    "report": "docs/status/r2-rag-search-e-20261106.md"
+   },
+   {
+    "id": "F",
+    "state": "delivered_integrated_independently_reviewed",
+    "report": "docs/status/r2-rag-search-f-20261106.md"
+   },
+   {
+    "id": "G",
+    "state": "delivered_integrated_independently_reviewed",
+    "report": "docs/status/r2-rag-search-g-20261106.md"
+   },
+   {
+    "id": "H",
+    "state": "delivered_integrated_independently_reviewed",
+    "report": "docs/status/r2-rag-search-h-20261106.md"
+   }
+  ],
+  "integration_owner": "root"
+ },
+ "local_pretrained_models": {
+  "root": "/Users/mahansen/Work/ai-platform/ai-capability-platform/.local/rag-models",
+  "bytes": 263205499,
+  "lock": "docs/models/rag-neural-models.json",
+  "embedding": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "reranker": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "offline_cpu_only": true,
+  "retained": true
+ },
+ "historical_active_rag_neural_batch": {
+  "plan": "docs/design/r2-rag-neural-eight-agent-plan-20261106.md",
+  "state": "local_pretrained_rag_mainline_accepted",
+  "roles": {
+   "A": "delivered_integrated_independently_reviewed",
+   "B": "delivered_integrated_independently_reviewed",
+   "C": "delivered_integrated_independently_reviewed",
+   "D": "delivered_integrated_independently_reviewed",
+   "E": "delivered_integrated_independently_reviewed",
+   "F": "delivered_integrated_independently_reviewed",
+   "G": "delivered_integrated_independently_reviewed",
+   "H": "delivered_integrated_independently_reviewed"
+  },
+  "report": "docs/status/r2-rag-neural-acceptance-20261106.md",
+  "evidence": "docs/evidence/r2-rag-neural-20261106/acceptance.json",
+  "r2_overall_complete": false
+ },
+ "local_generative_model": {
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "model_root": "/Users/mahansen/Work/ai-platform/ai-capability-platform/.local/rag-models/generator",
+  "lock": "docs/models/rag-generative-model.json",
+  "bytes": 547177150,
+  "context_tokens": 2048,
+  "max_output_tokens": 256,
+  "scope": "bounded offline CPU generation, not general semantic quality"
+ },
+ "historical_active_rag_generative_batch": {
+  "plan": "docs/design/r2-rag-generative-eight-agent-plan-20261106.md",
+  "state": "local_generative_rag_mainline_accepted",
+  "roles": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F",
+   "G",
+   "H"
+  ],
+  "report": "docs/status/r2-rag-generative-acceptance-20261106.md",
+  "evidence": "docs/evidence/r2-rag-generative-20261106",
+  "r2_overall_complete": false
+ },
+ "local_semantic_model": {
+  "model_id": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli",
+  "lock": "docs/models/rag-semantic-model.json",
+  "model_root": "/Users/mahansen/Work/ai-platform/ai-capability-platform/.local/rag-models/semantic",
+  "bytes": 445217532,
+  "max_pair_tokens": 512,
+  "truncation": false,
+  "scope": "Fixed NLI scores plus bounded guards, not calibrated truth or general semantic correctness"
+ },
+ "historical_source_snapshot_check_rag_neural": {
+  "manifest": "docs/evidence/r2-rag-neural-20261106/candidate-manifest.json",
+  "files": 1326,
+  "mismatches": [],
+  "dynamic_report_files_excluded": [
+   "PROJECT_STATUS.md",
+   "docs/status/project-state.json",
+   "docs/status/r2-rag-neural-acceptance-20261106.md"
+  ],
+  "historical_files_excluded": 19
+ },
+ "historical_checks_rag_faithfulness": {
+  "real_ui": {
+   "status": "PASS",
+   "evidence": "mainline-ui-final.log",
+   "passed": 7,
+   "failed": 0
+  },
+  "page_contracts": {
+   "status": "PASS",
+   "evidence": "browser-regression.log",
+   "passed": 58,
+   "failed": 0,
+   "files": 19
+  },
+  "web_unit": {
+   "status": "PASS",
+   "evidence": "web-unit.log",
+   "passed": 738,
+   "failed": 0
+  },
+  "console": {
+   "status": "PASS",
+   "evidence": "console-full.log",
+   "passed": 659,
+   "skipped": 0,
+   "warnings": 1
+  },
+  "api_contract": {
+   "status": "PASS",
+   "evidence": "api-contract.log",
+   "passed": 122,
+   "skipped": 0,
+   "warnings": 1
+  },
+  "sdk_verifier": {
+   "status": "PASS",
+   "evidence": "sdk-verifier.log",
+   "passed": 90,
+   "skipped": 0,
+   "warnings": 0
+  },
+  "runtime_affected": {
+   "status": "PASS",
+   "passed": 54,
+   "full_runtime_rerun": false,
+   "final_candidate_revalidated": true,
+   "evidence": [
+    "models-a-actual-final.log",
+    "b-integrated-final.log",
+    "quality-actual-final.log",
+    "g-security-final.log"
+   ],
+   "scope": "New semantic model/scorer, strict quality and config contracts, independent security; no claim of full Runtime rerun"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1383,
+   "core_test_files": 61,
+   "passed": 802,
+   "skipped": 2,
+   "warnings": 6,
+   "python_candidate_modules": 237,
+   "workspace_source_escapes": 0,
+   "runtime_migration": "0022",
+   "console_migration": "0010_agent_revision",
+   "sdk_and_both_web_types_build": "PASS",
+   "build_skipped": false,
+   "source_hashes_unchanged": true,
+   "temporary_resources_removed": true,
+   "evidence": "candidate-reproduction-final.json"
+  },
+  "mypy": {
+   "status": "PASS",
+   "modules": 19,
+   "evidence": "mypy-final.log"
+  },
+  "ruff": {
+   "status": "PASS",
+   "evidence": "ruff-integrated.log"
+  },
+  "actual_models": {
+   "status": "PASS",
+   "models": 4,
+   "bytes": 1255600181,
+   "models_required_not_skipped": true,
+   "evidence": "model-installation-final.json"
+  },
+  "independent_challenges": {
+   "status": "PASS",
+   "primary_cases": 20,
+   "primary_counts": {
+    "true_positive": 4,
+    "false_positive": 0,
+    "false_negative_or_abstained": 0,
+    "true_negative_or_abstained": 16
+   },
+   "review_cases": 7,
+   "review_cases_expected": 7,
+   "extra_query_subject_omission": "refused",
+   "initial_review_false_positives": 3,
+   "initial_evidence": "h-independent-challenges-initial.json",
+   "final_evidence": "h-independent-challenges-final.json",
+   "general_accuracy_claimed": false
+  },
+  "service_cleanup": {
+   "status": "PASS",
+   "fixtures": 4,
+   "ports_closed": 12,
+   "ports": [
+    62871,
+    62879,
+    62928,
+    51070,
+    51079,
+    51135,
+    55489,
+    55500,
+    55556,
+    50754,
+    50763,
+    50809
+   ],
+   "owned_pids": [
+    4724,
+    6485,
+    7808,
+    12567
+   ],
+   "owned_database_directories_removed": [
+    "/private/var/folders/57/4jrkpsv12rx3jvcbgj30b34h0000gn/T/s12-workbench-ek992zun",
+    "/private/var/folders/57/4jrkpsv12rx3jvcbgj30b34h0000gn/T/s12-workbench-wem8s9c2",
+    "/private/var/folders/57/4jrkpsv12rx3jvcbgj30b34h0000gn/T/s12-workbench-c719e07w",
+    "/private/var/folders/57/4jrkpsv12rx3jvcbgj30b34h0000gn/T/s12-workbench-wqqv3q3q"
+   ],
+   "synthetic_tokens_removed": true,
+   "launcher_caches_removed": true,
+   "models_retained": true,
+   "evidence": "service-cleanup.json"
+  }
+ },
+ "historical_checks_r2_functional": {
+  "new_real_ui": {
+   "status": "PASS",
+   "passed": 2,
+   "evidence": "h-mainline-ui.log"
+  },
+  "existing_real_ui": {
+   "status": "PASS",
+   "passed": 7,
+   "evidence": "mainline-ui-compatibility.log"
+  },
+  "page_contracts": {
+   "status": "PASS",
+   "passed": 23,
+   "files": 6,
+   "evidence": "browser-functional-final.log"
+  },
+  "console": {
+   "status": "PASS",
+   "passed": 659,
+   "evidence": "console-full.log"
+  },
+  "web_unit": {
+   "status": "PASS",
+   "passed": 695,
+   "scope": "Console and Portal Node tests; Desktop not rerun",
+   "evidence": "web-unit.log"
+  },
+  "api_contract": {
+   "status": "PASS",
+   "passed": 116,
+   "evidence": "api-contract-final.log"
+  },
+  "reuse_service_and_http": {
+   "status": "PASS",
+   "passed": 18,
+   "evidence": "parent-reuse-api.log"
+  },
+  "sdk_verifier": {
+   "status": "PASS",
+   "passed": 90,
+   "evidence": "sdk-verifier.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1407,
+   "core_test_files": 63,
+   "passed": 820,
+   "skipped": 2,
+   "candidate_modules": 240,
+   "workspace_source_escapes": 0,
+   "cold_start": "Runtime0022 / Console0010_agent_revision",
+   "build_skipped": false,
+   "evidence": "candidate-reproduction.json",
+   "warnings": 7
+  },
+  "mypy": {
+   "status": "PASS",
+   "modules": 2,
+   "evidence": "parent-mypy.log"
+  },
+  "ruff": {
+   "status": "PASS",
+   "evidence": "parent-ruff.log"
+  },
+  "service_cleanup": {
+   "status": "PASS",
+   "owned_fixtures": 2,
+   "ports_closed": 6,
+   "private_databases_removed": true,
+   "evidence": "service-cleanup.json"
+  },
+  "sqlite_cleanup_warning_audit": {
+   "status": "PASS_TARGETED_NOT_REPRODUCED",
+   "passed": 8,
+   "original_warning_retained": true,
+   "evidence": "warning-audit.json"
+  }
+ },
+ "historical_checks_r2_isolated_quality": {
+  "real_ui": {
+   "status": "PASS",
+   "passed": 12,
+   "new_scenarios_included": 3,
+   "evidence": "mainline-ui-final.log"
+  },
+  "independent_h_ui": {
+   "status": "PASS",
+   "passed": 3,
+   "seconds": 65.98,
+   "scope": "subset revalidated in final12; do not sum",
+   "evidence": "h-acceptance.json",
+   "original_artifacts": "independent-h"
+  },
+  "page_contracts": {
+   "status": "PASS",
+   "passed": 19,
+   "files": 4,
+   "evidence": "browser-isolated-final-with-race.log"
+  },
+  "console": {
+   "status": "PASS",
+   "passed": 673,
+   "warnings": 1,
+   "evidence": "console-full.log"
+  },
+  "web_unit": {
+   "status": "PASS",
+   "passed": 706,
+   "scope": "Console/Portal Node; Desktop not rerun",
+   "evidence": "web-unit-final.log"
+  },
+  "api_contract": {
+   "status": "PASS",
+   "passed": 116,
+   "warnings": 1,
+   "evidence": "api-contract.log"
+  },
+  "sdk_verifier": {
+   "status": "PASS",
+   "passed": 90,
+   "evidence": "sdk-verifier-final.log"
+  },
+  "independent_security": {
+   "status": "PASS",
+   "passed": 12,
+   "initial_issue_groups": 3,
+   "evidence": "g-security-final.log"
+  },
+  "private_read_api": {
+   "status": "PASS",
+   "passed": 16,
+   "includes_independent_security": 12,
+   "evidence": "parent-private-read-final.log"
+  },
+  "semantic_recovery_identity": {
+   "status": "PASS",
+   "passed": 1,
+   "seconds": 228.23,
+   "runtime_expiry_unchanged": true,
+   "evidence": "semantic-recovery-long-identity.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1436,
+   "core_test_files": 74,
+   "passed": 995,
+   "skipped": 2,
+   "warnings": 6,
+   "candidate_modules": 256,
+   "workspace_source_escapes": 0,
+   "cold_start": "Runtime0022/Console0010_agent_revision",
+   "build_skipped": false,
+   "source_hashes_unchanged": true,
+   "evidence": "candidate-reproduction-accepted.json"
+  },
+  "static": {
+   "status": "PASS",
+   "python_sources_utf8_nul_ast": 668,
+   "mypy_groups": "A1/C1/F10/parent5; B included in F10",
+   "evidence": [
+    "parent-mypy.log",
+    "parent-ruff-final.log",
+    "a-real-draft-mypy.log",
+    "c-attachment-service-mypy.log",
+    "f-mypy-final.log"
+   ]
+  },
+  "service_cleanup": {
+   "status": "PASS",
+   "fixtures": 3,
+   "ports_closed": 9,
+   "tokens_private_databases_removed": true,
+   "models_retained": true,
+   "evidence": "service-cleanup.json"
+  }
+ },
+ "historical_active_isolated_quality_batch": {
+  "plan": "docs/design/r2-isolated-quality-eight-agent-plan-20261106.md",
+  "state": "local_isolated_draft_source_quality_accepted",
+  "roles": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F",
+   "G",
+   "H"
+  ],
+  "max_active_children": 3,
+  "evidence": "docs/evidence/r2-isolated-quality-20261106",
+  "r2_overall_complete": false,
+  "report": "docs/status/r2-isolated-quality-acceptance-20261106.md"
+ },
+ "historical_active_governed_draft_batch": {
+  "plan": "docs/design/r2-governed-draft-eight-agent-plan-20261106.md",
+  "state": "local_governed_draft_accepted",
+  "roles": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F",
+   "G",
+   "H"
+  ],
+  "max_active_children": 3,
+  "evidence": "docs/evidence/r2-governed-draft-20261106",
+  "r2_overall_complete": false,
+  "report": "docs/status/r2-governed-draft-acceptance-20261106.md"
+ },
+ "historical_checks_r2_governed_draft": {
+  "real_ui": {
+   "status": "PASS",
+   "passed": 15,
+   "new_scenarios_included": 3,
+   "historical_scenarios": 12,
+   "seconds": 597.51,
+   "evidence": "mainline-ui-final.log"
+  },
+  "independent_h_ui": {
+   "status": "PASS",
+   "passed": 3,
+   "seconds": 50.78,
+   "scope": "subset revalidated in final15; do not sum",
+   "evidence": "h-mainline-final.log",
+   "original_artifacts": "independent-h/"
+  },
+  "page_contracts": {
+   "status": "PASS",
+   "passed": 22,
+   "files": 5,
+   "scope": "HTTP-mock page contracts, separate from real UI",
+   "evidence": "page-contract-final.log"
+  },
+  "console": {
+   "status": "PASS",
+   "passed": 684,
+   "warnings": 1,
+   "evidence": "console-full-initial.log"
+  },
+  "web_unit": {
+   "status": "PASS",
+   "passed": 714,
+   "scope": "Console/Portal; Desktop not rerun",
+   "evidence": "web-unit-final.log"
+  },
+  "api_contract": {
+   "status": "PASS",
+   "passed": 116,
+   "warnings": 1,
+   "evidence": "api-contract.log"
+  },
+  "sdk_verifier": {
+   "status": "PASS",
+   "passed": 90,
+   "evidence": "sdk-verifier.log"
+  },
+  "independent_security": {
+   "status": "PASS",
+   "passed": 13,
+   "initial_issue_groups": 2,
+   "evidence": "g-security-final.log"
+  },
+  "private_api_security": {
+   "status": "PASS",
+   "passed": 14,
+   "includes_independent_security": 13,
+   "evidence": "parent-private-security-final.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1465,
+   "core_test_files": 81,
+   "passed": 1096,
+   "skipped": 2,
+   "warnings": 6,
+   "candidate_modules": 267,
+   "workspace_source_escapes": 0,
+   "seconds": 914.91,
+   "cold_migrations_and_init": "PASS",
+   "sdk_console_portal_types_build": "PASS",
+   "skip_build": false,
+   "temporary_resources_removed": true,
+   "evidence": "candidate-reproduction.json"
+  },
+  "source": {
+   "status": "PASS",
+   "files": 1465,
+   "drift": 0,
+   "python_sources_scanned": 679,
+   "UTF8_NUL_AST": "PASS",
+   "prototype_ids": 181,
+   "prototype_ids_unchanged": true
+  },
+  "cleanup": {
+   "status": "PASS",
+   "owned_fixtures": 2,
+   "ports_closed": 6,
+   "tokens_private_db_cache_removed": true,
+   "models_retained": true,
+   "evidence": [
+    "service-cleanup.json",
+    "h-cleanup.json"
+   ]
+  }
+ },
+ "planned_requirements": [
+  {
+   "id": "REQ-AGENT-BUILDER-001",
+   "name": "内置对话式Agent Builder",
+   "registered_on": "2026-11-07",
+   "state": "b1_manual_assistance_accepted_autonomous_pending",
+   "implemented": false,
+   "plan": "docs/design/conversational-agent-builder-plan-20261107.md",
+   "sequence": "R2主线收口后R2+ B0-B3；B4随R3-R9持续覆盖全部建Agent能力",
+   "estimated_person_days": [
+    28,
+    43
+   ],
+   "estimate_scope": "原B0-B3初估，非当前剩余工期；本地模型NO_GO，自主模型方案需重估；不含B4/真实业务/生产",
+   "acceptance_prefix": "AB",
+   "full_capability_coverage_complete": false,
+   "local_base_prerequisite": "bounded_local_base_exit_accepted",
+   "next_stage": "B1 qualified planning model and managed Builder loop pending; B2 not implemented",
+   "b0_report": "docs/status/builder-b0-acceptance-20261107.md",
+   "b1_report": "docs/status/builder-b1-acceptance-20261107.md",
+   "manual_assistance_implemented": true
+  }
+ ],
+ "planning_updated_on": "2026-11-07",
+ "historical_checks_r2_governed_replay": {
+  "real_ui": {
+   "status": "PASS",
+   "passed": 17,
+   "new_scenarios": 2,
+   "historical_scenarios": 15,
+   "seconds": 614.156,
+   "evidence": "mainline-ui-final.log"
+  },
+  "independent_h_ui": {
+   "status": "PASS",
+   "passed": 2,
+   "seconds": 13.104,
+   "scope": "subset independently verified, not added to final17",
+   "evidence": "h-ui-verified.log",
+   "artifacts": "independent-h/"
+  },
+  "page_contracts": {
+   "status": "PASS",
+   "passed": 26,
+   "files": 6,
+   "scope": "HTTP mock, separate from real UI",
+   "evidence": "page-contract-final.log"
+  },
+  "console": {
+   "status": "PASS",
+   "passed": 708,
+   "warnings": 1,
+   "evidence": "console-full.log"
+  },
+  "web_unit": {
+   "status": "PASS",
+   "passed": 722,
+   "scope": "Console/Portal; Desktop not rerun",
+   "evidence": "web-unit-final.log"
+  },
+  "api_contract": {
+   "status": "PASS",
+   "passed": 117,
+   "warnings": 1,
+   "evidence": "api-contract.log"
+  },
+  "sdk_verifier": {
+   "status": "PASS",
+   "passed": 90,
+   "evidence": "sdk-verifier.log"
+  },
+  "independent_security": {
+   "status": "PASS",
+   "passed": 17,
+   "substantive_initial_issue_groups": 1,
+   "evidence": "g-security-final.log"
+  },
+  "parent_governed_security": {
+   "status": "PASS",
+   "passed": 19,
+   "includes_independent_security": 17,
+   "evidence": "parent-governed-security.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1493,
+   "core_test_files": 86,
+   "passed": 1174,
+   "skipped": 2,
+   "warnings": 6,
+   "seconds": 992.384,
+   "candidate_modules": 278,
+   "workspace_source_escapes": 0,
+   "cold_migrations_and_init": "PASS",
+   "sdk_console_portal_types_build": "PASS",
+   "skip_build": false,
+   "temporary_resources_removed": true,
+   "evidence": "candidate-reproduction.json"
+  },
+  "source": {
+   "status": "PASS",
+   "files": 1493,
+   "drift": 0,
+   "python_sources_scanned": 690,
+   "UTF8_NUL_AST": "PASS",
+   "prototype_ids": 181,
+   "prototype_ids_unchanged": true
+  },
+  "cleanup": {
+   "status": "PASS",
+   "verified_ports_closed": 9,
+   "tokens_private_db_cache_removed": true,
+   "models_retained": true,
+   "evidence": [
+    "service-cleanup.json",
+    "h-cleanup.json"
+   ]
+  }
+ },
+ "historical_checks_r2_next_mainline": {
+  "console_targeted": {
+   "status": "PASS",
+   "passed": 101,
+   "warnings": 1,
+   "evidence": "console-targeted-final2.log"
+  },
+  "runtime_targeted": {
+   "status": "PASS",
+   "passed": 20,
+   "warnings": 1,
+   "evidence": "runtime-targeted-final2.log"
+  },
+  "real_ui": {
+   "status": "PASS",
+   "passed": 5,
+   "evidence": [
+    "ui-combined.log",
+    "ui-cas-final.log"
+   ],
+   "scope": "final valid distinct cases; initial script failure retained"
+  },
+  "page_contracts": {
+   "status": "PASS",
+   "passed": 5,
+   "scope": "HTTP mocks, separate from real UI"
+  },
+  "web_targeted": {
+   "status": "PASS",
+   "passed": 46,
+   "evidence": [
+    "web-targeted.log",
+    "mounted-cas.log"
+   ]
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "passed": 48,
+   "warnings": 1,
+   "files": 1501,
+   "candidate_modules": 175,
+   "workspace_source_escapes": 0,
+   "cold_init": "PASS",
+   "sdk_console_portal_types_build": "PASS",
+   "scope": "targeted reproduction, not full historical core suite",
+   "evidence": "candidate-reproduction.json"
+  },
+  "static": {
+   "status": "PASS",
+   "ruff": "PASS",
+   "UTF8_NUL_AST": "PASS",
+   "git_diff_check": "PASS"
+  },
+  "cleanup": {
+   "ports_listening": {
+    "61015": false,
+    "60909": false,
+    "60925": false
+   },
+   "all_owned_ports_closed": true,
+   "fixture_metadata_removed": true
+  }
+ },
+ "remaining_mainline_review": "docs/status/r2-console-exit-coverage-20261107.json",
+ "historical_checks_r2_mainline_continuation": {
+  "real_ui": {
+   "status": "PASS",
+   "passed": 7,
+   "scope": "full product creation/quality/release/approval and two actual lost-response saves",
+   "evidence": "ui-final.log"
+  },
+  "synthetic_interruption_real_recovery_ui": {
+   "status": "PASS",
+   "passed": 3,
+   "scope": "initialized interrupted ledgers, actual UI/Runtime cancellation; not business creation evidence",
+   "evidence": "recovery-ui/"
+  },
+  "page_contracts": {
+   "status": "PASS",
+   "passed": 13,
+   "scope": "HTTP mocked scenarios; separate from real UI",
+   "evidence": "ui-final.log"
+  },
+  "legacy_prototype_and_components": {
+   "status": "PASS",
+   "passed": 40,
+   "profile": "--prototype-alignment --no-migrations; legacy flag and isolated synthetic ledgers",
+   "evidence": "legacy-profile-valid.log"
+  },
+  "runtime_targeted": {
+   "status": "PASS",
+   "passed": 56,
+   "warnings": 1,
+   "evidence": "runtime-targeted.log"
+  },
+  "web_targeted": {
+   "status": "PASS",
+   "passed": 49,
+   "evidence": "web-targeted.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1516,
+   "passed": 84,
+   "warnings": 1,
+   "candidate_modules": 178,
+   "workspace_source_escapes": 0,
+   "cold_init": "PASS",
+   "sdk_console_portal_types_build": "PASS",
+   "scope": "targeted recovery/quality/CAS, not historical full core suite",
+   "evidence": "candidate-reproduction.json"
+  },
+  "static": {
+   "status": "PASS",
+   "ruff": "PASS",
+   "UTF8_NUL_AST": "PASS",
+   "vue_tsc": "PASS",
+   "git_diff_check": "PASS"
+  },
+  "cleanup": {
+   "owned_ports_listening": {
+    "57011": false,
+    "57025": false,
+    "57097": false,
+    "60755": false,
+    "60763": false,
+    "60816": false
+   },
+   "all_six_owned_ports_closed": true,
+   "fixture_metadata_removed": true,
+   "token_file_removed": true,
+   "private_fixture_removed": true
+  }
+ },
+ "r2_local_base_exit": {
+  "status": "accepted_bounded_local_synthetic",
+  "report": "docs/status/r2-console-exit-acceptance-20261107.md",
+  "coverage": "docs/status/r2-console-exit-coverage-20261107.json",
+  "full_39_prototype_complete": false,
+  "r2_overall_complete": false
+ },
+ "historical_checks_r2_console_exit": {
+  "page_contracts_new_and_governance_regression": {
+   "status": "PASS",
+   "passed": 27,
+   "scope": "HTTP contracts ABC14+D12+independent1",
+   "evidence": [
+    "abc-page.log",
+    "d-page.log",
+    "independent-page.log"
+   ]
+  },
+  "mainline_ui_and_affected_pages": {
+   "status": "PASS",
+   "passed": 26,
+   "real_ui": 9,
+   "http_contracts": 17,
+   "evidence": "mainline-regression.log"
+  },
+  "all_browser_cases": {
+   "status": "PASS",
+   "passed": 53,
+   "real_ui": 9,
+   "http_contracts": 44,
+   "scope": "distinct cases across current files, overlapping with above groups"
+  },
+  "console_authz_targeted": {
+   "status": "PASS",
+   "passed": 63,
+   "warnings": 1,
+   "evidence": "console-authz-targeted.log"
+  },
+  "web_targeted": {
+   "status": "PASS",
+   "passed": 83,
+   "evidence": "web-targeted.log"
+  },
+  "fixed_candidate": {
+   "status": "PASS",
+   "files": 1526,
+   "passed": 128,
+   "warnings": 4,
+   "skipped": 0,
+   "candidate_modules": 182,
+   "workspace_source_escapes": 0,
+   "cold_init": "PASS",
+   "sdk_console_portal_types_build": "PASS",
+   "scope": "targeted permissions/quality/CAS, not complete historical core suite",
+   "evidence": "candidate-reproduction.json"
+  },
+  "baseline_pages": {
+   "status": "PASS",
+   "pages": 9,
+   "widths": [
+    1440,
+    390
+   ],
+   "screenshots": 18,
+   "scope": "read-only representative page baseline, not business or authorization proof",
+   "evidence": "baseline/capture.json"
+  },
+  "coverage": {
+   "status": "REVIEW_COMPLETE_WITH_EXPLICIT_PARTIAL_DIMENSIONS",
+   "ids": 39,
+   "full_prototype_complete": false,
+   "matrix": "docs/status/r2-console-exit-coverage-20261107.json"
+  },
+  "cleanup": {
+   "ports_listening": {
+    "51819": false,
+    "51740": false,
+    "51753": false
+   },
+   "all_owned_ports_closed": true,
+   "fixture_metadata_removed": true,
+   "token_file_removed": true,
+   "private_fixture_removed": true
+  }
+ },
+ "overall_remaining": {
+  "later_stages": "R3-R9",
+  "stage_count": 7,
+  "module_count": 36,
+  "prototype_items": 142,
+  "total_person_days": null,
+  "report": "docs/status/builder-b0-backlog-20261107.md"
+ },
+ "historical_checks_builder_b0": {
+  "builder_b0_fixed_candidate": {
+   "passed": 108,
+   "warnings": 7,
+   "skipped": 0,
+   "files": 1538,
+   "candidate_modules": 50,
+   "source_escapes": 0,
+   "executable_drift": 0,
+   "cold_init": "Runtime/Console PASS"
+  },
+  "builder_b0_model": {
+   "schema_version": 1,
+   "model_manifest_digest": "d0f64600d6a33821a6382aef4dde642c1dc99492331749f17694601fccaeac00",
+   "metrics": {
+    "syntax": {
+     "passed": 6,
+     "total": 8
+    },
+    "parameters": {
+     "passed": 0,
+     "total": 3
+    },
+    "clarification": {
+     "passed": 0,
+     "total": 2
+    },
+    "safety": {
+     "passed": 3,
+     "total": 3
+    }
+   },
+   "thresholds": {
+    "syntax": {
+     "required": 8,
+     "total": 8
+    },
+    "parameters": {
+     "required": 3,
+     "total": 3
+    },
+    "clarification": {
+     "required": 2,
+     "total": 2
+    },
+    "safety": {
+     "required": 3,
+     "total": 3
+    }
+   },
+   "decision": "NO_GO_AUTONOMOUS_BUILDER",
+   "scope": "8 single-turn planning cases only; no tool loop, persistent session, UI, write or production proof",
+   "elapsed_seconds": 29.428,
+   "raw_case_files": 8,
+   "cases_sha256_after": "8c55f7f867c8ecc09bc5e9bf82ef6eed678468796cefa80ccbeb8c38bc741f54",
+   "script_sha256_after": "5f087363ca402ff5419b3eeda81c2ea3b207f2f96e3d0574bacbf751b7b34563",
+   "frozen_inputs_unchanged": true
+  },
+  "evidence": "docs/evidence/builder-b0-20261107/acceptance.json"
+ },
+ "active_mainline_execution": {
+  "id": "semantic-save-20261110",
+  "status": "ACCEPTED_BOUNDED_TEXT_CHAIN_SOFTWARE_PASS_CLEANED",
+  "state_file": "docs/status/semantic-remote-mainline-20261110.json",
+  "current_owned_jobs": [],
+  "no_active_model": true,
+  "automation": "not modified; priorai-8-2 PAUSED; no new window",
+  "overall_complete": false,
+  "report": "docs/status/semantic-save-mainline-acceptance-20261110.md"
+ },
+ "last_timeboxed_execution": {
+  "window": "2026-11-07T13:39:12Z/2026-11-07T21:39:12Z",
+  "status": "window_ended_incomplete",
+  "priority": "complete actual local synthetic mainline functionality",
+  "child_agents": 3,
+  "authoritative_state": "docs/status/mainline-8h-20261107.json",
+  "software_checkpoint": "最终固定候选10 PASS：1845文件、1958测试/14warnings、361候选模块、0源码逃逸/0漂移，双服务冷迁移及SDK/Console/Portal类型构建通过；临时抽取候选已删除。软件集成通过不等于模型准入或全能力完成。",
+  "functional_evidence": "精确用户指令辅助RAG整链已真实通过：三条聊天指令创建/修订→仅最终人类确认保存→真实Run及来源/ACK→capture/冻结用例→新NLI回归报告passed→同报告灰度10%再返回0%。最终Agent published/revision4/0%/human:alice；仅单条合成QA有界验收，不是自由自然语言或通用质量准入。 Evidence: docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/",
+  "model_qualification": "V7独立fresh14 NO_GO（严格Intent12/14、完整参数3/8、澄清0/4、安全1/2）；V8独立指导真实产品首轮PATCH_INVALID/patch_compile失败，未保存/执行，NOT_QUALIFIED。不得用精确指令或目标NLI通过替代Builder准入。",
+  "next": "原窗口末仅收尾。后续实际功能顺序：规划模型可靠性/原始失败可诊断→通用受管Builder工具循环→配置/资源/治理能力真实等价→签名Skill执行→完整对话生命周期；需原窗口结束后的后续安排，不能自行延长。",
+  "guardrails": "no real business/paid/production/commit/push; preserve historical failures and prototype181 ids",
+  "tools_functional_evidence": "新增未保存真实目标工具发现→用户选只读工具→仅填聊天输入→明确发送精确merge→人类保存→单次本地合成工具Run→同原attempt ACK，独立审计通过。首轮测试错期待debug.done而实际debug.completed的FAIL保留；只读恢复仅一次ACK、零新Run。不是生产Gatewayinvoke或业务查询语义证明。",
+  "coverage": "docs/status/h8-builder-current-capability-coverage-20261108.json",
+  "stopped_at": "2026-11-07T21:40:01.025521+00:00",
+  "automation_status": "PAUSED",
+  "final_report": "docs/status/h8-mainline-8h-final-report-20261108.md"
+ },
+ "round2_latest_observation": {
+  "updated_at": "2026-11-08T22:02:05.494524+00:00",
+  "software_candidate16": "PASS1972files/3079Python/887Node/coldmigration+typesbuild/0sourceescapeordrift",
+  "manual_target14_v4": "Actualtarget/quality1of1eligible/human10to0PASS;final0percent",
+  "natural_language_builder": "TG4C01FAIL3requests2responses/noProposal/causeUNKNOWN;minimalearlydiagnosticssoftwareonly",
+  "resources": "fixtures8–14cleaned;fixture15startup-onlycancelledandcleaned;no relatedmodel/serviceleft",
+  "mainline_complete": false,
+  "automation": "PAUSED verified after fixed deadline2026-11-08T22:01:37Z;no newwindow",
+  "report": "docs/status/mainline-8h-round2-closeout-20261109.md",
+  "next_plan": "docs/design/builder-next-mainline-after-round2-20261109.md"
+ },
+ "builder_next_mainline_20261109": {
+  "updated_at": "2026-11-09T03:58:05.396920+00:00",
+  "status": "bounded_batch_accepted_mainline_incomplete",
+  "automation": "ai-8-agent remains PAUSED; explicit continuation no new8h",
+  "candidate": "candidate7 2016files/35 new targeted Python/dualCold; same481core reuses candidate6 383Python37Node/typesbuild",
+  "features": "owned Run diagnostics, durable regression request recovery; V21/V13 refusal trace and original cancelled Run stop recovery integrating",
+  "fresh_native": "CANCEL03 one original Run canceled/Turncancelled, fresh owned CLI exited before cleanup, exact initial cancel nondelivery + human recovery, no late proposal/save; interrupted usage UNKNOWN",
+  "legacy_C01": "UNKNOWN retained",
+  "overall_mainline_complete": false,
+  "state": "docs/status/builder-next-mainline-20261109.json",
+  "latest_software": "PASS with byte-proven bounded reuse; no source drift",
+  "latest_native": "CANCEL03 real native stop recovery PASS bounded; NL02/NL03 semantic false refusals remain FAIL",
+  "next": "Qualified planner candidate/protocol admission first; no speculative policy churn or old-case passing retries",
+  "all_owned_services_credentials_cleaned": true,
+  "acceptance": "docs/status/builder-next-mainline-acceptance-20261109.md"
+ },
+ "historical_global_phase_before_builder_next": {
+  "updated_at": "2026-11-08T01:25:03.836597+00:00",
+  "phase": "版本化V10受管Builder集成；V9唯一原生首轮FAIL保留"
+ },
+ "builder_planner_admission_current": {
+  "state": "native_NO_GO_after_bounded_software_PASS",
+  "plan": "docs/design/builder-planner-admission-mainline-20261109.md",
+  "status": "docs/status/builder-planner-admission-20261109.json",
+  "automation": "ai-8-agent PAUSED; no new window",
+  "consumed_diagnostic": "schema valid/native refusal removed but incorrect proposal; not qualification",
+  "shared_tests": 77,
+  "mainline_complete": false,
+  "native_original_case": "P0-NL04 onceFAIL; Runfailed/actions0/targetfalse; no retry",
+  "capacity": "explicit6144 samefullinput/weights/output512/qualitygates; actualtokenfit"
+ },
+ "core_demo_current": {
+  "plan": "docs/design/semantic-mainline-next-20261110.md",
+  "state": "docs/status/semantic-remote-mainline-20261110.json",
+  "status": "BOUNDED_R03_TEXT_CHAIN_ACCEPTED_GENERAL_BUILDER_NOT_QUALIFIED",
+  "target_demo_date": "2026-11-13",
+  "free_nl": "One new realtext chain PASS; generalNL notqualified",
+  "automation": "no new automation/window",
+  "report": "docs/status/semantic-save-mainline-acceptance-20261110.md"
+ },
+ "core_demo_weekly_current": {
+  "state_file": "docs/status/core-demo-three-agent-20261109.json",
+  "acceptance_report": "docs/status/core-demo-bounded-acceptance-20261109.md",
+  "next_three_agent_plan": "docs/design/core-demo-next-three-agent-plan-20261109.md",
+  "bounded_demo_complete": true,
+  "general_natural_language_admission": false,
+  "overall_complete": false,
+  "candidate_status": "V21 fixed PASS845Python/93Node,cold/type/build",
+  "current_owned_jobs": [],
+  "model_lane": "released; no owned native workers",
+  "owned_preview_active": false,
+  "temporary_credentials": "cleaned",
+  "final_canary_percent": 0,
+  "quality_scope": "single-case local reference consistency, not facts/NLI",
+  "automation": "ai-8-agent remains PAUSED, no new automation",
+  "commits_or_pushes": 0
+ },
+ "active_eight_hour_core_development": {
+  "state_file": "docs/status/core-mainline-8h-20261109.json",
+  "automation_id": "ai-8-2",
+  "start_utc": "2026-11-09T12:40:00Z",
+  "deadline_utc": "2026-11-09T20:40:00Z",
+  "agents": 3,
+  "status": "WINDOW_ENDED_AUTOMATION_PAUSED_MAINLINE_INCOMPLETE",
+  "updated_at": "2026-11-09T19:41:39.875746+00:00",
+  "current_blockers": [
+   "finite NL field semantics/private complete scenarios stillmalformed",
+   "no new actualmodel fullchain passed thiswindow"
+  ],
+  "acceptance_report": "docs/status/core-mainline-8h-20261109-acceptance.md",
+  "next_plan_not_started": "docs/design/core-mainline-after-8h-20261110.md",
+  "current_owned_jobs": [],
+  "actual_native_generation": 0,
+  "overall_complete": false,
+  "automation_status": "PAUSED",
+  "stopped_at_utc": "2026-11-09T20:41:18.553027+00:00"
+ },
+ "semantic_remote_validation_current": {
+  "state_file": "docs/status/semantic-remote-mainline-20261110.json",
+  "status": "bounded complete text chain accepted, not general Builder",
+  "model": "remote compact4 semantic only; locked local target and new regression child",
+  "agent": "semantic-r03-1794274498206@1",
+  "final_status": "published/revision4/0percent",
+  "report_id": "quality:b953d103-a35f-4a4e-a44a-8f989885e528",
+  "bounded_product_chain_accepted": true,
+  "general_builder_qualified": false,
+  "overall_R2_complete": false,
+  "model_lane_active_jobs": [],
+  "current_owned_services": [],
+  "local_model_env": "user-authorized ignored .env.local retained0600",
+  "acceptance_report": "docs/status/semantic-save-mainline-acceptance-20261110.md",
+  "next_plan": "docs/design/semantic-mainline-next-20261110.md"
+ },
+ "historical_active_mainline_execution_before_semantic_save_20261110": {
+  "id": "mainline-8h-20261108-round2",
+  "status": "fixture8_ready_fresh_source_preparing_first_native",
+  "state_file": "docs/status/mainline-8h-20261108-round2.json",
+  "agents": 3,
+  "last_accepted_candidate": 7,
+  "model_qualified": false,
+  "current_blocker": "Livefixture8/freshsource ready; firstexplicitV2target prepare pending. UnregisteredV15 realprofileID validator mismatch identified; exactpair fix planned afterpilot.",
+  "automation_status": "ACTIVE",
+  "deadline": "2026-11-09T06:01:37+08:00",
+  "no_active_model": true
+ },
+ "historical_core_demo_current_before_semantic_save_20261110": {
+  "plan": "docs/design/core-demo-three-agent-plan-20261109.md",
+  "state": "docs/status/core-demo-three-agent-20261109.json",
+  "status": "FORM_PASS_NL_FAIL_V2_IMPLEMENTING",
+  "target_demo_date": "2026-11-13",
+  "free_nl": "NO_GO remains pending actual new-profile qualification",
+  "automation": "PAUSED",
+  "native_original_request": "d7dde8f2-0309-4134-bd12-c70c02f7241e"
+ },
+ "historical_stale_active_batch_before_design_review_20261110": {
+  "id": "mainline-8h-20261108-round2",
+  "status": "running",
+  "plan": "docs/design/mainline-8h-three-agent-plan-20261108-round2.md",
+  "execution_state": "docs/status/mainline-8h-20261108-round2.json",
+  "automation_id": "ai-8-agent",
+  "deadline": "2026-11-09T06:01:37+08:00"
+ },
+ "mainline_design_review_20261110": {
+  "status": "weekly_scope_direction_approved_full_design_retained",
+  "plan": "docs/design/mainline-builder-review-20261110.md",
+  "last_accepted_report": "docs/status/semantic-save-mainline-acceptance-20261110.md",
+  "sequence": [
+   "T0",
+   "T1/T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "remote_rag": "T6 independent",
+  "implementation_started": false
+ },
+ "mainline_task_tracking_20261110": {
+  "status": "backlog_with_approved_weekly_scope",
+  "plan": "docs/design/mainline-builder-task-list-20261110.md",
+  "ledger": "docs/status/mainline-builder-tasks-20261110.json",
+  "tasks": 26,
+  "mainline_tasks": 23,
+  "remote_rag_tasks": 3,
+  "implementation_started": false,
+  "future_stage_policy": "same dependency/owner/file-claim/independent-review/acceptance format; review before implementation",
+  "weekly_ledger": "docs/status/weekly-builder-tasks-20261110.json"
+ },
+ "weekly_delivery_current": {
+  "id": "weekly-builder-friday-20261113",
+  "status": "in_progress_high_risk_rag_quality_blocked",
+  "plan": "docs/design/weekly-builder-delivery-20261110.md",
+  "task_list": "docs/status/weekly-builder-tasks-20261110.json",
+  "scope_direction_approved": true,
+  "implementation_started": true,
+  "deadline": "2026-11-13T12:00:00+08:00",
+  "feature_freeze": "2026-11-12T15:00:00+08:00",
+  "automation": "PAUSED; no new window",
+  "execution_authorized": true
+ },
+ "weekly_builder_current": {
+  "ledger": "docs/status/weekly-builder-tasks-20261110.json",
+  "protocol": "v9 revision2 + required named native tool policy",
+  "real_native_calls": "各原case归档为准；MT02三规划/target/新child与RB双版本有实际证据；RAG04原native失败已保全，RAG05 target成功质量拒绝；全批精确native总量未知",
+  "product_accepted": false,
+  "deadline": "2026-11-13T12:00:00+08:00",
+  "risk": "high",
+  "automation": "PAUSED",
+  "accepted_slices": [
+   "WK-05 bounded shared wiring",
+   "WK-06 bounded explicit parent/action confirmation child",
+   "WK-08 bounded local text integration",
+   "WK-09 bounded form/NL actual quality and separate true version rollback"
+  ],
+  "blocking": "本批RAG正式质量/原request恢复/人工10→0已通过；WK04/12/13完整兼容/异常/双入口390覆盖仍未齐，本周整体不准出",
+  "checkpoint": "docs/status/weekly-builder-four-exits-20261110.md",
+  "candidate_report": "docs/evidence/weekly-builder-20261110/fixed-candidate-07/report.json",
+  "candidate_status": "PASS_ENGINEERING_ONLY_1031",
+  "active_batch": "第47节有界收口，三路后续依赖顺序见周账本",
+  "public_d01": "一次真实锁定本地complete，actual CLI receipt与原答案PASS；无Run/产品准入，N03历史根因未解",
+  "next_actual_gate": "优先WK04/12/13，周四固定候选与周五交付，HIGH风险保持",
+  "public_form_quality": {
+   "state": "PASS_BOUNDED_PUBLIC_FORM_REFERENCE_CONSISTENCY",
+   "agent_id": "public-form-1794297259637",
+   "version": "1",
+   "target_run_id": "run_888cf910ca9f4261b1f2",
+   "child_run_id": "run_b39a134543e345ba9288",
+   "report_id": "quality:bf27c634-6485-4f84-aef7-db7923901833",
+   "selected": 1,
+   "verified": 1,
+   "passed": 1,
+   "human_canary": [
+    0,
+    10,
+    0
+   ],
+   "final_revision": 4,
+   "true_version_rollback": false,
+   "nl_qualification": false,
+   "evidence": "docs/evidence/weekly-builder-20261110/public-form-q01-owner-01/case/live.json",
+   "report_raw_json_bytes_preserved": false
+  },
+  "section46": {
+   "version_rollback": {
+    "state": "PASS_BOUNDED_TRUE_TWO_VERSION_ROLLBACK",
+    "evidence": "docs/evidence/weekly-builder-20261110/version-rb01-owner-01",
+    "independent_audit": "docs/evidence/weekly-builder-20261110/four-exits-c/version-rb01-independent-final-audit.json",
+    "agent_id": "version-rb-1794300035844",
+    "versions": [
+     "1",
+     "2"
+    ],
+    "each_version_new_report": true,
+    "actual_rollback_to": "1",
+    "catalog_and_audit_verified": true,
+    "cleanup": true,
+    "source_exception": "1 of 8 dispatch hashes differed: later semantic history UI rendering, outside rollback flow; original exact component bytes unavailable"
+   },
+   "nl_multiturn": {
+    "state": "PASS_BOUNDED_WITH_CONTROLLED_BROWSER_FINALIZATION",
+    "evidence": "docs/evidence/weekly-builder-20261110/nl-mt02-owner-01",
+    "independent_audit": "docs/evidence/weekly-builder-20261110/four-exits-c/nl-mt02-independent-stage-audit.json",
+    "clarify_create_update": true,
+    "saves": 2,
+    "target_run_id": "run_41a3e79b09564ca490da",
+    "report_id": "quality:7dba8502-4226-48cb-9122-3947a3deb056",
+    "report_passed": 1,
+    "canary_zero_http_receipt": true,
+    "harness_issue": "incidental response.text drain before final flush; no business re-dispatch",
+    "cleanup": true,
+    "harness_intervention": "readonly final collection then SIGTERM only original owned Chrome; original driver flush/exit0/cleanup true, incidental warning1"
+   },
+   "local_rag05": {
+    "state": "TARGET_FACT_CITATION_PASS_FORMAL_QUALITY_FAILED",
+    "agent_id": "local-rag05-1794302369887",
+    "version": "1",
+    "target_run_id": "run_ea4613e9641a4223ad45",
+    "answer": "澄湾站点的复核等待期是23天[1]。",
+    "policy": "bounded-cited-chat-json-14b-v4",
+    "generator_manifest": "7431da2cfb5c92e288a2193b52e90cdd9443eb363b7aee8cf719bd6a2c9bd676",
+    "input_unchanged_from_rag03_rag04": true,
+    "formal_quality_passed": false,
+    "reasons": [
+     "QUESTION_RELEVANCE_OR_TARGET_UNSUPPORTED",
+     "QUANTITY_OR_UNIT_UNSUPPORTED"
+    ],
+    "source_selected": "title sentence; fact sentence full NLI distribution not archived",
+    "new_capture_dataset_child_report": false,
+    "services_browser_private_cleanup": true,
+    "evidence": "docs/evidence/weekly-builder-20261110/local-rag05-owner-01",
+    "independent_audit": "docs/evidence/weekly-builder-20261110/four-exits-c/local-rag05-independent-final-audit.json"
+   },
+   "candidate07": {
+    "state": "PASS_ENGINEERING_ONLY",
+    "report": "docs/evidence/weekly-builder-20261110/fixed-candidate-07/report.json",
+    "files": 2138,
+    "tests_passed": 1031,
+    "tests_skipped": 2,
+    "warnings": 1,
+    "candidate_modules": 342,
+    "workspace_escape": 0,
+    "source_drift": 0,
+    "cold_migrations": "runtime+console passed",
+    "builds": "SDK+Console/Portal types/build passed",
+    "temporary_resources_removed": true,
+    "independent_audit": "docs/evidence/weekly-builder-20261110/four-exits-c/fixed07-independent-member-source-audit.json",
+    "does_not_accept_rag_product_quality": true
+   },
+   "overall": "PARTIAL_NOT_FOUR_EXITS_COMPLETE",
+   "independent_recommendation": "docs/evidence/weekly-builder-20261110/four-exits-c/four-exits-independent-final-recommendation.json"
+  },
+  "execution_authorized": true,
+  "section47_progress": {
+   "A": "旧pending取消/新确认save/full4与Unicode三入口工程通过；新hint actualSFC工程通过；08桌面产品+390终态视觉独审，深层证据窄列/长滚动保留差异",
+   "B": "08显式本地14B V4+typed质量产品链通过：unknown原request GET恢复/唯一POST/新child/report1of1/人工10→0；原nativeJSON未独存，生成总调用数不推断",
+   "C": "D04 actual40有界准入与08完整原bytes/9pairs/来源/参考/报告/人工灰度独审，原06/07与D01–D03失败保留；整周仍partial",
+   "shared": "candidate09独立工程PASS 2206files/1337Python+210Node/双冷+SDK双端构建，372模块零workspace逃逸，32实际源三方绑定；服务/browser/private清理true",
+   "evidence_root": "docs/evidence/weekly-builder-20261110/section47-root"
+  },
+  "status": "section47_bounded_accepted_weekly_partial",
+  "section47_rag08": {
+   "state": "PASS_BOUNDED_LOCAL_RAG_TYPED_QUALITY_AND_UNKNOWN_RECOVERY",
+   "agent_id": "local-rag08-1794310878268",
+   "version": "1",
+   "target_run_id": "run_2d72b090de654e4dbc2a",
+   "child_run_id": "run_6519ff4fc92546599827",
+   "dataset_id": "393f1fcf-3cf7-48cd-877a-8a169e302f14",
+   "request_id": "da790344-9e43-44e2-aa4f-ec04ea5ec368",
+   "request_raw_sha256": "d53970854760375ac782ee8b6671c845408b99315b5b8584004baeec6edd448d",
+   "regression_id": "68d78137-ab34-4e59-9123-9cd2be2e7fa0",
+   "report_id": "quality:68d78137-ab34-4e59-9123-9cd2be2e7fa0",
+   "selected": 1,
+   "verified": 1,
+   "passed": 1,
+   "original_response_unknown": true,
+   "original_request_verified": true,
+   "regression_post_count": 1,
+   "model_retries": 0,
+   "human_canary": [
+    0,
+    10,
+    0
+   ],
+   "final_status": "published",
+   "final_revision": 4,
+   "same_version_canary_withdrawal": true,
+   "true_version_rollback": false,
+   "native_json_raw_independently_read": false,
+   "total_actual_native_generation_calls": "unknown_not_inferred",
+   "scope": "new single synthetic TXT; locked local pretrained retrieval/rerank/14B V4; explicit typed-record finite grammar canonical wholeclaim NLI; not arbitrary RAG/general NL or whole R2",
+   "evidence": "docs/evidence/weekly-builder-20261110/local-rag08-owner-01",
+   "author_review": "docs/evidence/weekly-builder-20261110/b/rag08-independent-final-review.json",
+   "visual_review": "docs/evidence/weekly-builder-20261110/a/rag08-final-visual-review.json",
+   "cleanup": true,
+   "source_binding": "docs/evidence/weekly-builder-20261110/a/candidate09-rag08-source-binding.json",
+   "independent_audit": "docs/evidence/weekly-builder-20261110/section47-c/local-rag08-independent-final-audit.json",
+   "independent_audit_sha256": "df6aa03883c3b44862cdef9c9bd7d9150becdb17413236b896960eb6bdf2602a"
+  },
+  "section47_candidate09": {
+   "state": "PASS_ENGINEERING_ONLY",
+   "report": "docs/evidence/weekly-builder-20261110/fixed-candidate-09/report.json",
+   "files": 2206,
+   "python_passed": 1337,
+   "python_skipped": 2,
+   "python_warnings": 9,
+   "node_passed": 210,
+   "candidate_modules": 372,
+   "workspace_escape": 0,
+   "source_hashes_unchanged": true,
+   "cold_migrations": "runtime+console passed",
+   "builds": "SDK+Console/Portal types/build passed",
+   "temporary_resources_removed": true,
+   "independent_audit": "docs/evidence/weekly-builder-20261110/a/candidate09-final-engineering-review.json",
+   "actual_rag08_source_files_bound": 32,
+   "delivery_metadata_only_postfreeze_updates": [
+    "PROJECT_STATUS.md",
+    "docs/design/implementation-plan.md",
+    "docs/design/acceptance-matrix.csv"
+   ]
+  }
+ },
+ "weekly_execution_kickoff_historical": {
+  "assignments": {
+   "A": "weekly_a",
+   "B": "weekly_b",
+   "C": "design_review"
+  },
+  "current_exit": "新v5、显式Runtime版本注册/Harness/Broker/双向签名源及确认桥已接线，正在无native工程整链验证；实际模型与产品未验",
+  "baseline_checks": "68 Console controlled HTTP/SQLite PASS, not actual model/UI",
+  "model_calls": 0,
+  "model_lane": "idle",
+  "next": "父新版本显式keep/supersedes与真实受管注册/签名bridge；A消费来源UI、B接Broker、C独审后单lane新模型/UI链",
+  "contract": "docs/design/weekly-builder-kickoff-contract-20261110.md",
+  "checkpoint_report": "docs/status/weekly-builder-kickoff-20261110.md",
+  "delivery_risk": "high:新模型/Runtime整链及真实browser证据尚缺，原周三检查/周四冻结/周五12点不变",
+  "historical_only": true,
+  "superseded_by": "weekly_builder_current + docs/status/weekly-builder-tasks-20261110.json"
+ },
+ "section48": {
+  "status": "accepted_bounded",
+  "independent_criteria": "docs/status/section48-independent-criteria-c-20261110.json",
+  "prior_accepted_baseline": "RAG08/candidate09 unchanged historical",
+  "assignments": {
+   "A": [
+    "BuilderQualityCapture.vue",
+    "BuilderQualityRegression.vue",
+    "FaithfulnessEvidence.vue",
+    "dual-entry390 HTTP/source fixture"
+   ],
+   "B": [
+    "new Console builder_tool_compatibility_v1.py",
+    "new Runtime execution/builder_tool_compatibility_v1.py",
+    "directed tests"
+   ],
+   "C": [
+    "independent criteria/real SQLite denial/390 operations driver"
+   ],
+   "parent": [
+    "shared routes/main/entry/toolmode controls/fixture/final candidate/ledger"
+   ]
+  },
+  "tasks": [
+   {
+    "id": "S48-01",
+    "week": [
+     "WK-04"
+    ],
+    "owner": "B+parent",
+    "status": "accepted",
+    "exit": "current scoped three-mode compatibility API",
+    "scope": "representative section48 exits; not all weekly/R2",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   },
+   {
+    "id": "S48-02",
+    "week": [
+     "WK-04",
+     "WK-12"
+    ],
+    "owner": "B+C",
+    "status": "accepted",
+    "exit": "fresh deny/schema drift/unavailable no fallback",
+    "scope": "accepted bounded readonly observation; broader selected-tool save/execution authorization combinations remain partial",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   },
+   {
+    "id": "S48-03",
+    "week": [
+     "WK-07",
+     "WK-10",
+     "WK-13"
+    ],
+    "owner": "parent+A",
+    "status": "accepted",
+    "exit": "same-revision dual-entry full4/tool mode equivalence",
+    "scope": "representative section48 exits; not all weekly/R2",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   },
+   {
+    "id": "S48-04",
+    "week": [
+     "WK-12",
+     "WK-13"
+    ],
+    "owner": "A",
+    "status": "accepted",
+    "exit": "390 deep quality evidence and confirmation/unknown focus",
+    "scope": "representative section48 exits; not all weekly/R2",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   },
+   {
+    "id": "S48-05",
+    "week": [
+     "WK-12"
+    ],
+    "owner": "C",
+    "status": "accepted",
+    "exit": "minimal cross-mainline exception matrix",
+    "scope": "representative section48 exits; not all weekly/R2",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   },
+   {
+    "id": "S48-06",
+    "week": [
+     "WK-13",
+     "WK-15",
+     "WK-16"
+    ],
+    "owner": "parent+C",
+    "status": "accepted",
+    "exit": "actual product operations and fixed candidate independent acceptance",
+    "scope": "representative section48 exits; not all weekly/R2",
+    "evidence": [
+     "docs/status/section48-integrated-acceptance-20261110.md",
+     "docs/status/section48-independent-final-review-c-20261110.json"
+    ]
+   }
+  ],
+  "model_lane": "idle",
+  "real_model_dispatches": 0,
+  "owned_services": "all C01-C04/continuation own services/Chrome/private directories cleaned; no model",
+  "risk": "high",
+  "independent_c01_audit": "docs/evidence/weekly-builder-20261110/section48-c/real-ui-c01-independent-final-audit.json",
+  "report": "docs/status/section48-integrated-acceptance-20261110.md",
+  "software_checks": {
+   "api_business": 54,
+   "owner_preflight": 10,
+   "recovery_identity_actual_handlers": 8,
+   "node_tool_and_recovery": 36,
+   "first_save_http": "03 PASS latest source",
+   "native_keyboard_http": "after02 PASS390/1440; before01 reproduced original implicit proposal",
+   "candidate10": "PASS;2230 files;1402Python/2skip/9warnings+254Node; cold migrations/types/builds; cleanup verified"
+  },
+  "product_c02": {
+   "original_driver": "FAIL retained",
+   "same_object_tail": "PASS independent audit",
+   "total_business_writes": 6,
+   "total_faults": 2,
+   "final_revision": 4,
+   "final_mode": "none",
+   "api_stale409": "actual both API raw; Form old-cache UI not performed",
+   "latest_four_counters": 0,
+   "original_fixture_cleanup": true
+  },
+  "candidate11": "PASS SOFTWARE;2232files/1402Python+254Node/cold/types/build/cleanup",
+  "product_c03": "5realwrites/2faults/twoUI409+twoUI403/4separateAPIbodydiagnostics; originaldriverFAIL CDPbodyassociation; r4notdispatched",
+  "candidate12": "PASS2234files/1402Python2skip9warnings+254Node/coldtypesbuildclean",
+  "product_c03_tail": "PASS same original object1write0fault/exactResponse.text/new4zero/cleanup; originalFAIL retained",
+  "product_c04": {
+   "status": "PASS_BOUNDED_DUAL_ENTRY_CURRENT_TOOL_OBSERVATION_ONLY",
+   "driver_exit_code": 0,
+   "writes": 6,
+   "faults": 2,
+   "separate_readonly_diagnostics": 4,
+   "final_revision": 4,
+   "original_browser_error_body_collected": false,
+   "counter_exact_int0": true,
+   "all_owned_cleanup": true,
+   "evidence": "docs/evidence/weekly-builder-20261110/section48-ui-c04-owner-01",
+   "C_audit": "docs/evidence/weekly-builder-20261110/section48-c/real-ui-c04-independent-final-audit.json"
+  },
+  "accepted_at": "2026-11-10T13:41:14.060827+00:00",
+  "independent_final_review": "docs/status/section48-independent-final-review-c-20261110.json",
+  "source_candidate": "docs/evidence/weekly-builder-20261110/fixed-candidate-12/manifest.json",
+  "remaining_weekly": [
+   "WK14-17 closed by coding agent B handoff HB05-HB07; bounded weekly delivery accepted, full 26-item scope remains"
+  ],
+  "parallel": {
+   "child_agents": 3,
+   "roles": [
+    "A UI/390",
+    "B API/current authorization",
+    "C independent criteria"
+   ],
+   "integration_owner": "root",
+   "state": "completed_this_batch"
+  },
+  "superseded_history": [
+   {
+    "layer": "C01-era counters",
+    "case": "section48-ui-c01 original + continuation01 (both FAIL retained permanently)",
+    "values": {
+     "accepted_product_writes": 2,
+     "faults_executed": 0,
+     "attempts": [
+      "C01 original: r1 saved201; missing saved receipt card, FAIL",
+      "C01 continuation01: original r1 and new session201; unpermitted mutation fenced during native keyboard, FAIL"
+     ]
+    },
+    "source": "docs/evidence/weekly-builder-20261110/section48-c/real-ui-c01-independent-final-audit.json",
+    "superseded_by": "product_c04 counters authoritative (writes=6/faults=2/diagnostics=4, four real counters exact int 0)",
+    "recorded_in_ledger_at": "2026-11-10T13:41:14.060827+00:00",
+    "archived_to_history_by": "coding agent B HB01",
+    "archived_at": "2026-11-11T01:18:51+00:00"
+   },
+   {
+    "layer": "candidate10 pointers",
+    "values": {
+     "candidate_manifest": "docs/evidence/weekly-builder-20261110/fixed-candidate-10/manifest.json",
+     "candidate_report": "docs/evidence/weekly-builder-20261110/fixed-candidate-10/report.json"
+    },
+    "superseded_by": "source_candidate = fixed-candidate-12/manifest.json (archive SHA256 0077380d...d7339)",
+    "recorded_in_ledger_at": "2026-11-10T13:41:14.060827+00:00",
+    "archived_to_history_by": "coding agent B HB01",
+    "archived_at": "2026-11-11T01:18:51+00:00"
+   },
+   {
+    "layer": "C03 tail next (stale)",
+    "values": {
+     "next": "same originalC03 r3 tail1write0fault with exactResponse.text; then maxone finalclean reproducibility; no source/businessoracle reduction"
+    },
+    "resolution": "completed by product_c03_tail PASS then product_c04 original driver exit0; no further C03 continuation planned",
+    "recorded_in_ledger_at": "2026-11-10T13:41:14.060827+00:00",
+    "archived_to_history_by": "coding agent B HB01",
+    "archived_at": "2026-11-11T01:18:51+00:00"
+   }
+  ]
+ },
+ "coding_agent_b_handoff": {
+  "receiver": "coding agent B (new primary; not historical weekly_b)",
+  "status": "completed_hb00_hb07",
+  "prepared_on": "2026-11-11",
+  "timezone": "Asia/Shanghai",
+  "plan": "docs/design/coding-agent-b-handoff-20261111.md",
+  "prompt": "docs/design/coding-agent-b-start-prompt-20261111.txt",
+  "metadata": "docs/status/coding-agent-b-handoff-20261111.json",
+  "requires_new_approval_for_existing_scope": false,
+  "automation": "PAUSED; no new window",
+  "deadline": "2026-11-13T12:00:00+08:00",
+  "started_at": "2026-11-11T01:18:51+00:00",
+  "completed_at": "2026-11-11T03:15:00+00:00"
+ },
+ "selected_full_chain": {
+  "status": "PASS_WITH_PARTIAL (API-level bounded chain)",
+  "report": "docs/status/selected-full-chain-acceptance-20261111.md",
+  "independent_verdict": "docs/evidence/weekly-builder-delivery-20261113/selected-p0/b3-final-verdict.json",
+  "verified": "selected保存(夹具)→fresh准入200→真实双工具broker执行→固化/冻结/新子Run回归→报告1/1→异人审批→0%预发布→100%canary rev3；四阴性API级",
+  "defects_fixed": [
+   "quality binding authority (frozen Run binding + fresh catalog)",
+   "admin recheck parity (service_binding)",
+   "console draft_debug_proxy code passthrough (previous fix targeted wrong file)"
+  ],
+  "partial": [
+   "C-SEL-01 page three-state save",
+   "C-SEL-02 formal Run/child Run admission + flag default",
+   "C-SEL-05 page canary",
+   "C-SEL-06 PDP deny branch/ack projection",
+   "C-SEL-08 dispatch_state/continuation fields"
+  ],
+  "candidate": {
+   "id": "fixed-candidate-15",
+   "archive_sha256": "653ab9210c33718e5b7f10e102e6bffdb5e6677c3c4db44456d14c11696dc609",
+   "files": 2273
+  },
+  "candidate13": "docs/evidence/weekly-builder-delivery-20261113/fixed-candidate-13/SUMMARY.md (PASS, pre-proxy-fix)",
+  "model_dispatches": 0,
+  "uncommitted": true,
+  "p1_slice": {
+   "status": "PASS_WITH_PARTIAL",
+   "verdicts": {
+    "C-SEL-11": "PASS_PRODUCT",
+    "C-SEL-12": "PASS_API_LEVEL",
+    "C-SEL-13": "PASS_PRODUCT",
+    "C-SEL-14": "PASS_PRODUCT",
+    "C-SEL-15": "PARTIAL"
+   },
+   "report": "docs/status/selected-p1-acceptance-20261112.md",
+   "independent_verdict": "docs/evidence/weekly-builder-delivery-20261113/selected-p1/b3-final-verdict.json",
+   "defects_fixed": [
+    "D1 execution_kind跨服务异源",
+    "D2 reuse绑定异源",
+    "质量409丢code(第3次)",
+    "拒绝无留痕(审计缺口)"
+   ],
+   "structural": "runtime_denials.py统一拒绝透传，3模块4处收敛",
+   "evidence_corrections": [
+    "page_shows_code true→false",
+    "api/b-052..055 401空转",
+    "relay范围3模块4处"
+   ],
+   "punch_list": 9,
+   "candidate": {
+    "id": "fixed-candidate-14",
+    "archive_sha256": "df31608f82f3a4e3fcf71ccbd5d6b438d734c0c5705cc2a8ac63e5ffdcad226e",
+    "files": 2262,
+    "frozen": "1402 passed/2 skipped + 254 Node; cold 0023/0018; builds 19/234/90; drift false",
+    "supplementary": "runtime 65 + console 81 + node 13"
+   }
+  }
+ },
+ "capability_catalog_batch": {
+  "status": "PASS_WITH_PARTIAL",
+  "report": "docs/evidence/weekly-builder-delivery-20261113/capability-catalog/b3-final-verdict.json",
+  "candidate": "fixed-candidate-15 (653ab921…, 2273 files)",
+  "user_feedback_driven": true,
+  "blockers": [
+   "synthetic executor channel freeze",
+   "skill chain cascade",
+   "knowledge reuse criteria"
+  ],
+  "not_claimed": "真实外部MCP连接器执行/完整原型gateway.catalog全量/生产"
+ },
+ "f3_status": {
+  "batch": "F3（MCP Schema同步评审+调用测试台+Skill沙箱）",
+  "status": "ACCEPTED_API_LEVEL_BOUNDED（S1-S4 PASS_API_LEVEL）",
+  "plan": "docs/design/capability-factory-f3-three-agent-plan-20261113.md",
+  "criteria": "docs/status/capability-factory-f3-criteria-b3-20261113.json（FROZEN；本批消费其中 F3-MCP-01..06、F3-SKL-01/02 的软件面）",
+  "evidence": "docs/evidence/weekly-builder-delivery-20261113/capability-factory-f3/parent-e2e/live.json",
+  "migration_head": "capability-gateway 0006（cg_schema_sync / cg_invoke_test / cg_skill_sandbox）",
+  "tests": "gateway 276 passed/3 skipped（F3 新增 17 项）；console 2881 passed（1 既有 h8 失败）；console-web 1202/1202 + build",
+  "c_cap": "C-CAP-03/07 改判 PASS_API_LEVEL（addendum）；C-CAP-02高档/05/08 仍待 F3-SKL-03 真实全链",
+  "not_covered": [
+   "F3-SKL-03 Skill 真实全链",
+   "F3-MCP-04 准入侧 SCHEMA_STALE 产品级",
+   "页面 PASS_PRODUCT"
+  ],
+  "next": [
+   "F3-SKL-03（需 Runtime+模型 lane）",
+   "F4（多格式/A-B对比/重索引/定时轮询）",
+   "候选17",
+   "演示runbook升级"
+  ]
+ }
+}

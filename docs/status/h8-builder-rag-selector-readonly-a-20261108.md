@@ -1,0 +1,9 @@
+# Actual bounded document selector acceptance
+
+PASS on dedicated fresh fixture UI54900. Actual browser UI uploaded old target52127072-ba83-43a1-abd7-563dc39b05da, explicitly built its neural index, uploaded newer distractor f2a2c44d-5564-4503-abc7-639a96c9c968 and created an unsaved probe session1a0e800c79b8470396e1b90804a62531.
+
+Current signed-human GET planning-context naming the old filename returned both keyword and neural_generation observed templates with exact original source pins and profile_ref hashes. Runtime no-query GET returned the newer document. Ambiguous double-filename queries returned fixed409 at Runtime and Console; cross-human, nonexistent session and extra scope selectors were rejected. A real network GET carrying2000 Chinese/text characters, with filename after the first1000 and encoded URL17647 characters, returnedHTTP200 and selected the old target. No protocol fallback or transport mock was used.
+
+Only four business initialization writes occurred through UI: two uploads, one explicit neural index build and probe-session creation. All remaining operations were GET. Final probe baseline/pending action were null and no probe Agent existed. Neural indexing and verification may run ONNX; no LLM planning, Agent save, source Run, quality capture or publication was invoked. This proves source selection/authorization behavior, not natural-language adoption or an Agent quality/publication closure.
+
+Browser test h8-builder-rag-selector-readonly-live.test.mjs exited0 in9.32s shared-load observation. Original per-stage evidence rag-selector-readonly-1794078936826.json and proof summary rag-selector-readonly-proof-1794078936826.json retain IDs/hashes and actual HTTP receipts. Existing C checkpoint4 process and prior failures were not modified or reinterpreted.

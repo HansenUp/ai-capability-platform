@@ -1,0 +1,393 @@
+{
+  "protocol": "selected-p1-independent-criteria-b3-v1",
+  "batch": "P1-selected-partial-closeout",
+  "frozen_date": "2026-11-11",
+  "status": "FROZEN_UNISSUED",
+  "author_lane": "B3-independent-criteria (read-only source review; writes only these two files)",
+  "plan": "docs/design/selected-p1-three-agent-plan-20261111.md",
+  "p0_verdict": "docs/evidence/weekly-builder-delivery-20261113/selected-p0/b3-final-verdict.json",
+  "prior_criteria": {
+    "path": "docs/status/selected-full-chain-criteria-b3-20261111.json",
+    "numbers": "C-SEL-01..08",
+    "immutable": true,
+    "rule": "旧判据与旧判定不修改、不改判、不重跑凑通过；本文件新增C-SEL-11..15，旧编号不得被删除、降级或重排"
+  },
+  "numbering_contract": "新增 C-SEL-11..15（3组5条）。C-SEL-11/12=P1-A；C-SEL-13/14=P1-B；C-SEL-15=P1-C。任何一条通过都不自动使C-SEL-01..08改判",
+  "scope": "仅冻结P0判定所列三个真缺口（正式Run/子Run准入、页面三态卡显式selected、回执与unknown恢复语义）的可证伪判据、证据分档与复用边界；不冻结实现方式，不冒称完整R2/26项/WK04",
+  "risk": "HIGH",
+  "model_lane_owner": "root",
+  "C_external_HTTP_model_or_owner_calls": 0,
+  "native_budget_C": 0,
+  "file_ownership": [
+    "docs/status/selected-p1-criteria-b3-20261111.json",
+    "docs/status/selected-p1-criteria-b3-20261111.md"
+  ],
+  "source_review_inputs": [
+    "services/runtime/src/runtime/api/workbench_create.py:154-190（apply；170 await runner.persist_run，正式Run派发点，当前无selected准入）",
+    "services/runtime/src/runtime/api/quality_regressions.py:99-121（child claim/STARTING/recheck_case；121 await runner.persist_run，回归子Run派发点，当前无selected准入）",
+    "services/runtime/src/runtime/execution/selected_admission_v1.py:30/41-44（ENFORCEMENT_FLAG=RUNTIME_SELECTED_ADMISSION，默认关闭）、required/admit_agent/admit（纯读、双读、403/409/502）",
+    "services/runtime/src/runtime/draft_execution.py:149-152 与 api/draft_debug.py:469-478（草稿路径已接准入，默认关闭）",
+    "services/runtime/src/runtime/api/draft_debug.py:195-211（isolated-draft-debug-v1 回执无 execution_kind/dispatch_state/continuation_available）、508-550（reconcile只标FAILED_UNKNOWN，acknowledge）",
+    "services/runtime/src/runtime/quality/source_contracts.py:55-100（recheck_case只核源证据绑定，非当前授权准入）",
+    "apps/console-web/src/views/AgentBuilder.vue:279（selected选项仅 disabled 回显）、106/107 changeToolMode（compute/select）",
+    "apps/console-web/src/views/BuilderAssistant.vue:50-55（changeToolMode仅接受none|default）",
+    "apps/console-web/src/tool-selection.ts（toolSelectionMode由config.tools非空推导；setToolSelection只接受none|default）",
+    "docs/evidence/weekly-builder-delivery-20261113/selected-p0/b3-final-verdict.json（P0缺口与punch_list）"
+  ],
+  "criteria_groups": [
+    {
+      "id": "C-SEL-11",
+      "group": "P1-A",
+      "title": "已发布selected版本正式Run派发前fresh准入，拒绝零副作用",
+      "gap_source": "P0 × C-SEL-02 note / xreview-b1-server ③(b)；workbench_create.py:170 未接准入；撤权后仍建Run，仅broker逐调用拒绝",
+      "depends_on": [
+        "B2 workbench_create准入接线",
+        "root 单模型lane与fixture授权目录"
+      ],
+      "criteria": [
+        "对象为已发布（published）selected AgentVersion，config.tools⊆{ticket.get,ticket.search}（去重、顺序保留）。正式Run派发入口 workbench_create.py:170 的 await runner.persist_run(...) 之前必须完成服务端fresh selected准入（/capabilities + /authz/check 双读，仅decision=allow放行）；准入names必须由服务端从AgentVersion.config读取，attempt body/客户端提交的tools/授权清单不得作为准入依据",
+        "撤权两路径在正式Run派发点均被拒绝：目录不可用/工具不在当前目录→403 UNAVAILABLE；PDP deny/require_approval→403 REVOKED。Schema digest漂移→409 SCHEMA_STALE。拒绝可被调用方区分（稳定code或等价确定字段），不得只返回泛化文案",
+        "拒绝零副作用（对象域逐项可核）：AgentVersion system_prompt/model_alias/harness/config/revision原样不变；Run行数不变；RunEvent行数不变；ToolOperation行数不变；模型派发计数=0。允许且必须的副作用仅限：attempt保持可重试或可显式取消的既有状态并在响应中如实拒绝，不得落入不可恢复中间态",
+        "授权正常时正式Run仍成功（准入不误拒对照）：RunCreated主体/agent_id/version/工具面与当前对象一致；无此对照不得以全部拒绝宣称准入正确",
+        "准入为纯读：不写AgentVersion/revision/Run/RunEvent/授权目录；准入实现不得复用compatibility观察API结果作为放行依据（许可与资格分离边界不因新点位放松）"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面触发已发布selected版本正式Run：撤权拒绝出口与授权成功Run各1条",
+        "真实服务端SQLite+HTTP": "正式Run派发点HTTP拒绝响应（403/409+code）、拒绝前后AgentVersion/Run/RunEvent/ToolOperation行比对、模型派发计数、成功对照Run与RunCreated绑定",
+        "受控工程": "准入单元/契约测试与反例测试仅作分档辅助，单独不足以判PASS_API_LEVEL"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "真实产品页面触发正式Run并给出拒绝出口＋授权成功对照，零副作用由真实SQLite+HTTP逐项核验",
+        "PASS_API_LEVEL": "真实服务端HTTP+SQLite（经产品Console API/服务端路由触发，非测试脚本直调Runtime内部函数）取得拒绝/成功两态与零副作用计数；无页面触发则最高此档",
+        "PARTIAL": "仅受控工程测试、或只证拒绝不证零副作用、或只证拒绝无成功对照",
+        "FAIL": "准入在persist_run之后执行（Run已建）、以客户端声明为准入依据、或观察API allow被当作执行放行"
+      },
+      "frozen_input": [
+        "已发布selected对象标识（agent_id/version/revision）与config.tools精确列表",
+        "撤权注入方式与三种期望响应（UNAVAILABLE/REVOKED/SCHEMA_STALE）及期望code",
+        "零副作用清单与计数口径（Run/RunEvent/ToolOperation/模型派发/AgentVersion revision）",
+        "授权正常成功对照的期望RunCreated绑定字段"
+      ],
+      "reuse_boundary": [
+        "P0 parent-e2e/api/032-033（draft debug执行点403、attempt PREPARED、runs/ops不变）绑定草稿执行链，不可复用为正式Run派发点证据",
+        "P0 parent-e2e-f 的正式Run为none/echo工具面，未含selected准入语义，不可复用",
+        "test_selected_admission_v1.py / test_selected_admission_console_v1.py 可复用为实现基线与守护思路，不替代本批真实点位新证",
+        "selected_admission_v1.admit_agent 为可复用实现基线（纯读、双读、稳定code）；复用实现不等于复用证据"
+      ],
+      "risks_counterexamples": [
+        "把准入放在apply末尾或persist_run之后：Run已创建，判FAIL",
+        "准入names取自attempt body/客户端：客户端可伪造目录，判FAIL",
+        "只测FLAG=1环境并宣称安全：默认策略另由C-SEL-12守护",
+        "拒绝返回200+detail或前端改写为成功：必须以HTTP状态+code可判别",
+        "以broker逐调用拒绝代替派发前准入：P0已证此路径撤权后仍创建Run，判FAIL"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-SEL-12",
+      "group": "P1-A",
+      "title": "质量回归子Run前fresh准入＋显式失败出口＋开关默认策略书面依据与守护测试",
+      "gap_source": "P0 × C-SEL-02 note / 实现事实 quality_regressions.py:121 未接准入；recheck_case只核源证据绑定；RUNTIME_SELECTED_ADMISSION默认关闭（selected_admission_v1.py:41-44）",
+      "depends_on": [
+        "C-SEL-11同源准入实现",
+        "root回归状态机与账本",
+        "B2 quality_regressions接线"
+      ],
+      "criteria": [
+        "回归子Run创建点 quality_regressions.py:121 的 await runner.persist_run(...) 之前，以及 child state→STARTING 与 parent revision 推进之前，完成与C-SEL-11同源的fresh selected准入（准入对象=子Run将执行的agent/config与冻结quality_tools绑定）",
+        "拒绝时：不创建子Run Run行、不产生RunEvent、不进入runner.drive/quality_replay.start、不派发模型；child不得停留在RESERVED/STARTING，parent不得静默挂起或计为通过。允许且必须的失败记录仅限显式denied/REJECTED终态（字段与状态机位置须写入合同，并在证据中逐项核对），不得被报告当作通过或稀释通过率",
+        "source_contracts.recheck_case只核源证据绑定（tool_evidence/capture/source run摘要），不得被当作准入或替代准入；准入拒绝结论不因recheck是否执行而改变；若recheck在拒绝路径上写业务行，须显式列明并排除在'零副作用'之外，否则判副作用越界",
+        "开关策略：RUNTIME_SELECTED_ADMISSION 必须有版本化书面依据（决策=安全默认或兼容默认、理由、生产启用方式、未启用时残余风险），并有守护测试断言默认行为（默认值及默认策略下正式Run/子Run是否强制准入），静默改默认即测试失败。当前实现 os.environ.get(FLAG)==\"1\"（默认关闭）且仅docstring说明，不构成书面依据",
+        "P1-A达档要求：拒绝证据必须在书面默认策略（不显式设env）下取得。若父冻结为'默认关闭'，P1-A最高PARTIAL，并必须把'默认关闭=撤权后仍会建Run'作为残余风险写入父账本与候选说明；不得以FLAG=1证据宣称默认安全出口成立"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面触发回归（评测页或等价产品入口）后的拒绝结果与失败原因可见",
+        "真实服务端SQLite+HTTP": "回归创建点拒绝响应、parent/child行状态、Run/RunEvent/模型派发计数=0、显式denied终态、默认策略路径证据",
+        "受控工程": "默认值与守护测试、状态机终态契约测试"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "产品页面触发回归，撤权后可见拒绝与显式失败出口；默认策略下取得；零副作用逐项核验",
+        "PASS_API_LEVEL": "真实服务端HTTP+SQLite两态证据（含默认策略路径与守护测试），无页面则最高此档",
+        "PARTIAL": "仅FLAG=1证据且默认策略仍关闭；或拒绝后parent/child卡在中间态；或无显式失败出口",
+        "FAIL": "拒绝后仍创建子Run/事件/模型派发；或把recheck_case当作准入；或静默挂起并计为通过"
+      },
+      "frozen_input": [
+        "含selected工具用例的冻结dataset与source capture绑定",
+        "撤权注入方式（至少目录不可用与PDP deny各一条）与期望child/parent终态",
+        "允许副作用清单（状态机字段白名单）与禁止副作用清单（Run/事件/模型派发/对象revision）",
+        "开关默认策略书面文件路径与守护测试断言点"
+      ],
+      "reuse_boundary": [
+        "P0 parent-e2e-f api/019-023 证明子Run真实重执行，但该链无selected准入拒绝语义，不可复用",
+        "P0 撤权证据仅覆盖草稿执行/发布点位，不覆盖回归子Run创建点",
+        "quality_replay/governed-replay 的current-human审批与CAS证据绑定写工具/交互轨迹，不替代selected只读回归准入",
+        "R2既有回归/质量证据可作实现基线与对照，不因新准入接线自动扩展"
+      ],
+      "risks_counterexamples": [
+        "准入放在child claim或parent revision+1之后：已有状态副作用，判越界",
+        "拒绝后child停在STARTING、parent停在EXECUTING：用户无出口，判PARTIAL以下",
+        "把denied终态当'通过'或列入pass_rate分母之外却不标注：稀释报告，判FAIL",
+        "在拒绝路径先跑recheck_case并写入capture/事件：未声明副作用越界",
+        "用env=1测试通过即宣称默认策略安全：与本条冲突，必须默认路径另证"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0,
+      "revision_20261112": {
+        "authority": "docs/evidence/weekly-builder-delivery-20261113/selected-p1/b3-csel12-adjudication.json（B3独立裁决：A=可修订但须强制补偿）",
+        "amended_by": "primary B (freeze of B3 verdict A)",
+        "amended_at": "2026-11-12T00:20:00+00:00",
+        "reason": "实现比冻结期望更严格：撤权在 start 级准入即拒绝（parent/children 行创建之前），零副作用双态实测（Run 2→2、RunEvent 26→26、Operation/Attempt 0、AgentVersion四字段+revision全等、模型派发0）。强求 parent显式终态/child DENIED_/revision+1 等于先造副作用再清理，与判据自身'不创建副作用'目的相反。",
+        "revised_expectation": "可接受的最早拒绝点 + 零副作用硬证据；child 级 DENIED_REVOKED / parent REJECTED_NO_EFFECT / revision+1 / pass_rate=None 保留为**合同测试覆盖**（test_selected_p1_dispatch_admission.py::test_regression_child_dispatch_revoked_ends_explicitly_denied），非产品必达",
+        "not_applicable_under_revision": [
+          "parent 显式终态(REJECTED_NO_EFFECT/STOPPED_PARTIAL) — start级拒绝时无parent变更",
+          "child DENIED_<CODE> — start级拒绝时无child行",
+          "parent revision 单次+1 — start级拒绝时revision不变（更强）"
+        ],
+        "mandatory_compensations": [
+          {
+            "id": "R1",
+            "requirement": "修订入账（本字段）",
+            "status": "DONE"
+          },
+          {
+            "id": "R2",
+            "requirement": "Console与Runtime拒绝code同源且在页面可见（当前409 code=null为真实缺陷）",
+            "status": "IN_PROGRESS",
+            "owner": "B2 b2-quality-409-code-fix"
+          },
+          {
+            "id": "R3",
+            "requirement": "start级与child级两条拒绝路径均有不可省略的持久化拒绝留痕（reason_code+绑定摘要），消除'静默拒绝无痕'",
+            "status": "IN_PROGRESS",
+            "owner": "B2 b2-rejection-audit-trail"
+          },
+          {
+            "id": "R4",
+            "requirement": "同链重取零副作用证据（R2/R3落地后重跑03-b）",
+            "status": "PENDING"
+          },
+          {
+            "id": "R5",
+            "requirement": "契约测试维持通过（child级DENIED端到端覆盖）",
+            "status": "PENDING"
+          }
+        ],
+        "status_until_compensations": "PARTIAL"
+      }
+    },
+    {
+      "id": "C-SEL-13",
+      "group": "P1-B",
+      "title": "新对象页面显式选择selected并人工确认保存（非只读推导、非夹具代办）",
+      "gap_source": "P0 × C-SEL-01 PARTIAL；AgentBuilder.vue:279 selected仅disabled回显；对象由fixture seed预置",
+      "depends_on": [
+        "B1页面显式选择实现或父书面合同变更",
+        "root共享保存/SDK"
+      ],
+      "criteria": [
+        "新对象（必须在本场景内首次由产品页面操作创建；fixture seed、脚本POST /agents、DB直写均不计数）在真实浏览器产品页 /manage/builder 完成：用户显式执行工具使用方式选择动作（三态卡可选中selected且要求至少一个具体工具被显式勾选；选择前空工具列表不得静默自动变selected），随后人工点击保存草稿",
+        "若B1不实现可选selected而由父书面冻结合同变更（selected=逐工具checkbox的显式选择行为），页面必须以可读文案明示该契约，且用户仍需点击具体工具checkbox并人工确认保存；此路径下证据必须同时包含合同变更冻结文件，否则判FAIL。不得以'可推导'跳过显式用户动作证据",
+        "保存后真实服务端GET回读：config.tools精确列表（名称/顺序/去重）与页面所选一致；四字段（system_prompt/model_alias/harness/config）与有效保存请求严格等值；revision仅前进一次；至少一个扩展null/false/数组值原样保留（full4口径沿用S48-C-01）",
+        "保存零副作用同链取证：Run/RunEvent/ToolOperation计数=0、无授权写入、无隐式none/inherit转换；不得仅靠probe baseline间接推断",
+        "页面保存结果三态可见（成功/失败/未确认）；未确认时只读核对，不得显示假成功",
+        "旧对象修改不替代新对象：允许另补既有草稿revision前后行比对作为补充，但不满足本条主证据"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "真实浏览器操作录屏/截图/浏览器测试用例：显式选择动作→人工保存→结果态；新对象创建全过程",
+        "真实服务端SQLite+HTTP": "保存请求/响应、AgentVersion行与revision前后比对、四字段/扩展值/config.tools精确列表、副作用计数",
+        "受控工程": "保存契约与组件单测仅辅助，不能替代页面证据"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "真实产品页面新对象显式选择selected＋人工确认保存，SQLite读回全部满足且零副作用同链取证",
+        "PASS_API_LEVEL": "不适用（本组产品动作是判据核心；纯API保存即使持久化真实也只能PARTIAL并明确标注未达页面显式选择）",
+        "PARTIAL": "页面可保存但selected仍为只读推导/无显式选择动作，或对象仍由夹具预置，或缺双入口/zero-side-effect中一项",
+        "FAIL": "以夹具预置对象冒称页面保存；或页面无可选selected且无父书面合同变更；或保存后config.tools被改写/补默认"
+      },
+      "frozen_input": [
+        "新AgentVersion对象的agent_id/version/租户/主体（场景内首次创建）",
+        "selected工具名列表（⊆{ticket.get,ticket.search}、去重、≤8）与勾选顺序",
+        "四字段初值（含至少一个扩展null/false/数组样例）与期望revision序列",
+        "若走合同变更：父书面冻结文件路径与页面文案期望"
+      ],
+      "reuse_boundary": [
+        "P0 parent-e2e/api/047-050 的保存/CAS/幂等证据可作持久化机制对照，但其对象为fixture seed且selected为推导态，不满足本组",
+        "section48-ui-c04 selected保存切片为历史对照，本批须新对象新场景",
+        "none/inherit既有正链不替代selected显式选择证据",
+        "B1既有组件测试不替代真实浏览器页面证据"
+      ],
+      "risks_counterexamples": [
+        "勾选工具后页面自动显示selected但无任何'选择selected'的用户动作且未冻结合同：若父未书面变更则判FAIL，不得静默放过",
+        "selected选项仍disabled：说明页面未实现显式选择，判未达",
+        "fixture seed对象+PatchDB改config后截图冒称页面保存：判FAIL",
+        "保存后仅展示本地表单状态未回读服务端：不足以证明持久化",
+        "保存瞬间Run/事件未计数：零副作用不可判"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-SEL-14",
+      "group": "P1-B",
+      "title": "表单与对话双入口同revision/full4一致；unsupported可显式改回none",
+      "gap_source": "P0 × C-SEL-01 note（双入口同序无证据）；P0 direct_answers C-SEL-01_page_three_state_save_verified=false",
+      "depends_on": [
+        "C-SEL-13新对象",
+        "B1双入口读取接线"
+      ],
+      "criteria": [
+        "同对象同revision下，表单入口（/manage/builder）与对话入口（/manage/builder-assistant）分别读回：tool_mode=selected、effective_tools同名同序、full4四字段全等；以服务端读回为权威，页面展示仅辅助。任一项不等即FAIL",
+        "对话/卡片入口的提案保存路径（人工确认）与表单入口保存路径，对同一对象同一revision的读取不得因入口不同而补默认、改序、丢扩展键或改写其它config键",
+        "unsupported/不可用工具：已保存selected对象的工具不再受支持（不在授权目录/只读范围/Schema变动）时，页面必须允许用户显式改回none（清空tools）并成功保存revision+1；不得拒绝修改、静默保留selected或自动转换",
+        "两入口保存均需人工显式确认：对话入口不得自动确认保存；证据需显示确认动作与回执，禁止无确认静默落库",
+        "双入口比对须在同一revision窗口内完成；若保存后revision已前进，须重新读取并记录比对时revision，冒用旧revision比对判无效"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "两个页面分别打开同对象读取的操作截图/浏览器测试；unsupported→none的显式修改与保存",
+        "真实服务端SQLite+HTTP": "两入口各自GET读回（tool_mode/effective_tools/full4/revision）、unsupported修改保存前后行",
+        "受控工程": "读回契约测试辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "真实浏览器双入口同revision逐字段一致＋unsupported改none保存成功，均服务端读回佐证",
+        "PASS_API_LEVEL": "不适用（本组核心为双入口产品读回一致性；纯API不足以证明页面一致）",
+        "PARTIAL": "仅单入口有证据、或双入口比对revision不一致、或unsupported改none缺失",
+        "FAIL": "两入口tool_mode/effective_tools/full4任一不同；或unsupported无法改回none；或改none被静默改写为selected"
+      },
+      "frozen_input": [
+        "同一对象agent_id/version/revision与期望tool_mode/effective_tools/full4 oracle",
+        "对话入口会话标识与提案确认方式",
+        "unsupported工具注入方式与期望改回none后的config.tools=[]与revision序列",
+        "双入口比对时点（同revision窗口）与记录格式"
+      ],
+      "reuse_boundary": [
+        "P0 parent-e2e/api/047-050 的CAS证据只证保存冲突，不证双入口读取一致",
+        "builder-assistant既有会话恢复/回执证据证明会话可恢复，不替代同revision工具面一致",
+        "既有表单/对话组件测试不替代真实页面双入口比对"
+      ],
+      "risks_counterexamples": [
+        "表单读selected而对话入口按config.tools为空读成none：顺序/空值处理不一致，判FAIL",
+        "两入口有效工具同名但顺序不同：仍判不一致（本判据要求同序）",
+        "unsupported时页面直接禁用保存：用户无改回none出口，判未达",
+        "对话入口自动确认保存：违反人工确认，判FAIL",
+        "用一个入口保存后另一入口仅看本地缓存：未服务端读回，判无效"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    },
+    {
+      "id": "C-SEL-15",
+      "group": "P1-C",
+      "title": "selected回执含execution_kind/dispatch_state/continuation_available；unknown恢复语义如实标注",
+      "gap_source": "P0 × C-SEL-08 PARTIAL；draft_debug.py:195-211回执无三字段；恢复为对COMMITTED attempt只读GET，非CAS/Run租约续跑",
+      "depends_on": [
+        "B2回执字段与恢复语义实现",
+        "root协议冻结"
+      ],
+      "criteria": [
+        "selected执行回执（isolated-draft-debug-v1或合同新版协议）在prepare/execute/unknown/committed各态均含权威字段：execution_kind（枚举与execution_mode映射书面化、不得冲突）、dispatch_state（prepared/dispatching/dispatched/committed/unknown/canceled等与DB status映射书面化）、continuation_available（bool，含语义定义与为true的充要条件）。字段由Runtime服务端生成，Console代理/前端补造不计",
+        "回执字段与DB行一致：attempt.status/revision/run_id与dispatch_state映射无矛盾；unknown不得呈现为success/committed；不得仅在文档解释而回执缺失",
+        "unknown恢复语义必须明确且诚实，二选一并显式声明：a) 真CAS/Run租约续跑——须有租约/owner/重入保护与真实续跑证据；b) 只读核对——回执/页面/合同必须标注read_only_reconcile，continuation_available=false，且不得出现'恢复执行/续跑/重投/lease resume'表述",
+        "同次派发不重发：unknown后GET/刷新/reconcile/acknowledge不得创建新Run或重复模型派发（runs计数与派发计数=1）；旧attempt的CAS绑定拒绝二次执行；逻辑取消（如适用）须保留creates_run/admission unknown语义",
+        "页面unknown出口可见可操作：显示未知状态与三字段、核对/取消（或真续跑）；不得只显示'未知'而无出口",
+        "本条通过不等于C-SEL-08通过：若为只读恢复，C-SEL-08的CAS/租约条款仍未满足，旧判定保持原档（PARTIAL/FAIL），B3不得改判；C-SEL-15只认证'字段齐全＋语义如实'"
+      ],
+      "evidence_categories": {
+        "真实产品页面": "页面触发执行→丢响应→unknown回执三字段展示→核对/取消（或续跑）出口操作",
+        "真实服务端SQLite+HTTP": "各态回执JSON（三字段真实值）、attempt行与Run行比对、派发计数、CAS/租约拒绝二次执行证据",
+        "受控工程": "丢响应注入与字段契约测试辅助"
+      },
+      "pass_tier_rules": {
+        "PASS_PRODUCT": "真实产品页面走unknown并展示三字段与出口；服务端回执与DB一致；1次派发；恢复语义声明与实现相符",
+        "PASS_API_LEVEL": "真实服务端HTTP回执（各态三字段）+DB+派发计数+恢复语义声明，无页面则最高此档",
+        "PARTIAL": "回执字段缺失/仅前端呈现；或字段存在但undefined映射；或页面无unknown出口；或恢复语义表述与实现不符",
+        "FAIL": "只读恢复被标为CAS/租约续跑或'恢复执行'；unknown记为成功；unknown后重复派发"
+      },
+      "frozen_input": [
+        "协议版本名与三字段枚举/映射表（status↔dispatch_state、execution_mode↔execution_kind）",
+        "unknown注入方式（丢响应）与期望三字段值、continuation_available期望",
+        "恢复语义声明（read_only_reconcile或CAS/lease）与页面出口期望",
+        "派发计数与CAS二次执行拒绝 oracle"
+      ],
+      "reuse_boundary": [
+        "P0 parent-e2e/api/052-057 可复用为'unknown不假成功、恰1次派发、显式acknowledge'基线，但当时回执无三字段，不可复用为字段证据",
+        "governed-replay RESUMING/CAS/租约字段与语义绑定quality_governed链，不可替代selected链；反向也不得把selected只读恢复冒称governed-replay续跑",
+        "S48-C-04文本CAS/unknown实现可复用为实现基线，不替代本链新证",
+        "draft_debug reconcile仅标FAILED_UNKNOWN的现有行为可作为'当前为只读核对'的事实基线，但需页面/合同显式标注后才满足本条的诚实性要求"
+      ],
+      "risks_counterexamples": [
+        "三字段由Console代理/前端根据status推断补造：非Runtime权威回执，判FAIL",
+        "continuation_available=true但无租约/重入保护：虚假产能，判FAIL",
+        "页面用'继续执行'按钮实际只GET：冒充续跑，判FAIL",
+        "unknown状态下把completion或run_id展示为成功：假成功",
+        "回执字段存在但DB为EXECUTING时dispatch_state=committed：映射矛盾",
+        "以C-SEL-15通过改判C-SEL-08为PASS：违反不改判纪律"
+      ],
+      "status": "frozen_unissued",
+      "attempts": 0
+    }
+  ],
+  "minimal_scenarios": {
+    "note": "供父冻结；场景ID为本判据引用锚点，父可细化输入但不得删除覆盖项",
+    "SEL-P1-S1": "C-SEL-11 目录不可用撤权→已发布selected正式Run派发→403 UNAVAILABLE，零副作用",
+    "SEL-P1-S2": "C-SEL-11 PDP deny/require_approval→正式Run派发→403 REVOKED，零副作用",
+    "SEL-P1-S3": "C-SEL-11 Schema digest漂移→正式Run派发→409 SCHEMA_STALE，零副作用",
+    "SEL-P1-S4": "C-SEL-11 授权正常→正式Run成功对照（RunCreated主体/版本/工具面绑定）",
+    "SEL-P1-S5": "C-SEL-12 撤权→质量回归子Run创建点→拒绝，无child Run/事件/模型派发，显式denied终态",
+    "SEL-P1-S6": "C-SEL-12 默认策略路径（不显式设RUNTIME_SELECTED_ADMISSION）复跑S1/S5各一次＋书面依据＋守护测试",
+    "SEL-P1-S7": "C-SEL-13 新对象页面显式选selected→人工确认保存→SQLite/full4/revision/扩展值读回",
+    "SEL-P1-S8": "C-SEL-14 同revision表单入口vs对话入口tool_mode/effective_tools同序/full4一致",
+    "SEL-P1-S9": "C-SEL-14 selected对象工具unsupported→页面显式改回none→保存成功revision+1",
+    "SEL-P1-S10": "C-SEL-15 丢响应unknown→回执三字段各态→页面核对/取消出口",
+    "SEL-P1-S11": "C-SEL-15 unknown后不重发（runs/派发计数=1）且旧attempt二次execute拒绝",
+    "SEL-P1-S12": "C-SEL-11/12 拒绝路径模型派发计数=0（与Run/事件计数同链取证）"
+  },
+  "must_new_evidence": [
+    "正式Run派发点撤权两路径与漂移拒绝（S1/S2/S3）＋零副作用逐项计数（S12）",
+    "正式Run授权正常成功对照（S4）",
+    "回归子Run创建点拒绝＋显式denied终态＋无child Run/事件/模型派发（S5）",
+    "开关默认策略书面依据文件路径＋守护测试＋默认路径实测（S6）",
+    "新对象页面显式选择selected＋人工确认保存＋SQLite读回（S7）",
+    "双入口同revision tool_mode/effective_tools同序/full4一致（S8）",
+    "unsupported显式改回none并保存（S9）",
+    "selected回执三字段各态＋DB映射一致（S10）",
+    "unknown不重发与二次execute/CAS拒绝（S11）",
+    "页面unknown出口可见可操作（S10页面部分）"
+  ],
+  "reuse_boundary_global": [
+    "P0 selected e2e（parent-e2e/parent-e2e-f）仅对草稿执行/发布/回滚点位与既有机制有效；formal Run/子Run准入必须新证",
+    "fixture seed对象、driver直调产品API、测试脚本预置的对象均不满足P1-B的页面显式动作证据",
+    "governed-replay/interactive/RAG 的CAS/approval/字段证据绑定各自链，不可替代selected链",
+    "section48 observation/compatibility 证据只证观察语义，不可作为执行准入或资格证据",
+    "既有实现（selected_admission_v1、draft_debug、quality_replay、source_contracts）可复用为基线与守护思路，不替代本批新证",
+    "旧C-SEL-01..08判据与P0判定保持原样；P1证据只能按旧判据原文支持改判，B3不重写旧verdict",
+    "candidate13b归档与本批旧失败记录保留，不重跑凑通过；受影响路径在候选14中重验并对照13b"
+  ],
+  "risks_and_dependencies": [
+    "B2须在workbench_create.apply与quality_regressions.execute两处persist_run之前插入同一准入实现，且保持attempt/child状态机可重试/可取消；接线位置由父冻结",
+    "开关默认策略需root决策并落书面文件（安全默认vs兼容默认）；决策前P1-A不得宣称默认安全",
+    "B1须明确P1-B实现路径（三态卡可选selected或父书面合同变更）；未冻结前P1-B不得开工写生产行为",
+    "任何页面证据依赖真实浏览器测试与真实服务端，单lane由父执行；B3不代跑产品验收",
+    "候选14集成后需重验受影响用例（正式Run/回归/页面保存/unknown），并保留候选13b对照"
+  ],
+  "completion_exit": [
+    "C-SEL-11..15五条均有源绑定独立证据，或未达项保持显式PARTIAL/FAIL；不以测试数量/局部控件宣称完成",
+    "P1-A在书面默认策略下取得拒绝零副作用与成功对照，且开关默认有书面依据与守护测试；默认关闭则显式降档并记残余风险",
+    "P1-B为真实产品页面新对象显式选择selected＋人工确认保存，双入口同revision一致，unsupported可改回none；夹具/API代办不计",
+    "P1-C回执含三字段且恢复语义如实（真CAS/租约或明确只读核对），不冒称续跑；不因此改判C-SEL-08",
+    "旧判据/旧判定/账本/生产代码不被本判据文件修改；父冻结场景与frozen_input后方可执行",
+    "仅本地合成；不扩真实业务/远端/付费/生产/通知/提交推送；候选14可复现"
+  ],
+  "scope_boundary": [
+    "仅本地合成只读工具ticket.get/ticket.search与父单lane本地模型；不新增模型下载、不接真实业务/生产/付费/通知",
+    "不修改旧判据C-SEL-01..08、不改旧P0判定、不重跑旧失败凑通过",
+    "不冒称完整R2/26项/WK04全量；P1三组通过只代表本片缺口有界收口"
+  ],
+  "amendments": [
+    {
+      "criteria": "C-SEL-12",
+      "verdict": "A_with_mandatory_compensations",
+      "amended_at": "2026-11-12T00:20:00+00:00",
+      "note": "原criteria文本不改写；修订以 revision_20261112 追加表达，历史与原文保留"
+    }
+  ]
+}

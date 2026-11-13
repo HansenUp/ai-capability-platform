@@ -1,0 +1,2425 @@
+{
+  "scope": "Final06c8 typed Python producer with explicit fakeNN+embedding; rawwhole/atomcontra audit, canonical completeclaim support; native0/noRun/product",
+  "producer_sha256": "06c8d486a2b1bd44f097f637bdf8010d76915344ae0bd7c6c3d15b0b1b1c4f6a",
+  "evaluation": {
+    "schema": "local-rag-typed-record-nli-evaluation-v1",
+    "policy_version": "typed-record-canonical-nli-v1",
+    "policy_revision": 1,
+    "model_digest": "3339822b2b876aaff3e840da4a93bbf13eff770293d1616a7dd8f85de8a49e58",
+    "policy_digest": "19e344615e65bd322dc326ea6e11b3e2ca36d991275e370e855da6b3bcdd5f49",
+    "status": "passed",
+    "passed": true,
+    "answer_sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2",
+    "query_sha256": "1532d5c7845b0ecf02cb873a12897165c2d6462ec4018d0d5b5cdab06a9e8244",
+    "reference_sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2",
+    "decision_mode": "typed-record-canonical",
+    "claims": [
+      {
+        "claim_id": "claim-1",
+        "claim_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+        "citation_refs": [
+          1
+        ],
+        "evidence": [
+          {
+            "citation_ref": 1,
+            "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+            "decision_mode": "typed-record-canonical",
+            "whole_claim_candidates": [
+              {
+                "candidate_id": "cite-1-premise-1",
+                "source_sentence_sha256": "0dc53c4314cb88714373f3565f2a0c373d18b8f38cf0af4f67f443db85c2e235",
+                "decision_eligible": false,
+                "pair_id": "pair-1",
+                "probabilities": {
+                  "entailment": 0.01,
+                  "neutral": 0.09,
+                  "contradiction": 0.9
+                },
+                "guards": [
+                  "QUANTITY_OR_UNIT_UNSUPPORTED"
+                ],
+                "verdict": "unsupported",
+                "selected_for_audit": false,
+                "selection_reason": "lower-audit-rank-retained"
+              },
+              {
+                "candidate_id": "cite-1-premise-2",
+                "source_sentence_sha256": "ab200559a78b0b8197a6dca7bc58f1a72d693c774462d9af0f3ee905e1a2e9c6",
+                "decision_eligible": false,
+                "pair_id": "pair-2",
+                "probabilities": {
+                  "entailment": 0.01,
+                  "neutral": 0.09,
+                  "contradiction": 0.9
+                },
+                "guards": [
+                  "QUESTION_SUBJECT_NOT_LITERAL_SUPPORT",
+                  "SYNTHETIC_ENTITY_UNSUPPORTED"
+                ],
+                "verdict": "unsupported",
+                "selected_for_audit": false,
+                "selection_reason": "lower-audit-rank-retained"
+              },
+              {
+                "candidate_id": "cite-1-premise-3",
+                "source_sentence_sha256": "4ee4b7ab2b536058e8ea9f76f56c85a550b1af2f6fed812a2544b510f73733d9",
+                "decision_eligible": false,
+                "pair_id": "pair-3",
+                "probabilities": {
+                  "entailment": 0.01,
+                  "neutral": 0.09,
+                  "contradiction": 0.9
+                },
+                "guards": [
+                  "QUANTITY_OR_UNIT_UNSUPPORTED",
+                  "QUESTION_SUBJECT_NOT_LITERAL_SUPPORT",
+                  "SYNTHETIC_ENTITY_UNSUPPORTED"
+                ],
+                "verdict": "unsupported",
+                "selected_for_audit": false,
+                "selection_reason": "lower-audit-rank-retained"
+              },
+              {
+                "candidate_id": "cite-1-premise-4",
+                "source_sentence_sha256": "75f3289b9d31157f476f41f35cc428485fe872b6157fc32135a96676cc1f2180",
+                "decision_eligible": false,
+                "pair_id": "pair-4",
+                "probabilities": {
+                  "entailment": 0.01,
+                  "neutral": 0.09,
+                  "contradiction": 0.9
+                },
+                "guards": [
+                  "QUANTITY_OR_UNIT_UNSUPPORTED",
+                  "QUESTION_SUBJECT_NOT_LITERAL_SUPPORT",
+                  "SYNTHETIC_ENTITY_UNSUPPORTED"
+                ],
+                "verdict": "unsupported",
+                "selected_for_audit": false,
+                "selection_reason": "lower-audit-rank-retained"
+              },
+              {
+                "candidate_id": "cite-1-premise-5",
+                "source_sentence_sha256": "073c22e2c88fbbdb23c749aa1208a297df16e263631e482af2d87ab75b93cf61",
+                "decision_eligible": false,
+                "pair_id": "pair-5",
+                "probabilities": {
+                  "entailment": 0.01,
+                  "neutral": 0.09,
+                  "contradiction": 0.9
+                },
+                "guards": [],
+                "verdict": "contradiction",
+                "selected_for_audit": true,
+                "selection_reason": "highest-verdict-entailment-stable-order-audit-only"
+              },
+              {
+                "candidate_id": "cite-1-premise-6",
+                "source_sentence_sha256": "5d8d58f298cbe6d45746ee1d385e2f829f99758af61958b7567f25aa79339e55",
+                "decision_eligible": false,
+                "pair_id": "pair-6",
+                "probabilities": {
+                  "entailment": 0.01,
+                  "neutral": 0.09,
+                  "contradiction": 0.9
+                },
+                "guards": [],
+                "verdict": "contradiction",
+                "selected_for_audit": false,
+                "selection_reason": "lower-audit-rank-retained"
+              }
+            ],
+            "whole_claim_verdict": "contradiction",
+            "coverage_proof": {
+              "protocol": "governed-original-scope-coverage-v1",
+              "citation_ref": 1,
+              "complete": true,
+              "offset_unit": "unicode-codepoints",
+              "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+              "source_header_span": {
+                "start": 0,
+                "end": 12,
+                "sha256": "e9606934fa67f0910e416a894e0fffd16a55547dfd1f6039061e88f863b4fbd4"
+              },
+              "source_subject_span": {
+                "start": 7,
+                "end": 11,
+                "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+              },
+              "source_fact_span": {
+                "start": 12,
+                "end": 23,
+                "sha256": "4d06019569b4062e3fa102ab5a4f7576b120110a0c35fe6d1d473d4fa97fac6e"
+              },
+              "answer_claim_span": {
+                "start": 0,
+                "end": 18,
+                "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+              },
+              "answer_atom_span": {
+                "start": 5,
+                "end": 14,
+                "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+              },
+              "subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+              "relation_sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+              "coverage_regions": [
+                {
+                  "role": "literal-source-scope",
+                  "start": 0,
+                  "end": 4,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                {
+                  "role": "possessive-syntax",
+                  "start": 4,
+                  "end": 5,
+                  "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                },
+                {
+                  "role": "predicate-nli",
+                  "start": 5,
+                  "end": 14,
+                  "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                },
+                {
+                  "role": "citation-syntax",
+                  "start": 14,
+                  "end": 17,
+                  "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+                },
+                {
+                  "role": "punctuation",
+                  "start": 17,
+                  "end": 18,
+                  "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                }
+              ],
+              "answer_full_span": {
+                "start": 0,
+                "end": 18,
+                "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+              },
+              "answer_outer_whitespace_only": true,
+              "answer_full_coverage_regions": [
+                {
+                  "role": "literal-source-scope",
+                  "start": 0,
+                  "end": 4,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                {
+                  "role": "possessive-syntax",
+                  "start": 4,
+                  "end": 5,
+                  "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                },
+                {
+                  "role": "predicate-nli",
+                  "start": 5,
+                  "end": 14,
+                  "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                },
+                {
+                  "role": "citation-syntax",
+                  "start": 14,
+                  "end": 17,
+                  "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+                },
+                {
+                  "role": "punctuation",
+                  "start": 17,
+                  "end": 18,
+                  "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                }
+              ],
+              "query_span": {
+                "start": 0,
+                "end": 15,
+                "sha256": "1532d5c7845b0ecf02cb873a12897165c2d6462ec4018d0d5b5cdab06a9e8244"
+              },
+              "query_subject_span": {
+                "start": 0,
+                "end": 4,
+                "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+              },
+              "query_relation_span": {
+                "start": 5,
+                "end": 10,
+                "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+              },
+              "query_unit_span": {
+                "start": 13,
+                "end": 14,
+                "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+              },
+              "query_coverage_regions": [
+                {
+                  "role": "literal-source-scope",
+                  "start": 0,
+                  "end": 4,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                {
+                  "role": "possessive-syntax",
+                  "start": 4,
+                  "end": 5,
+                  "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                },
+                {
+                  "role": "literal-source-relation",
+                  "start": 5,
+                  "end": 10,
+                  "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                },
+                {
+                  "role": "duration-question-syntax",
+                  "start": 10,
+                  "end": 13,
+                  "sha256": "7894c7daa945d87f2344766c9841fad8591d352614d640c9a61dc9dbd6d3f29c"
+                },
+                {
+                  "role": "requested-unit",
+                  "start": 13,
+                  "end": 14,
+                  "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+                },
+                {
+                  "role": "punctuation",
+                  "start": 14,
+                  "end": 15,
+                  "sha256": "d6a4e79b56c212bb6e83b3632ed432fc67c2aff81a7fc3d2f1c77cf669cea254"
+                }
+              ],
+              "requested_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+              "source_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+              "answer_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+              "semantic_coverage": "complete-source-field-serialization-and-whole-claim-nli;all-other-regions-explicit-syntax",
+              "reference": false,
+              "canonical_serialization": {
+                "protocol": "typed-record-canonical-serialization-v1",
+                "template_id": "subject-possessive-relation-copula-source-value-stop-v1",
+                "derived_not_original_source_span": true,
+                "uses_answer_values": false,
+                "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+                "source_full_span": {
+                  "start": 0,
+                  "end": 47,
+                  "sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb"
+                },
+                "source_fields": {
+                  "subject": {
+                    "start": 7,
+                    "end": 11,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  "relation": {
+                    "start": 12,
+                    "end": 17,
+                    "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                  },
+                  "value": {
+                    "start": 18,
+                    "end": 21,
+                    "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                  }
+                },
+                "derived_premise_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+                "derived_premise_digest": "811bff0f714a34e38c4b04209d6b16df16adb1030725ccb52eef4a18ef885ae7",
+                "output_length": 15,
+                "origin_segments": [
+                  {
+                    "origin": "source-field",
+                    "output_start": 0,
+                    "output_end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+                    "field_name": "subject",
+                    "source_span": {
+                      "start": 7,
+                      "end": 11,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                    }
+                  },
+                  {
+                    "origin": "fixed-policy-grammar",
+                    "output_start": 4,
+                    "output_end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b",
+                    "literal_id": "possessive"
+                  },
+                  {
+                    "origin": "source-field",
+                    "output_start": 5,
+                    "output_end": 10,
+                    "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+                    "field_name": "relation",
+                    "source_span": {
+                      "start": 12,
+                      "end": 17,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                    }
+                  },
+                  {
+                    "origin": "fixed-policy-grammar",
+                    "output_start": 10,
+                    "output_end": 11,
+                    "sha256": "b5141d3d19e9a04855acdb2dd5218b0924254b73d3cb663557ed0f9f73403750",
+                    "literal_id": "copula"
+                  },
+                  {
+                    "origin": "source-field",
+                    "output_start": 11,
+                    "output_end": 14,
+                    "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd",
+                    "field_name": "value",
+                    "source_span": {
+                      "start": 18,
+                      "end": 21,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                    }
+                  },
+                  {
+                    "origin": "fixed-policy-grammar",
+                    "output_start": 14,
+                    "output_end": 15,
+                    "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57",
+                    "literal_id": "sentence-stop"
+                  }
+                ],
+                "source_full_coverage_regions": [
+                  {
+                    "role": "header-label-syntax",
+                    "start": 0,
+                    "end": 7,
+                    "sha256": "14366f302cac8b17357434fe8b6843b9ed70bbe474098267a9cfecb76507243b"
+                  },
+                  {
+                    "role": "record-subject",
+                    "start": 7,
+                    "end": 11,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "header-newline-syntax",
+                    "start": 11,
+                    "end": 12,
+                    "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                  },
+                  {
+                    "role": "record-relation",
+                    "start": 12,
+                    "end": 17,
+                    "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                  },
+                  {
+                    "role": "field-separator-syntax",
+                    "start": 17,
+                    "end": 18,
+                    "sha256": "f114611cd61000bf57db19a6dab8057d9f8e236839a22c21b32c8458de91961a"
+                  },
+                  {
+                    "role": "record-value",
+                    "start": 18,
+                    "end": 21,
+                    "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                  },
+                  {
+                    "role": "field-punctuation-syntax",
+                    "start": 21,
+                    "end": 22,
+                    "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                  },
+                  {
+                    "role": "fact-newline-syntax",
+                    "start": 22,
+                    "end": 23,
+                    "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                  },
+                  {
+                    "role": "neutral-provenance-annotation",
+                    "start": 23,
+                    "end": 47,
+                    "sha256": "ac0748410b7ea514e52ffadf43832a03c7962770d40d46b7b79a60a91e4126dd",
+                    "literal_id": "local-synthetic-provenance-v1"
+                  }
+                ],
+                "source_record_digest": "23d8cb8bce4c5b92e6e63466160be0a14953af526e32da1ac760f3202a6dad8d"
+              },
+              "proof_digest": "880a50a9e01e27f4a3687c780555f1c62add6a98505ee3d9dcfb73ae8d2cf8d9"
+            },
+            "atomic_candidates": [
+              {
+                "pair_id": "pair-7",
+                "probabilities": {
+                  "entailment": 0.01,
+                  "neutral": 0.09,
+                  "contradiction": 0.9
+                },
+                "guards": [],
+                "verdict": "contradiction",
+                "decision_eligible": false,
+                "selected_for_audit": true,
+                "selection_reason": "raw-original-predicate-audit-only"
+              }
+            ],
+            "decision_candidates": [
+              {
+                "pair_id": "pair-8",
+                "probabilities": {
+                  "entailment": 0.95,
+                  "neutral": 0.04,
+                  "contradiction": 0.01
+                },
+                "guards": [],
+                "verdict": "supported",
+                "selected": true,
+                "selection_reason": "fixed-source-only-canonical-serialization",
+                "derived_premise_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+                "not_original_source_span": true
+              }
+            ],
+            "audit_flags": [
+              "MODEL_RAW_CANONICAL_DISAGREEMENT"
+            ],
+            "verdict": "supported"
+          }
+        ],
+        "verdict": "supported"
+      }
+    ],
+    "source_premises": [
+      {
+        "candidate_id": "cite-1-premise-1",
+        "citation_ref": 1,
+        "kind": "verbatim-source-clause-v2",
+        "derivation_policy": "original-contiguous-source-span-v2",
+        "start": 0,
+        "end": 11,
+        "offset_unit": "unicode-codepoints",
+        "text_sha256": "0dc53c4314cb88714373f3565f2a0c373d18b8f38cf0af4f67f443db85c2e235",
+        "premise_digest": "3c696518a90b78e14a90e3b9d7eede42100abb4d3670213615833a602b1908b9",
+        "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+        "scope_subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+        "scope_relation_sha256": null
+      },
+      {
+        "candidate_id": "cite-1-premise-2",
+        "citation_ref": 1,
+        "kind": "verbatim-source-clause-v2",
+        "derivation_policy": "original-contiguous-source-span-v2",
+        "start": 12,
+        "end": 22,
+        "offset_unit": "unicode-codepoints",
+        "text_sha256": "ab200559a78b0b8197a6dca7bc58f1a72d693c774462d9af0f3ee905e1a2e9c6",
+        "premise_digest": "495a77a00288e854f7185d3c5eb46cb912e3d182372c27d10edef1038a0d38f8",
+        "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+        "scope_subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+        "scope_relation_sha256": null
+      },
+      {
+        "candidate_id": "cite-1-premise-3",
+        "citation_ref": 1,
+        "kind": "verbatim-source-clause-v2",
+        "derivation_policy": "original-contiguous-source-span-v2",
+        "start": 23,
+        "end": 34,
+        "offset_unit": "unicode-codepoints",
+        "text_sha256": "4ee4b7ab2b536058e8ea9f76f56c85a550b1af2f6fed812a2544b510f73733d9",
+        "premise_digest": "90bdeecdb7eba251317f890da17c7d0678d0c37d982d68e143ae2ac2b985cb30",
+        "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+        "scope_subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+        "scope_relation_sha256": null
+      },
+      {
+        "candidate_id": "cite-1-premise-4",
+        "citation_ref": 1,
+        "kind": "verbatim-source-clause-v2",
+        "derivation_policy": "original-contiguous-source-span-v2",
+        "start": 35,
+        "end": 46,
+        "offset_unit": "unicode-codepoints",
+        "text_sha256": "75f3289b9d31157f476f41f35cc428485fe872b6157fc32135a96676cc1f2180",
+        "premise_digest": "8f87034daff6374455acbb9d91ef5671c1a44123c2cb0de64bcb5d40497dfc9e",
+        "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+        "scope_subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+        "scope_relation_sha256": null
+      },
+      {
+        "candidate_id": "cite-1-premise-5",
+        "citation_ref": 1,
+        "kind": "adjacent-header-duration-fact-v2",
+        "derivation_policy": "original-contiguous-source-span-v2",
+        "start": 0,
+        "end": 23,
+        "offset_unit": "unicode-codepoints",
+        "text_sha256": "073c22e2c88fbbdb23c749aa1208a297df16e263631e482af2d87ab75b93cf61",
+        "premise_digest": "90dc55d80d0f7e93e97359d7539460cf120b81eebce88fe1a55707bf9b4529e1",
+        "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+        "scope_subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+        "scope_relation_sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+      },
+      {
+        "candidate_id": "cite-1-premise-6",
+        "citation_ref": 1,
+        "kind": "adjacent-subject-duration-fact-v2-r2",
+        "derivation_policy": "original-contiguous-source-span-v2",
+        "start": 7,
+        "end": 23,
+        "offset_unit": "unicode-codepoints",
+        "text_sha256": "5d8d58f298cbe6d45746ee1d385e2f829f99758af61958b7567f25aa79339e55",
+        "premise_digest": "fb24e348e6a9cf86986118ea2d9fa2ecc715ff644456355f3f84a529cb6aede3",
+        "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+        "scope_subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+        "scope_relation_sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+      }
+    ],
+    "pair_evidence": [
+      {
+        "pair_id": "pair-1",
+        "kinds": [
+          "whole-source-claim"
+        ],
+        "premise_sha256": "0dc53c4314cb88714373f3565f2a0c373d18b8f38cf0af4f67f443db85c2e235",
+        "hypothesis_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+        "probabilities": {
+          "entailment": 0.01,
+          "neutral": 0.09,
+          "contradiction": 0.9
+        },
+        "status": "available"
+      },
+      {
+        "pair_id": "pair-2",
+        "kinds": [
+          "whole-source-claim"
+        ],
+        "premise_sha256": "ab200559a78b0b8197a6dca7bc58f1a72d693c774462d9af0f3ee905e1a2e9c6",
+        "hypothesis_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+        "probabilities": {
+          "entailment": 0.01,
+          "neutral": 0.09,
+          "contradiction": 0.9
+        },
+        "status": "available"
+      },
+      {
+        "pair_id": "pair-3",
+        "kinds": [
+          "whole-source-claim"
+        ],
+        "premise_sha256": "4ee4b7ab2b536058e8ea9f76f56c85a550b1af2f6fed812a2544b510f73733d9",
+        "hypothesis_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+        "probabilities": {
+          "entailment": 0.01,
+          "neutral": 0.09,
+          "contradiction": 0.9
+        },
+        "status": "available"
+      },
+      {
+        "pair_id": "pair-4",
+        "kinds": [
+          "whole-source-claim"
+        ],
+        "premise_sha256": "75f3289b9d31157f476f41f35cc428485fe872b6157fc32135a96676cc1f2180",
+        "hypothesis_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+        "probabilities": {
+          "entailment": 0.01,
+          "neutral": 0.09,
+          "contradiction": 0.9
+        },
+        "status": "available"
+      },
+      {
+        "pair_id": "pair-5",
+        "kinds": [
+          "whole-source-claim"
+        ],
+        "premise_sha256": "073c22e2c88fbbdb23c749aa1208a297df16e263631e482af2d87ab75b93cf61",
+        "hypothesis_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+        "probabilities": {
+          "entailment": 0.01,
+          "neutral": 0.09,
+          "contradiction": 0.9
+        },
+        "status": "available"
+      },
+      {
+        "pair_id": "pair-6",
+        "kinds": [
+          "whole-source-claim"
+        ],
+        "premise_sha256": "5d8d58f298cbe6d45746ee1d385e2f829f99758af61958b7567f25aa79339e55",
+        "hypothesis_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+        "probabilities": {
+          "entailment": 0.01,
+          "neutral": 0.09,
+          "contradiction": 0.9
+        },
+        "status": "available"
+      },
+      {
+        "pair_id": "pair-7",
+        "kinds": [
+          "raw-source-predicate-audit"
+        ],
+        "premise_sha256": "4d06019569b4062e3fa102ab5a4f7576b120110a0c35fe6d1d473d4fa97fac6e",
+        "hypothesis_sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf",
+        "probabilities": {
+          "entailment": 0.01,
+          "neutral": 0.09,
+          "contradiction": 0.9
+        },
+        "status": "available"
+      },
+      {
+        "pair_id": "pair-8",
+        "kinds": [
+          "typed-record-to-whole-claim",
+          "typed-record-to-reference-claim",
+          "whole-reference"
+        ],
+        "premise_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+        "hypothesis_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+        "probabilities": {
+          "entailment": 0.95,
+          "neutral": 0.04,
+          "contradiction": 0.01
+        },
+        "status": "available"
+      },
+      {
+        "pair_id": "pair-9",
+        "kinds": [
+          "raw-reference-predicate-audit"
+        ],
+        "premise_sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf",
+        "hypothesis_sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf",
+        "probabilities": {
+          "entailment": 0.01,
+          "neutral": 0.09,
+          "contradiction": 0.9
+        },
+        "status": "available"
+      }
+    ],
+    "pair_budget": {
+      "maximum": 48,
+      "requested": 9,
+      "model_output_complete": true
+    },
+    "semantic_reference": {
+      "status": "passed",
+      "directions": [
+        {
+          "direction": "reference_to_answer",
+          "target_claim_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+          "verdict": "supported",
+          "candidates": [
+            {
+              "candidate_id": "reference-1-1",
+              "matched_claim_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+              "whole_claim_evidence": {
+                "pair_id": "pair-8",
+                "probabilities": {
+                  "entailment": 0.95,
+                  "neutral": 0.04,
+                  "contradiction": 0.01
+                },
+                "guards": [],
+                "verdict": "supported"
+              },
+              "atomic_audit_evidence": {
+                "pair_id": "pair-9",
+                "probabilities": {
+                  "entailment": 0.01,
+                  "neutral": 0.09,
+                  "contradiction": 0.9
+                },
+                "guards": [],
+                "verdict": "contradiction"
+              },
+              "audit_flags": [
+                "MODEL_RAW_CANONICAL_DISAGREEMENT"
+              ],
+              "premise_coverage_proof": {
+                "protocol": "governed-original-scope-coverage-v1",
+                "citation_ref": 1,
+                "complete": true,
+                "offset_unit": "unicode-codepoints",
+                "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+                "source_header_span": {
+                  "start": 0,
+                  "end": 12,
+                  "sha256": "e9606934fa67f0910e416a894e0fffd16a55547dfd1f6039061e88f863b4fbd4"
+                },
+                "source_subject_span": {
+                  "start": 7,
+                  "end": 11,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                "source_fact_span": {
+                  "start": 12,
+                  "end": 23,
+                  "sha256": "4d06019569b4062e3fa102ab5a4f7576b120110a0c35fe6d1d473d4fa97fac6e"
+                },
+                "answer_claim_span": {
+                  "start": 0,
+                  "end": 18,
+                  "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+                },
+                "answer_atom_span": {
+                  "start": 5,
+                  "end": 14,
+                  "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                },
+                "subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+                "relation_sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+                "coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "predicate-nli",
+                    "start": 5,
+                    "end": 14,
+                    "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                  },
+                  {
+                    "role": "citation-syntax",
+                    "start": 14,
+                    "end": 17,
+                    "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 17,
+                    "end": 18,
+                    "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                  }
+                ],
+                "answer_full_span": {
+                  "start": 0,
+                  "end": 18,
+                  "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+                },
+                "answer_outer_whitespace_only": true,
+                "answer_full_coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "predicate-nli",
+                    "start": 5,
+                    "end": 14,
+                    "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                  },
+                  {
+                    "role": "citation-syntax",
+                    "start": 14,
+                    "end": 17,
+                    "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 17,
+                    "end": 18,
+                    "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                  }
+                ],
+                "query_span": {
+                  "start": 0,
+                  "end": 15,
+                  "sha256": "1532d5c7845b0ecf02cb873a12897165c2d6462ec4018d0d5b5cdab06a9e8244"
+                },
+                "query_subject_span": {
+                  "start": 0,
+                  "end": 4,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                "query_relation_span": {
+                  "start": 5,
+                  "end": 10,
+                  "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                },
+                "query_unit_span": {
+                  "start": 13,
+                  "end": 14,
+                  "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+                },
+                "query_coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "literal-source-relation",
+                    "start": 5,
+                    "end": 10,
+                    "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                  },
+                  {
+                    "role": "duration-question-syntax",
+                    "start": 10,
+                    "end": 13,
+                    "sha256": "7894c7daa945d87f2344766c9841fad8591d352614d640c9a61dc9dbd6d3f29c"
+                  },
+                  {
+                    "role": "requested-unit",
+                    "start": 13,
+                    "end": 14,
+                    "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 14,
+                    "end": 15,
+                    "sha256": "d6a4e79b56c212bb6e83b3632ed432fc67c2aff81a7fc3d2f1c77cf669cea254"
+                  }
+                ],
+                "requested_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "source_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "answer_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "semantic_coverage": "complete-source-field-serialization-and-whole-claim-nli;all-other-regions-explicit-syntax",
+                "reference": true,
+                "canonical_serialization": {
+                  "protocol": "typed-record-canonical-serialization-v1",
+                  "template_id": "subject-possessive-relation-copula-source-value-stop-v1",
+                  "derived_not_original_source_span": true,
+                  "uses_answer_values": false,
+                  "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+                  "source_full_span": {
+                    "start": 0,
+                    "end": 47,
+                    "sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb"
+                  },
+                  "source_fields": {
+                    "subject": {
+                      "start": 7,
+                      "end": 11,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                    },
+                    "relation": {
+                      "start": 12,
+                      "end": 17,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                    },
+                    "value": {
+                      "start": 18,
+                      "end": 21,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                    }
+                  },
+                  "derived_premise_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+                  "derived_premise_digest": "811bff0f714a34e38c4b04209d6b16df16adb1030725ccb52eef4a18ef885ae7",
+                  "output_length": 15,
+                  "origin_segments": [
+                    {
+                      "origin": "source-field",
+                      "output_start": 0,
+                      "output_end": 4,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+                      "field_name": "subject",
+                      "source_span": {
+                        "start": 7,
+                        "end": 11,
+                        "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 4,
+                      "output_end": 5,
+                      "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b",
+                      "literal_id": "possessive"
+                    },
+                    {
+                      "origin": "source-field",
+                      "output_start": 5,
+                      "output_end": 10,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+                      "field_name": "relation",
+                      "source_span": {
+                        "start": 12,
+                        "end": 17,
+                        "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 10,
+                      "output_end": 11,
+                      "sha256": "b5141d3d19e9a04855acdb2dd5218b0924254b73d3cb663557ed0f9f73403750",
+                      "literal_id": "copula"
+                    },
+                    {
+                      "origin": "source-field",
+                      "output_start": 11,
+                      "output_end": 14,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd",
+                      "field_name": "value",
+                      "source_span": {
+                        "start": 18,
+                        "end": 21,
+                        "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 14,
+                      "output_end": 15,
+                      "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57",
+                      "literal_id": "sentence-stop"
+                    }
+                  ],
+                  "source_full_coverage_regions": [
+                    {
+                      "role": "header-label-syntax",
+                      "start": 0,
+                      "end": 7,
+                      "sha256": "14366f302cac8b17357434fe8b6843b9ed70bbe474098267a9cfecb76507243b"
+                    },
+                    {
+                      "role": "record-subject",
+                      "start": 7,
+                      "end": 11,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                    },
+                    {
+                      "role": "header-newline-syntax",
+                      "start": 11,
+                      "end": 12,
+                      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                    },
+                    {
+                      "role": "record-relation",
+                      "start": 12,
+                      "end": 17,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                    },
+                    {
+                      "role": "field-separator-syntax",
+                      "start": 17,
+                      "end": 18,
+                      "sha256": "f114611cd61000bf57db19a6dab8057d9f8e236839a22c21b32c8458de91961a"
+                    },
+                    {
+                      "role": "record-value",
+                      "start": 18,
+                      "end": 21,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                    },
+                    {
+                      "role": "field-punctuation-syntax",
+                      "start": 21,
+                      "end": 22,
+                      "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                    },
+                    {
+                      "role": "fact-newline-syntax",
+                      "start": 22,
+                      "end": 23,
+                      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                    },
+                    {
+                      "role": "neutral-provenance-annotation",
+                      "start": 23,
+                      "end": 47,
+                      "sha256": "ac0748410b7ea514e52ffadf43832a03c7962770d40d46b7b79a60a91e4126dd",
+                      "literal_id": "local-synthetic-provenance-v1"
+                    }
+                  ],
+                  "source_record_digest": "23d8cb8bce4c5b92e6e63466160be0a14953af526e32da1ac760f3202a6dad8d"
+                },
+                "proof_digest": "04ad2acc799816b1f63538d1b2a673504654fc96eac2b55cea494e3057f6c80b"
+              },
+              "target_coverage_proof": {
+                "protocol": "governed-original-scope-coverage-v1",
+                "citation_ref": 1,
+                "complete": true,
+                "offset_unit": "unicode-codepoints",
+                "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+                "source_header_span": {
+                  "start": 0,
+                  "end": 12,
+                  "sha256": "e9606934fa67f0910e416a894e0fffd16a55547dfd1f6039061e88f863b4fbd4"
+                },
+                "source_subject_span": {
+                  "start": 7,
+                  "end": 11,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                "source_fact_span": {
+                  "start": 12,
+                  "end": 23,
+                  "sha256": "4d06019569b4062e3fa102ab5a4f7576b120110a0c35fe6d1d473d4fa97fac6e"
+                },
+                "answer_claim_span": {
+                  "start": 0,
+                  "end": 18,
+                  "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+                },
+                "answer_atom_span": {
+                  "start": 5,
+                  "end": 14,
+                  "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                },
+                "subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+                "relation_sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+                "coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "predicate-nli",
+                    "start": 5,
+                    "end": 14,
+                    "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                  },
+                  {
+                    "role": "citation-syntax",
+                    "start": 14,
+                    "end": 17,
+                    "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 17,
+                    "end": 18,
+                    "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                  }
+                ],
+                "answer_full_span": {
+                  "start": 0,
+                  "end": 18,
+                  "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+                },
+                "answer_outer_whitespace_only": true,
+                "answer_full_coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "predicate-nli",
+                    "start": 5,
+                    "end": 14,
+                    "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                  },
+                  {
+                    "role": "citation-syntax",
+                    "start": 14,
+                    "end": 17,
+                    "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 17,
+                    "end": 18,
+                    "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                  }
+                ],
+                "query_span": {
+                  "start": 0,
+                  "end": 15,
+                  "sha256": "1532d5c7845b0ecf02cb873a12897165c2d6462ec4018d0d5b5cdab06a9e8244"
+                },
+                "query_subject_span": {
+                  "start": 0,
+                  "end": 4,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                "query_relation_span": {
+                  "start": 5,
+                  "end": 10,
+                  "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                },
+                "query_unit_span": {
+                  "start": 13,
+                  "end": 14,
+                  "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+                },
+                "query_coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "literal-source-relation",
+                    "start": 5,
+                    "end": 10,
+                    "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                  },
+                  {
+                    "role": "duration-question-syntax",
+                    "start": 10,
+                    "end": 13,
+                    "sha256": "7894c7daa945d87f2344766c9841fad8591d352614d640c9a61dc9dbd6d3f29c"
+                  },
+                  {
+                    "role": "requested-unit",
+                    "start": 13,
+                    "end": 14,
+                    "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 14,
+                    "end": 15,
+                    "sha256": "d6a4e79b56c212bb6e83b3632ed432fc67c2aff81a7fc3d2f1c77cf669cea254"
+                  }
+                ],
+                "requested_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "source_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "answer_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "semantic_coverage": "complete-source-field-serialization-and-whole-claim-nli;all-other-regions-explicit-syntax",
+                "reference": false,
+                "canonical_serialization": {
+                  "protocol": "typed-record-canonical-serialization-v1",
+                  "template_id": "subject-possessive-relation-copula-source-value-stop-v1",
+                  "derived_not_original_source_span": true,
+                  "uses_answer_values": false,
+                  "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+                  "source_full_span": {
+                    "start": 0,
+                    "end": 47,
+                    "sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb"
+                  },
+                  "source_fields": {
+                    "subject": {
+                      "start": 7,
+                      "end": 11,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                    },
+                    "relation": {
+                      "start": 12,
+                      "end": 17,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                    },
+                    "value": {
+                      "start": 18,
+                      "end": 21,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                    }
+                  },
+                  "derived_premise_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+                  "derived_premise_digest": "811bff0f714a34e38c4b04209d6b16df16adb1030725ccb52eef4a18ef885ae7",
+                  "output_length": 15,
+                  "origin_segments": [
+                    {
+                      "origin": "source-field",
+                      "output_start": 0,
+                      "output_end": 4,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+                      "field_name": "subject",
+                      "source_span": {
+                        "start": 7,
+                        "end": 11,
+                        "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 4,
+                      "output_end": 5,
+                      "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b",
+                      "literal_id": "possessive"
+                    },
+                    {
+                      "origin": "source-field",
+                      "output_start": 5,
+                      "output_end": 10,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+                      "field_name": "relation",
+                      "source_span": {
+                        "start": 12,
+                        "end": 17,
+                        "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 10,
+                      "output_end": 11,
+                      "sha256": "b5141d3d19e9a04855acdb2dd5218b0924254b73d3cb663557ed0f9f73403750",
+                      "literal_id": "copula"
+                    },
+                    {
+                      "origin": "source-field",
+                      "output_start": 11,
+                      "output_end": 14,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd",
+                      "field_name": "value",
+                      "source_span": {
+                        "start": 18,
+                        "end": 21,
+                        "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 14,
+                      "output_end": 15,
+                      "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57",
+                      "literal_id": "sentence-stop"
+                    }
+                  ],
+                  "source_full_coverage_regions": [
+                    {
+                      "role": "header-label-syntax",
+                      "start": 0,
+                      "end": 7,
+                      "sha256": "14366f302cac8b17357434fe8b6843b9ed70bbe474098267a9cfecb76507243b"
+                    },
+                    {
+                      "role": "record-subject",
+                      "start": 7,
+                      "end": 11,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                    },
+                    {
+                      "role": "header-newline-syntax",
+                      "start": 11,
+                      "end": 12,
+                      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                    },
+                    {
+                      "role": "record-relation",
+                      "start": 12,
+                      "end": 17,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                    },
+                    {
+                      "role": "field-separator-syntax",
+                      "start": 17,
+                      "end": 18,
+                      "sha256": "f114611cd61000bf57db19a6dab8057d9f8e236839a22c21b32c8458de91961a"
+                    },
+                    {
+                      "role": "record-value",
+                      "start": 18,
+                      "end": 21,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                    },
+                    {
+                      "role": "field-punctuation-syntax",
+                      "start": 21,
+                      "end": 22,
+                      "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                    },
+                    {
+                      "role": "fact-newline-syntax",
+                      "start": 22,
+                      "end": 23,
+                      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                    },
+                    {
+                      "role": "neutral-provenance-annotation",
+                      "start": 23,
+                      "end": 47,
+                      "sha256": "ac0748410b7ea514e52ffadf43832a03c7962770d40d46b7b79a60a91e4126dd",
+                      "literal_id": "local-synthetic-provenance-v1"
+                    }
+                  ],
+                  "source_record_digest": "23d8cb8bce4c5b92e6e63466160be0a14953af526e32da1ac760f3202a6dad8d"
+                },
+                "proof_digest": "880a50a9e01e27f4a3687c780555f1c62add6a98505ee3d9dcfb73ae8d2cf8d9"
+              },
+              "pair_id": "pair-8",
+              "probabilities": {
+                "entailment": 0.95,
+                "neutral": 0.04,
+                "contradiction": 0.01
+              },
+              "guards": [],
+              "verdict": "supported",
+              "selected": true,
+              "selection_reason": "mode-fixed-then-supported-entailment-stable-order"
+            }
+          ]
+        },
+        {
+          "direction": "answer_to_reference",
+          "target_claim_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+          "verdict": "supported",
+          "candidates": [
+            {
+              "candidate_id": "reference-2-1",
+              "matched_claim_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+              "whole_claim_evidence": {
+                "pair_id": "pair-8",
+                "probabilities": {
+                  "entailment": 0.95,
+                  "neutral": 0.04,
+                  "contradiction": 0.01
+                },
+                "guards": [],
+                "verdict": "supported"
+              },
+              "atomic_audit_evidence": {
+                "pair_id": "pair-9",
+                "probabilities": {
+                  "entailment": 0.01,
+                  "neutral": 0.09,
+                  "contradiction": 0.9
+                },
+                "guards": [],
+                "verdict": "contradiction"
+              },
+              "audit_flags": [
+                "MODEL_RAW_CANONICAL_DISAGREEMENT"
+              ],
+              "premise_coverage_proof": {
+                "protocol": "governed-original-scope-coverage-v1",
+                "citation_ref": 1,
+                "complete": true,
+                "offset_unit": "unicode-codepoints",
+                "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+                "source_header_span": {
+                  "start": 0,
+                  "end": 12,
+                  "sha256": "e9606934fa67f0910e416a894e0fffd16a55547dfd1f6039061e88f863b4fbd4"
+                },
+                "source_subject_span": {
+                  "start": 7,
+                  "end": 11,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                "source_fact_span": {
+                  "start": 12,
+                  "end": 23,
+                  "sha256": "4d06019569b4062e3fa102ab5a4f7576b120110a0c35fe6d1d473d4fa97fac6e"
+                },
+                "answer_claim_span": {
+                  "start": 0,
+                  "end": 18,
+                  "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+                },
+                "answer_atom_span": {
+                  "start": 5,
+                  "end": 14,
+                  "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                },
+                "subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+                "relation_sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+                "coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "predicate-nli",
+                    "start": 5,
+                    "end": 14,
+                    "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                  },
+                  {
+                    "role": "citation-syntax",
+                    "start": 14,
+                    "end": 17,
+                    "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 17,
+                    "end": 18,
+                    "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                  }
+                ],
+                "answer_full_span": {
+                  "start": 0,
+                  "end": 18,
+                  "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+                },
+                "answer_outer_whitespace_only": true,
+                "answer_full_coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "predicate-nli",
+                    "start": 5,
+                    "end": 14,
+                    "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                  },
+                  {
+                    "role": "citation-syntax",
+                    "start": 14,
+                    "end": 17,
+                    "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 17,
+                    "end": 18,
+                    "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                  }
+                ],
+                "query_span": {
+                  "start": 0,
+                  "end": 15,
+                  "sha256": "1532d5c7845b0ecf02cb873a12897165c2d6462ec4018d0d5b5cdab06a9e8244"
+                },
+                "query_subject_span": {
+                  "start": 0,
+                  "end": 4,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                "query_relation_span": {
+                  "start": 5,
+                  "end": 10,
+                  "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                },
+                "query_unit_span": {
+                  "start": 13,
+                  "end": 14,
+                  "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+                },
+                "query_coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "literal-source-relation",
+                    "start": 5,
+                    "end": 10,
+                    "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                  },
+                  {
+                    "role": "duration-question-syntax",
+                    "start": 10,
+                    "end": 13,
+                    "sha256": "7894c7daa945d87f2344766c9841fad8591d352614d640c9a61dc9dbd6d3f29c"
+                  },
+                  {
+                    "role": "requested-unit",
+                    "start": 13,
+                    "end": 14,
+                    "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 14,
+                    "end": 15,
+                    "sha256": "d6a4e79b56c212bb6e83b3632ed432fc67c2aff81a7fc3d2f1c77cf669cea254"
+                  }
+                ],
+                "requested_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "source_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "answer_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "semantic_coverage": "complete-source-field-serialization-and-whole-claim-nli;all-other-regions-explicit-syntax",
+                "reference": false,
+                "canonical_serialization": {
+                  "protocol": "typed-record-canonical-serialization-v1",
+                  "template_id": "subject-possessive-relation-copula-source-value-stop-v1",
+                  "derived_not_original_source_span": true,
+                  "uses_answer_values": false,
+                  "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+                  "source_full_span": {
+                    "start": 0,
+                    "end": 47,
+                    "sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb"
+                  },
+                  "source_fields": {
+                    "subject": {
+                      "start": 7,
+                      "end": 11,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                    },
+                    "relation": {
+                      "start": 12,
+                      "end": 17,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                    },
+                    "value": {
+                      "start": 18,
+                      "end": 21,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                    }
+                  },
+                  "derived_premise_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+                  "derived_premise_digest": "811bff0f714a34e38c4b04209d6b16df16adb1030725ccb52eef4a18ef885ae7",
+                  "output_length": 15,
+                  "origin_segments": [
+                    {
+                      "origin": "source-field",
+                      "output_start": 0,
+                      "output_end": 4,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+                      "field_name": "subject",
+                      "source_span": {
+                        "start": 7,
+                        "end": 11,
+                        "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 4,
+                      "output_end": 5,
+                      "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b",
+                      "literal_id": "possessive"
+                    },
+                    {
+                      "origin": "source-field",
+                      "output_start": 5,
+                      "output_end": 10,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+                      "field_name": "relation",
+                      "source_span": {
+                        "start": 12,
+                        "end": 17,
+                        "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 10,
+                      "output_end": 11,
+                      "sha256": "b5141d3d19e9a04855acdb2dd5218b0924254b73d3cb663557ed0f9f73403750",
+                      "literal_id": "copula"
+                    },
+                    {
+                      "origin": "source-field",
+                      "output_start": 11,
+                      "output_end": 14,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd",
+                      "field_name": "value",
+                      "source_span": {
+                        "start": 18,
+                        "end": 21,
+                        "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 14,
+                      "output_end": 15,
+                      "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57",
+                      "literal_id": "sentence-stop"
+                    }
+                  ],
+                  "source_full_coverage_regions": [
+                    {
+                      "role": "header-label-syntax",
+                      "start": 0,
+                      "end": 7,
+                      "sha256": "14366f302cac8b17357434fe8b6843b9ed70bbe474098267a9cfecb76507243b"
+                    },
+                    {
+                      "role": "record-subject",
+                      "start": 7,
+                      "end": 11,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                    },
+                    {
+                      "role": "header-newline-syntax",
+                      "start": 11,
+                      "end": 12,
+                      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                    },
+                    {
+                      "role": "record-relation",
+                      "start": 12,
+                      "end": 17,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                    },
+                    {
+                      "role": "field-separator-syntax",
+                      "start": 17,
+                      "end": 18,
+                      "sha256": "f114611cd61000bf57db19a6dab8057d9f8e236839a22c21b32c8458de91961a"
+                    },
+                    {
+                      "role": "record-value",
+                      "start": 18,
+                      "end": 21,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                    },
+                    {
+                      "role": "field-punctuation-syntax",
+                      "start": 21,
+                      "end": 22,
+                      "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                    },
+                    {
+                      "role": "fact-newline-syntax",
+                      "start": 22,
+                      "end": 23,
+                      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                    },
+                    {
+                      "role": "neutral-provenance-annotation",
+                      "start": 23,
+                      "end": 47,
+                      "sha256": "ac0748410b7ea514e52ffadf43832a03c7962770d40d46b7b79a60a91e4126dd",
+                      "literal_id": "local-synthetic-provenance-v1"
+                    }
+                  ],
+                  "source_record_digest": "23d8cb8bce4c5b92e6e63466160be0a14953af526e32da1ac760f3202a6dad8d"
+                },
+                "proof_digest": "880a50a9e01e27f4a3687c780555f1c62add6a98505ee3d9dcfb73ae8d2cf8d9"
+              },
+              "target_coverage_proof": {
+                "protocol": "governed-original-scope-coverage-v1",
+                "citation_ref": 1,
+                "complete": true,
+                "offset_unit": "unicode-codepoints",
+                "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+                "source_header_span": {
+                  "start": 0,
+                  "end": 12,
+                  "sha256": "e9606934fa67f0910e416a894e0fffd16a55547dfd1f6039061e88f863b4fbd4"
+                },
+                "source_subject_span": {
+                  "start": 7,
+                  "end": 11,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                "source_fact_span": {
+                  "start": 12,
+                  "end": 23,
+                  "sha256": "4d06019569b4062e3fa102ab5a4f7576b120110a0c35fe6d1d473d4fa97fac6e"
+                },
+                "answer_claim_span": {
+                  "start": 0,
+                  "end": 18,
+                  "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+                },
+                "answer_atom_span": {
+                  "start": 5,
+                  "end": 14,
+                  "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                },
+                "subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+                "relation_sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+                "coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "predicate-nli",
+                    "start": 5,
+                    "end": 14,
+                    "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                  },
+                  {
+                    "role": "citation-syntax",
+                    "start": 14,
+                    "end": 17,
+                    "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 17,
+                    "end": 18,
+                    "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                  }
+                ],
+                "answer_full_span": {
+                  "start": 0,
+                  "end": 18,
+                  "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+                },
+                "answer_outer_whitespace_only": true,
+                "answer_full_coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "predicate-nli",
+                    "start": 5,
+                    "end": 14,
+                    "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+                  },
+                  {
+                    "role": "citation-syntax",
+                    "start": 14,
+                    "end": 17,
+                    "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 17,
+                    "end": 18,
+                    "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                  }
+                ],
+                "query_span": {
+                  "start": 0,
+                  "end": 15,
+                  "sha256": "1532d5c7845b0ecf02cb873a12897165c2d6462ec4018d0d5b5cdab06a9e8244"
+                },
+                "query_subject_span": {
+                  "start": 0,
+                  "end": 4,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                "query_relation_span": {
+                  "start": 5,
+                  "end": 10,
+                  "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                },
+                "query_unit_span": {
+                  "start": 13,
+                  "end": 14,
+                  "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+                },
+                "query_coverage_regions": [
+                  {
+                    "role": "literal-source-scope",
+                    "start": 0,
+                    "end": 4,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  },
+                  {
+                    "role": "possessive-syntax",
+                    "start": 4,
+                    "end": 5,
+                    "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+                  },
+                  {
+                    "role": "literal-source-relation",
+                    "start": 5,
+                    "end": 10,
+                    "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                  },
+                  {
+                    "role": "duration-question-syntax",
+                    "start": 10,
+                    "end": 13,
+                    "sha256": "7894c7daa945d87f2344766c9841fad8591d352614d640c9a61dc9dbd6d3f29c"
+                  },
+                  {
+                    "role": "requested-unit",
+                    "start": 13,
+                    "end": 14,
+                    "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+                  },
+                  {
+                    "role": "punctuation",
+                    "start": 14,
+                    "end": 15,
+                    "sha256": "d6a4e79b56c212bb6e83b3632ed432fc67c2aff81a7fc3d2f1c77cf669cea254"
+                  }
+                ],
+                "requested_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "source_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "answer_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+                "semantic_coverage": "complete-source-field-serialization-and-whole-claim-nli;all-other-regions-explicit-syntax",
+                "reference": true,
+                "canonical_serialization": {
+                  "protocol": "typed-record-canonical-serialization-v1",
+                  "template_id": "subject-possessive-relation-copula-source-value-stop-v1",
+                  "derived_not_original_source_span": true,
+                  "uses_answer_values": false,
+                  "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+                  "source_full_span": {
+                    "start": 0,
+                    "end": 47,
+                    "sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb"
+                  },
+                  "source_fields": {
+                    "subject": {
+                      "start": 7,
+                      "end": 11,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                    },
+                    "relation": {
+                      "start": 12,
+                      "end": 17,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                    },
+                    "value": {
+                      "start": 18,
+                      "end": 21,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                    }
+                  },
+                  "derived_premise_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+                  "derived_premise_digest": "811bff0f714a34e38c4b04209d6b16df16adb1030725ccb52eef4a18ef885ae7",
+                  "output_length": 15,
+                  "origin_segments": [
+                    {
+                      "origin": "source-field",
+                      "output_start": 0,
+                      "output_end": 4,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+                      "field_name": "subject",
+                      "source_span": {
+                        "start": 7,
+                        "end": 11,
+                        "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 4,
+                      "output_end": 5,
+                      "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b",
+                      "literal_id": "possessive"
+                    },
+                    {
+                      "origin": "source-field",
+                      "output_start": 5,
+                      "output_end": 10,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+                      "field_name": "relation",
+                      "source_span": {
+                        "start": 12,
+                        "end": 17,
+                        "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 10,
+                      "output_end": 11,
+                      "sha256": "b5141d3d19e9a04855acdb2dd5218b0924254b73d3cb663557ed0f9f73403750",
+                      "literal_id": "copula"
+                    },
+                    {
+                      "origin": "source-field",
+                      "output_start": 11,
+                      "output_end": 14,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd",
+                      "field_name": "value",
+                      "source_span": {
+                        "start": 18,
+                        "end": 21,
+                        "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                      }
+                    },
+                    {
+                      "origin": "fixed-policy-grammar",
+                      "output_start": 14,
+                      "output_end": 15,
+                      "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57",
+                      "literal_id": "sentence-stop"
+                    }
+                  ],
+                  "source_full_coverage_regions": [
+                    {
+                      "role": "header-label-syntax",
+                      "start": 0,
+                      "end": 7,
+                      "sha256": "14366f302cac8b17357434fe8b6843b9ed70bbe474098267a9cfecb76507243b"
+                    },
+                    {
+                      "role": "record-subject",
+                      "start": 7,
+                      "end": 11,
+                      "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                    },
+                    {
+                      "role": "header-newline-syntax",
+                      "start": 11,
+                      "end": 12,
+                      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                    },
+                    {
+                      "role": "record-relation",
+                      "start": 12,
+                      "end": 17,
+                      "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                    },
+                    {
+                      "role": "field-separator-syntax",
+                      "start": 17,
+                      "end": 18,
+                      "sha256": "f114611cd61000bf57db19a6dab8057d9f8e236839a22c21b32c8458de91961a"
+                    },
+                    {
+                      "role": "record-value",
+                      "start": 18,
+                      "end": 21,
+                      "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                    },
+                    {
+                      "role": "field-punctuation-syntax",
+                      "start": 21,
+                      "end": 22,
+                      "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                    },
+                    {
+                      "role": "fact-newline-syntax",
+                      "start": 22,
+                      "end": 23,
+                      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                    },
+                    {
+                      "role": "neutral-provenance-annotation",
+                      "start": 23,
+                      "end": 47,
+                      "sha256": "ac0748410b7ea514e52ffadf43832a03c7962770d40d46b7b79a60a91e4126dd",
+                      "literal_id": "local-synthetic-provenance-v1"
+                    }
+                  ],
+                  "source_record_digest": "23d8cb8bce4c5b92e6e63466160be0a14953af526e32da1ac760f3202a6dad8d"
+                },
+                "proof_digest": "04ad2acc799816b1f63538d1b2a673504654fc96eac2b55cea494e3057f6c80b"
+              },
+              "pair_id": "pair-8",
+              "probabilities": {
+                "entailment": 0.95,
+                "neutral": 0.04,
+                "contradiction": 0.01
+              },
+              "guards": [],
+              "verdict": "supported",
+              "selected": true,
+              "selection_reason": "mode-fixed-then-supported-entailment-stable-order"
+            }
+          ]
+        }
+      ],
+      "source_evidence": [
+        {
+          "reference_claim_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+          "citation_ref": 1,
+          "coverage_proof": {
+            "protocol": "governed-original-scope-coverage-v1",
+            "citation_ref": 1,
+            "complete": true,
+            "offset_unit": "unicode-codepoints",
+            "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+            "source_header_span": {
+              "start": 0,
+              "end": 12,
+              "sha256": "e9606934fa67f0910e416a894e0fffd16a55547dfd1f6039061e88f863b4fbd4"
+            },
+            "source_subject_span": {
+              "start": 7,
+              "end": 11,
+              "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+            },
+            "source_fact_span": {
+              "start": 12,
+              "end": 23,
+              "sha256": "4d06019569b4062e3fa102ab5a4f7576b120110a0c35fe6d1d473d4fa97fac6e"
+            },
+            "answer_claim_span": {
+              "start": 0,
+              "end": 18,
+              "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+            },
+            "answer_atom_span": {
+              "start": 5,
+              "end": 14,
+              "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+            },
+            "subject_sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+            "relation_sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+            "coverage_regions": [
+              {
+                "role": "literal-source-scope",
+                "start": 0,
+                "end": 4,
+                "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+              },
+              {
+                "role": "possessive-syntax",
+                "start": 4,
+                "end": 5,
+                "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+              },
+              {
+                "role": "predicate-nli",
+                "start": 5,
+                "end": 14,
+                "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+              },
+              {
+                "role": "citation-syntax",
+                "start": 14,
+                "end": 17,
+                "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+              },
+              {
+                "role": "punctuation",
+                "start": 17,
+                "end": 18,
+                "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+              }
+            ],
+            "answer_full_span": {
+              "start": 0,
+              "end": 18,
+              "sha256": "2404aedc0c61eeb976619eaad8fbb6c0d6f6a8e237d1d50d3794e25e58e5bfe2"
+            },
+            "answer_outer_whitespace_only": true,
+            "answer_full_coverage_regions": [
+              {
+                "role": "literal-source-scope",
+                "start": 0,
+                "end": 4,
+                "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+              },
+              {
+                "role": "possessive-syntax",
+                "start": 4,
+                "end": 5,
+                "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+              },
+              {
+                "role": "predicate-nli",
+                "start": 5,
+                "end": 14,
+                "sha256": "cf76fb2b0712c1d3fc195b148a7874346eb18a8d1f40b1ff53280d6cfe8a5bbf"
+              },
+              {
+                "role": "citation-syntax",
+                "start": 14,
+                "end": 17,
+                "sha256": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+              },
+              {
+                "role": "punctuation",
+                "start": 17,
+                "end": 18,
+                "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+              }
+            ],
+            "query_span": {
+              "start": 0,
+              "end": 15,
+              "sha256": "1532d5c7845b0ecf02cb873a12897165c2d6462ec4018d0d5b5cdab06a9e8244"
+            },
+            "query_subject_span": {
+              "start": 0,
+              "end": 4,
+              "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+            },
+            "query_relation_span": {
+              "start": 5,
+              "end": 10,
+              "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+            },
+            "query_unit_span": {
+              "start": 13,
+              "end": 14,
+              "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+            },
+            "query_coverage_regions": [
+              {
+                "role": "literal-source-scope",
+                "start": 0,
+                "end": 4,
+                "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+              },
+              {
+                "role": "possessive-syntax",
+                "start": 4,
+                "end": 5,
+                "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b"
+              },
+              {
+                "role": "literal-source-relation",
+                "start": 5,
+                "end": 10,
+                "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+              },
+              {
+                "role": "duration-question-syntax",
+                "start": 10,
+                "end": 13,
+                "sha256": "7894c7daa945d87f2344766c9841fad8591d352614d640c9a61dc9dbd6d3f29c"
+              },
+              {
+                "role": "requested-unit",
+                "start": 13,
+                "end": 14,
+                "sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092"
+              },
+              {
+                "role": "punctuation",
+                "start": 14,
+                "end": 15,
+                "sha256": "d6a4e79b56c212bb6e83b3632ed432fc67c2aff81a7fc3d2f1c77cf669cea254"
+              }
+            ],
+            "requested_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+            "source_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+            "answer_unit_sha256": "49da61ceeea2f2714263cb2baf9985b856f7c9ce77a025c5815de59aa4aa6092",
+            "semantic_coverage": "complete-source-field-serialization-and-whole-claim-nli;all-other-regions-explicit-syntax",
+            "reference": true,
+            "canonical_serialization": {
+              "protocol": "typed-record-canonical-serialization-v1",
+              "template_id": "subject-possessive-relation-copula-source-value-stop-v1",
+              "derived_not_original_source_span": true,
+              "uses_answer_values": false,
+              "source_sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb",
+              "source_full_span": {
+                "start": 0,
+                "end": 47,
+                "sha256": "408ab7d539a234d0fe3de83e6f319da4076ecb770a4bca78e92884caeed1bfbb"
+              },
+              "source_fields": {
+                "subject": {
+                  "start": 7,
+                  "end": 11,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                "relation": {
+                  "start": 12,
+                  "end": 17,
+                  "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                },
+                "value": {
+                  "start": 18,
+                  "end": 21,
+                  "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                }
+              },
+              "derived_premise_sha256": "6a2802c7fdd8fc854e3b63ebedb37eccd8abbbbd70d6a042263f8c962272113d",
+              "derived_premise_digest": "811bff0f714a34e38c4b04209d6b16df16adb1030725ccb52eef4a18ef885ae7",
+              "output_length": 15,
+              "origin_segments": [
+                {
+                  "origin": "source-field",
+                  "output_start": 0,
+                  "output_end": 4,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3",
+                  "field_name": "subject",
+                  "source_span": {
+                    "start": 7,
+                    "end": 11,
+                    "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                  }
+                },
+                {
+                  "origin": "fixed-policy-grammar",
+                  "output_start": 4,
+                  "output_end": 5,
+                  "sha256": "8af2350cfd65805bd50b6813ab70f85f1d71d94ad39f9d8915176d7a33168f8b",
+                  "literal_id": "possessive"
+                },
+                {
+                  "origin": "source-field",
+                  "output_start": 5,
+                  "output_end": 10,
+                  "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140",
+                  "field_name": "relation",
+                  "source_span": {
+                    "start": 12,
+                    "end": 17,
+                    "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                  }
+                },
+                {
+                  "origin": "fixed-policy-grammar",
+                  "output_start": 10,
+                  "output_end": 11,
+                  "sha256": "b5141d3d19e9a04855acdb2dd5218b0924254b73d3cb663557ed0f9f73403750",
+                  "literal_id": "copula"
+                },
+                {
+                  "origin": "source-field",
+                  "output_start": 11,
+                  "output_end": 14,
+                  "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd",
+                  "field_name": "value",
+                  "source_span": {
+                    "start": 18,
+                    "end": 21,
+                    "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                  }
+                },
+                {
+                  "origin": "fixed-policy-grammar",
+                  "output_start": 14,
+                  "output_end": 15,
+                  "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57",
+                  "literal_id": "sentence-stop"
+                }
+              ],
+              "source_full_coverage_regions": [
+                {
+                  "role": "header-label-syntax",
+                  "start": 0,
+                  "end": 7,
+                  "sha256": "14366f302cac8b17357434fe8b6843b9ed70bbe474098267a9cfecb76507243b"
+                },
+                {
+                  "role": "record-subject",
+                  "start": 7,
+                  "end": 11,
+                  "sha256": "ed8220bbd8a1614e3130e75db01aa7433ea56ed890c7700c888167199ebe08e3"
+                },
+                {
+                  "role": "header-newline-syntax",
+                  "start": 11,
+                  "end": 12,
+                  "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                },
+                {
+                  "role": "record-relation",
+                  "start": 12,
+                  "end": 17,
+                  "sha256": "c8d9907fdfb3dcdb4f744193c6ed5311eba35fcc30f271fead9700e20b0cf140"
+                },
+                {
+                  "role": "field-separator-syntax",
+                  "start": 17,
+                  "end": 18,
+                  "sha256": "f114611cd61000bf57db19a6dab8057d9f8e236839a22c21b32c8458de91961a"
+                },
+                {
+                  "role": "record-value",
+                  "start": 18,
+                  "end": 21,
+                  "sha256": "ab554aed3c5eaa5bb96b7382bfb94867a3f1a74abce984d4078e1b58d59c3bcd"
+                },
+                {
+                  "role": "field-punctuation-syntax",
+                  "start": 21,
+                  "end": 22,
+                  "sha256": "eb0d5884569b398e475b89e77a068c6c575a0064ff6a72fafc173102c4cfcd57"
+                },
+                {
+                  "role": "fact-newline-syntax",
+                  "start": 22,
+                  "end": 23,
+                  "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+                },
+                {
+                  "role": "neutral-provenance-annotation",
+                  "start": 23,
+                  "end": 47,
+                  "sha256": "ac0748410b7ea514e52ffadf43832a03c7962770d40d46b7b79a60a91e4126dd",
+                  "literal_id": "local-synthetic-provenance-v1"
+                }
+              ],
+              "source_record_digest": "23d8cb8bce4c5b92e6e63466160be0a14953af526e32da1ac760f3202a6dad8d"
+            },
+            "proof_digest": "04ad2acc799816b1f63538d1b2a673504654fc96eac2b55cea494e3057f6c80b"
+          },
+          "decision_candidate": {
+            "pair_id": "pair-8",
+            "probabilities": {
+              "entailment": 0.95,
+              "neutral": 0.04,
+              "contradiction": 0.01
+            },
+            "guards": [],
+            "verdict": "supported"
+          }
+        }
+      ]
+    },
+    "scores": {
+      "faithfulness": 1.0,
+      "citation_support": 1.0,
+      "semantic_relevance": 1.0,
+      "semantic_equivalence": 0.95
+    },
+    "relevance": {
+      "status": "passed",
+      "embedding_digest": "d84a17f8b7552015cfdf450290ac7c5d4eb09936a5c7cd176a583733fc6a0501",
+      "cosine": 1.0,
+      "question_target": "duration",
+      "target_passed": true,
+      "scope": "embedding-relevance-signal-and-bounded-question-target-not-entailment"
+    },
+    "reason_codes": [],
+    "audit_flags": [
+      "MODEL_RAW_CANONICAL_DISAGREEMENT"
+    ]
+  }
+}

@@ -27,7 +27,7 @@ from runtime import credentials
 from runtime.config import settings
 from runtime.context import budget as ctx
 from runtime.guard.hooks import HookChain, HookConfigError
-from runtime.state.db import AgentVersion, Run, SessionLocal
+from runtime.state.db import AgentVersion, DebugAttempt, Run, RunEventRow, SessionLocal
 from runtime.state.eventlog import EventLog, RunNotFound
 
 TOOL_NAME = "request_user_input"
@@ -46,6 +46,12 @@ TOOL = ToolSpec(
         "required": ["prompt"],
     },
 )
+
+def tool_for(agent: AgentVersion) -> ToolSpec:
+    from runtime.execution.governed_profile import kind_of
+
+    return TOOL.model_copy(update={"data_class": "public"}) if kind_of(agent) == "interactive" else TOOL
+
 
 KIND_ANSWER, KIND_RECONCILE, KIND_CREDENTIAL = "answer", "reconcile", "credential"
 KINDS = (KIND_ANSWER, KIND_RECONCILE, KIND_CREDENTIAL)
@@ -222,11 +228,51 @@ def _pending_request(prior: list[RunEvent], kind: str) -> RunEvent | None:
     return pending if pending is not None and pending.payload.get("kind") == kind else None
 
 
-async def _agent_of(s: AsyncSession, run: Run) -> AgentVersion | None:
+async def _agent_of(s: AsyncSession, run: Run, user_token: str | None = None) -> AgentVersion | None:
+    created = await s.get(RunEventRow, (run.run_id, 1))
+    marker = created.payload.get("rollout") if created else None
+    linked = await s.scalar(select(DebugAttempt).where(DebugAttempt.result["run_id"].as_string() == run.run_id))
+    if linked is not None or (isinstance(marker, str) and marker.startswith("isolated-draft:")):
+        from runtime import draft_execution
+        from runtime.rag.execution import current_principal
+
+        if linked is None:
+            raise InputNotPending("isolated draft binding unavailable")
+        snapshot = draft_execution.agent_from_attempt(linked)
+        principal = await current_principal(snapshot, user_token, run.subject)
+        return await draft_execution.load_for_run(run, principal)
     q = select(AgentVersion).where(
         AgentVersion.agent_id == run.agent_id, AgentVersion.version == run.agent_version, AgentVersion.tenant_id == run.tenant_id
     )
-    return (await s.execute(q)).scalars().first()
+    agent = (await s.execute(q)).scalars().first()
+    if agent is None:
+        from runtime.execution.quality_access import is_governed_child
+
+        if (created is not None and created.payload.get("governed_quality") is True) or await is_governed_child(run.run_id):
+            raise InputNotPending("governed source snapshot unavailable")
+    if agent is not None:
+        from runtime.execution import governed_profile, quality_access
+
+        if (governed_profile.enabled(agent) or (created is not None and created.payload.get("governed_quality") is True)
+                or await quality_access.is_governed_child(run.run_id)):
+            from runtime.rag.execution import current_principal
+
+            principal = await current_principal(agent, user_token, run.subject)
+            from runtime.api.agent_access import allowed
+
+            if not await allowed(agent.agent_id, principal):
+                raise InputForbidden("governed source current permission unavailable")
+            quality_agent = await quality_access.resolve(run, principal)
+            if quality_agent is not None:
+                return quality_agent
+            from runtime.quality import common
+
+            source = created.payload.get("quality_source") if created else None
+            if (governed_profile.kind_of(agent) is None or not isinstance(source, dict)
+                    or source.get("config_digest") != common.config_digest(agent)
+                    or source.get("snapshot_digest") != common.snapshot_digest(agent)):
+                raise InputNotPending("governed source snapshot changed")
+    return agent
 
 
 async def provide_input(
@@ -280,12 +326,13 @@ async def apply_input(
     prior = await log.list(run_id)
     state = RunState.WORKING
     if kind == KIND_ANSWER:
-        await _answer(s, log, run, prior, call_id, value, attempt_id, value_hmac)
+        await _answer(s, log, run, prior, call_id, value, attempt_id, value_hmac, user_token)
     elif kind == KIND_RECONCILE:
         await _reconcile(s, log, run, prior, call_id, action, value, user_token)
         if pending_reconciles(await log.list(run_id)):
             state = RunState.INPUT_REQUIRED
     else:
+        await _agent_of(s, run, user_token)
         call_id = await _credential(s, log, run, prior, subject, value, attempt_id)
     if state == RunState.WORKING:
         await log.transition(run_id, RunState.WORKING, f"input {kind}")
@@ -315,15 +362,23 @@ async def _answer(
     value: Any,
     attempt_id: str | None = None,
     value_hmac: str | None = None,
+    user_token: str | None = None,
 ) -> None:
     validate_answer_request(prior, call_id, value)
     if attempt_id is not None and value_hmac is None:
         raise ValueError("workbench answer requires a content binding")
     from runtime.loop.toolbroker import hmac_json  # 延迟导入：toolbroker 在运行期导入本模块
 
-    status, output, data_class = "ok", value, TOOL.data_class
+    agent = await _agent_of(s, run, user_token)
+    selected_tool = tool_for(agent) if agent is not None else TOOL
+    if selected_tool.data_class == "public":
+        from runtime.api.quality_capture import clean
+
+        rendered = json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":"))
+        if len(rendered.encode()) > 4096 or json_depth(value) > 8 or clean(rendered) != rendered:
+            raise ValueError("governed quality answer must be unchanged bounded public synthetic JSON")
+    status, output, data_class = "ok", value, selected_tool.data_class
     extra: dict[str, Any] = {}
-    agent = await _agent_of(s, run)
     try:
         from runtime.loop.runner import thinking_visibility
 
@@ -363,6 +418,7 @@ async def _reconcile(
     value: Any,
     user_token: str | None = None,
 ) -> None:
+    await _agent_of(s, run, user_token)
     pending = next((u for u in pending_reconciles(prior) if u["call_id"] == call_id), None)
     if pending is None:
         raise InputNotPending(f"no unknown tool result awaiting reconciliation for call {call_id!r}")
@@ -380,7 +436,7 @@ async def _reconcile(
         await stop_operation(op_id, binding)
         script_extra = {"data_class": binding.get("data_class", "confidential"), "skill": binding}
     if action == "retry":
-        agent = await _agent_of(s, run)
+        agent = await _agent_of(s, run, user_token)
         tool = None
         if agent is not None:
             from runtime.assemble.assembler import assemble

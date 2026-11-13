@@ -6,17 +6,22 @@ import dataclasses
 import uuid
 from typing import Any
 
+import httpx
 import pytest
+from model_pin_fixture import PinFixture
 
 from ai_contract import HarnessCapabilities
+from runtime import llm
 from runtime.api import admin
 from runtime.harness import registry
+from runtime.harness.mock import MockHarness
 
 
-class _CapsOnly:
+class _CapsOnly(MockHarness):
     """只用于发布校验的 harness：只声明能力，不会被驱动。"""
 
     def __init__(self, name: str, **caps: Any) -> None:
+        super().__init__()  # Explicitly model-free; retain the test's capability/tier overrides.
         self._caps = HarnessCapabilities(name=name, version="t", transport="in-process", **caps)
 
     def capabilities(self) -> HarnessCapabilities:
@@ -63,7 +68,21 @@ def test_valid_hooks_config_publishes(client):
         {"point": "pre_tool", "name": "deny_tool_pattern", "params": {"patterns": ["mail.*"]}},
         {"point": "post_tool", "name": "redact_pii", "params": {"kinds": ["phone", "email"]}},
     ]
-    assert _publish(client, "s5g-platform", {"tools": ["echo"], "hooks": hooks}).status_code == 200
+    # The primary test harness is model-free, but an explicit LLM summary is a
+    # real model request path and needs its own immutable synthetic version pin.
+    pinned = PinFixture({admin.settings.thinking_summary_model_alias: "synthetic/summary-version-1"})
+    lookups: list[str] = []
+
+    def manifest(request: httpx.Request) -> httpx.Response:
+        lookups.append(request.url.path)
+        return httpx.Response(200, json=pinned.info()) if request.url.path == "/model/info" else httpx.Response(503)
+
+    llm.set_transport_for_tests(httpx.MockTransport(manifest), max_retries=0, backoff_s=0)
+    try:
+        assert _publish(client, "s5g-platform", {"tools": ["echo"], "hooks": hooks, **pinned.config()}).status_code == 200
+        assert lookups == ["/model/info"]
+    finally:
+        llm.set_transport_for_tests(None)
 
 
 def test_harness_loop_high_risk_requires_allowlist(client, monkeypatch):

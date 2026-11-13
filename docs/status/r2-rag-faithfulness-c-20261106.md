@@ -1,0 +1,19 @@
+# C：事实忠实度质量链（2026-11-06）
+
+主线未偏离：现有本地生成、来源、固化冻结、真实回归和发布已通，本批补齐上一批仅数字事实/引用集合不能识别否定和关系的质量缺口。C独占rag/quality.py、quality/regression.py、quality/report.py及test_r2_rag_faithfulness_quality.py；API/schema、模型、评测器和前端由父及A/B/D负责。
+
+新增显式generation.evaluation绑定NLI模型和cited-claims-nli-v1政策，旧缺省数字评测和policy字节保持。新scope为local-generative-rag-claim-entailment-citation-and-semantic-v5。先重放实际Run完整模型/提示/答案/来源证据，再调用B实际引用claim评测；语义失败或unknown也保留quality_evaluation供产品预览，而非吞成不可解释错误。授权、模型或完整性异常仍失败关闭。
+
+固化和冻结继续绑定原来源及评测policy/model摘要；stable_evidence只放开输出文字和评测分数，不能放开model/policy变化。实际子Run再次重验来源，再用冻结reference做双向语义蕴含；错误reference不能仅凭自身相等变成正确，实际答案仍须被真实所引资料支持。每次语义推理后fresh session重验当前JWT、授权、文档、索引和全部模型，防止长推理跨越撤权。
+
+报告policy(agent)包含B完整固定模型/阈值/规则摘要及require_all_semantic_cases_passed=true。strict任一case不通过或unknown都阻断，不能由全局min_pass_rate平均稀释。模型缺失/政策失效时报告明确blocked且policy unavailable，不退旧数字政策。新增quality_evaluation聚合提供selected/evaluated/passed数量、四项最低分和逐case claim证据；管理摘要去除cases，不泄露私有Run/case ID。
+
+报告字段：schema rag-faithfulness-report-v1；policy；selected_count/evaluated_count/passed_count；minimum_scores的faithfulness、citation_support、semantic_equivalence、semantic_relevance；cases的case_id/run_id/verdict/quality_evaluation。capture中的rag_evidence.quality_evaluation为无reference的B评测，semantic_equivalence可空；回归逐case含reference双向证据。所有评测文本只保留hash和理由，不复制引用原文。
+
+验证：三生产模块mypy通过，Ruff及diff检查通过；旧质量兼容30通过/1已知warning；新增纯规则3通过/1已知warning。规则测试证明旧政策兼容、输出改写不改model/policy绑定、即使旧汇总pass_rate=1也不能让语义矛盾通过发布，并验证管理摘要隐私。该聚合单测故障注入不算实际模型证据。
+
+1个实际完整链测试已编写，要求真实生成/Embedding/NLI，包含capture、freeze、实际子Run、报告/服务发布重验、模型缺失、证据与索引篡改及撤权；等待父agent模型可用后strict集中执行，当前未计实际语义模型通过。strict RUNTIME_RAG_REQUIRE_SEMANTIC=1下缺模型失败，不把skip冒充通过。
+
+本批是固定模型和有界政策的支持性评测，不是一般真理保证或生产准确率；真实NLI判别能力、误判矩阵及最终完整UI由A/B/F/G/H及父统一验收。文件已交还父agent，可释放并行槽。
+
+父集成补充：父实际strict质量全链+契约11通过；补APIcurrent_rag_capture对quality_evaluation完整重算和fresh授权，解除初次409来源重验缺口。Console发布消费新scope的绑定summary，要求每个case和四最低值达标，不能只传eligible旗标。

@@ -6,26 +6,32 @@ with an operator identity; every write is audited.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ai_contract import RiskLevel, capability_tier
-from runtime import gateway_client, llm
+from ai_contract.execution_constraints import validate_config as validate_execution_constraints
+from runtime import gateway_client, llm, model_versions, output_schema, resource_context
 from runtime.api.auth import Principal, require_admin
+from runtime.api.resource_mounts import ResourceMountError
 from runtime.api.views import ApiError, ErrorDetail
 from runtime.assemble.assembler import LOCAL_TOOLS, load_skills, skills_digest
 from runtime.config import settings
-from runtime.context import compact
+from runtime.context import compact, metering
 from runtime.guard.hooks import parse_hooks, validate_hooks_config
 from runtime.harness import registry
 from runtime.loop import discovery, runner
 from runtime.observe import audit
+from runtime.rag import execution as rag_execution
+from runtime.rag.retrieval import RagError
+from runtime.skills.verify import SkillVerifyError
 from runtime.state.db import AgentVersion, SessionLocal
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])  # 全部管理接口要求鉴权与管理员角色
@@ -49,6 +55,12 @@ class AgentVersionIn(BaseModel):
 async def upsert_agent_version(body: AgentVersionIn, principal: Principal = Depends(require_admin)) -> dict[str, Any]:
     """创建或更新一个草稿态 Agent 版本。只能覆盖同一租户的草稿：已发布 / 已退役的版本不可变，需要新建版本；
     同名版本属于其他租户时 409（Runtime 的版本键是全局的 (agent_id, version)，不能被别的租户改写归属）。"""
+    if body.agent_id.startswith("platform-builder-") or body.harness == "managed-builder" or "managed_builder" in body.config:
+        raise HTTPException(403, "Platform managed Builder definition is protected")
+    try:
+        validate_execution_constraints(body.config)
+    except ValueError as exc:
+        raise HTTPException(422, f"execution constraints invalid: {exc}") from exc
     async with SessionLocal() as s:
         existing = (
             (await s.execute(select(AgentVersion).where(AgentVersion.agent_id == body.agent_id, AgentVersion.version == body.version)))
@@ -93,12 +105,29 @@ class RolloutIn(BaseModel):
     """调整已发布版本的灰度：放量比例与白名单。"""
 
     percent: int = Field(ge=0, le=100)
+    eval_run_ref: str | None = Field(default=None, max_length=128)
     allowlist: list[Annotated[str, Field(max_length=128)]] = Field(default_factory=list, max_length=1000)
+
+
+async def _check_quality_release(s: AsyncSession, av: AgentVersion, reference: str | None, percent: int, principal: Principal) -> None:
+    if (reference or "").startswith("quality:") or (percent > 0 and os.environ.get("RUNTIME_QUALITY_GATE") == "1"):
+        from runtime.quality import report
+
+        if principal.tenant_id != av.tenant_id:
+            raise HTTPException(404, "quality Agent unavailable")
+        reason = await report.check_release(s, av, reference)
+        if reason:
+            raise HTTPException(409, "quality gate: " + reason)
 
 
 @router.post("/agents/{agent_id}/versions/{version}/publish", responses={404: {"model": ErrorDetail}, 409: {"model": ErrorDetail}})
 async def publish(
-    agent_id: str, version: str, body: PublishIn, tenant_id: TenantQuery = None, principal: Principal = Depends(require_admin)
+    agent_id: str,
+    version: str,
+    body: PublishIn,
+    request: Request,
+    tenant_id: TenantQuery = None,
+    principal: Principal = Depends(require_admin),
 ) -> dict[str, Any]:
     """将草稿版本置为已发布状态，并冻结可复现快照（技能摘要、harness 版本）。
 
@@ -125,6 +154,7 @@ async def publish(
     """
     async with SessionLocal() as s:
         av = await _get_version(s, agent_id, version, tenant_id)
+        await _check_quality_release(s, av, body.eval_run_ref, body.rollout_percent, principal)
         if av.status == "retired":
             raise HTTPException(409, "retired versions cannot be republished; roll back to them instead")
         if body.rollout_percent < 100:
@@ -132,6 +162,21 @@ async def publish(
         if body.eval_passed is False:
             raise HTTPException(409, "evaluation gate failed; publish blocked")
         cfg = av.config or {}
+        try:
+            validate_execution_constraints(cfg)
+            output_schema.validate_harness(output_schema.config_of(cfg), registry.get(av.harness))
+        except ValueError as exc:
+            raise HTTPException(409, f"execution constraints invalid: {exc}") from exc
+        try:
+            metering.config_of(cfg)
+            user_tokens = request.headers.getlist("x-ai-user-token")
+            if len(user_tokens) > 1:
+                raise ResourceMountError("RESOURCE_IDENTITY_INVALID", "ambiguous terminal user credentials")
+            user_token = user_tokens[0] if user_tokens else (principal.token if principal.auth_method == "user" else None)
+            await resource_context.resolve_for_execution(av, user_token)
+            await rag_execution.validate(av, user_token)
+        except (ResourceMountError, RagError, metering.ContextConfigError) as exc:
+            raise HTTPException(409, f"{exc.code}: {exc}") from exc
         hook_problems = validate_hooks_config(cfg.get("hooks"))
         if hook_problems:
             raise HTTPException(409, "hooks 配置不合规：" + "; ".join(hook_problems))
@@ -150,9 +195,6 @@ async def publish(
             context_conf = compact.config_of(av)
         except ValueError as exc:
             raise HTTPException(409, f"context 配置不合规：{exc}") from None
-        await _check_model_alias(av)
-        for alias in _summary_aliases(cfg, context_conf):
-            await _check_alias(av, alias, "summary model alias")
         caps = registry.get(av.harness).capabilities()
         if caps.loop_owner == "harness" and not caps.version.strip():
             raise HTTPException(409, f"无法确定所选 Harness 的版本（harness={caps.name}），不能冻结版本快照；请检查其二进制安装")
@@ -184,12 +226,30 @@ async def publish(
                 f"所选 Harness 由自身持有模型-工具循环（harness={caps.name}，loop_owner=harness），高风险写须将 Agent "
                 f"'{agent_id}' 加入 HARNESS_LOOP_HIGH_RISK_ALLOWLIST；涉及的高风险写工具：{', '.join(high_risk)}",
             )
+        await _check_model_alias(av)
+        summaries = _summary_aliases(cfg, context_conf)
+        for alias in summaries:
+            await _check_alias(av, alias, "summary model alias")
+        try:
+            model_plan = await model_versions.validate_publish(av, summaries)
+        except model_versions.ModelVersionError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        local_skill_digest = None
+        if resolved.lock is None:
+            try:
+                local_skill_digest = skills_digest(load_skills(cfg.get("skills", [])))
+            except SkillVerifyError as exc:
+                raise ApiError(409, exc.code, "声明的本地Skill不可加载；请核对配置与安装内容") from None
         av.status, av.eval_run_ref, av.eval_passed = "published", body.eval_run_ref, body.eval_passed
         av.rollout_percent, av.rollout_allowlist = body.rollout_percent, list(body.rollout_allowlist)
         # 冻结发布快照：技能内容摘要与 harness 版本，供事后核对"同一版本是否仍是同一套行为"。
-        av.skills_digest = skills_digest(load_skills(cfg.get("skills", [])))
+        # Signed packages are bound by the Gateway lock, not the unrelated local
+        # development directory. No local-content digest was measured for them.
+        av.skills_digest = local_skill_digest
         av.skills_lock = resolved.lock
         av.harness_version = caps.version
+        if av.model_alias in model_plan.pins:
+            av.model_resolved = model_plan.pins[av.model_alias].provider_model
         row = audit.entry(
             principal,
             "agent.publish",
@@ -201,6 +261,8 @@ async def publish(
                 "skills_digest": av.skills_digest,
                 "skills_lock": av.skills_lock,
                 "harness_version": av.harness_version,
+                "model_version_status": model_plan.status,
+                "model_versions": {alias: pin.model_dump() for alias, pin in model_plan.pins.items()},
                 "capability_tier": tier,
                 "rollout_percent": body.rollout_percent,
                 "rollout_allowlist_size": len(body.rollout_allowlist),
@@ -303,6 +365,8 @@ async def _get_version(s: AsyncSession, agent_id: str, version: str, tenant_id: 
     av = (await s.execute(select(AgentVersion).where(AgentVersion.agent_id == agent_id, AgentVersion.version == version))).scalars().first()
     if av is None or (tenant_id is not None and av.tenant_id != tenant_id):
         raise HTTPException(404)
+    if av.agent_id.startswith("platform-builder-") or av.harness == "managed-builder" or "managed_builder" in (av.config or {}):
+        raise HTTPException(403, "Platform managed Builder uses its private lifecycle")
     return av
 
 
@@ -329,7 +393,11 @@ async def set_rollout(
             raise HTTPException(409, f"version status is {av.status}; only published versions can be rolled out")
         if body.percent < 100:
             await _ensure_newest(s, av)
+        reference = body.eval_run_ref or av.eval_run_ref
+        await _check_quality_release(s, av, reference, body.percent, principal)
         before = av.rollout_percent
+        if (reference or "").startswith("quality:"):
+            av.eval_run_ref = reference
         av.rollout_percent, av.rollout_allowlist = body.percent, list(body.allowlist)
         row = audit.entry(
             principal,
@@ -401,3 +469,125 @@ async def node_status() -> dict[str, Any]:
         "default_harness": settings.harness,
         "harnesses_loaded": registry.names(),
     }
+
+
+class OfflineIn(BaseModel):
+    """Stop new requests while retaining existing runs and snapshots."""
+
+    request_id: str = Field(min_length=8, max_length=96)
+
+
+@router.post("/agents/{agent_id}/versions/{version}/offline")
+async def offline(
+    agent_id: str, version: str, body: OfflineIn, tenant_id: TenantQuery = None, principal: Principal = Depends(require_admin)
+) -> dict[str, Any]:
+    from runtime.state.db import Audit
+
+    if tenant_id is None or tenant_id != principal.tenant_id:
+        raise HTTPException(404, "Agent unavailable")
+    async with SessionLocal() as session:
+        prior = await session.scalar(
+            select(Audit).where(
+                Audit.tenant_id == tenant_id, Audit.action == "agent.offline", Audit.detail["request_id"].as_string() == body.request_id
+            )
+        )
+        if prior is not None:
+            if prior.detail.get("agent_id") != agent_id or prior.detail.get("version") != version:
+                raise HTTPException(409, "offline request binding differs")
+            return {
+                "agent_id": agent_id,
+                "version": version,
+                "status": "offline",
+                "request_id": body.request_id,
+                "replayed": True,
+                "inflight": "unchanged",
+            }
+        row = await session.scalar(
+            select(AgentVersion)
+            .where(AgentVersion.tenant_id == tenant_id, AgentVersion.agent_id == agent_id, AgentVersion.version == version)
+            .with_for_update()
+        )
+        if row is None:
+            raise HTTPException(404, "Agent unavailable")
+        if row.status not in {"published", "offline"}:
+            raise HTTPException(409, "only a previously published version may be taken offline")
+        before = row.status
+        row.status = "offline"
+        entry = audit.entry(principal, "agent.offline", f"{agent_id}@{version}", "ok", tenant_id=tenant_id)
+        entry.detail = {
+            "agent_id": agent_id,
+            "version": version,
+            "request_id": body.request_id,
+            "before": before,
+            "after": "offline",
+            "inflight": "unchanged",
+        }
+        session.add(entry)
+        await session.commit()
+    return {
+        "agent_id": agent_id,
+        "version": version,
+        "status": "offline",
+        "request_id": body.request_id,
+        "replayed": False,
+        "inflight": "unchanged",
+    }
+
+
+@router.get("/agents/{agent_id}/versions/{version}/snapshot-digest")
+async def snapshot_digest_view(
+    agent_id: str, version: str, tenant_id: TenantQuery = None, principal: Principal = Depends(require_admin)
+) -> dict[str, Any]:
+    import hashlib
+    import json
+
+    if tenant_id is None or tenant_id != principal.tenant_id:
+        raise HTTPException(404, "Agent unavailable")
+    async with SessionLocal() as session:
+        row = await session.scalar(
+            select(AgentVersion).where(
+                AgentVersion.agent_id == agent_id, AgentVersion.version == version, AgentVersion.tenant_id == tenant_id
+            )
+        )
+        if row is None:
+            raise HTTPException(404, "Agent unavailable")
+        value = {"system_prompt": row.system_prompt, "model_alias": row.model_alias, "harness": row.harness, "config": row.config}
+        digest = hashlib.sha256(
+            json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        ).hexdigest()
+        return {"agent_id": agent_id, "version": version, "tenant_id": tenant_id, "snapshot_digest": digest, "status": row.status}
+
+
+@router.get("/model-versions/{alias}", response_model=model_versions.ModelPin, responses={409: {"model": ErrorDetail}})
+async def current_model_version(alias: str) -> model_versions.ModelPin:
+    """Resolve a fresh enforceable pin without exposing routing credentials."""
+    try:
+        return await model_versions.current_pin(alias)
+    except model_versions.ModelVersionError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+@router.get("/model-version-inventory")
+async def model_version_inventory(tenant_id: TenantQuery = None, principal: Principal = Depends(require_admin)) -> dict[str, Any]:
+    """Read-only old snapshots. Never backfill pins or claim a fresh validation."""
+    tenant = tenant_id or principal.tenant_id
+    if tenant != principal.tenant_id:
+        raise HTTPException(404, "tenant unavailable")
+    async with SessionLocal() as session:
+        rows = (
+            await session.scalars(select(AgentVersion).where(AgentVersion.tenant_id == tenant).order_by(AgentVersion.id).limit(201))
+        ).all()
+        return {
+            "items": [
+                {
+                    "agent_id": row.agent_id,
+                    "version": row.version,
+                    "status": row.status,
+                    "model_alias": row.model_alias,
+                    "version_status": model_versions.inventory_status(row),
+                }
+                for row in rows[:200]
+            ],
+            "complete": len(rows) <= 200,
+            "mutated": False,
+        }

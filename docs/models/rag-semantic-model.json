@@ -1,0 +1,55 @@
+{
+  "protocol": "local-semantic-nli-onnx-lock-v1",
+  "model_id": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli",
+  "revision": "0a71e92a985b6e1ad1828cf67ce9c459639c1dca",
+  "license": "mit",
+  "source": "https://huggingface.co/MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli",
+  "format": "onnx-fp32",
+  "runtime": "onnxruntime-cpu",
+  "runtime_version": "1.31.0",
+  "tokenizers_version": "0.23.3",
+  "numpy_version": "2.5.4",
+  "parameters": {
+    "max_pair_tokens": 512,
+    "truncation": false,
+    "threads": 1,
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "labels": [
+      "entailment",
+      "neutral",
+      "contradiction"
+    ],
+    "output": "softmax-probabilities-not-calibrated-certainty",
+    "input_order": [
+      "premise",
+      "hypothesis"
+    ],
+    "microbatch_size": 1,
+    "score_decimals": 8
+  },
+  "files": {
+    "model.onnx": {
+      "source_file": "onnx/model.onnx",
+      "size": 428127016,
+      "sha256": "79f8cda2b1230585a95ea0514a6f1bd21c5c986ba0529bb3261213a3e195fa6e"
+    },
+    "tokenizer.json": {
+      "source_file": "onnx/tokenizer.json",
+      "size": 17082854,
+      "sha256": "b2116c05e7305eea30394284760789681c5b3440dd4cd9a8c77539da68f9e8a6"
+    },
+    "config.json": {
+      "source_file": "onnx/config.json",
+      "size": 921,
+      "sha256": "e08b628c4d46c8601dda34ddb40a7857e5961870b80482382d420db6dfb6e00e"
+    },
+    "README.md": {
+      "source_file": "README.md",
+      "size": 6741,
+      "sha256": "f28aebb1babf603b5c5c107670645f2b00e09a2e9a39132293ad0a9a7ab6fa34"
+    }
+  },
+  "manifest_digest": "3339822b2b876aaff3e840da4a93bbf13eff770293d1616a7dd8f85de8a49e58"
+}

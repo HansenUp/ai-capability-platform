@@ -555,3 +555,59 @@ def test_withdrawal_proof_corruption_and_orphan_effect_fail_closed(fixture, idp)
     assert client.get(ROOT + "/attempts/" + body["attempt_id"], headers=h).status_code == 409
     client.portal.call(change, -1)
     assert client.post(ROOT + "/acknowledge", headers=h, json=evidence(terminal)).status_code == 200
+
+
+def test_concurrency_rejection_has_no_run_and_explicit_owner_ack(fixture, idp):
+    client, _, agent, queued = fixture
+
+    async def constrain():
+        async with db.SessionLocal() as session:
+            current = await session.scalar(select(db.AgentVersion).where(db.AgentVersion.agent_id == agent))
+            current.config = {**current.config, "execution_limits": {"max_concurrent_runs": 1}}
+            await session.commit()
+
+    client.portal.call(constrain)
+    owner, competitor = headers(idp), headers(idp, sub="bob")
+    body = payload(agent)
+    prepared_response = client.post(ROOT + "/prepare", headers=owner, json=body)
+    assert prepared_response.status_code == 200, prepared_response.text
+    prepared = prepared_response.json()
+    blocking = client.post(
+        "/v1/runs",
+        headers=competitor,
+        json={
+            "agent_id": agent,
+            "input": [{"role": "user", "content": "synthetic blocker"}],
+        },
+    )
+    assert blocking.status_code == 202, blocking.text
+    blocker = blocking.json()["run_id"]
+    response = client.post(ROOT + "/message:send", headers=owner, json=send_body(body, prepared))
+    assert response.status_code == 409, response.text
+    path = ROOT + "/attempts/" + body["attempt_id"]
+    recovered = client.get(path, headers=owner)
+    assert recovered.status_code == 200, recovered.text
+    rejected = recovered.json()
+    receipt = rejected["receipt"]
+    assert receipt["status"] == "REJECTED_NO_EFFECT" and receipt["rejection"] == "AGENT_CONCURRENCY_LIMIT"
+    assert not receipt["acknowledged"] and receipt["evidence_seq"] is None
+    assert queued == [(blocker, "created")]
+
+    async def absent():
+        async with db.SessionLocal() as session:
+            for table in (db.Run, db.RunInput, db.RunCredential, db.RunConcurrencyPolicy):
+                assert await session.get(table, receipt["run_id"]) is None
+            assert not (await session.scalars(select(db.RunEventRow).where(db.RunEventRow.run_id == receipt["run_id"]))).all()
+
+    client.portal.call(absent)
+    assert client.post(ROOT + "/prepare", headers=owner, json=payload(agent)).status_code == 409
+    assert client.post(ROOT + "/acknowledge", headers=competitor, json=evidence(rejected)).status_code == 404
+    assert client.post(ROOT + "/acknowledge", headers=owner, json=evidence(prepared)).status_code == 409
+    ack = client.post(ROOT + "/acknowledge", headers=owner, json=evidence(rejected))
+    assert ack.status_code == 200, ack.text
+    assert client.post(f"/v1/runs/{blocker}/cancel", headers=competitor).status_code == 200
+    next_body = payload(agent)
+    next_response = client.post(ROOT + "/prepare", headers=owner, json=next_body)
+    assert next_response.status_code == 200, next_response.text
+    final = cleanup(client, send_body(next_body, next_response.json()), owner)
+    assert final["receipt"]["status"] == "COMMITTED"

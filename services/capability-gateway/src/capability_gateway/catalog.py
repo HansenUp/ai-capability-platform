@@ -52,6 +52,78 @@ class ConnectorTool(BaseModel):
     errors: list[str] = Field(default_factory=list)  # validate_tool 的结果；非空即不合规、不可发布
 
 
+class SchemaSyncRecord(BaseModel):
+    """一次手动 Schema 同步产生的不可变快照（F3-R2：探活的可变健康字段与快照两层分离）。
+
+    内容字段（base_manifest_hash / tools / tools_digest / diff）写入后永不修改；评审只改
+    status / reviewed_at / reviewed_by / review_note —— 因此"再次同步或评审动作改写既有快照行内容"
+    在存储层不可表达（反例：快照原地突变）。
+    """
+
+    id: str = Field(min_length=1, max_length=64)
+    connector: str = Field(min_length=1, max_length=128)
+    connector_version: str = Field(min_length=1, max_length=32)
+    base_manifest_hash: str | None = None  # 同步时 active 版本的 activated_manifest_hash（漂移比较基线）
+    tools: list[dict[str, Any]] = Field(default_factory=list)  # 本次真实拉取的工具数组（原样）
+    tools_digest: str = Field(min_length=64, max_length=64)  # manifest_hash(tools)：按名排序规范化 JSON 的 sha256
+    diff: dict[str, Any] = Field(default_factory=dict)  # {added, changed, removed}，参数级
+    status: Literal["pending", "confirmed", "rejected"] = "pending"
+    created_at: float = 0.0  # epoch 秒
+    reviewed_at: float | None = None
+    reviewed_by: str | None = None
+    review_note: str | None = None
+
+
+class InvokeTestRecord(BaseModel):
+    """调用测试台的一次试跑审计记录（F3-R4：测试台不是 Run —— 不创建 Run / RunEvent / ToolOperation）。
+
+    append-only：写入后不更新、不删除。``output_preview`` 为脱敏预览（敏感键掩码 + 长度截断），
+    原文不入审计；``output_digest`` 是规范化 JSON 的 sha256，用于对账而不泄露内容。
+    """
+
+    id: str = Field(min_length=1, max_length=64)
+    capability_id: str = Field(min_length=1, max_length=128)
+    tool: str = Field(min_length=1, max_length=128)
+    tenant: str = Field(default="default", max_length=64)
+    actor: str = Field(default="", max_length=256)  # 终端用户主体（经认证的调用方）
+    operator: str = Field(default="", max_length=256)  # Console 注入的操作者标识（如有）
+    risk_level: Literal["read", "write_low", "write_high"] = "read"
+    dry_run_declared: bool = False
+    status_code: int = 0  # 业务侧 HTTP 状态（网关自身错误用 error_code）
+    ok: bool = False
+    duration_ms: float = 0.0
+    output_digest: str | None = None
+    output_preview: Any = Field(default_factory=dict)  # 任意 JSON：MCP content 为数组，dict-only 会让合法调用 500
+    error_code: str | None = None
+    created_at: float = 0.0
+
+
+class SkillSandboxRecord(BaseModel):
+    """Skill 沙箱试跑的 append-only 审计记录（F3-SKL-01/02）。
+
+    与 S9 评测状态机完全分离：本记录永不进入 eval-result 复核或状态迁移，``status`` 只在
+    ``SkillVersion.status`` 之外独立存在。``mode=code`` 表示真实进程隔离执行包内 scripts/ 入口；
+    ``mode=instructional`` 表示包内无可执行脚本（如实不可执行，不伪造输出）。
+    """
+
+    id: str = Field(min_length=1, max_length=64)
+    name: str = Field(min_length=1, max_length=64)
+    version: str = Field(min_length=1, max_length=32)
+    tenant: str = Field(default="default", max_length=64)
+    actor: str = Field(default="", max_length=256)
+    operator: str = Field(default="", max_length=256)
+    mode: Literal["code", "instructional"] = "instructional"
+    entrypoint: str | None = Field(default=None, max_length=256)
+    sample_input_digest: str | None = None
+    output_digest: str | None = None
+    output_preview: Any = Field(default_factory=dict)
+    exit_code: int | None = None
+    timed_out: bool = False
+    duration_ms: float = 0.0
+    error_code: str | None = None
+    created_at: float = 0.0
+
+
 class OutboxEvent(BaseModel):
     id: int
     aggregate: str = "capability"
@@ -151,6 +223,50 @@ class Catalog(ABC):
     @abstractmethod
     async def connector_tools(self, name: str, version: str) -> list[ConnectorTool]: ...
 
+    # ---- Schema 快照（F3：手动同步 → pending 快照 + diff → 评审确认/拒绝）----
+    @abstractmethod
+    async def create_schema_sync(self, rec: SchemaSyncRecord) -> SchemaSyncRecord:
+        """追加一条快照（只插不改）；同 id 已存在抛 KeyError（不可变）。"""
+
+    @abstractmethod
+    async def list_schema_syncs(self, name: str) -> list[SchemaSyncRecord]:
+        """某连接器的全部快照，按 created_at / id 升序。"""
+
+    async def get_schema_sync(self, sync_id: str) -> SchemaSyncRecord | None:
+        return next((r for r in await self._all_schema_syncs() if r.id == sync_id), None)
+
+    @abstractmethod
+    async def _all_schema_syncs(self) -> list[SchemaSyncRecord]: ...
+
+    @abstractmethod
+    async def review_schema_sync(self, sync_id: str, *, decision: Literal["confirmed", "rejected"], reviewer: str,
+                                 note: str | None) -> SchemaSyncRecord:
+        """评审一条 pending 快照：只改状态与评审字段（内容不可变）；非 pending / 不存在抛 KeyError/ValueError。"""
+
+    async def latest_confirmed_schema(self, name: str) -> SchemaSyncRecord | None:
+        """最近一条 confirmed 快照（拒绝后"保持旧版"的旧版即它；从未确认时为 None）。"""
+        rows = [r for r in await self.list_schema_syncs(name) if r.status == "confirmed"]
+        return rows[-1] if rows else None
+
+    # ---- 调用测试台审计（F3-R4：append-only 域对象，不是 Run）----
+    @abstractmethod
+    async def create_invoke_test(self, rec: InvokeTestRecord) -> InvokeTestRecord:
+        """追加一条试跑审计（只插不改）。"""
+
+    @abstractmethod
+    async def list_invoke_tests(self, *, capability_id: str | None = None, limit: int = 50) -> list[InvokeTestRecord]:
+        """按能力过滤的试跑审计，最新在前。"""
+
+    # ---- Skill 沙箱试跑审计（F3-SKL-02：append-only，与 S9 状态机分离）----
+    @abstractmethod
+    async def create_sandbox_run(self, rec: SkillSandboxRecord) -> SkillSandboxRecord:
+        """追加一条沙箱试跑审计（只插不改）。"""
+
+    @abstractmethod
+    async def list_sandbox_runs(self, *, name: str | None = None, version: str | None = None,
+                                limit: int = 50) -> list[SkillSandboxRecord]:
+        """按 Skill 名/版本过滤的沙箱审计，最新在前。"""
+
 
 class MemoryCatalog(Catalog):
     """内存实现（单测与本机开发）；默认装入开发种子。"""
@@ -162,6 +278,9 @@ class MemoryCatalog(Catalog):
         self._seq = 0
         self._connectors: dict[tuple[str, str], ConnectorVersion] = {}
         self._tools: dict[tuple[str, str], list[ConnectorTool]] = {}
+        self._schema_syncs: dict[str, SchemaSyncRecord] = {}
+        self._invoke_tests: list[InvokeTestRecord] = []
+        self._sandbox_runs: list[SkillSandboxRecord] = []
         for c in items if items is not None else (SEED if seed else []):
             self._store(c)
         for b in bindings if bindings is not None else (SEED_BINDINGS if seed else []):
@@ -267,3 +386,54 @@ class MemoryCatalog(Catalog):
 
     async def connector_tools(self, name: str, version: str) -> list[ConnectorTool]:
         return list(self._tools.get((name, version), []))
+
+    # ---- Schema 快照 ----
+    async def create_schema_sync(self, rec: SchemaSyncRecord) -> SchemaSyncRecord:
+        store = self._schema_syncs
+        if rec.id in store:
+            raise KeyError(rec.id)  # 快照不可变：同 id 不可再写
+        store[rec.id] = rec.model_copy(deep=True)
+        return rec
+    async def _all_schema_syncs(self) -> list[SchemaSyncRecord]:
+        return [r.model_copy(deep=True) for r in sorted(self._schema_syncs.values(), key=lambda r: (r.created_at, r.id))]
+
+    async def list_schema_syncs(self, name: str) -> list[SchemaSyncRecord]:
+        return [r for r in await self._all_schema_syncs() if r.connector == name]
+
+    async def review_schema_sync(self, sync_id: str, *, decision: Literal["confirmed", "rejected"], reviewer: str,
+                                 note: str | None) -> SchemaSyncRecord:
+        store = self._schema_syncs
+        rec = store.get(sync_id)
+        if rec is None:
+            raise KeyError(sync_id)
+        if rec.status != "pending":
+            raise ValueError(f"schema sync '{sync_id}' is already {rec.status}")
+        reviewed = rec.model_copy(update={
+            "status": decision, "reviewed_at": time.time(), "reviewed_by": reviewer, "review_note": note,
+        })
+        store[sync_id] = reviewed  # 只有评审字段变化；内容字段不参与更新
+        return reviewed.model_copy(deep=True)
+
+    # ---- 调用测试台审计 ----
+    async def create_invoke_test(self, rec: InvokeTestRecord) -> InvokeTestRecord:
+        self._invoke_tests.append(rec.model_copy(deep=True))
+        return rec
+
+    async def list_invoke_tests(self, *, capability_id: str | None = None, limit: int = 50) -> list[InvokeTestRecord]:
+        rows = [r for r in self._invoke_tests if capability_id is None or r.capability_id == capability_id]
+        rows.sort(key=lambda r: (r.created_at, r.id), reverse=True)
+        return [r.model_copy(deep=True) for r in rows[: max(1, min(limit, 500))]]
+
+    # ---- Skill 沙箱试跑审计 ----
+    async def create_sandbox_run(self, rec: SkillSandboxRecord) -> SkillSandboxRecord:
+        self._sandbox_runs.append(rec.model_copy(deep=True))
+        return rec
+
+    async def list_sandbox_runs(self, *, name: str | None = None, version: str | None = None,
+                                limit: int = 50) -> list[SkillSandboxRecord]:
+        rows = [
+            r for r in self._sandbox_runs
+            if (name is None or r.name == name) and (version is None or r.version == version)
+        ]
+        rows.sort(key=lambda r: (r.created_at, r.id), reverse=True)
+        return [r.model_copy(deep=True) for r in rows[: max(1, min(limit, 500))]]

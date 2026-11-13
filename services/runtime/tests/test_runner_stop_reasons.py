@@ -33,14 +33,16 @@ from ai_contract import (
     UsageEvent,
 )
 from runtime.harness import registry
+from runtime.harness.mock import MockHarness
 from runtime.loop import active
 
 
-class ScriptedHarness:
+class ScriptedHarness(MockHarness):
     """按脚本产出事件的 harness：每次 run_turn 弹出一段脚本；脚本里的异常实例在该位置抛出。
     同时记录打开会话的 run_id、每轮收到的消息与 interrupt 调用，供断言。"""
 
     def __init__(self, name: str, turns: list[list[Event | Exception]]) -> None:
+        super().__init__()  # Explicitly model-free scripted fixture; real protocol methods remain overridden.
         self._name = name
         self._turns = turns
         self.run_ids: list[str] = []  # 每次 open_session / resume 的 run_id

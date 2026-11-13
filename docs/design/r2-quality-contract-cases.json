@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "status": "SPECIFICATION_NOT_EXECUTED",
+  "contract": "r2-quality-contracts.md",
+  "scope": "local_synthetic",
+  "cases": [
+    {
+      "id": "QC01",
+      "area": "capture",
+      "trigger": "本人public纯文本completed且来源连续",
+      "expected": "预览只读；确认后仅存清洗文本"
+    },
+    {
+      "id": "QC02",
+      "area": "capture",
+      "trigger": "他人/跨租户Run，包括admin/审批full读取身份",
+      "expected": "404且无内容、摘要和条数泄漏"
+    },
+    {
+      "id": "QC03",
+      "area": "capture",
+      "trigger": "缺quality_source、附件、未知密级、敏感工具来源",
+      "expected": "拒绝，不倒推历史来源"
+    },
+    {
+      "id": "QC04",
+      "area": "capture",
+      "trigger": "预览后源事件/配置/策略/授权变化",
+      "expected": "确认拒绝，不产生capture"
+    },
+    {
+      "id": "QC05",
+      "area": "capture",
+      "trigger": "consent=false/缺失或fields不合法",
+      "expected": "拒绝且不回显原文"
+    },
+    {
+      "id": "QC06",
+      "area": "capture",
+      "trigger": "相同request_id相同/不同payload",
+      "expected": "返回原回执/409，无重复固化"
+    },
+    {
+      "id": "QC07",
+      "area": "dataset",
+      "trigger": "他人或不同Agent capture",
+      "expected": "拒绝，不复制内容"
+    },
+    {
+      "id": "QC08",
+      "area": "dataset",
+      "trigger": "并发修改相同expected_revision",
+      "expected": "只有一个成功，另一个409"
+    },
+    {
+      "id": "QC09",
+      "area": "dataset",
+      "trigger": "冻结后修改、空集、重复case、超限case",
+      "expected": "拒绝；旧冻结摘要不变"
+    },
+    {
+      "id": "QC10",
+      "area": "dataset",
+      "trigger": "服务重启",
+      "expected": "冻结快照与版本仍可查"
+    },
+    {
+      "id": "QC11",
+      "area": "regression",
+      "trigger": "首次明确启动固定数据集和候选版本",
+      "expected": "父子账本先落，所有Run复用准入"
+    },
+    {
+      "id": "QC12",
+      "area": "regression",
+      "trigger": "重复启动/断连/重启后GET",
+      "expected": "不创建重复子Run或重新调用模型"
+    },
+    {
+      "id": "QC13",
+      "area": "regression",
+      "trigger": "首项已知准入拒绝/中途拒绝",
+      "expected": "分别REJECTED_NO_EFFECT/STOPPED_PARTIAL"
+    },
+    {
+      "id": "QC14",
+      "area": "regression",
+      "trigger": "启动阶段异常且无法证明未派发",
+      "expected": "UNKNOWN，不自动重放"
+    },
+    {
+      "id": "QC15",
+      "area": "regression",
+      "trigger": "取消时已有结果/挂起Run",
+      "expected": "保留证据和部分状态，不伪装无副作用"
+    },
+    {
+      "id": "QC16",
+      "area": "report",
+      "trigger": "缺子项、事件序列缺口、重复Run、未终态",
+      "expected": "不可验证；pass_rate=null；不通过"
+    },
+    {
+      "id": "QC17",
+      "area": "report",
+      "trigger": "完整可信证据达服务器阈值",
+      "expected": "按固定全量分母重算，来源与规则可查"
+    },
+    {
+      "id": "QC18",
+      "area": "gate",
+      "trigger": "旧config/snapshot/dataset/evaluator绑定",
+      "expected": "拒绝，不回退flag"
+    },
+    {
+      "id": "QC19",
+      "area": "gate",
+      "trigger": "仅rollout/status变化且不可变摘要一致",
+      "expected": "不因DB revision变化错误失效"
+    },
+    {
+      "id": "QC20",
+      "area": "gate",
+      "trigger": "fixture引用、伪造eval_passed或客户端报告",
+      "expected": "不能获得quality发布资格"
+    },
+    {
+      "id": "QC21",
+      "area": "gate",
+      "trigger": "直接Runtime发布或Console canary放量",
+      "expected": "同一权威质量引用必须重新校验"
+    },
+    {
+      "id": "QC22",
+      "area": "privacy",
+      "trigger": "错误、审计、repr及缓存",
+      "expected": "无原文/token；no-store；固定错误"
+    },
+    {
+      "id": "QC23",
+      "area": "quality",
+      "trigger": "精确匹配通过但规范/红线检查缺项",
+      "expected": "不宣称完整质量安全审核已通过"
+    }
+  ]
+}

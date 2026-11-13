@@ -1,0 +1,37 @@
+# 声明式搭建意图候选：未接线
+
+新增独立 `runtime/execution/builder_declarative_intent.py`，不修改v5冻结策略、PlanInput、prompt、decoder或主入口，也不触发模型。fresh12/v4原NO_GO及全部标签保持不变。本候选只消除通用path操作对persona、execution/profile与config职责的混淆；纯合同通过不是模型准入。
+
+模型响应要求显式完整语义字段：decision；persona(kind keep或set/value字符串)；execution(kind keep、alias/model_alias、verified_model/profile_id、verified_rag/profile_ref)；harness(kind keep或set/value字符串或明确null)；config(kind keep、merge/value对象、replace/value对象、patch/operations)；question。所有对象extra forbid，propose须显式写、question=null；clarify/refuse全部keep且不得附写，clarify须非空问题。decision、kind、op均字段前序。无默认猜测、JSON修补、mode补齐、再次推理或错误降级。
+
+persona.set只写system_prompt。harness.keep与set(null)明确不同。config.merge递归合并对象、保留未提扩展、数组整替换、null为值；replace完整根对象替换，{}合法；patch仅相对config的对象路径，set递归合并、replace替换既有值、remove显式删除既有键。数组索引、路径逃逸、缺失remove/replace、不安全对象键、非有限数、重叠写都拒绝。输入intent与结果配置均受既有字节和深度预算约束。已有不透明扩展原样保留，不对baseline运行新写污染键清理。
+
+verified_model与verified_rag复用当前已观察候选及原pure profile compiler。模板写集原子，独立harness仅keep；config不得写模板控制字段或父路径，即使同值也拒绝。原baseline必须兼容，不允许同批清工具/private/另一pipeline后假装能选模板。其他不相交扩展可显式写，但最终所有能力、受保护pipeline、分级与执行绑定守卫仍须通过。只有verified_model可新绑定local_generation，只有当前verified_rag能新增其精确synthetic_rag；任何选择都不授予保存或执行权限。
+
+`schema(body)`按当前请求仅枚举已验证profile_id/ref；无候选时删除对应分支和定义，不生成空enum。`parse(raw)`严格有限JSON和重复键检查。`compile_intent(intent,body)`返回真实完整Plan与原已验证model_intent；内部编译写不被声称为模型原始path operations。后续若接证据应独立保存原raw/hash与model_intent，不伪造raw ops，也不能冒充旧v4输出。身份与来源仍由现API签名观察合同保证，本纯模块不做IO。
+
+34项pure测试通过（1.43秒，1既有Starlette warning），Ruff0，UTF8/NUL clean。原初轮失败日志完整保留：测试误import builder_model.public_manifest，修为原generative_model.public_manifest后通过，没有放宽标签/guard。最终日志builder-declarative-intent-final.log。测试覆盖persona正确字段、verified model/RAG选择及unknown扩展、null/remove/数组/完整替换、模板写集交叠、baseline兼容、最终授权与private/pipeline守卫、原子性、类型/路径/未知ref/非法mode、schema无空enum与kind/op顺序、无JSON修补；infer/generate均设陷阱以保证无native。
+
+上述34项为第一检查点。按root后续独审要求，native schema已修成decision根oneOf分支：propose/null问题、clarify四个keep且非空白问题、refuse四个keep/null。propose按generic执行与template执行分开；template harness固定keep、禁止整根config替换。generic分支进一步要求至少一个显式非keep字段；merge必须非空，避免原样空merge制造伪写。execution排列在persona之前，decision/kind/op仍前序。Alias只枚举default-chat/local-qwen/当前baseline别名边界。无verified候选时删除定义及空template分支，实际schema不包含空enum。
+
+补充jsonschema Draft202012Validator正反例，明确验证非法decision写、非空问题、模板harness、根config替换、未知alias/ref及缺候选会在schema层拒绝；通过schema的正例再实际调用purecompiler。当前52/52通过（1.71秒），Ruff0，无LLM。来源绑定、路径存在性、模板字段重叠、当前ACL和最终执行兼容等依赖实际上下文的守卫仍由purecompiler/原API负责，不把JSON Schema声称为授权或业务正确性证明。
+
+固定候选见 `model/declarative-intent-candidate-freeze-first.json`，含真实schema template与无候选实际schema工件。canonical schemaTemplateHash为36a4debf3f9f0103867b56f3f0518255db469873223b1db1ac6904397ec46d45（6640bytes），源码SHA256 9a1b4efd3062382026a68d9b33aa68716c289614559b817d9a400be794d9e530，测试SHA256 f12d33ebcafd904a516bf5e284209e238d869031538b8cb5da298db317196e99。API固定为Intent、parse、schema_template、schema_template_hash、schema(body)、compile_intent；下一出口是独立交叉审查后root单独授权新policy接线/留出集验证，当前不运行native。
+
+## 显式选择器prompt投影
+
+后续独立增量 `project_for_prompt(body)` 与短SYSTEM_INSTRUCTIONS已就绪，仍未接入口。投影版本builder-declarative-prompt-view-v1，显式projection_digest只对该视图计算，不能当sealed input_digest；原完整body仍专用于HMAC、schema当前enum、compiler和证据绑定。message/history/baseline逐JSON完整深拷贝，不截断、不清配置、不替换历史，投影修改也不能反向修改真实body。
+
+模型目录只暴露profile_id/model_id/revision及固定适用前置与can_apply；RAG观察只保留单文档filename/document_id/version/sha256/content_sha256和最多两mode/profile_ref及适用前置。工具、Skill、资源保留必要固定引用。去除目录完整服务器模板、NN模型权重摘要、重复query/context digest；但用户/历史/当前baseline中的任何同名字段都原样保留。can_apply来自原pure兼容函数，固定原因仅由配置谓词归类，绝不解释异常message；不是授权，失败出口仅保留现配置或另建公开独立Agent。神经mode实际全部pins仍由原完整观察body和既有guard校验，不由投影重造。
+
+60/60 pure测试通过（1.79秒），Ruff0；包括两mode单doc/原完整神经pins、schema仍读完整body、坏pin拒绝、user/history/baseline与body不突变、深拷贝、固定兼容原因和无上下文不造候选。无native、无旧v5冻源变更。最终日志builder-declarative-prompt-projection-final-requires.log，最新候选冻结 `model/declarative-intent-candidate-freeze-prompt-view.json`。源码5ed750a636a62666ad4b3e2e49b71dd2fe87a70b2a056a965d9836e94e7797e3，测试160ac01c8860caf26ef6a142f0c4961f6cab7131a16e7d80d215d8f0554941bb；短system SHA256 0b448e5d5e55eea116c16f025efbc4aba94b8adea57374c6b3d1ee5d401a4e52；schemaTemplateHash仍为36a4debf…，此前冻结文件完整保留。
+
+v5真实首请求188秒failed/unavailable只保留实际事实，不能从耗时倒推timeout；本投影不是该原失败原因已定位的证明，也不声明token预算或性能已经达标。
+
+## pinned converter 非空白问题pattern修复
+
+C独立离线检查发现原question pattern未anchor，官方b10566 converter直接拒绝。首失败证据保留。按root授权仅修改新声明式模块：以anchored显式Unicode空白集合替代不受支持的未anchor `\S`，不使用converter无法保证的shorthand；仍保留str.strip对应非空白语义、合法换行及非BMP字符问题，短system和旧V1–5源均未改。
+
+71/71 pure通过（1.86秒，Ruff0），补空串、ASCII空白、Unicode NBSP/宽空白/全角空格、C0分隔符拒绝，以及换行/中文/emoji问题逐字保留。官方固定converter源码SHA ee451dc4…对实际无目录schema转换exit0、stderr 0bytes，grammar与stderr存declarative-anchored-question-first.*。这不是native采样或模型准入证明，C继续用完整实际prelude body独审。
+
+最新冻结model/declarative-intent-candidate-freeze-anchored-question.json；schemaTemplateHash 2e633a5eca904a94a77174e5068535abf72e7b8d2d2d5cd420e61f33b96e45cd，源码e8808e26b928356a870a091b7724f9e34c64870515517d5b0e5bc658d21acbca，测试21e538ae6631f8e585b920b29199bc491c68647ad3284539807a4172f5701cd3；system SHA仍0b448e5d…。旧候选freeze完整保留，不覆盖历史。

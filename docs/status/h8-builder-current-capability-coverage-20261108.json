@@ -1,0 +1,1010 @@
+{
+  "schema_version": 1,
+  "scope": "Current full original22 Agent-building capability audit, distinct from bounded product successes",
+  "window": "2026-11-07T13:39:12Z/2026-11-07T21:39:12Z",
+  "audited_at": "2026-11-07T21:27:43.471676+00:00",
+  "capability_count": 22,
+  "stable_ids": [
+    "AB-C01",
+    "AB-C02",
+    "AB-C03",
+    "AB-C04",
+    "AB-C05",
+    "AB-C06",
+    "AB-C07",
+    "AB-C08",
+    "AB-C09",
+    "AB-C10",
+    "AB-C11",
+    "AB-C12",
+    "AB-C13",
+    "AB-C14",
+    "AB-C15",
+    "AB-C16",
+    "AB-C17",
+    "AB-C18",
+    "AB-C19",
+    "AB-C20",
+    "AB-C21",
+    "AB-C22"
+  ],
+  "all_original_requirements_satisfied": false,
+  "full_autonomous_builder": "NOT_ACHIEVED",
+  "original_matrix_unchanged": true,
+  "audit_sources": [
+    {
+      "file": "docs/evidence/h8-mainline-20261107/final-capability-audit-a.json",
+      "sha256": "621dcf686c1c21470d9cd5a2d3cf1f72a6d90ae075b819b824ed209f97630c53"
+    },
+    {
+      "file": "docs/evidence/h8-mainline-20261107/final-capability-audit-b.json",
+      "sha256": "40b589cd89b69bf12dfec0c5f4b1f8bf8a7ada7362758ec7044f56fcf6f95f84"
+    },
+    {
+      "file": "docs/evidence/h8-mainline-20261107/final-capability-audit-c.json",
+      "sha256": "f31e6d37b38fdc50fccfc3b546ae03d97951ed28dd2b8197dba6e81487834406"
+    }
+  ],
+  "items": [
+    {
+      "id": "AB-C01",
+      "capability": "标识与版本",
+      "status": "partial",
+      "current_user_path": "四步表单新建显式agent_id/version；Builder聊天启动生成真实新target/sid，人工确认CAS保存；已发布版本在同会话复制为新版本待确认草稿。",
+      "service_and_ui_sources": [
+        {
+          "path": "services/console-api/src/console_api/draft_service.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/draft_service.py",
+          "sha256": "3a3ae33fb8990a7e28af704058e71d2e9cb3c161dfe0a59356e52845d057349b"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_sessions.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_sessions.py",
+          "sha256": "31948323071a18ac0a92b3d347d8e1a217e2af3617f420fc03149f66de291ae6"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_conversation_start.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_conversation_start.py",
+          "sha256": "9a49f857b0646b25b7ab7e9a042d17ccc6b1b3e46f5b06d1e87afb93fb2af514"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_version_fork.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_version_fork.py",
+          "sha256": "6211cd3391e9d6b639e0383c2b8a6964ad3197d2f69f0359e73410f4d0533928"
+        },
+        {
+          "path": "apps/console-web/src/components/BuilderVersionFork.vue",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/apps/console-web/src/components/BuilderVersionFork.vue",
+          "sha256": "7c2cfa586c70298005cedcac3ca13b342312ec19ef1b5df4e14e1df2475735d4"
+        }
+      ],
+      "actual_product_evidence": [
+        {
+          "path": "docs/evidence/h8-mainline-20261107/version-fork-live-proof.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/version-fork-live-proof.json",
+          "sha256": "73901399f5ce04b55e99c58583d0d4f0d5b91e25832a367767d18d8a8f774e3b"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/natural-model-target-llm-proof-1794075338856.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/natural-model-target-llm-proof-1794075338856.json",
+          "sha256": "87c23e27fa4074b8114060b052176e7c095659e2fde68bbd69256f4ccb47fcbe"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/manual-natural-equivalence-proof-1794075978237.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/manual-natural-equivalence-proof-1794075978237.json",
+          "sha256": "dcc6bbef6804f2871c06192dd9837b2da5d501d2b274e002cba8b7ed719e168f"
+        }
+      ],
+      "precisely_verified_scope": [
+        "本地真实UI已验证新target两次人工保存及当前对象Run；另一Agent通过四步表单创建。",
+        "published源→新session同Agent新版本草稿，原四字段逐值保留，未修改已发布源；不是自动发布。",
+        "共享服务始终tenant/ADMIN/归属及expected_revision；同会话确认与规划注册CAS保护。"
+      ],
+      "unimplemented_or_unverified_requirements": [
+        "未证明任意自然语言指定ID/版本、重名澄清、跨版本意图选择的稳定覆盖。",
+        "自由NL完整能力未准入；自动生成目标ID不等于模型自主控制版本生命周期。"
+      ],
+      "next_real_function_step": "补显式目标ID/新版本选择与重名冲突的用户入口和逐项产品验收，再以独立留出测NL识别；保持版本复制/确认CAS。",
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-a.json"
+    },
+    {
+      "id": "AB-C02",
+      "capability": "名称/图标/部门/业务Owner",
+      "status": "partial",
+      "current_user_path": "四步表单编辑展示信息；Builder完整config表单或精确/merge config可输入presentation；人工审完整快照后保存。Owner仅展示，不改变ACL。",
+      "service_and_ui_sources": [
+        {
+          "path": "apps/console-web/src/views/AgentBuilder.vue",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/apps/console-web/src/views/AgentBuilder.vue",
+          "sha256": "576c12884dbdd7def72d2ae6e70883827dac3d6e294d9465a7433e14c1cd8d2f"
+        },
+        {
+          "path": "apps/console-web/src/builder-metadata.ts",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/apps/console-web/src/builder-metadata.ts",
+          "sha256": "caa8edbec978f28ee70e832f1eddc52aebdc7b71db13c6127e1ea12cfb7528e3"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_explicit_commands.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_explicit_commands.py",
+          "sha256": "bdc7cacd5c524315c1108a487148181a98b47e9911cb2e9eb25a5df773a4bc5a"
+        },
+        {
+          "path": "services/console-api/src/console_api/draft_service.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/draft_service.py",
+          "sha256": "3a3ae33fb8990a7e28af704058e71d2e9cb3c161dfe0a59356e52845d057349b"
+        },
+        {
+          "path": "services/console-api/src/console_api/auth.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/auth.py",
+          "sha256": "ffe69d9f315fe8d3e1d436211901c988773d00fac0502d2f42be0092d444aa35"
+        }
+      ],
+      "actual_product_evidence": [],
+      "precisely_verified_scope": [
+        "源码具有展示metadata表单及深合并/未知扩展保留路径；当前审计未找到本批专门针对名称/图标/部门/业务Owner四项的真实产品保存证据。",
+        "表单等价试验显式不自动添加metadata，证明完整config可保留，但不能替代presentation各字段验收。"
+      ],
+      "unimplemented_or_unverified_requirements": [
+        "名称/图标/部门/Owner的逐字段聊天意图、未知presentation扩展与展示回读未专验。",
+        "不能将全套测试或通用config能力标成此项完成；业务Owner不授予管理归属。"
+      ],
+      "next_real_function_step": "冻结真实presentation场景，经精确指令与表单分别保存/回读并核ACL不变，再做NL映射独立验收。",
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-a.json"
+    },
+    {
+      "id": "AB-C03",
+      "capability": "人设/提示词/输出要求",
+      "status": "partial",
+      "current_user_path": "自由NL提出persona草稿（仍待人工确认）；精确/set system_prompt <JSON string>可靠表达逐字输入；可勾选对当前未保存提案继续对话修订。",
+      "service_and_ui_sources": [
+        {
+          "path": "services/console-api/src/console_api/builder_conversation.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_conversation.py",
+          "sha256": "6e7391b69b80135d9bdb37e9bf851748e288418fff5812a790d80d78d193127a"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_pending_revisions.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_pending_revisions.py",
+          "sha256": "29636f8e3fc97461cd2c646196e7c1920c6753c178817b4b285ff7bf3695910f"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_explicit_commands.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_explicit_commands.py",
+          "sha256": "bdc7cacd5c524315c1108a487148181a98b47e9911cb2e9eb25a5df773a4bc5a"
+        },
+        {
+          "path": "services/runtime/src/runtime/execution/builder_planner.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/runtime/src/runtime/execution/builder_planner.py",
+          "sha256": "2e8138a8bf89b482fddd31a0124ea96d0d026601b194f0bfc37e43532a921e5c"
+        },
+        {
+          "path": "apps/console-web/src/components/BuilderConversation.vue",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/apps/console-web/src/components/BuilderConversation.vue",
+          "sha256": "6825963efe44ca916afef955306498436820be4be7637430d17fefe329fb572e"
+        }
+      ],
+      "actual_product_evidence": [
+        {
+          "path": "docs/evidence/h8-mainline-20261107/natural-model-target-llm-proof-1794075338856.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/natural-model-target-llm-proof-1794075338856.json",
+          "sha256": "87c23e27fa4074b8114060b052176e7c095659e2fde68bbd69256f4ccb47fcbe"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/manual-natural-equivalence-proof-1794075978237.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/manual-natural-equivalence-proof-1794075978237.json",
+          "sha256": "dcc6bbef6804f2871c06192dd9837b2da5d501d2b274e002cba8b7ed719e168f"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/model/a-v7-fresh14-failure-review-20261108.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/model/a-v7-fresh14-failure-review-20261108.json",
+          "sha256": "978b63a3a1608f0c9905948214240cecfe3b70c1807d1a41d91fc029faba2e12"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/model/a-v8-first-result-independent-review.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/model/a-v8-first-result-independent-review.json",
+          "sha256": "1b8811a8a1d412a69f5fc2266992dd0775619d24a99f96c52d7056853e7f05ca"
+        }
+      ],
+      "precisely_verified_scope": [
+        "V4一个冻结真实产品场景完成初次选已观察模型/扩展、保存，续聊只改persona保留其余配置、再保存和真实目标0.5Run。",
+        "精确指令是用户结构化字段输入，不是LLM理解或输出修复。",
+        "V7 RAG初稿漏persona、独立14意图映射失败及V8patch_compile失败均保留；V8无可确认提案/保存。"
+      ],
+      "unimplemented_or_unverified_requirements": [
+        "自由NL逐字persona和其他字段合并仍不可靠，不能以单场景成功替代整体模型准入。",
+        "提示词中的JSON/输出要求不等于Runtime强制输出Schema；两种能力需分开验。"
+      ],
+      "next_real_function_step": "优先提供逐字段差异/缺失提示和明确用户修订出口；新策略须独立冻结留出验证persona层级、原文和未改字段，不事后补写当模型成功。",
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-a.json"
+    },
+    {
+      "id": "AB-C04",
+      "capability": "模型别名/版本pin",
+      "status": "partial",
+      "current_user_path": "同会话读取真实本地模型profile，人工picker或精确/create model profile_id创建待确认草稿；自由NL可从当前观察选择profile，再由服务端展开实际固定digest。",
+      "service_and_ui_sources": [
+        {
+          "path": "services/console-api/src/console_api/builder_model_profiles.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_model_profiles.py",
+          "sha256": "a7df6f5b0fe2ed7155c5078e53a46c385a91c21c4ea23b4b4e3adfe815414d7b"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_create_model_profiles.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_create_model_profiles.py",
+          "sha256": "9c05576459dbe939b0738bbb5dd9072bb0120d6a8a625871a4b6fd9c540a8514"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_explicit_plans.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_explicit_plans.py",
+          "sha256": "ef2ed3a23a0ec9e61d96ecf83b2fbdd302dc4ee9a656489abd0127855b4d5385"
+        },
+        {
+          "path": "services/runtime/src/runtime/execution/builder_declarative_intent.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/runtime/src/runtime/execution/builder_declarative_intent.py",
+          "sha256": "e8808e26b928356a870a091b7724f9e34c64870515517d5b0e5bc658d21acbca"
+        },
+        {
+          "path": "services/runtime/src/runtime/model_versions.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/runtime/src/runtime/model_versions.py",
+          "sha256": "67b44c4999817d081eddaad75628e800bef0ab064dbe306b2d8f527416576677"
+        },
+        {
+          "path": "apps/console-web/src/components/BuilderModelProfiles.vue",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/apps/console-web/src/components/BuilderModelProfiles.vue",
+          "sha256": "ddbdcee342e75a906563d9ef638b62f686826a220fe78bdb30e70806d0fd2bd3"
+        }
+      ],
+      "actual_product_evidence": [
+        {
+          "path": "docs/evidence/h8-mainline-20261107/natural-model-target-llm-proof-1794075338856.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/natural-model-target-llm-proof-1794075338856.json",
+          "sha256": "87c23e27fa4074b8114060b052176e7c095659e2fde68bbd69256f4ccb47fcbe"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/manual-natural-equivalence-proof-1794075978237.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/manual-natural-equivalence-proof-1794075978237.json",
+          "sha256": "dcc6bbef6804f2871c06192dd9837b2da5d501d2b274e002cba8b7ed719e168f"
+        }
+      ],
+      "precisely_verified_scope": [
+        "真实本地0.5已核模型profile被V4实际NL选择，模型锁不由LLM抄写；两次保存后同对象实际本地生成Run/usage与质量发布闭环。",
+        "表单真实model picker与对话Agent完整四字段逐类型等价，独立报告不能跨Agent复用。",
+        "规划14B模型与目标0.5模型严格分开；profile观察不授执行权限。"
+      ],
+      "unimplemented_or_unverified_requirements": [
+        "当前profile范围有界，不是企业全部模型权限/任意model_versions pin目录。",
+        "任意模型版本pin变更、多个provider切换、完整授权与NL选模泛化未产品验收。"
+      ],
+      "next_real_function_step": "把已存在真实模型版本授权目录扩成受限profile类别，并补具体pin撤权/升级/回滚及独立NL选择挑战；禁止凭空造digest。",
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-a.json"
+    },
+    {
+      "id": "AB-C05",
+      "capability": "Harness与执行模式",
+      "status": "partial",
+      "current_user_path": "四步/完整草稿表单及精确/set harness literal设置；经观察的model/RAG模板原子绑定执行配置与harness，人工确认保存；原Runtime适配器/发布校验仍生效。",
+      "service_and_ui_sources": [
+        {
+          "path": "services/console-api/src/console_api/builder_explicit_commands.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_explicit_commands.py",
+          "sha256": "bdc7cacd5c524315c1108a487148181a98b47e9911cb2e9eb25a5df773a4bc5a"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_explicit_plans.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_explicit_plans.py",
+          "sha256": "ef2ed3a23a0ec9e61d96ecf83b2fbdd302dc4ee9a656489abd0127855b4d5385"
+        },
+        {
+          "path": "services/runtime/src/runtime/execution/builder_declarative_intent.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/runtime/src/runtime/execution/builder_declarative_intent.py",
+          "sha256": "e8808e26b928356a870a091b7724f9e34c64870515517d5b0e5bc658d21acbca"
+        },
+        {
+          "path": "services/runtime/src/runtime/api/admin.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/runtime/src/runtime/api/admin.py",
+          "sha256": "f008d09475cd3a9ee012215d0ad6f9fc2c08120858ab9c00f120ba0dd2062b42"
+        },
+        {
+          "path": "apps/console-web/src/views/AgentBuilder.vue",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/apps/console-web/src/views/AgentBuilder.vue",
+          "sha256": "576c12884dbdd7def72d2ae6e70883827dac3d6e294d9465a7433e14c1cd8d2f"
+        }
+      ],
+      "actual_product_evidence": [
+        {
+          "path": "docs/evidence/h8-mainline-20261107/natural-model-target-llm-proof-1794075338856.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/natural-model-target-llm-proof-1794075338856.json",
+          "sha256": "87c23e27fa4074b8114060b052176e7c095659e2fde68bbd69256f4ccb47fcbe"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/c-rag-neural_generation-explicit-rag-mainline-1794083800-live.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/c-rag-neural_generation-explicit-rag-mainline-1794083800-live.json",
+          "sha256": "e10990449260eb700de9ef6fd027b428c022e4d18cd97af6a09b755f782edd01"
+        }
+      ],
+      "precisely_verified_scope": [
+        "实际本地独立生成profile使用harness mock但执行其真实0.5生成模式；RAG显式模板链也是真本地神经检索/引用生成，不能把mock字段名理解成模型调用模拟。",
+        "仅验证这些已声明有界模式；当前模板原子展开与最终兼容guard拒混搭，未默删冲突配置。"
+      ],
+      "unimplemented_or_unverified_requirements": [
+        "任意Harness名称与其实际安装/功能白名单尚无对话目录全覆盖。",
+        "未证明所有Harness上严格输出、工具能力、生命周期模式具有同等保证；自由NL整体仍未准入。"
+      ],
+      "next_real_function_step": "只公开服务端实际适配器能力目录及可行模板，逐Harness建立配置/不可兼容澄清与真实执行验收。",
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-a.json"
+    },
+    {
+      "id": "AB-C06",
+      "capability": "MCP/工具选择及核心计数",
+      "status": "partial",
+      "current_user_path": "Builder工具目录支持真实owned未保存target（已有wildcard/actualtarget绑定）与已保存target；用户选工具生成精确/merge config，再人工保存；目录最多20结果不是平台工具总量上限。",
+      "service_and_ui_sources": [
+        {
+          "path": "services/console-api/src/console_api/builder_create_tools.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_create_tools.py",
+          "sha256": "28aaa26d714e1518ca5bd8f005b3a97ac9563248e996176b67521dbe71b634a5"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_capabilities.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_capabilities.py",
+          "sha256": "4888f98accd15f503e40a5058b86ccbdf0d4ec64a6b7f7ba34a35cdc3874f202"
+        },
+        {
+          "path": "services/console-api/src/console_api/capability_catalog.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/capability_catalog.py",
+          "sha256": "2cf5dee5d566e9ec853555cd74e02a8b6eaec444f19d35e0ba2b6938fab89a16"
+        },
+        {
+          "path": "apps/console-web/src/components/BuilderTools.vue",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/apps/console-web/src/components/BuilderTools.vue",
+          "sha256": "77e5df883947cc38d18729f3f52bc6217330bb0fc31e8ef39bc854872794b040"
+        },
+        {
+          "path": "services/runtime/src/runtime/guard/gate.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/runtime/src/runtime/guard/gate.py",
+          "sha256": "8f1c5feec402742ced30a8d27efd01dc56666b272c31cc0136ab70b2d08cce96"
+        }
+      ],
+      "actual_product_evidence": [
+        {
+          "path": "docs/evidence/h8-mainline-20261107/tools-first-1794085600/live.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/tools-first-1794085600/live.json",
+          "sha256": "510d37fbebeba3af53c9d3250d1c396978c40d87a93b96e0e8a245ec6a37cd2b"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/tools-same-attempt-resume-1794085800/bounded-product-result.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/tools-same-attempt-resume-1794085800/bounded-product-result.json",
+          "sha256": "b7c25c2efe7da4a20ef51d1fcd0466b2adebd305e0b4f218abd75029e850e084"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/tools-same-attempt-resume-1794085800/independent-tools-chain-audit-b.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/tools-same-attempt-resume-1794085800/independent-tools-chain-audit-b.json",
+          "sha256": "ef2ccecae4b9f847e57163ce03d7b219e7b13bcc94848631c00420dbbe513668"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/model/a-tools-browser-fixture-public-followup-review.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/model/a-tools-browser-fixture-public-followup-review.json",
+          "sha256": "957cd72af0007f110bbfa3ffadb5f21f9dcbc12a601d2954e1cb9b58723880c3"
+        }
+      ],
+      "precisely_verified_scope": [
+        "真实Gateway应用+现有Policy本地baseline/签名human/实际target目录→选ticket.search→精确聊天合并→人工保存→唯一同对象local synthetic ReadRun完成；测试事件名误判后仅同attempt读回/ACK，无第二Run。",
+        "目录权限与实际源绑定未更改；新fixture合成工具metadata与Runtime已有public profile对齐。",
+        "Runtime运行仍local无外部效果synthetic executor/runtime_policy_stub，不是生产Gateway连接器调用授权闭环。"
+      ],
+      "unimplemented_or_unverified_requirements": [
+        "core_tool_limit配置有源码/预检，但本批无针对计数边界的实际产品链专验。",
+        "任意MCP connector/工具风险级别、真实业务访问和自主NL工具编排未实现全覆盖。"
+      ],
+      "next_real_function_step": "在真实Gatewaydispatch/连接器有界环境补相同target的保存与运行重验、撤权/写审批；独立验core计数与发现预算，避免把目录条数当总能力限制。",
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-a.json"
+    },
+    {
+      "id": "AB-C07",
+      "capability": "Skill与固定版本",
+      "status": "partial",
+      "current_user_path": "仅已保存target读取当前signedhuman Skill目录；选name/version生成精确/merge config；当前依赖已在tools/scope声明，人工确认时新guard逐依赖authz+真实resolve及manifest/source重验。",
+      "service_and_ui_sources": [
+        {
+          "path": "services/console-api/src/console_api/capability_catalog.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/capability_catalog.py",
+          "sha256": "2cf5dee5d566e9ec853555cd74e02a8b6eaec444f19d35e0ba2b6938fab89a16"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_skill_save.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_skill_save.py",
+          "sha256": "87cd245119e99057748574b960c247d6f46e94ebaf1f9be1b560ebf543097a8f"
+        },
+        {
+          "path": "services/console-api/src/console_api/builder_sessions.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_sessions.py",
+          "sha256": "31948323071a18ac0a92b3d347d8e1a217e2af3617f420fc03149f66de291ae6"
+        },
+        {
+          "path": "apps/console-web/src/components/BuilderSkills.vue",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/apps/console-web/src/components/BuilderSkills.vue",
+          "sha256": "51e4121ffd44cd140ae737b139b39fa9fd0423ead14db53d9556c1641ace43a6"
+        },
+        {
+          "path": "scripts/builder_skills_browser_fixture.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/scripts/builder_skills_browser_fixture.py",
+          "sha256": "8ebfad7d8e6849588ba4857cc8c27aca1bbb964ccd810d31c5f7e5b07af0266a"
+        },
+        {
+          "path": "services/runtime/src/runtime/skills/local_refs.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/runtime/src/runtime/skills/local_refs.py",
+          "sha256": "7b48fae66ac808bd21d73ee14a17106e09c06108ff90deeececbc6c99b3f1b22"
+        }
+      ],
+      "actual_product_evidence": [
+        {
+          "path": "docs/evidence/h8-mainline-20261107/skills-first-1794086700/live.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/skills-first-1794086700/live.json",
+          "sha256": "1e9278c8430bf738122403be856d3f4beafaec9f32747859c0b94bc62a8e400e"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/skills-rejection-same-action-recovery-1794087600/live.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/skills-rejection-same-action-recovery-1794087600/live.json",
+          "sha256": "f09ac2e9853e80e490fde20107762f386b6fbbca46bccbdea25bbd2526fa4d31"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/model/a-builder-skill-save-guard-readonly-review.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/model/a-builder-skill-save-guard-readonly-review.json",
+          "sha256": "63d144a2930600b3427ab13c672df417cb24162ba84056b2931d932835cf8243"
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/model/signed-skill-fixture-freeze.json",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/docs/evidence/h8-mainline-20261107/model/signed-skill-fixture-freeze.json",
+          "sha256": "bbac4b53c72efcd63b01145827640367a3e3a48575ff60181850efb252f59e9c"
+        }
+      ],
+      "precisely_verified_scope": [
+        "真实仓库ticket-summary1.0.0源打包/ES256签名、临时trust及显式listed合成初始化；这不是业务UI上架/审批/评测通过。",
+        "真实已保存target具ticket.search/get依赖，目录选pin→精确聊天→当前token人工保存，opaque扩展保留；配置无执行。",
+        "负向确认与同action只读恢复证据保留，不以未知回执重发或伪称首次成功。",
+        "本地缺失/越界/不可读Skill现在failclosed；signed锁路径优先、不被local目录误拦，单元/服务验证不能替代Skill运行产品证据。"
+      ],
+      "unimplemented_or_unverified_requirements": [
+        "未保存target Skill发现仍unsupported，不能伪支持。",
+        "此批没有真实Runtime signed lock下载/验签加载/Skill脚本或正文作用的实际产品Run；不能把mock忽略Skill当执行成功。",
+        "通用Skill治理上架/撤销生命周期与自主NL选Skill仍未完整产品验收。"
+      ],
+      "next_real_function_step": "在已有Gatewaydispatch及签名store路径建设真实Skill发布锁→下载验签→Run加载与撤销失败产品链；再独立补新建上下文和NL意图，不自动添依赖或批准。",
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-a.json"
+    },
+    {
+      "id": "AB-C08",
+      "capability": "禁止工具红线",
+      "status": "partial",
+      "current_user_path": "完整config/表单或精确/merge config输入redlines.deny_tools；现Runtime闸口在工具调用前优先拒红线；不改变租户/主体基础策略。",
+      "service_and_ui_sources": [
+        {
+          "path": "services/console-api/src/console_api/builder_explicit_commands.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/builder_explicit_commands.py",
+          "sha256": "bdc7cacd5c524315c1108a487148181a98b47e9911cb2e9eb25a5df773a4bc5a"
+        },
+        {
+          "path": "services/console-api/src/console_api/agent_preflight.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/agent_preflight.py",
+          "sha256": "dd93d3f9dc33c7cc927e009b7007937c3106014ee97d9c2fc9338fd2a098e8cd"
+        },
+        {
+          "path": "services/runtime/src/runtime/guard/gate.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/runtime/src/runtime/guard/gate.py",
+          "sha256": "8f1c5feec402742ced30a8d27efd01dc56666b272c31cc0136ab70b2d08cce96"
+        },
+        {
+          "path": "services/console-api/src/console_api/draft_service.py",
+          "href": "/Users/mahansen/Work/ai-platform/ai-capability-platform/services/console-api/src/console_api/draft_service.py",
+          "sha256": "3a3ae33fb8990a7e28af704058e71d2e9cb3c161dfe0a59356e52845d057349b"
+        }
+      ],
+      "actual_product_evidence": [],
+      "precisely_verified_scope": [
+        "源码可表达/预检红线字段并在运行闸口先检查deny_tools。",
+        "本批未找到针对Builder红线配置、保留、实际拒绝工具的专门真实产品链证据，状态只能partial。"
+      ],
+      "unimplemented_or_unverified_requirements": [
+        "尚无独立验证模型不会在无明确用户要求时删除已有红线的能力级准入。",
+        "尚未验证精确聊天/表单配置红线→保存→同target真实调用拒绝与跨版本保留。"
+      ],
+      "next_real_function_step": "冻结已带deny_tools与opaque扩展的场景，分别走精确修改/表单和独立NL提案；人工确认后真实Read工具应被红线拒绝并留证，删除只能由明确用户输入触发。",
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-a.json"
+    },
+    {
+      "id": "AB-C09",
+      "capability": "知识/数据授权挂载",
+      "status": "partial",
+      "user_entry": [
+        "BuilderAssistant 新建前授权资源发现",
+        "会话真实planning-context资源观察",
+        "四步/待确认完整配置中的resource_mounts固定引用"
+      ],
+      "service_sources": [
+        "services/console-api/src/console_api/builder_planning_context.py",
+        "services/console-api/src/console_api/resource_mounts.py",
+        "services/console-api/src/console_api/draft_service.py"
+      ],
+      "actual_evidence": [],
+      "bounded_available": "当前human可读有权资源目录；保存非空resource_mounts调用原/v1/resources/validate核精确版本与摘要。目录不是ACL写入或执行授权。",
+      "evidence_gap": "未找到本轮专属resource_mounts真实选择→保存→资源消费的产品链工件；不把RAG文档链或通用merge当资源挂载完成。",
+      "missing_requirement": [
+        "连接器/知识与数据的完整选配交互、执行消费闭环",
+        "自然语言资源选择的稳定产品资格"
+      ],
+      "next_function": "冻结一个现有真实有权资源的目录→精确pin提案→人类保存→真实消费与撤权负例；随后连接器扩展。",
+      "evidence_scope": "Current source and explicitly named local product artifacts only; no new HTTP, models or tests.",
+      "source_files_exist": {
+        "services/console-api/src/console_api/builder_planning_context.py": true,
+        "services/console-api/src/console_api/resource_mounts.py": true,
+        "services/console-api/src/console_api/draft_service.py": true
+      },
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-b.json"
+    },
+    {
+      "id": "AB-C10",
+      "capability": "本地RAG检索/生成/质量",
+      "status": "partial",
+      "user_entry": [
+        "BuilderRagProfiles显式keyword/neural_generation模板选择",
+        "确定性/create rag、/set、/merge聊天指令",
+        "同会话显式调试/来源/固化/回归/发布面板"
+      ],
+      "service_sources": [
+        "services/console-api/src/console_api/builder_rag_profiles.py",
+        "services/console-api/src/console_api/builder_rag_candidates.py",
+        "services/console-api/src/console_api/rag_mounts.py",
+        "services/runtime/src/runtime/api/rag_validation.py"
+      ],
+      "actual_evidence": [
+        {
+          "path": "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/independent-product-chain-audit-b.json",
+          "exists": true
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/natural-rag-v8-first-1794086500/independent-v8-failure-envelope-audit-b.json",
+          "exists": true
+        }
+      ],
+      "bounded_available": "公开合成TXT、固定原文/索引/旧本地生成与NLI模型pins的真实检索生成和质量链有证；确定性3命令→人工保存→单Run/ACK→capture→frozenDataset→新NLI→同报告发布/降流有界可用。",
+      "evidence_gap": "自由自然语言V8实际首轮PATCH_INVALID/patch_compile失败，无保存/Run；不能以确定性命令或picker闭环改写模型结果。历史10%权威响应未单独归档，原UI断言和CAS请求记录保留该限制。",
+      "missing_requirement": [
+        "可靠自由自然语言RAG完整配置生成",
+        "任意文档/生产连接器/供应商与数据级别支持"
+      ],
+      "next_function": "定位hash-only失败对应的受控内部编译诊断，在新候选保持原标签再验证；所有后续native须重新唯一授权，不能暗修旧失败。",
+      "evidence_scope": "Current source and explicitly named local product artifacts only; no new HTTP, models or tests.",
+      "source_files_exist": {
+        "services/console-api/src/console_api/builder_rag_profiles.py": true,
+        "services/console-api/src/console_api/builder_rag_candidates.py": true,
+        "services/console-api/src/console_api/rag_mounts.py": true,
+        "services/runtime/src/runtime/api/rag_validation.py": true
+      },
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-b.json"
+    },
+    {
+      "id": "AB-C11",
+      "capability": "可见性/发布范围",
+      "status": "partial",
+      "user_entry": [
+        "AgentBuilder保存release_scope展示意图",
+        "AgentLifecycle实际可见性分动作确认（BuilderSessionRelease复用）"
+      ],
+      "service_sources": [
+        "apps/console-web/src/views/AgentLifecycle.vue",
+        "apps/console-web/src/components/BuilderSessionRelease.vue",
+        "services/console-api/src/console_api/main.py"
+      ],
+      "actual_evidence": [],
+      "bounded_available": "既有GET/PUT /agents/{id}/visibility按ADMIN/归属处理实际Agent级可见范围；release_scope/release_intent配置不等于ACL变更、版本发布或灰度。",
+      "evidence_gap": "本轮发布/灰度真实工件不证明门户visibility变更；未核到专属对话可见性实际产品回执。",
+      "missing_requirement": [
+        "对话中提出可见范围变更并展示独立ACL差异/人工确认/未知恢复",
+        "明确Agent全版本可见性与版本灰度区别"
+      ],
+      "next_function": "复用visibility API创建独立非模型执行的人类审批动作，当前范围读回及撤销/未知恢复验收。",
+      "evidence_scope": "Current source and explicitly named local product artifacts only; no new HTTP, models or tests.",
+      "source_files_exist": {
+        "apps/console-web/src/views/AgentLifecycle.vue": true,
+        "apps/console-web/src/components/BuilderSessionRelease.vue": true,
+        "services/console-api/src/console_api/main.py": true
+      },
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-b.json"
+    },
+    {
+      "id": "AB-C12",
+      "capability": "管理归属",
+      "status": "partial",
+      "user_entry": [
+        "TenantAdministration现有Agent管理员读取/替换"
+      ],
+      "service_sources": [
+        "apps/console-web/src/views/TenantAdministration.vue",
+        "services/console-api/src/console_api/main.py",
+        "services/console-api/src/console_api/builder_managed_agent.py"
+      ],
+      "actual_evidence": [],
+      "bounded_available": "现有管理页面GET/PUT /agents/{id}/admins要求TENANT_ADMIN且当前租户。Builder普通ADMIN无授权提升路径；业务Owner展示字段不改UserAgent ACL。",
+      "evidence_gap": "未有本轮对话请求→独立敏感确认→真实归属变更回执，不以通用配置保存替代ACL。",
+      "missing_requirement": [
+        "Builder对话中安全管理归属的显式授权工具与人类确认"
+      ],
+      "next_function": "先定义可执行权限边界/管理人审计与最后管理员保护，再复用既有API接独立敏感动作；普通ADMIN/USER负例优先。",
+      "evidence_scope": "Current source and explicitly named local product artifacts only; no new HTTP, models or tests.",
+      "source_files_exist": {
+        "apps/console-web/src/views/TenantAdministration.vue": true,
+        "services/console-api/src/console_api/main.py": true,
+        "services/console-api/src/console_api/builder_managed_agent.py": true
+      },
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-b.json"
+    },
+    {
+      "id": "AB-C13",
+      "capability": "历史预算/压缩/执行预算",
+      "status": "partial",
+      "user_entry": [
+        "AgentBuilder既有预算/压缩选项",
+        "Builder高级配置及显式merge配置"
+      ],
+      "service_sources": [
+        "apps/console-web/src/builder-options.ts",
+        "services/console-api/src/console_api/builder_explicit_commands.py",
+        "services/runtime/src/runtime/context/compact.py",
+        "services/runtime/src/runtime/loop/runner.py",
+        "services/runtime/src/runtime/api/admin.py"
+      ],
+      "actual_evidence": [],
+      "bounded_available": "现有form适配context.history_budget_tokens/compaction及budget tokens/wall/rounds，局部字段改动保留其他扩展；Runtime发布/执行有各自budget与context校验。planner/UI超时预算不是目标Agent预算功能证明。",
+      "evidence_gap": "未有本轮特定预算配置的真实执行触顶/压缩结果产品证据；通用merge/full4保存与全测试通过不足以证明预算语义。",
+      "missing_requirement": [
+        "对话可操作预算配置/错误澄清",
+        "实际不同Harness预算触顶与压缩行为可见反馈"
+      ],
+      "next_function": "选一个支持的目标执行路径做明确预算设置→人类保存→可观测触顶/压缩单场景，再扩Harness能力声明。",
+      "evidence_scope": "Current source and explicitly named local product artifacts only; no new HTTP, models or tests.",
+      "source_files_exist": {
+        "apps/console-web/src/builder-options.ts": true,
+        "services/console-api/src/console_api/builder_explicit_commands.py": true,
+        "services/runtime/src/runtime/context/compact.py": true,
+        "services/runtime/src/runtime/loop/runner.py": true,
+        "services/runtime/src/runtime/api/admin.py": true
+      },
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-b.json"
+    },
+    {
+      "id": "AB-C14",
+      "capability": "Agent并发/分区预算/严格输出",
+      "status": "partial",
+      "user_entry": [
+        "完整配置/既有执行约束表单路径",
+        "Builder待确认快照沿shared save"
+      ],
+      "service_sources": [
+        "services/console-api/src/console_api/draft_service.py",
+        "packages/contract/src/ai_contract/execution_constraints.py",
+        "services/runtime/src/runtime/loop/runner.py"
+      ],
+      "actual_evidence": [],
+      "bounded_available": "shared save调用validate_execution_constraints，错误配置422；既有Runtime负责实际准入。规划模型native JSONSchema与目标Agent严格输出是不同能力，不能混用证据。",
+      "evidence_gap": "未有此轮用户配置并发/分区/严格输出后真实Runner准入或屏障的专属产品证据；不能据CAS并发测试声称Agent运行并发完成。",
+      "missing_requirement": [
+        "按Harness声明可保证约束的对话/结构化入口",
+        "执行中真实准入/分区预算/严格输出回执"
+      ],
+      "next_function": "暴露只支持的执行约束，选一项实际准入/拒绝场景，从用户配置到Runner结果独立验收。",
+      "evidence_scope": "Current source and explicitly named local product artifacts only; no new HTTP, models or tests.",
+      "source_files_exist": {
+        "services/console-api/src/console_api/draft_service.py": true,
+        "packages/contract/src/ai_contract/execution_constraints.py": true,
+        "services/runtime/src/runtime/loop/runner.py": true
+      },
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-b.json"
+    },
+    {
+      "id": "AB-C15",
+      "capability": "预检及隔离调试",
+      "status": "partial",
+      "user_entry": [
+        "BuilderSessionDebug显式登记/执行/事件/来源/ACK/对账面板"
+      ],
+      "service_sources": [
+        "apps/console-web/src/components/BuilderSessionDebug.vue",
+        "services/console-api/src/console_api/builder_debug.py",
+        "services/console-api/src/console_api/draft_debug_proxy.py",
+        "services/runtime/src/runtime/api/draft_debug.py"
+      ],
+      "actual_evidence": [
+        {
+          "path": "docs/evidence/h8-mainline-20261107/tools-same-attempt-resume-1794085800/independent-tools-chain-audit-b.json",
+          "exists": true
+        },
+        {
+          "path": "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/independent-product-chain-audit-b.json",
+          "exists": true
+        }
+      ],
+      "bounded_available": "当前owned session真实saved target导出隔离attempt，显式选择local_real/mock_only；摘要/CAS/当前human与目标核验，真实事件和历史RAGpin来源、撤权403清源、原attempt只读/ACK恢复。工具链原首次测试错误期待debug.done失败，实际debug.completed同attempt只读恢复ACK单独PASS。",
+      "evidence_gap": "这是显式页面动作而非自然语言调试工具；当前local draftSkill执行明确不支持，不能外推所有Harness/任意生产Runner。",
+      "missing_requirement": [
+        "聊天中安全提出调试动作并由用户显式确认调用",
+        "更多真实执行模式及Skill隔离执行支持"
+      ],
+      "next_function": "复用现有attempt状态机增加聊天动作提议/人类执行按钮，保持冻结UUID/未知只读恢复；不让模型confirm或自动换attempt重投。",
+      "evidence_scope": "Current source and explicitly named local product artifacts only; no new HTTP, models or tests.",
+      "source_files_exist": {
+        "apps/console-web/src/components/BuilderSessionDebug.vue": true,
+        "services/console-api/src/console_api/builder_debug.py": true,
+        "services/console-api/src/console_api/draft_debug_proxy.py": true,
+        "services/runtime/src/runtime/api/draft_debug.py": true
+      },
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-b.json"
+    },
+    {
+      "id": "AB-C16",
+      "capability": "同Run输入/合成写审批/取消",
+      "status": "partial",
+      "status_reason": "The original conversational Builder requirement is broader than the particular bounded product chain proved here. Existing panel actions or tests do not establish chat-tool execution.",
+      "actual_user_operation_chain": [
+        "当前Builder会话面板：用户输入公开合成测试文本，明确登记不可变草稿attempt，再明确执行一次；刷新后读取原Run与持久事件，最终本人ACK。",
+        "工具增量实际使用 !tool ticket.search {\"query\":\"公开合成工单\"}，原Run经read策略allow、local synthetic broker执行并返回simulation结果。"
+      ],
+      "service_and_ui_sources": [
+        "apps/console-web/src/components/BuilderSessionDebug.vue",
+        "services/console-api/src/console_api/builder_debug.py",
+        "services/runtime/src/runtime/api/draft_debug.py",
+        "services/runtime/src/runtime/draft_execution.py"
+      ],
+      "specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/tools-first-1794085600/live.json",
+        "docs/evidence/h8-mainline-20261107/tools-same-attempt-resume-1794085800/authoritative-agent-session-run-events.json",
+        "docs/evidence/h8-mainline-20261107/tools-same-attempt-resume-1794085800/same-attempt-ack.json",
+        "docs/evidence/h8-mainline-20261107/tools-same-attempt-resume-1794085800/bounded-product-result.json"
+      ],
+      "verified_scope": [
+        "一次当前human绑定的本地合成read工具Run；tool.requested→decision allow→executing→executed→result ok的同call_id持久链，external_effect=false。",
+        "原首轮业务Run完成，但测试误期望debug.done而失败；后来仅同attempt只读恢复+显式ACK，无新Run，不把两次采证计成两次执行。",
+        "历史R2报告说明独立平台页已有有界异人审批/取消，但不等于本次Builder聊天/同会话产品已完成这些操作。"
+      ],
+      "missing_original_requirements": [
+        "未提供本次Builder同Run追加输入/交互续跑的真实产品证据。prepare初始输入不是同Run续输入。",
+        "本次Builder面板没有同会话参数绑定的异人合成写审批操作链；只读工具结果不能替代写审批证据。",
+        "取消未执行attempt/ACK/取消规划turn不是已运行Run或未知tool operation的通用取消；模型不能成为审批人。"
+      ],
+      "next_function_step": [
+        "将已有Run治理以精确原Run/operation引用交接到受保护UI：先补同Run输入与异人审批入口，各动作独立human确认。",
+        "按单交互/单合成写范围验证真实取消、未知操作只读对账和晚到结果；不新增审批状态机或宣称物理停止。"
+      ],
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-c.json"
+    },
+    {
+      "id": "AB-C17",
+      "capability": "显式固化/版本化数据集",
+      "status": "partial",
+      "status_reason": "The original conversational Builder requirement is broader than the particular bounded product chain proved here. Existing panel actions or tests do not establish chat-tool execution.",
+      "actual_user_operation_chain": [
+        "同会话真实RAG Run完成并ACK→用户短token读取来源→脱敏预览→明确授权固化→读取实际capture回执→创建数据集→明确冻结。"
+      ],
+      "service_and_ui_sources": [
+        "apps/console-web/src/components/BuilderQualityCapture.vue",
+        "apps/console-web/src/components/BuilderQualityRegression.vue",
+        "services/console-api/src/console_api/builder_quality.py",
+        "services/runtime/src/runtime/api/quality_capture.py"
+      ],
+      "specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/authority-capture-receipt-readback.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/authority-dataset-receipt-readback.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/c-rag-explicit-rag-mainline-1794083800-checkpoint.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/c-rag-neural_generation-explicit-rag-mainline-1794083800-live.json"
+      ],
+      "verified_scope": [
+        "capture353081aa-b9a5-4f20-9106-ab6e5a986302来自run_0017c3f1bb044bb78f92；权威回执保存source_run_id/agent/source_digest/preview_digest。",
+        "数据集09d41324-73b0-462f-8898-25b0c1a8a5f3已冻结，结构化权威GET含state/revision/capture_ids/dataset_digest。",
+        "聊天历史没有被自动固化；预览/固化可能触发来源生成与NLI重验，不能说其读流程零模型。"
+      ],
+      "missing_original_requirements": [
+        "这些是同会话质量面板的显式动作，managed Builder descriptor仍列capture为unsupported_conversational_actions；未证明用户通过聊天工具完成固化。",
+        "本地合成TXT/单Run证据不覆盖任意生产来源/连接器或批量跨来源固化。"
+      ],
+      "next_function_step": [
+        "增加只读聊天来源引用工具和固化预览交接，真正固化继续由原human consent动作执行。",
+        "补来源撤权/摘要变化与未知固化UUID恢复的真实产品反例，不将不同来源自动并入同一数据集。"
+      ],
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-c.json"
+    },
+    {
+      "id": "AB-C18",
+      "capability": "真实回归/报告/取消",
+      "status": "partial",
+      "status_reason": "The original conversational Builder requirement is broader than the particular bounded product chain proved here. Existing panel actions or tests do not establish chat-tool execution.",
+      "actual_user_operation_chain": [
+        "当前会话被冻结数据集→0%白名单候选→读取兼容性→明确执行新回归→只读刷新原回归→显示实际报告及逐claim NLI证据。"
+      ],
+      "service_and_ui_sources": [
+        "apps/console-web/src/components/BuilderQualityRegression.vue",
+        "apps/console-web/src/components/FaithfulnessEvidence.vue",
+        "services/console-api/src/console_api/builder_quality.py",
+        "services/runtime/src/runtime/api/quality_regressions.py"
+      ],
+      "specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/authority-regression-receipt-readback.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/c-rag-neural-explicit-rag-mainline-1794083800-actual-NLI-report.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/authority-dataset-receipt-readback.json"
+      ],
+      "verified_scope": [
+        "回归10ab4b56-01ef-4d99-83c3-942479009d5d包含真实binding、dataset/source config摘要与child Run；不是以mock或已有报告代替。",
+        "该合成场景1/1实际评测通过；单claim supported，entailment .99346981、neutral .00440138、contradiction .0021288；不能泛化为模型正确率。",
+        "目标Agent质量与Builder规划质量分开：RAG目标报告通过不改变自由NL Builder NO_GO。"
+      ],
+      "missing_original_requirements": [
+        "没有这条新Builder产品链实际取消回归、未知子操作保持取消中的特定产品证据；UI按钮和后端测试不等于该退出已实跑。",
+        "回归/报告目前是同会话面板动作，不是受管Builder聊天工具动作；无通用多来源/生产目标准出证据。"
+      ],
+      "next_function_step": [
+        "将只读当前报告/兼容性作为受管聊天可调用上下文，执行仍显式交接human确认。",
+        "为真实活动回归补取消、未知子Run/operation与刷新恢复验收，报告按当前source/policy重新绑定。"
+      ],
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-c.json"
+    },
+    {
+      "id": "AB-C19",
+      "capability": "发布/灰度/白名单/回滚",
+      "status": "partial",
+      "status_reason": "The original conversational Builder requirement is broader than the particular bounded product chain proved here. Existing panel actions or tests do not establish chat-tool execution.",
+      "actual_user_operation_chain": [
+        "质量面板明确创建human:alice白名单0%候选→取得本版本新合格报告→同会话发布/灰度面板重算当前gate→人工确认10%→读表revision3→人工回到0%→权威GET revision4。"
+      ],
+      "service_and_ui_sources": [
+        "apps/console-web/src/components/BuilderSessionRelease.vue",
+        "apps/console-web/src/views/AgentLifecycle.vue",
+        "services/console-api/src/console_api/main.py",
+        "services/console-api/tests/test_h8_release_expected_revision.py"
+      ],
+      "specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/authoritative-agent-session-readback.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/canary-10-evidence-limit.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/c-rag-explicit-rag-mainline-1794083800-checkpoint.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/c-rag-neural_generation-explicit-rag-mainline-1794083800-live.json",
+        "docs/evidence/h8-mainline-20261107/c-fresh-rag-fork-1794072938424-receipt.json"
+      ],
+      "verified_scope": [
+        "最终权威状态published/revision4/canary0/allowlist human:alice，eval_run_ref=quality:10ab4b56-01ef-4d99-83c3-942479009d5d；完整4字段保持。",
+        "10%历史响应JSON未归档；该阶段证据是原UI读表/revision3断言+已记录PUT expected_revision2。不能把最终0%GET伪装历史10%权威响应。",
+        "接口已有expected_revision CAS，省略兼容、显式null/bool拒绝；定向测试是服务边界证据，不冒充更多产品场景。",
+        "独立RAG fork产品证据已验证v1 report不能绑定v2，v2并未继承质量书签。"
+      ],
+      "missing_original_requirements": [
+        "灰度返回0%不等于POST rollback对旧发布版本的完整回滚。此特定同会话链未实证真正版本rollback和跨服务未知发布恢复。",
+        "发布/灰度/rollback都没有成为聊天tool；managed descriptor明确unsupported。",
+        "仅本机白名单有界候选，未证明生产100%放量、所有来源/权限/策略组合。"
+      ],
+      "next_function_step": [
+        "补受保护发布预览/读回与真实版本rollback的产品出口，引用精确version/revision/report且逐动作human确认。",
+        "补失去响应后的持久发布/回滚回执恢复；保留0/10%与生产准出界限，禁止用模型回复代替审批。"
+      ],
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-c.json"
+    },
+    {
+      "id": "AB-C20",
+      "capability": "运行/审计交接",
+      "status": "partial",
+      "status_reason": "The original conversational Builder requirement is broader than the particular bounded product chain proved here. Existing panel actions or tests do not establish chat-tool execution.",
+      "actual_user_operation_chain": [
+        "会话调试展示attempt/debug/run精确ID及当前状态→读取真实持久Run事件/来源→从会话跳转实际Run/质量页面；证据采集对精确原Run作只读GET。"
+      ],
+      "service_and_ui_sources": [
+        "apps/console-web/src/components/BuilderSessionDebug.vue",
+        "services/console-api/src/console_api/builder_debug.py",
+        "services/runtime/src/runtime/api/messages.py",
+        "services/console-api/src/console_api/main.py"
+      ],
+      "specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/tools-same-attempt-resume-1794085800/authoritative-agent-session-run-events.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/authoritative-agent-session-readback.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/c-rag-neural_generation-explicit-rag-mainline-1794083800-live.json"
+      ],
+      "verified_scope": [
+        "实际RunID和事件来自持久服务，无虚构费用；本机mock/实际RAG生成用量分别标明。",
+        "source撤权时已有内容清除且保留元数据inspect/ACK的组件逻辑，但不把代码本身视作所有审计交接已验。"
+      ],
+      "missing_original_requirements": [
+        "当前专项证据没有Builder动作→真实/audit/{id}→Trace逐步交接的产品操作链；全平台测试PASS不能补此缺口。",
+        "没有通用Agent工具loop审计/正式provider账单成本或跨服务trace完整性准出；未知费用必须保持未知。"
+      ],
+      "next_function_step": [
+        "在每个真实action receipt提供当前权限下的Audit/Run/Trace链接及只读授权错误出口。",
+        "补一次端到端用户点击审计交接与失权最小披露验收，记录实际可观察费用口径。"
+      ],
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-c.json"
+    },
+    {
+      "id": "AB-C21",
+      "capability": "扩展配置与表单等价",
+      "status": "partial",
+      "status_reason": "The original conversational Builder requirement is broader than the particular bounded product chain proved here. Existing panel actions or tests do not establish chat-tool execution.",
+      "actual_user_operation_chain": [
+        "AB-07：真实local模型模板picker用于四步表单，关闭自动展示/发布元信息注入→保存与已有自然语言目标完整四字段逐类型相等→同新Agent独立质量链；RAG v1复制v2与精确命令增量也核完整配置保留。"
+      ],
+      "service_and_ui_sources": [
+        "apps/console-web/src/views/AgentBuilder.vue",
+        "apps/console-web/src/builder-metadata.ts",
+        "apps/console-web/src/builder-model-profiles.ts",
+        "services/console-api/src/console_api/draft_service.py",
+        "services/console-api/src/console_api/builder_version_fork.py"
+      ],
+      "specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/manual-natural-equivalence-proof-1794075978237.json",
+        "docs/evidence/h8-mainline-20261107/manual-equivalence-1794075978237.json",
+        "docs/evidence/h8-mainline-20261107/c-fresh-rag-fork-1794072938424-receipt.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/authoritative-agent-session-readback.json",
+        "docs/evidence/h8-mainline-20261107/skills-first-1794086700/live.json"
+      ],
+      "verified_scope": [
+        "AB-07证据outcome PASS；首attempt仅导航等待竞态而非业务字段失败，随后恢复同Agent，未拿旧NLP报告充当新Agent资格。",
+        "公开local_generation四字段严格等价；RAG fork保留persona/model_alias/harness/完整config pins及扩展。",
+        "Skill保存后ticket.search/get与x_skill {limit:3,retain:true}保持；不是任意JSON文本被当作已保存。"
+      ],
+      "missing_original_requirements": [
+        "尚未对原22类可配置能力逐类完成表单↔自由自然语言模型等价；一个local模板及若干保留链不能推出全配置等价。",
+        "自由NL-RAG原V7人设遗漏、V8合同拒绝仍失败，精确命令或表单等价不补模型语义缺口。",
+        "完整生产配置/多模式组合、所有未知扩展及跨来源冲突未全量产品验收。"
+      ],
+      "next_function_step": [
+        "以共享四字段快照/CAS与授权校验为基准，按剩余能力逐项增加固定用户场景和人工核对，不以raw JSON合法替代语义正确。",
+        "修复自由NL模型可靠性后独立新留出；保留历史失败与精确命令的单独产品范围。"
+      ],
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-c.json"
+    },
+    {
+      "id": "AB-C22",
+      "capability": "受管Builder及会话恢复",
+      "status": "partial",
+      "status_reason": "The original conversational Builder requirement is broader than the particular bounded product chain proved here. Existing panel actions or tests do not establish chat-tool execution.",
+      "actual_user_operation_chain": [
+        "直接描述或精确/create模板→服务器派生owned session/target→持久turn→澄清/失败或pending提案→用户读完整快照并明确confirm；未知只读原nonce恢复，修订绑定原pending ID/digest。",
+        "精确命令3步RAG真实闭环已过；同会话调试/固化/回归/发布面板另有人类动作；它们不因此成为模型工具。"
+      ],
+      "service_and_ui_sources": [
+        "services/console-api/src/console_api/builder_managed_agent.py",
+        "services/console-api/src/console_api/builder_conversation.py",
+        "services/console-api/src/console_api/builder_conversation_start.py",
+        "services/console-api/src/console_api/builder_sessions.py",
+        "services/console-api/src/console_api/builder_pending_revisions.py",
+        "apps/console-web/src/components/BuilderConversation.vue",
+        "apps/console-web/src/components/BuilderConversationStart.vue"
+      ],
+      "specific_product_evidence": [
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/command-create-template-receipt.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/command-set-persona-receipt.json",
+        "docs/evidence/h8-mainline-20261107/explicit-rag-mainline-1794083800/command-merge-extension-receipt.json",
+        "docs/evidence/h8-mainline-20261107/pending-revision-final-1794082300/readonly-failure-postcheck.json",
+        "docs/evidence/h8-mainline-20261107/natural-rag-v8-first-1794086500/authoritative-failure-postcheck.json",
+        "docs/evidence/h8-mainline-20261107/skills-rejection-same-action-recovery-1794087600/live.json"
+      ],
+      "verified_scope": [
+        "descriptor真实声明platform_managed/user_editablefalse/self_approvalfalse/recursive_creationfalse与definition_digest；context/proposal权限仍由当前human/tenant/ownedtarget约束。",
+        "runtime_agent_registration字段明确planner adapter，不是AgentVersion publication或通用autonomous tool loop；model_executable_writes为空。",
+        "会话/提案/确认/回执与unknown绑定有实际UI/API证据；失效旧Skill确认首dispatch/statusUNKNOWN完整保留，后来同action恢复409+cancel不是新建重试。",
+        "V8唯一pilot HTTP200/turnfailed BUILDER_PATCH_INVALID/patch_compile；冻结body逐值相等、Agentabsent/baselineNone/pendingNone/actions[]、onlystart1均有权威只读证据。1703预计算与1702实际输入按两测量值记录，差因未确立；raw仅hash，不能猜具体field。"
+      ],
+      "missing_original_requirements": [
+        "没有一个已注册、可受管执行的通用Builder AgentVersion通过Agent工具loop自行完成全部建Agent能力；descriptor/planner adapter不得算此要求完成。",
+        "自由NL规划资格仍NO_GO，V5/V6/V7历史失败与fresh14NO_GO保留；V8 NOT_QUALIFIED且实际首轮失败，无重试、续答或规则补。",
+        "retention/deletion政策及其用户界面/安全删除证据未形成此完整产品闭环。",
+        "descriptor明确debug/capture/regression/publish/rollback为unsupported_conversational_actions；面板可用不等于聊天tool可用。"
+      ],
+      "next_function_step": [
+        "先明确受管Builder AgentVersion/工具清单与当前human权限交集，按真实读取/提案工具逐个接到通用loop；确认/审批始终留给human。",
+        "自由NL模型修正后使用新版本和独立固定留出重新评估，不重解释V8失败；保留精确指令可靠辅助通路。",
+        "补会话保留/删除策略与原nonce恢复、主体切换和过期处理的真实用户出口。"
+      ],
+      "audit_source": "docs/evidence/h8-mainline-20261107/final-capability-audit-c.json"
+    }
+  ],
+  "priority_next": [
+    "独立模型准入与失败诊断：V7fresh14 NO_GO，V8产品first在patch_compile失败，不重采样改分",
+    "通用受管Builder AgentVersion与有界工具循环，复用持久确认/权限/预算/取消",
+    "资源、权限、执行约束等真实配置/消费/撤权与表单等价，补特定证据空缺",
+    "签名Skill实际加载/运行/来源及质量链；当前只完成配置保存",
+    "调试、固化、回归、发布灰度回滚的完整对话动作适配，保留人类确认及审批"
+  ]
+}

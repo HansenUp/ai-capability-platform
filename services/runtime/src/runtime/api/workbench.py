@@ -15,10 +15,13 @@ from sqlalchemy.dialects.mysql import insert as mysql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from runtime.execution import selected_admission_v1
+
 from ai_contract import RunEventType, RunState
 from runtime.api import auth
 from runtime.api.auth import Principal, current_principal
 from runtime.api.workbench_create import CreateBody
+from runtime.execution.concurrency import ConcurrencyLimitExceeded
 from runtime.loop import user_input
 from runtime.state.db import Audit, Run, RunEventRow, SessionLocal, WorkbenchAttempt, WorkbenchScope
 from runtime.state.eventlog import EventLog, RunNotFound, StaleWriter
@@ -166,6 +169,17 @@ def answer_binding(scope_id: str, attempt_id: str, run_id: str, call_id: str | N
 
 
 async def pending_action(session: AsyncSession, body: PrepareBody, request: Request, principal: Principal) -> int:
+    from runtime import draft_execution
+
+    source_run = await session.get(Run, body.run_id, populate_existing=True)
+    if source_run is None or source_run.tenant_id != principal.tenant_id:
+        raise HTTPException(404, "run not found")
+    await draft_execution.load_for_run(source_run, principal, approval=body.action in {"approve", "reject"})
+    from runtime.execution import quality_access
+
+    quality_agent = await quality_access.resolve(source_run, principal, approval=body.action in {"approve", "reject"})
+    if quality_agent is not None and body.action not in {"approve", "reject"}:
+        raise HTTPException(409, "quality input is frozen; use the bound regression workflow")
     if body.action == "credential":
         seq = await pending(session, body.run_id, principal)
         request.state.audit_object = f"run:{body.run_id}"
@@ -349,6 +363,7 @@ async def execute(
                         row.action,
                         call_id=row.call_id,
                         value=principal.token if row.action == "credential" else body.value,
+                        user_token=principal.token,
                         attempt_id=row.attempt_id,
                         value_hmac=row.value_hmac,
                     )
@@ -375,10 +390,28 @@ async def execute(
                 )
                 row.evidence_seq = event.seq
                 row.status = "COMMITTED"
-        except (HTTPException, ValueError, RunNotFound, user_input.InputForbidden, user_input.InputNotPending, StaleWriter) as error:
+        except selected_admission_v1.AdmissionRejected:
+            # selected 准入拒绝必须在持久化前向外抛出（父接线，P1-A 交父点）：
+            # 不得被下面的通用 REJECTED_NO_EFFECT 收口吞掉 code 并返回 200。
+            raise
+        except (
+            HTTPException,
+            ValueError,
+            RunNotFound,
+            user_input.InputForbidden,
+            user_input.InputNotPending,
+            StaleWriter,
+            ConcurrencyLimitExceeded,
+        ) as error:
             queue_reason = None
             row.status = "REJECTED_NO_EFFECT"
-            row.rejection = "VALIDATION_REJECTED" if not isinstance(error, StaleWriter) else "STALE_WRITER"
+            row.rejection = (
+                "AGENT_CONCURRENCY_LIMIT"
+                if isinstance(error, ConcurrencyLimitExceeded)
+                else "STALE_WRITER"
+                if isinstance(error, StaleWriter)
+                else "VALIDATION_REJECTED"
+            )
         row.revision += 1
         await session.commit()
         result = view(row)
@@ -448,7 +481,7 @@ async def acknowledge(attempt_id: UUID, body: EvidenceBody, principal: Principal
                     matches = False
             if not matches:
                 raise HTTPException(409, "terminal evidence unavailable")
-        elif row.status != "REJECTED_NO_EFFECT" or row.rejection not in ("VALIDATION_REJECTED", "STALE_WRITER"):
+        elif row.status != "REJECTED_NO_EFFECT" or row.rejection not in ("VALIDATION_REJECTED", "STALE_WRITER", "AGENT_CONCURRENCY_LIMIT"):
             raise HTTPException(409, "no terminal receipt")
         row.acknowledged = True
         row.revision += 1

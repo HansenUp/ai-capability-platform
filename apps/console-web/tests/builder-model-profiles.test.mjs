@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {moduleUrl} from './support/compile-query-modules.mjs';
+const {parseLocalProfiles,applyLocalTargetProfile}=await import(moduleUrl(new URL('../src/builder-model-profiles.ts',import.meta.url)));
+const op={user:'alice',tenant:'one',role:'ADMIN'},scope={sessionId:'s',agentId:'a',version:'1',operator:op};
+const profile={profile_id:'local-standalone-generation-v1',model_alias:'local-qwen',harness:'mock',config:{data_class:'public',tools:[],local_generation:{policy:'locked-local-chat-v1',model_digest:'a'.repeat(64)}}};
+function response(){return {protocol:'builder-session-model-profiles-v1',session_id:'s',agent_id:'a',version:'1',tenant_id:'one',user_id:'alice',available:true,metadata:{model_id:'local',revision:'b'.repeat(40),manifest_digest:'a'.repeat(64)},profiles:[structuredClone(profile)],complete:false,selection_is_execution_permission:false};}
+test('verified profile matches exact scope and digest',()=>assert.equal(parseLocalProfiles(response(),scope).profiles[0].model_alias,'local-qwen'));
+for(const field of ['session_id','agent_id','version','tenant_id','user_id'])test('wrong '+field+' never becomes selectable',()=>{const raw=response();raw[field]='foreign';assert.throws(()=>parseLocalProfiles(raw,scope));});
+test('forged profile digest or tool mix is rejected',()=>{const raw=response();raw.profiles[0].config.local_generation.model_digest='c'.repeat(64);assert.throws(()=>parseLocalProfiles(raw,scope));raw.profiles[0]=structuredClone(profile);raw.profiles[0].config.tools=['tool'];assert.throws(()=>parseLocalProfiles(raw,scope));});
+test('explicit application keeps unknown extensions and replaces model fields only in proposed snapshot',()=>{const config={presentation:{name:'retained'},extension:{a:[1,true,null]},local_generation:{policy:'old'}};const result=applyLocalTargetProfile(JSON.stringify(config),profile);assert.deepEqual(result.config.extension,config.extension);assert.deepEqual(result.config.presentation,config.presentation);assert.equal(result.config.local_generation.policy,'locked-local-chat-v1');assert.deepEqual(config.local_generation,{policy:'old'});});
+for(const key of ['rag','synthetic_rag','retrieval_config','knowledge','retrieval','draft_tools','quality_tools'])test('presence of '+key+' including null is incompatible',()=>assert.throws(()=>applyLocalTargetProfile(JSON.stringify({[key]:null}),profile)));
+for(const key of ['skills','hooks','discovery','summaries','user_input','resource_mounts','model_versions'])test('truthy '+key+' is not silently removed',()=>assert.throws(()=>applyLocalTargetProfile(JSON.stringify({[key]:['configured']}),profile)));
+test('empty auxiliary fields follow actual Python truthiness',()=>{const result=applyLocalTargetProfile(JSON.stringify({skills:[],hooks:[],resource_mounts:[],discovery:{},user_input:false}),profile);assert.deepEqual(result.config.discovery,{});});
+for(const value of ['internal','confidential',null])test('data class '+value+' cannot be lowered',()=>assert.throws(()=>applyLocalTargetProfile(JSON.stringify({data_class:value}),profile)));
+test('nonempty or null tools cannot be silently converted',()=>{assert.throws(()=>applyLocalTargetProfile('{"tools":["x"]}',profile));assert.throws(()=>applyLocalTargetProfile('{"tools":null}',profile));});
+test('nonfinite extension values cannot silently become null during cloning',()=>assert.throws(()=>applyLocalTargetProfile('{"extension":1e999}',profile)));

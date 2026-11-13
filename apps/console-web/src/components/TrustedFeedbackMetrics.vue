@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LocalIdentityPicker from "./LocalIdentityPicker.vue";
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { trustedFeedbackQuery, readTrustedFeedback, type TrustedFeedbackAudit } from "../trusted-feedback-metrics";
 import type { ConsoleOperator } from "../operations";
@@ -31,6 +32,7 @@ function percent(value: number | null) { return value === null ? "未知" : `${(
 
 <template>
   <section aria-label="可信反馈聚合 v2">
+<LocalIdentityPicker channel="feedback" @apply="tokenDraft = $event; apply()" @invalidate="tokenDraft = ''; apply()" />
     <h3>单租户可信反馈聚合 v2</h3>
     <p>按创建时间 [since, until) 选取 Run，分母仅为读取时已完成 Run。满意度不是采纳率；北极星仍待定义。</p>
     <p>仅接受验签用户的 platform-admin 权限。Console 开发身份不是反馈分母的权威身份；令牌仅内存保存，不使用发布服务账号。</p>

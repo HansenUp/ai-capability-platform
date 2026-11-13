@@ -14,7 +14,7 @@ const temporary = await mkdtemp(join(tmpdir(), "f10-portal-browser-"));
 const metadata = join(temporary, "fixture.json");
 // Dedicated synthetic Portal profile; never reads production environment credentials.
 const safeEnv = { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, LANG: "en_US.UTF-8" };
-const fixture = spawn(join(root, ".venv/bin/python"), ["scripts/verify_s12_workbench.py", "--serve", "--browser-info", metadata, "--demo-no-migrations", "--ticket-readonly-demo", "--analytics-readonly-demo", "--order-groups-demo", "--order-daily-demo", "--order-compare-demo"],
+const fixture = spawn(join(root, ".venv/bin/python"), ["scripts/verify_s12_workbench.py", "--serve", "--browser-info", metadata, "--demo-no-migrations", "--ticket-readonly-demo", "--analytics-readonly-demo", "--order-groups-demo", "--order-daily-demo", "--order-compare-demo", "--order-amount-compare-demo"],
   { cwd: root, env: safeEnv, stdio: ["ignore", "pipe", "pipe"] });
 let fixtureLog = "", server, tests, info, interrupted = false;
 function interrupt() { interrupted = true; tests?.kill("SIGTERM"); }

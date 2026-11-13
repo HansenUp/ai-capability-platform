@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {moduleUrl} from './support/compile-query-modules.mjs';
+const {persistedPreview,pendingDeadline}=await import(moduleUrl(new URL('../src/approval-evidence.ts',import.meta.url)));
+const event={type:'tool.decision',payload:{call_id:'call-1',params_hash:'hash-a',impact_preview:{status:'available',objects:[{id:'item-a',action:'close',secret:'not shown'}],object_count:1,truncated:false,checked_at:'2026-11-05T00:00:00Z',params_hash:'hash-a'},pending_deadline:'2026-11-05T01:00:00Z'}};
+test('审批预演仅投影受影响对象ID/动作，精确绑定参数指纹',()=>{const p=persistedPreview([event],'call-1','hash-a');assert.deepEqual(p.objects,[{id:'item-a',action:'close'}]);assert.equal(p.object_count,1);assert.equal(persistedPreview([event],'call-1','hash-b'),null);});
+for(const [name,update] of [['unbound',e=>e.payload.impact_preview.params_hash='old'],['bad objects',e=>e.payload.impact_preview.objects=[{id:1,action:'close'}]],['too many',e=>e.payload.impact_preview.objects=Array.from({length:101},()=>({id:'a',action:'close'}))],['bad status',e=>e.payload.impact_preview.status='success_guessed']])test('拒绝错误预演 '+name,()=>{const value=structuredClone(event);update(value);assert.equal(persistedPreview([value],'call-1','hash-a'),null);});
+test('缺失预演或无可靠数量保持未知，不补零',()=>{const value=structuredClone(event);value.payload.impact_preview.object_count=null;assert.equal(persistedPreview([value],'call-1','hash-a').object_count,null);assert.equal(persistedPreview([],'call-1','hash-a'),null);});
+test('待批截止来自持久事件，不从批准TTL或读取时间推算',()=>{assert.equal(pendingDeadline([event],'call-1','hash-a'),'2026-11-05T01:00:00Z');const value=structuredClone(event);delete value.payload.pending_deadline;value.payload.ttl_seconds=900;assert.equal(pendingDeadline([value],'call-1','hash-a'),null);});

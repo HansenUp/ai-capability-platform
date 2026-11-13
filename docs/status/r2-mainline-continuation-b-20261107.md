@@ -1,0 +1,17 @@
+# B：R2取消恢复合同核对与最小修复
+
+本批静态核对：工具＋TXT同用在source_contracts.recheck显式拒绝；多轮交互在interactive_evidence的max_interactions=1和独占配置合同限制。扩展会涉及捕获/冻结/实际重放/来源重验及Console政策同步，不能只删除拒绝条件。本批不扩大组合范围。
+
+当前取消出口：无child可CANCELLED，已有completed/failed子Run保守STOPPED_PARTIAL，真实canceled可收口，取消调用授权拒绝/未知应保持CANCEL_REQUESTED。已定位后端遗漏：登记的child指向缺失Run时循环直接continue，最终错误写为CANCELLED，允许后续新回归；缺执行账本不能证明无副作用。
+
+修改services/runtime/src/runtime/api/quality_regressions.py取消循环仅在Run缺失时设置unknown=True，沿原有CANCEL_REQUESTED保留不确定结果；没有恢复写入、补发、阈值变化或新状态机。
+
+新增test_r2_mainline_continuation_runtime.py，用既有真实HTTP/DB夹具创建中断回归、移除子Run账本模拟存储完整性损坏、取消后断言CANCEL_REQUESTED/无pass_rate、新request_id回归409。该场景只验证异常账本，不表示普通用户可删除Run，也不冒称真实副作用系统已接入。
+
+作者定向：新专项＋test_r2_quality_regression.py共11 passed，1既有Starlette弃用warning，2.60s；日志/tmp/r2b-b.log。Ruff修正导入顺序后通过。覆盖正常unknown取消旧用例及新missing child保守阻断；本任务未运行真实浏览器或完整来源组合，最终集中验收归父。未提交推送或起长期服务。
+
+父复核后补充：不是所有missing Run都保持未知。取消已先提交CANCEL_REQUESTED，随后重读child；RESERVED代表尚未派发，允许CANCELLED解除旧回归阻断；STARTING/RESUMING/UNKNOWN或child不存在仍保守CANCEL_REQUESTED。专项扩为四状态对照，未放开未知副作用重试。初版一例11通过仅历史定向检查，最终结果见/tmp/r2b-b-final.log。
+
+E独审追加实质边界：Run canceled不表示下游写operation已停止。父授权最小补丁在每child判Run前查询操作账本；executing/unknown维持CANCEL_REQUESTED并阻新回归，仍走原messages.cancel停止Run后续派发、不篡改operation。存在已终结operation时归STOPPED_PARTIAL，不声称无副作用；操作明确对账终结后可再次显式取消收口。新增2例参数测试验证Run canceled＋operation仍未决的持久阻断与settled后出口；操作账本由测试夹具注入，非完整写工具产品链证据。最终作者组合16 passed/1既有warning（日志/tmp/r2b-b-final3.log），Ruff通过。该API生产修改已稳定，父可据此重启集中fixture。
+
+最终独审时序补充：E动态复现首次operation预读后、messages.cancel执行前出现unknown仍被收口。现最终归并parent的事务重新按所有当前child查询operation状态，再判是否解除；仅executed/failed明确终结，retry及任意未知状态也保持CANCEL_REQUESTED。保留E原样失败，修后B＋E独立＋旧cancel共19 passed（/tmp/r2b-b-final5.log）；Ruff通过。本说明取代前文“生产已稳定”的中间检查点，以最终集中结果为准。

@@ -1,0 +1,2846 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "scope": "Console39项视觉/权限/异常收口的独立基线与验收计划",
+  "status": "BOUNDED_CLOSEOUT_EVIDENCE_RECONCILED_NOT_FULL_REQUIREMENTS",
+  "baseline_summary": {
+    "total": 39,
+    "bounded": 16,
+    "partial": 23,
+    "overall_complete": false
+  },
+  "evidence_policy": "A实际检视本批截图；按子视图区分有界可见范围、局部区域、仅入口和NOT_VERIFIED。E63/H3真实DB已验；浏览器最终结果待主agent提供。全量633不能单独证明39项完整；全部full_requirement_completed保持false。",
+  "prototype_source": {
+    "file": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+    "sha256": "f0effe1dc3cff99c7272fb2066f9b5552ea92fcbfa43834ded8af99d5faaf2c7",
+    "decoded_console": "/private/tmp/r2-prototype-Console.html",
+    "decoded_runs": "/private/tmp/r2-prototype-Run.html"
+  },
+  "items": [
+    {
+      "id": "console.agents.01",
+      "module": "Agent 列表",
+      "requirement": "Agent 列表：状态 / Owner / 部门 / Harness / 模型组筛选、排序、批量上下线",
+      "implementation_owner": "B",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/agents",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "列表筛选/排序/分页与显式版本批次发布、下线已接真实逐项执行/只读恢复/本人ACK；调用趋势、错误率、更新时间计量仍缺；批次非事务且UNKNOWN不重投。",
+      "visual_assertions": "列表、筛选、批次选择、分页与操作层次；长名称和390px表格可独立横滚",
+      "permission_assertions": "未分配ADMIN、普通USER、切换租户时列表/勾选不保留越权对象",
+      "exception_assertions": "首次加载、授权空列表、筛选空结果、403、500分别可辨；刷新失败清旧列表，允许显式重读",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/final-agents-live-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-builder-closeout.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-alignment.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-preflight.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "baseline_findings": [
+        "HTTP500时显示共0个Agent/0个版本及第1/1页，容易误认为可信空结果；改为未取得统计/分页不可用。"
+      ],
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "正常合成列表及拒绝态布局可读；拒绝不再显示0资源/1页，原型趋势/错误率列仍未实现。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_authz.py",
+            "services/console-api/tests/test_r2_tenant_governance.py",
+            "services/console-api/tests/test_r2_lifecycle_batches.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/e-authz-final.log",
+          "result": "63_PASS_GROUP_SCOPE",
+          "scope": "开发身份格式/重复拒绝、当前归属/跨租户/USER、治理成员/批次回调409未知；并非每文件覆盖本行全部语义"
+        }
+      ],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.agents.02",
+      "module": "Agent 列表",
+      "requirement": "Agent 详情：人设与红线配置",
+      "implementation_owner": "B",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/builder",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "人设、提示词、禁止工具红线与config.presentation可编辑保存；模板输出要求为提示词约束，非强制Schema验证。",
+      "visual_assertions": "人设、红线与配置摘要各有标签；编辑与已发布只读语义明确",
+      "permission_assertions": "业务Owner展示不授予管理员权；未分配保存被服务端拒绝",
+      "exception_assertions": "非法人设/JSON保留原文；取消/离开不写；409不覆盖服务端版本",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/agent-config.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-builder-catalog.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.agents.03",
+      "module": "Agent 列表",
+      "requirement": "Agent 详情：能力挂载（Skill / MCP / 知识 / 数据集，核心预装 ≤20 计数提示）",
+      "implementation_owner": "B",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/builder",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "已补独立知识/数据授权版本目录与显式保存、发布/运行重验和撤权；仅本机dev/SQLite合成源，不等于完整知识平台/生产连接器。",
+      "visual_assertions": "Skill/MCP/知识/数据分组；已选版本、预装计数和上限清楚",
+      "permission_assertions": "仅当前签名主体授权目录可选；撤权后保存/发布/运行重验",
+      "exception_assertions": "目录不可用不当空；撤权/缺版本保留已绑定引用并阻止伪成功",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-skill-selection-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-resource-mounts.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-builder-catalog.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.agents.04",
+      "module": "Agent 列表",
+      "requirement": "Agent 详情：模型配置与版本锁定",
+      "implementation_owner": "B",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/builder",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "新真实模型发布需显式不可变pin及原子请求协议；旧版只读盘点/漂移拒绝已落；完整模型版本配置/漂移管理UI和真实厂商证明仍缺。",
+      "visual_assertions": "模型别名、pin与不可变执行版本区别明确；有值显示来源",
+      "permission_assertions": "不得通过前端自报可信厂商版本；服务端pin不足拒绝",
+      "exception_assertions": "不存在模型、锁定冲突、旧快照漂移分开提示；不静默替换模型",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-builder-options-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "not_verified_detail": "当前测试只涵盖模型别名表单及来源约束；完整模型pin/漂移工作台正常/失败视觉与真实厂商证明本轮未验证。",
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.agents.05",
+      "module": "Agent 列表",
+      "requirement": "Agent 详情：可见范围选择器（组织 / 角色 / 分组 / 白名单）",
+      "implementation_owner": "C",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/releases",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "groups/roles/allowlist实际配置与Runtime新Run访问判定、批次范围变更已接；完整组织树选择器/正式IdP组织同步仍缺，治理分组不自动授予Runtime权限。",
+      "visual_assertions": "组织/角色/白名单分栏及范围摘要；正式组织树缺口明确",
+      "permission_assertions": "当前Agent管理归属与Runtime可见范围分别判定",
+      "exception_assertions": "未同步Runtime时明确不可应用；明确拒绝/未知写不自动重投",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-builder-options-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/publishing.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "not_verified_detail": "当前浏览器仅范围意向配置与相关发布页面，不证明完整组织树/正式IdP或全部Runtime范围切换。",
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.agents.06",
+      "module": "Agent 列表",
+      "requirement": "Agent 详情：高级（Harness 指定、上下文预算滑杆、并发与超时）",
+      "implementation_owner": "B",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/builder",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "Agent跨版本并发、七分区/总量预算、严格Schema配置和服务端约束已接；原型完整高级滑杆/双区视觉、MySQL真实竞争及物理provider并发未验。",
+      "visual_assertions": "高级区Harness、并发、总量/分区预算及Schema条理清楚；滑杆不改变服务端边界",
+      "permission_assertions": "客户端限额不能扩大服务端预算/并发授权",
+      "exception_assertions": "非法null/非整数/Schema原文保留，跨步骤仍阻保存；未知计量不伪零",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-execution-constraints-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-builder-options-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.agents.07",
+      "module": "Agent 列表",
+      "requirement": "草稿 / 发布双区差异提示与未保存态",
+      "implementation_owner": "C",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/releases",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "未保存提示/离开保护与真实版本配置diff已实现；原型草稿/发布双区并排布局尚需视觉验收。",
+      "visual_assertions": "真实草稿/已发布双区并排，窄屏堆叠；差异、未保存与生效状态清楚",
+      "permission_assertions": "只能比较已授权同Agent快照，不能泄露他人版本",
+      "exception_assertions": "无发布版/无草稿各有空态；版本/身份变后旧比较失效；dirty离开确认",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/release-pair-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/release-pair-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-c.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/agent-config.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-alignment.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "实际渲染的基准/目标快照双卡及提示词diff；390窄屏堆叠，宽表局部滚动。不是原型modal逐像素复刻。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.builder.01",
+      "module": "零代码搭建",
+      "requirement": "第一步 基础信息：名称、图标、所属部门、Owner",
+      "implementation_owner": "B",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/builder",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "名称、图标标识、部门、业务Owner保存；实际admins变更已有独立治理/生命周期确认，业务Owner描述不自动授予管理权限；完整组织树仍缺。",
+      "visual_assertions": "四步进度和右侧预览；名称/图标/部门/Owner完整标签",
+      "permission_assertions": "Owner业务描述不自动改变管理归属",
+      "exception_assertions": "必填错误靠近字段且聚焦；取消/返回列表未保存提示不写入",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/final-builder-live-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-builder-closeout.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-alignment.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "baseline_findings": [
+        "后端读取失败时右侧表单默认模型/预览仍存在；必须明确本地未确认配置，不冒充已读取服务端草稿。"
+      ],
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "第一步完整表单与桌面右预览；拒绝态禁写且默认预览不冒充已读，窄屏堆叠。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.builder.02",
+      "module": "零代码搭建",
+      "requirement": "第二步 人设：系统提示词模板、输出契约、红线策略",
+      "implementation_owner": "B",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/builder",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "人设模板、输出提示/红线保留；严格Schema服务端验证最终JSON且失败拦截已实现；有限安全子集，native内部循环不支持时拒绝，未自动注入格式提示。",
+      "visual_assertions": "模板、系统提示、输出契约和红线层次对应原型",
+      "permission_assertions": "红线/Schema仍服务端强制；前端提示不替代执行校验",
+      "exception_assertions": "非法输出Schema跨步骤保留；服务端422展示有意义错误而非覆盖旧配置",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-builder-options-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-execution-constraints-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/agent-config.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.builder.03",
+      "module": "零代码搭建",
+      "requirement": "第三步 能力：从 Skill 商店与 MCP 平台挑选，实时显示上下文占用",
+      "implementation_owner": "B",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/builder",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "授权能力与资源固定引用保留；实际上下文分区预算可编辑并调用前拒绝，静态表单不冒充最终Token占用；完整实时原型占用布局待复核。",
+      "visual_assertions": "授权能力选择和已选项摘要；静态配置体积不标实际Token占用",
+      "permission_assertions": "签名用户、Agent/version/config digest共同绑定目录结果",
+      "exception_assertions": "迟到目录不得跨主体/工具修改写入；来源失败/空/撤权明确",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/02-builder-capabilities.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-skill-selection-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-resource-mounts.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-builder-catalog.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "PARTIAL_REGION_REVIEWED",
+        "note": "仅高级扩展与知识/资源附近区域，展示已选计数及未保存；未覆盖完整Skill/MCP目录与实时占用。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.builder.04",
+      "module": "零代码搭建",
+      "requirement": "第四步 发布范围：可见组织与角色、灰度策略",
+      "implementation_owner": "B",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/builder",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "组织/角色/白名单与灰度比例保存为意向，发布页显式应用实际访问范围与灰度；完整组织树、四步同屏正式发布仍未等价。",
+      "visual_assertions": "范围/灰度意向与正式应用状态分开；四步末尾下一动作清楚",
+      "permission_assertions": "不能保存即当已发布；正式发布仍需管理权限和闸门",
+      "exception_assertions": "0%无白名单服务端拒绝；灰度越界、无角色/组织来源保持未确认",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-builder-options-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-alignment.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.builder.05",
+      "module": "零代码搭建",
+      "requirement": "右侧实时预览与表单校验",
+      "implementation_owner": "B",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/builder",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "非法数字/Schema原文跨步骤保留并阻止保存；高级配置同步、扩展保留和服务端拒绝交互已验；配置预览不证明实际模型输出。",
+      "visual_assertions": "预览随当前有效表单变更，错误摘要/步骤焦点键盘可达",
+      "permission_assertions": "预览不触发模型/写接口；身份变化清私有目录/预览",
+      "exception_assertions": "高级JSON/数字/Schema非法不退回旧值；未知保存保留锁与只读恢复入口",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/final-builder-live-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/02-builder-capabilities.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-builder-closeout.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-execution-constraints-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-alignment.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "baseline_findings": [
+        "后端读取失败时右侧表单默认模型/预览仍存在；必须明确本地未确认配置，不冒充已读取服务端草稿。"
+      ],
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "桌面实时配置预览和窄屏未核验默认预览，表单/目录实际错误仍由浏览器测试。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.debug.01",
+      "module": "调试台",
+      "requirement": "流式输出区（text / thinking / tool_use / tool_result 分块）",
+      "implementation_owner": "F",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/debug",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "严格模式整轮验证后才交付最终输出，不实时流出未验证文本；普通模式保留原流；隔离Echo草稿明确拒绝本批正式执行约束。",
+      "visual_assertions": "输入与输出/工具分块；严格输出屏障状态可读",
+      "permission_assertions": "不披露raw thinking；只读已授权Run历史",
+      "exception_assertions": "断流/取消/超时/Schema拒绝不显示成功；续读不新建Run",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/06-debug-output.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-approval-closeout.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-alignment.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-core-flow.test.mjs",
+          "kind": "LIVE_SYNTHETIC_BROWSER",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "PARTIAL_REGION_REVIEWED",
+        "note": "已完成Run摘要与未核验草稿输出区；未证明逐Token正常流和严格屏障过程的完整视觉。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.debug.02",
+      "module": "调试台",
+      "requirement": "工具调用轨迹时间轴，可展开入参出参",
+      "implementation_owner": "F",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/debug",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "正式Run与独立草稿持久工具事件及授权负载可展开；不披露原始thinking或越权数据；草稿仅本机echo工具。",
+      "visual_assertions": "工具时间轴可展开参数与结果，有call/状态标签",
+      "permission_assertions": "审批视图最小披露、完整Run读取权单独判定",
+      "exception_assertions": "工具拒绝/失败/结果未知分开；迟到事件去重且不跨Run混并",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/07-approval-card-approve.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-approval-closeout.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-core-flow.test.mjs",
+          "kind": "LIVE_SYNTHETIC_BROWSER",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-draft-debug-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "PARTIAL_REGION_REVIEWED",
+        "note": "只见已授权工具时间轴及折叠入参/判定入口，非任意工具全部展开态。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.debug.03",
+      "module": "调试台",
+      "requirement": "上下文区块占用可视化",
+      "implementation_owner": "D",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/runs",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "正式实际逻辑输入分区估算、当前请求限额、未知和预算拒绝展示；原生隐藏/媒体/provider精确计量及完整原型视觉未收口。",
+      "visual_assertions": "上下文七分区图、计量来源、限额/拒绝与unknown标签",
+      "permission_assertions": "未获完整历史授权不显示其他主体分区信息",
+      "exception_assertions": "不完整事件/隐藏上下文无法计量时明确未知；不将配置bytes当真实tokens",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/run-console-diagnostic.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-run-console.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-execution-constraints-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "PARTIAL_REGION_REVIEWED",
+        "note": "当前逻辑输入估算362Token，明确非provider用量；截图仅分区表上部，不单独证明完整七分区图。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.debug.04",
+      "module": "调试台",
+      "requirement": "Token 与耗时统计条",
+      "implementation_owner": "D",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/runs",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "保留实际逻辑输入估算/耗时及真实Usage来源；预算超限不伪零，严格输出拒绝不抹去已报告Usage；成本/精确provider仍未知。",
+      "visual_assertions": "Token/耗时/费用统计条来源明确，未知费用不伪0",
+      "permission_assertions": "只显示当前授权Run的真实Usage与耗时",
+      "exception_assertions": "调用前预算拒绝与已发生真实Usage分开；取消仍保留已上报Usage",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-approval-closeout.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-run-console.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-draft-debug-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "PARTIAL_REGION_REVIEWED",
+        "note": "Token未知/可见工具1/成本未提供计量及来源限制可读；不证明精确provider/费用。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.debug.05",
+      "module": "调试台",
+      "requirement": "一键固化为评测用例",
+      "implementation_owner": "D",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/draft-debug",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "正式本人Run可显式预览清洗并固化私有用例，来源/输入/事件/权限重验；当前仅public/model-free单条纯文本，无工具附件或隐藏上下文；共享成员权限、通用DLP与真实模型样例仍缺。",
+      "visual_assertions": "已收口私有样例与正式质量固化入口区分",
+      "permission_assertions": "本人显式同意/来源/当前授权重验，不自动加入共享集",
+      "exception_assertions": "未完成/未ACK/未知结果不可固化为通过样例；422/409/响应丢失可只读恢复",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-draft-debug-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-core-flow.test.mjs",
+          "kind": "LIVE_SYNTHETIC_BROWSER",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-quality-chain-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.release.01",
+      "module": "发布与灰度",
+      "requirement": "质量安全审核闸：机器检查项逐条过（规范 / 红线 / 试答回放）",
+      "implementation_owner": "C",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/releases",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "已补持久化冻结数据集→真实本机model-free子Run回归→权威报告→两端发布/放量重验，绑定配置/执行/数据集/规则摘要；完整规范/红线与真实模型语义评分仍缺，formal模式不替代生产Langfuse门槛。",
+      "visual_assertions": "机器检查逐项显示来源、通过/拒绝/未知；流程步骤与当前候选一致",
+      "permission_assertions": "flag非正式证据；quality引用必须可信重算，Langfuse边界不放宽",
+      "exception_assertions": "缺证据/阈值不足/结构错误/不可用分别提示，任何未核验项不伪绿",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/03-release-gate.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-c.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/publishing.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-quality-chain-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "baseline_findings": [
+        "HTTP500 Error显示绿色提示条；错误与成功使用相同色彩，须按失败状态呈现。",
+        "版本表无数据但未明确未读/失败/授权空，不能称版本不存在。"
+      ],
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "PARTIAL_REGION_REVIEWED",
+        "note": "实际评测输入/灰度/开发flag标注与未知资格提示；拒绝已警示色，不证明完整规范红线逐项机器检查。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.release.02",
+      "module": "发布与灰度",
+      "requirement": "版本快照列表与版本 diff 对比",
+      "implementation_owner": "C",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/releases",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "完整配置diff含模型pin/资源引用；Runtime与Console乐观revision阻止迟到覆盖；CAS冲突不代表远端回滚，须只读核对两端，不能盲重投。",
+      "visual_assertions": "版本快照表及完整配置diff；长JSON可读且不撑宽主页面",
+      "permission_assertions": "同Agent已授权版本，不用前端缓存绕归属",
+      "exception_assertions": "配置/身份/版本变更清旧diff；CAS409只读核对两端，不暗示远端回滚",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/release-pair-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/release-pair-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-c.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/agent-config.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "baseline_findings": [
+        "HTTP500 Error显示绿色提示条；错误与成功使用相同色彩，须按失败状态呈现。",
+        "版本表无数据但未明确未读/失败/授权空，不能称版本不存在。"
+      ],
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "双卡真实状态、模型别名、工具/资源、灰度及完整提示词JSON差异。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.release.03",
+      "module": "发布与灰度",
+      "requirement": "灰度放量滑杆（哈希比例 + 白名单）",
+      "implementation_owner": "C",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/releases",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "发布页已增加0–100灰度滑杆并保留数值/白名单；后端0%必须有明确白名单，实际下线使用独立offline而非0%空名单。",
+      "visual_assertions": "0–100滑杆与数字/白名单同步，百分比和预发布状态清楚",
+      "permission_assertions": "灰度/白名单不代替当前主体发布权和Run入口授权",
+      "exception_assertions": "0%无白名单拒绝；输入非法不可确认；未知写锁直到只读核对",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/03-release-gate.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-c.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/publishing.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "PARTIAL_REGION_REVIEWED",
+        "note": "比例滑杆、数值和白名单可见；非全部灰度前后状态截图。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.release.04",
+      "module": "发布与灰度",
+      "requirement": "回滚确认弹窗与影响说明",
+      "implementation_owner": "C",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/releases",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "回滚影响说明、显式二次确认和服务端状态刷新保留；发布/灰度/回滚等写入口受持久Agent claim保护，未知先核对不重投。",
+      "visual_assertions": "回滚确认展示Agent/源目标版本、影响与不可恢复限制，焦点回到触发控件",
+      "permission_assertions": "仅历史有资格已发布快照可回滚，草稿/预发布不可绕过",
+      "exception_assertions": "拒绝、丢响应、刷新失败分别可恢复；无二次POST重投",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-c.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/publishing.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-quality-console.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.release.05",
+      "module": "发布与灰度",
+      "requirement": "发布前回归回放结果联动（未达标禁用发布）",
+      "implementation_owner": "C",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/releases",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "已补版本化私有评测集、固定分母精确文本回归与质量引用；未知/部分/取消/证据缺失拒绝发布，恢复只读不重派；共享评测成员、通用评分与真实业务回归仍缺。",
+      "visual_assertions": "回归报告/候选/规则/阈值及发布禁用原因联动清楚",
+      "permission_assertions": "服务端始终重验；前端通过态不授予发布权限",
+      "exception_assertions": "修改引用/Agent/候选后旧资格清空；unknown/取消/部分/错绑定不能显示通过",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-c.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/publishing.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-quality-chain-ui.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.runs.01",
+      "module": "Run 运行记录",
+      "requirement": "Run 列表：状态 / Agent / 发起人 / 模式 / 耗时 / 成本",
+      "implementation_owner": "D",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/runs",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "真实筛选/分页、事件/计量；实际逻辑输入分区估算来源可查，可信费用及完整列表原型布局仍待。",
+      "visual_assertions": "筛选条/列表/统计/详情层次，真实七状态与未知成本",
+      "permission_assertions": "本人/审批人/管理员读取边界，跨租户不可枚举",
+      "exception_assertions": "未应用身份、加载、空、403/404、500各可辨；新身份不残留旧列表",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-run-console.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "MODULE_ENTRY_ONLY",
+        "note": "仅未应用身份的列表/定位/筛选禁用态；正常筛选行为另由专属测试，不称完整列表视觉通过。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.runs.02",
+      "module": "Run 运行记录",
+      "requirement": "Run 详情：状态机图示与已走过路径",
+      "implementation_owner": "D",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/runs",
+      "baseline_state": "有界已实现",
+      "functional_gap_to_retain": "七种真实RunState与14条合法转移完整SVG及可访问文字图；真实inspector.state_path高亮已走状态/相邻边，事件不完整显式提示且不补猜路径。仅当前主体获完整历史授权后显式读取诊断；不替代模型原生checkpoint。",
+      "visual_assertions": "七状态与已走路径、当前状态文字对应；图有等价可访问文本",
+      "permission_assertions": "完整历史授权后才读inspector，不靠浏览器角色选择",
+      "exception_assertions": "日志不完整不补猜路径；响应Run ID不符拒绝接纳",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-run-console.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.runs.03",
+      "module": "Run 运行记录",
+      "requirement": "事件日志表：seq / type / payload / 幂等键 / 时间戳",
+      "implementation_owner": "D",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/runs",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "真实授权事件表含seq/type/可展开payload/幂等或回执键/时间戳及增量读取；不完整诊断不推算全量统计。",
+      "visual_assertions": "seq/type/时间/幂等键/可展开payload清晰；长payload独立滚动",
+      "permission_assertions": "服务端投影过滤敏感事件；未授权不保留payload",
+      "exception_assertions": "重复/乱序/缺口/断连/游标过期分别明确；事件不跨Run合并",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-run-console.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.runs.04",
+      "module": "Run 运行记录",
+      "requirement": "Checkpoint 列表与「从此检查点恢复」",
+      "implementation_owner": "D",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/runs",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "事件重放检查点列表与发起人当前最后检查点显式恢复已接原resume；禁止回退旧序号/重执历史写，不是任意历史或模型原生会话checkpoint恢复。",
+      "visual_assertions": "检查点列表显示序号、时间、可恢复原因与限制",
+      "permission_assertions": "仅发起人当前最后检查点可显式恢复；任意历史禁用",
+      "exception_assertions": "非最新/终态/状态变化拒绝；未知恢复只核对原Run不重建",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-run-console.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "not_verified_detail": "当前D/H测试覆盖未知写与同身份重应用不得解锁，r2-run-console覆盖只读诊断/检查点；任意历史/native恢复未实现，未将拒绝态当完整成功恢复验收。",
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.runs.05",
+      "module": "Run 运行记录",
+      "requirement": "故障演练：杀节点后 60 秒内接续，写操作不重复",
+      "implementation_owner": "D",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/recovery",
+      "baseline_state": "已实现（本机隔离演练）",
+      "functional_gap_to_retain": "真实双Worker+独立Redis+临时SQLite演练SIGKILL后3.485秒接管，epoch1→2/seq1..15/工具调用及效果各1；已加显式Console触发/读取入口，页面集成由主agent验收；只证明工具结果已落账后的崩溃窗口。",
+      "visual_assertions": "演练前置/步骤/接管证据/适用窗口可读",
+      "permission_assertions": "受限本机授权才触发，不把生产节点当演练对象",
+      "exception_assertions": "触发失败或结果未知只读观察；旧证据不能当本批再次演练",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "NOT_VERIFIED",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [],
+      "not_verified_reason": "本轮未重新触发真实双Worker SIGKILL演练；历史证据保留但不搬作当前验收。",
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.runs.06",
+      "module": "Run 运行记录",
+      "requirement": "异步与定时 Run 创建及执行历史",
+      "implementation_owner": "D",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/runs",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "异步Run及本机mock/echo定时登记/历史/取消/观察/ACK已实现；默认显式执行，可有限JWT内存授权到期自动执行；重启需本人重新授权，非生产无人值守持久调度。",
+      "visual_assertions": "异步/定时登记、执行、取消、历史分区明确",
+      "permission_assertions": "本人有限JWT自动执行授权可见；重启后重新授权",
+      "exception_assertions": "过期/已取消/未知登记有清楚恢复；读历史不自动再派",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-d.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-run-console.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "PARTIAL_REGION_REVIEWED",
+        "note": "定时登记输入/授权提示/未读取历史可见；不证明后台持久调度或实际执行历史。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.approval.01",
+      "module": "审批中心",
+      "requirement": "待审批队列与超时倒计时",
+      "implementation_owner": "F",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/approvals",
+      "baseline_state": "已实现（本机显式策略）",
+      "functional_gap_to_retain": "同租户受限待批队列/分页与真实持久截止倒计时已接；仅dev显式配置等待时限，读取过期不自动变更Run；无正式生产等待SLA。",
+      "visual_assertions": "队列、倒计时、选中待办与操作区层次；无权限与空队列不同",
+      "permission_assertions": "仅有资格他人待办；不自批、跨租户/无角色拒绝",
+      "exception_assertions": "过期倒计时不伪后台已收口；403/超时/队列变化清旧待办",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-approval-closeout.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-core-flow.test.mjs",
+          "kind": "LIVE_SYNTHETIC_BROWSER",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-alignment.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "队列/历史/身份/结果分区清楚，未读取不伪空；截止过期0秒有服务端最终复核说明。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.approval.02",
+      "module": "审批中心",
+      "requirement": "影响预演卡：逐条列出受影响对象",
+      "implementation_owner": "F",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/approvals",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "支持结构化dry-run工具的逐对象预演持久化并绑定call/参数指纹，最多20对象含计数/截断；不支持/失败/旧Run保持未知，不从入参猜影响，不保证任意真实工具预演。",
+      "visual_assertions": "逐对象预演、计数/截断/来源与当前call绑定清楚",
+      "permission_assertions": "批准不替代基础授权；只给当前合格审批人最小投影",
+      "exception_assertions": "不支持/失败/旧Run预演保持未知；参数/资源版本变化旧预演失效",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/07-approval-card-approve.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/07-approval-card-reject.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-approval-closeout.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-core-flow.test.mjs",
+          "kind": "LIVE_SYNTHETIC_BROWSER",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "本机预演一对象、保存时间及待批有效期可见；来源缺失明确不可核验，不伪零。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.approval.03",
+      "module": "审批中心",
+      "requirement": "通过 / 驳回 / 超时三种结果与后续 Run 状态",
+      "implementation_owner": "F",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/approvals",
+      "baseline_state": "已实现（本机显式策略）",
+      "functional_gap_to_retain": "批准/驳回复用原执行；过期批准拒绝，显式expire可记录拒绝并收口Run，禁止静默重试；不配置后台自动超时任务。",
+      "visual_assertions": "通过/驳回/过期回执及同Run后续状态可追踪",
+      "permission_assertions": "审批资格/本人回执与一次执行均服务端校验",
+      "exception_assertions": "双击/并发/响应丢失不重批；未知不当拒绝，过期不能批准",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/07-approval-card-approve.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/07-approval-card-reject.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-approval-closeout.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-core-flow.test.mjs",
+          "kind": "LIVE_SYNTHETIC_BROWSER",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/prototype-alignment.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "PARTIAL_REGION_REVIEWED",
+        "note": "批准/驳回预览与显式过期入口可见，非所有终态结果同屏；动作结果由测试。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.approval.04",
+      "module": "审批中心",
+      "requirement": "审批历史与审计留痕",
+      "implementation_owner": "F",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/approvals",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "本人发起/处理历史与租户管理员最小投影分页、Run事件及审计回执已实现；历史权限/游标实时重验，不宣称全域无限历史或正式审计保留SLA。",
+      "visual_assertions": "历史结果/处理人/时间与Run链接清楚",
+      "permission_assertions": "本人发起/处理与管理员最小投影范围分开",
+      "exception_assertions": "游标/角色变化重验；历史失败不显示无记录，不透露未授权数量",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-approval-closeout.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-core-flow.test.mjs",
+          "kind": "LIVE_SYNTHETIC_BROWSER",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "MODULE_ENTRY_ONLY",
+        "note": "历史未读取与禁用控件可见，实际历史结果/分页拒绝由测试，不称完整历史视觉通过。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.audit-ops.01",
+      "module": "操作审计",
+      "requirement": "操作审计列表与筛选",
+      "implementation_owner": "G",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/audit",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "时间/操作者/动作/对象筛选与同租户分页已实现；详情重新验当前管理归属，无跨域全量审计聚合。",
+      "visual_assertions": "筛选/列表/分页和已应用范围清楚，错误使用alert",
+      "permission_assertions": "同租户且当前管理归属，不能用旧页绕撤权",
+      "exception_assertions": "未查询/授权空/筛选空/失败分开；失败后清旧数据及分页游标",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/04-release-audit.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/audit-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-audit-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-audit-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-g.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-tenant-audit.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-audit-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-audit-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "正常合成当前页、未授权未查询态、窄屏筛选与独立横滚表格。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_authz.py",
+            "services/console-api/tests/test_r2_tenant_governance.py",
+            "services/console-api/tests/test_r2_lifecycle_batches.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/e-authz-final.log",
+          "result": "63_PASS_GROUP_SCOPE",
+          "scope": "开发身份格式/重复拒绝、当前归属/跨租户/USER、治理成员/批次回调409未知；并非每文件覆盖本行全部语义"
+        },
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_h.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/h-delimiter-final.log",
+          "result": "3_PASS",
+          "scope": "结构化真实agent_id资源归属、含@分隔符隔离、历史无标记ADMIN失败关闭"
+        }
+      ],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.audit-ops.02",
+      "module": "操作审计",
+      "requirement": "操作详情与前后值对比",
+      "implementation_owner": "G",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/audit",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "授权详情与before/after并排已实现，新治理写记录摘要；旧审计无前后值时明确未记录，其他历史动作不能反推补全。",
+      "visual_assertions": "前后值双区、记录对象/时间/操作者；窄屏堆叠长JSON可读",
+      "permission_assertions": "详情重新验当前归属，不把列表元信息等同详情权限",
+      "exception_assertions": "旧记录无before/after显示未记录；切换/失败清旧详情，不反推内容",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-g.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-tenant-audit.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-audit-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-audit-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "NOT_VERIFIED_DETAIL_SPECIFIC",
+        "note": "仅有模块入口/其他子区域截图，不足以证明本子视图正常细节；保留待补证。",
+        "reviewer": "A"
+      },
+      "backend_permission_evidence": [
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_authz.py",
+            "services/console-api/tests/test_r2_tenant_governance.py",
+            "services/console-api/tests/test_r2_lifecycle_batches.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/e-authz-final.log",
+          "result": "63_PASS_GROUP_SCOPE",
+          "scope": "开发身份格式/重复拒绝、当前归属/跨租户/USER、治理成员/批次回调409未知；并非每文件覆盖本行全部语义"
+        },
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_h.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/h-delimiter-final.log",
+          "result": "3_PASS",
+          "scope": "结构化真实agent_id资源归属、含@分隔符隔离、历史无标记ADMIN失败关闭"
+        }
+      ],
+      "not_verified_detail": "前后值/详情行为有浏览器规格，当前已检视截图未包含详情双区；视觉为NOT_VERIFIED_DETAIL_SPECIFIC。",
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.audit-ops.03",
+      "module": "操作审计",
+      "requirement": "导出与保留期说明",
+      "implementation_owner": "G",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/audit",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "当前已授权页元信息CSV导出及公式转义、保留期说明已实现；非全量日志导出，未承诺固定留存天数或自动删除。",
+      "visual_assertions": "导出范围/数量与保留期未配置说明就近显示",
+      "permission_assertions": "只导出当前已授权页元信息，不含原始提示词/日志",
+      "exception_assertions": "CSV公式转义；未查询/加载/撤权后禁用导出，失败不伪生成全量",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/audit-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-audit-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-g.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-tenant-audit.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-audit-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-audit-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "导出当前页范围/重验与无固定保留承诺可读；CSV下载/撤权行为另计。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_authz.py",
+            "services/console-api/tests/test_r2_tenant_governance.py",
+            "services/console-api/tests/test_r2_lifecycle_batches.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/e-authz-final.log",
+          "result": "63_PASS_GROUP_SCOPE",
+          "scope": "开发身份格式/重复拒绝、当前归属/跨租户/USER、治理成员/批次回调409未知；并非每文件覆盖本行全部语义"
+        },
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_h.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/h-delimiter-final.log",
+          "result": "3_PASS",
+          "scope": "结构化真实agent_id资源归属、含@分隔符隔离、历史无标记ADMIN失败关闭"
+        }
+      ],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.tenant.01",
+      "module": "租户与成员",
+      "requirement": "租户信息与配额",
+      "implementation_owner": "G",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/tenant",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "租户名称/说明与Agent数量配额持久化，同事务创建入口执行限额；未实现模型/Token/存储等全资源配额与生产计量。",
+      "visual_assertions": "租户基本信息/配额/当前计数分区；未读取不显示真实0",
+      "permission_assertions": "租户管理员仅当前租户；服务端配额事务校验",
+      "exception_assertions": "首次/部分读取失败清相应旧值；非法配额不请求；未知写锁可核对",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/tenant-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-g.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-tenant-audit.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "成功合成值与拒绝后清空/数量尚未读取分开；窄屏表单可读。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_authz.py",
+            "services/console-api/tests/test_r2_tenant_governance.py",
+            "services/console-api/tests/test_r2_lifecycle_batches.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/e-authz-final.log",
+          "result": "63_PASS_GROUP_SCOPE",
+          "scope": "开发身份格式/重复拒绝、当前归属/跨租户/USER、治理成员/批次回调409未知；并非每文件覆盖本行全部语义"
+        }
+      ],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.tenant.02",
+      "module": "租户与成员",
+      "requirement": "分组与成员管理",
+      "implementation_owner": "G",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/tenant",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "当前租户治理组及已有目录成员选择/增删改已实现；不修改真实IdP组织/成员生命周期，治理组不等于签名令牌groups。",
+      "visual_assertions": "目录成员选择、治理组列表/编辑及IdP区别清楚",
+      "permission_assertions": "成员必须当前租户已有目录；治理组不授予签名JWT组权限",
+      "exception_assertions": "目录失败不当无成员；不存在成员/403/并发变更拒绝，未知保存不重投",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/tenant-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-g.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-tenant-audit.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "BOUNDED_REVIEWED",
+        "note": "当前目录/治理组与未读取禁写态可见；非正式IdP成员生命周期。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_authz.py",
+            "services/console-api/tests/test_r2_tenant_governance.py",
+            "services/console-api/tests/test_r2_lifecycle_batches.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/e-authz-final.log",
+          "result": "63_PASS_GROUP_SCOPE",
+          "scope": "开发身份格式/重复拒绝、当前归属/跨租户/USER、治理成员/批次回调409未知；并非每文件覆盖本行全部语义"
+        }
+      ],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.tenant.03",
+      "module": "租户与成员",
+      "requirement": "角色绑定与 Agent Owner 分配",
+      "implementation_owner": "G",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/tenant",
+      "baseline_state": "部分实现",
+      "functional_gap_to_retain": "实际Agent admins读取/替换与批次归属操作生效，Owner描述和ACL分离；正式IdP角色绑定仍未实现，不伪造角色授予成功。",
+      "visual_assertions": "业务Owner与实际admins区分；实际替换影响二次确认",
+      "permission_assertions": "当前租户管理员才改真实归属，不伪造IdP角色成功",
+      "exception_assertions": "切换Agent清旧admins；撤权/读取失败不留旧名单；未知替换只读核对",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_EVIDENCE_MAPPED_FINAL_RUN_PENDING",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/tenant-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png"
+      ],
+      "current_batch_test_evidence": [
+        {
+          "file": "apps/console-web/tests/browser/r2-console-closeout-g.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        },
+        {
+          "file": "apps/console-web/tests/browser/r2-tenant-audit.test.mjs",
+          "kind": "BROWSER_CONTRACT_OR_COMPATIBILITY",
+          "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+          "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+        }
+      ],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "PARTIAL_REGION_REVIEWED",
+        "note": "业务Owner/实际ACL区别与未选择Agent禁写态；未显示成功读取管理员名单。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_authz.py",
+            "services/console-api/tests/test_r2_tenant_governance.py",
+            "services/console-api/tests/test_r2_lifecycle_batches.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/e-authz-final.log",
+          "result": "63_PASS_GROUP_SCOPE",
+          "scope": "开发身份格式/重复拒绝、当前归属/跨租户/USER、治理成员/批次回调409未知；并非每文件覆盖本行全部语义"
+        }
+      ],
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    },
+    {
+      "id": "console.tenant.04",
+      "module": "租户与成员",
+      "requirement": "可见范围批量配置",
+      "implementation_owner": "G",
+      "backend_review_owner": "E",
+      "independent_acceptance_owner": "H",
+      "route": "/manage/lifecycle",
+      "baseline_state": "已实现（有界范围）",
+      "functional_gap_to_retain": "真实set_visibility批次冻结groups/roles/allowlist并逐项执行/重验/观察/ACK，Runtime新Run访问控制已接；非跨Agent原子事务，不将治理组自动映射IdP范围。",
+      "visual_assertions": "范围批次入口、逐项结果、非原子与ACK状态清楚",
+      "permission_assertions": "每项重新验Agent管理权和Runtime访问范围",
+      "exception_assertions": "部分失败/UNKNOWN不显示全批成功；新键不可绕未决claim，核对不再发写",
+      "common_accessibility_assertions": [
+        "1440px与390px同一状态检查；非必要页面横向溢出为失败",
+        "表单label、标题层次、键盘焦点、错误alert/状态status可达",
+        "确认弹层可取消/焦点管理，长标识和JSON不遮挡动作"
+      ],
+      "current_batch_result": "BOUNDED_BACKEND_AND_ENTRY_ONLY",
+      "current_batch_screenshots": [
+        "docs/evidence/r2-console-closeout-20261106/shots/tenant-390.png",
+        "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png"
+      ],
+      "current_batch_test_evidence": [],
+      "full_requirement_completed": false,
+      "shared_module_evidence": {
+        "file": "apps/console-web/tests/browser/r2-console-closeout-h.test.mjs",
+        "scope": "模块拒绝/未核验入口、1440/390和skip-link，仅共享外壳；不能当此子视图完整验收",
+        "screenshots": [
+          "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+          "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png"
+        ],
+        "result": "PENDING_ROOT_FINAL_BROWSER_RUN",
+        "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      },
+      "visual_review": {
+        "status": "ENTRY_LINK_ONLY",
+        "note": "只有到列表/批次入口，不证明逐项批次结果的视觉。",
+        "reviewer": "A",
+        "method": "actual view_image inspection"
+      },
+      "backend_permission_evidence": [
+        {
+          "files": [
+            "services/console-api/tests/test_console_closeout_authz.py",
+            "services/console-api/tests/test_r2_tenant_governance.py",
+            "services/console-api/tests/test_r2_lifecycle_batches.py"
+          ],
+          "log": "docs/evidence/r2-console-closeout-20261106/e-authz-final.log",
+          "result": "63_PASS_GROUP_SCOPE",
+          "scope": "开发身份格式/重复拒绝、当前归属/跨租户/USER、治理成员/批次回调409未知；并非每文件覆盖本行全部语义"
+        }
+      ],
+      "detail_specific_browser_status": "NOT_VERIFIED_CURRENT_BATCH_SET_VISIBILITY_BATCH_FLOW",
+      "not_verified_detail": "core-flow仅publish/offline批次、prototype-preflight仅选项预检，不冒充可见范围批次完整浏览器；本行当前后端test_existing_admin_and_visibility_services_apply_exact_explicit_changes等由E63已验。",
+      "current_batch_browser_reconciliation": {
+        "status": "MAPPED_CASES_PASS_NOT_FULL_REQUIREMENT",
+        "evidence": "docs/evidence/r2-console-closeout-20261106/browser-final.log"
+      }
+    }
+  ],
+  "baseline_screenshots": [
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/01-agents-before.png",
+      "width": 65536,
+      "height": 4292542531,
+      "state": "HTTP500_BACKEND_UNAVAILABLE",
+      "inspected_with": "view_image",
+      "accepted_scope": "当前错误态可见布局；不证明正常填充/真实权限/原型同态一致"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/02-agents-desktop-before.png",
+      "width": 65536,
+      "height": 4292542531,
+      "state": "HTTP500_BACKEND_UNAVAILABLE",
+      "inspected_with": "view_image",
+      "accepted_scope": "当前错误态可见布局；不证明正常填充/真实权限/原型同态一致"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/03-builder-before.png",
+      "width": 65536,
+      "height": 4292542531,
+      "state": "HTTP500_BACKEND_UNAVAILABLE",
+      "inspected_with": "view_image",
+      "accepted_scope": "当前错误态可见布局；不证明正常填充/真实权限/原型同态一致"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/04-release-before.png",
+      "width": 65536,
+      "height": 4292542531,
+      "state": "HTTP500_BACKEND_UNAVAILABLE",
+      "inspected_with": "view_image",
+      "accepted_scope": "当前错误态可见布局；不证明正常填充/真实权限/原型同态一致"
+    }
+  ],
+  "prototype_screenshots": [
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/05-prototype-agents.png",
+      "width": 65536,
+      "height": 4292542531,
+      "inspected_with": "view_image",
+      "scope": "静态原型模拟填充态；非真实业务/权限证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/06-prototype-versions.png",
+      "width": 65536,
+      "height": 4292542531,
+      "inspected_with": "view_image",
+      "scope": "静态原型模拟填充态；非真实业务/权限证明"
+    }
+  ],
+  "independent_source_review": {
+    "phase": "B_C_G_review_2",
+    "B": "源码已闭合初始伪零/加载误导，最终浏览器待集中",
+    "C": "成功刷新旧评测资格P1由主agent修复，源码复核闭合；新增第8浏览器待集中",
+    "G": "源码审查未见同级新阻断；最终截图/浏览器待集中",
+    "tests_not_repeated": true,
+    "application_not_modified": true,
+    "reviewed_screenshots": [
+      "07-prototype-diff.png",
+      "08-agents-live.png",
+      "14-audit-before.png",
+      "15-tenant-before.png"
+    ],
+    "source_hashes": {
+      "apps/console-web/src/views/Agents.vue": "7d8b8c491f4af7a2a42c41dd8bb31635e939ae7ee5d4d3f3a009518a2c57fac7",
+      "apps/console-web/src/views/AgentBuilder.vue": "eefffb603cbc517339e97e5ce19f83a793c6864897ed36ad923259673325f419",
+      "apps/console-web/src/views/AgentLifecycle.vue": "2949e0260c5006d1be5de9eef4976d0a5f0037520d48b0ed5342fb5edebf96f0",
+      "apps/console-web/src/components/VersionSnapshotSummary.vue": "5c73d9ce1705affb5257dcc80621f16984d049b3da2364a2704fdf81356cbb22",
+      "apps/console-web/src/views/Audit.vue": "6136a5699d3b3e00d5a48e5bfdcc4b55d7f78a13f44ac3a48a5bcb3c661307de",
+      "apps/console-web/src/views/TenantAdministration.vue": "e4ed5bae027b2b346c04c9a6986fb9b3896280d3db791f66e6fcda166967b130",
+      "apps/console-web/src/governance-readback.ts": "757367bf98f7c09f39c79f95bbd6221ac7a1f1866d0c7127c6c1aadc1e1eda53"
+    }
+  },
+  "verified_backend_run_summary": {
+    "console_full": {
+      "passed": 633,
+      "log": "docs/evidence/r2-console-closeout-20261106/console-acceptance.log"
+    },
+    "E_authz": {
+      "passed": 63,
+      "log": "docs/evidence/r2-console-closeout-20261106/e-authz-final.log"
+    },
+    "H_delimiter": {
+      "passed": 3,
+      "log": "docs/evidence/r2-console-closeout-20261106/h-delimiter-final.log"
+    },
+    "do_not_sum_overlapping_scopes": true,
+    "web_unit_reported_by_root": {
+      "passed": 660,
+      "scope": "Console+Portal+Desktop",
+      "log": "docs/evidence/r2-console-closeout-20261106/web-unit-acceptance.log",
+      "note": "此前606仅Console+Portal，不相加"
+    }
+  },
+  "inspected_current_screenshot_manifest": [
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/02-builder-capabilities.png",
+      "captured_pixel_width": 1280,
+      "captured_pixel_height": 720,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/03-release-gate.png",
+      "captured_pixel_width": 1280,
+      "captured_pixel_height": 720,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/04-release-audit.png",
+      "captured_pixel_width": 1280,
+      "captured_pixel_height": 720,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/06-debug-output.png",
+      "captured_pixel_width": 1280,
+      "captured_pixel_height": 720,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/07-approval-card-approve.png",
+      "captured_pixel_width": 1280,
+      "captured_pixel_height": 720,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/07-approval-card-reject.png",
+      "captured_pixel_width": 1280,
+      "captured_pixel_height": 720,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-1440.png",
+      "captured_pixel_width": 1440,
+      "captured_pixel_height": 1000,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/approval-closeout-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 1000,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/audit-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 1245,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/final-agents-live-1440.png",
+      "captured_pixel_width": 65536,
+      "captured_pixel_height": 4292542531,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/final-builder-live-1440.png",
+      "captured_pixel_width": 65536,
+      "captured_pixel_height": 4292542531,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-agents-1440.png",
+      "captured_pixel_width": 1440,
+      "captured_pixel_height": 1000,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-agents-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 1000,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-approval-1440.png",
+      "captured_pixel_width": 1440,
+      "captured_pixel_height": 1708,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-approval-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 2248,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-audit-1440.png",
+      "captured_pixel_width": 1440,
+      "captured_pixel_height": 1000,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-audit-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 1278,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-builder-1440.png",
+      "captured_pixel_width": 1440,
+      "captured_pixel_height": 1000,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-builder-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 1785,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-debug-1440.png",
+      "captured_pixel_width": 1440,
+      "captured_pixel_height": 1524,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-debug-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 2142,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-release-1440.png",
+      "captured_pixel_width": 1440,
+      "captured_pixel_height": 1082,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-release-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 1536,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-runs-1440.png",
+      "captured_pixel_width": 1440,
+      "captured_pixel_height": 1534,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-runs-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 2334,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-1440.png",
+      "captured_pixel_width": 1440,
+      "captured_pixel_height": 1796,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/h-tenant-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 2262,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/release-pair-1440.png",
+      "captured_pixel_width": 1164,
+      "captured_pixel_height": 683,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/release-pair-390.png",
+      "captured_pixel_width": 362,
+      "captured_pixel_height": 1099,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/run-console-diagnostic.png",
+      "captured_pixel_width": 1280,
+      "captured_pixel_height": 720,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    },
+    {
+      "path": "docs/evidence/r2-console-closeout-20261106/shots/tenant-390.png",
+      "captured_pixel_width": 390,
+      "captured_pixel_height": 2323,
+      "inspected_by": "A",
+      "method": "view_image",
+      "viewport_note": "文件名含1440/390为测试视口，元素截图实际像素可能更窄；没有使用viewport-override-unapplied图作390证明"
+    }
+  ],
+  "final_browser": {
+    "status": "PASS",
+    "file_count": 22,
+    "tests": 109,
+    "passed": 109,
+    "failed": 0,
+    "log": "docs/evidence/r2-console-closeout-20261106/browser-final.log",
+    "scope": "Signed synthetic real service flows plus routed HTTP contract UI checks; per-item visual/functional limits remain"
+  },
+  "frozen_mapping_ready": true
+}

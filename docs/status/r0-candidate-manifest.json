@@ -1,0 +1,1461 @@
+{
+  "reviewed_at": "2026-11-05T16:00:58+08:00",
+  "head": "20b4d84ad37acd55d46c7335f8efe9bfb2366fd8",
+  "branch": "main",
+  "scope": "R0 static candidate review; shared workspace snapshot, not a new test result",
+  "historical_groups": [
+    {
+      "id": "A_amount",
+      "historical_manifest": "docs/evidence/f10-amount-compare-20261105/source-manifest.json",
+      "file_count": 25,
+      "missing_count": 0,
+      "changed_count": 9,
+      "files": [
+        {
+          "path": "apps/console-web/src/components/OrderAmountCompare.vue",
+          "expected_sha256": "137574c2c3d47e671e576bd23718a7534d7ede7821c069c41087450968191bce",
+          "observed_sha256": "137574c2c3d47e671e576bd23718a7534d7ede7821c069c41087450968191bce",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/components/RunOutcome.vue",
+          "expected_sha256": "51b26d4a075a9b8e54a2b4594cbf0a4a1348c3c9f573ed18f9658c367e1c8db2",
+          "observed_sha256": "51b26d4a075a9b8e54a2b4594cbf0a4a1348c3c9f573ed18f9658c367e1c8db2",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/order-amount-compare-query.ts",
+          "expected_sha256": "c9fea5a509fccf6a049c4273d70096f3776ceccc99f23f99994d5553b4560f64",
+          "observed_sha256": "c9fea5a509fccf6a049c4273d70096f3776ceccc99f23f99994d5553b4560f64",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/order-amount-compare-result.ts",
+          "expected_sha256": "2c182cf17ccd8e8f8b891ae302b6bd45682f47bf20dea7d4a52ff7e737270c92",
+          "observed_sha256": "2c182cf17ccd8e8f8b891ae302b6bd45682f47bf20dea7d4a52ff7e737270c92",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/router.ts",
+          "expected_sha256": "ffbade76e2b2f816ac4ed60dbc8b390e75ff43c96060f0d92c35d55b14c9f962",
+          "observed_sha256": "bbc89de637b6f5f94b3c7be8655f12d8d29faeff77be5da1b4c4deb794aa4eaa",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "apps/console-web/src/views/Chat.vue",
+          "expected_sha256": "adbc7554020ab0713efd2d25658ad4f2b8d54b1e50a90559d998f0da198beeb1",
+          "observed_sha256": "011bc64ce54238ce38833f477bf40a138e913e0577a73398c1998d6850c4cd19",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "apps/console-web/src/views/OrderAmountCompare.vue",
+          "expected_sha256": "9414da469c0964b46e7baa4e62133decdfe12a32c1dff13a0e438cc3adbc2f71",
+          "observed_sha256": "9414da469c0964b46e7baa4e62133decdfe12a32c1dff13a0e438cc3adbc2f71",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/QueryWorkbench.vue",
+          "expected_sha256": "ef16b6114e641c38d0032ccc1acdfe957c3519e6062c088e6ad0137f3480650e",
+          "observed_sha256": "ef16b6114e641c38d0032ccc1acdfe957c3519e6062c088e6ad0137f3480650e",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/browser/order-amount-compare-incomplete.test.mjs",
+          "expected_sha256": "de22acba9881c2fa5df0e51e21c505aab2fe9705068842f8d430d508cee3c92c",
+          "observed_sha256": "de22acba9881c2fa5df0e51e21c505aab2fe9705068842f8d430d508cee3c92c",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/browser/order-amount-compare.test.mjs",
+          "expected_sha256": "f13462f0d9d633ec2eacb786f1e9984650671d1371474eaa5c3d317aac3213c6",
+          "observed_sha256": "f13462f0d9d633ec2eacb786f1e9984650671d1371474eaa5c3d317aac3213c6",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/order-amount-compare.test.mjs",
+          "expected_sha256": "2281096b56908f46d9dc0b89fcb889fb2bb36b073f6cf1ef536fa8c6db4176ea",
+          "observed_sha256": "2281096b56908f46d9dc0b89fcb889fb2bb36b073f6cf1ef536fa8c6db4176ea",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/portal-web/src/query-candidate.ts",
+          "expected_sha256": "734e3c41d44c45d4403bbd797e3c35b073148a5ea3770f3acd4cdd81ffa9da8a",
+          "observed_sha256": "bcb8169b8fbeb5223968bc7c981a61813dd1396a9366016a3a1bd53bdfee42f7",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "apps/portal-web/src/views/Queries.vue",
+          "expected_sha256": "8ad2a2fa95bebd274c03ae2dcac928d2a492b18d2d84ec74661c8b2b9cfdcb32",
+          "observed_sha256": "9d83d608ba42204d09088f4b630b95734f6d50e61f937f58bcddb3627055eec4",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "scripts/local_demo_f10.html",
+          "expected_sha256": "8fb12f032ab31cb4845715784c6ddadc3c2522595db3244d8da869c998d234f2",
+          "observed_sha256": "8fb12f032ab31cb4845715784c6ddadc3c2522595db3244d8da869c998d234f2",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/order_metrics_fixture.py",
+          "expected_sha256": "48848606eee768bda629d11a0584c738c6b9564f3826e91373a461626a167b7e",
+          "observed_sha256": "acbbb71af867e1b53028f085648c460a98340e3c4aceb2bd07c92d0a68181aad",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "scripts/start_local_demo.mjs",
+          "expected_sha256": "bc4e1e82c6560b346f50cd5a9473d09685e8afcd6ac77170b2d4b0aab63d3234",
+          "observed_sha256": "0170cba1508686b1d77820cdabbb2893feee587228850dd9f77bf0cc49879514",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "scripts/tests/f10-manual-browser.test.mjs",
+          "expected_sha256": "58c7435f9f7e65d5c8d0ceaaa30269d1df7aff24c25d6362e046b7224c681672",
+          "observed_sha256": "58c7435f9f7e65d5c8d0ceaaa30269d1df7aff24c25d6362e046b7224c681672",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/tests/f10-portal-browser.test.mjs",
+          "expected_sha256": "cd46478db277eca4f7c3a48ddb9dcc0bf598a001a5519b415c574411163a4d88",
+          "observed_sha256": "cd46478db277eca4f7c3a48ddb9dcc0bf598a001a5519b415c574411163a4d88",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/tests/f10-portal-candidate.test.mjs",
+          "expected_sha256": "cdfcdc473ec5bfe29fe87da56b76bf841aabc347c4bbf3d131133dc08f06f0c4",
+          "observed_sha256": "cdc105099367df413292a8329c8ec2604f89e5f90e57296e9133350552fe4fd9",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "scripts/verify_f10_portal_browser.mjs",
+          "expected_sha256": "11f6ee84509a297effb513e4562d646901a11d288a0a89e36f740c449a16213e",
+          "observed_sha256": "11f6ee84509a297effb513e4562d646901a11d288a0a89e36f740c449a16213e",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/verify_s12_browser.mjs",
+          "expected_sha256": "b20fb4bf1458ae94c916ff13c8acb67c662963b484d4f70f5a2e52c94e19fd3c",
+          "observed_sha256": "e5113a288bad35c26e644dfadf31b1160f6a3cb917e6ec58f2579b6745fe8c7c",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "scripts/verify_s12_workbench.py",
+          "expected_sha256": "abf398f8616c009b1d132fa96a5dc7f47a6076f5d25844889218567f2622fcb1",
+          "observed_sha256": "328364bf5f4f8483ef7a85c47db1d2decc3026fc8eb40645b6f754bc2b191550",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "services/data-hub/README.md",
+          "expected_sha256": "d00ad7e8575fa63504adeb15f7fd4e0920b0e1fddca131dd22796794024a7761",
+          "observed_sha256": "d00ad7e8575fa63504adeb15f7fd4e0920b0e1fddca131dd22796794024a7761",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "services/data-hub/src/data_hub/order_amount_compare.py",
+          "expected_sha256": "cca8431ce6bc7243344c2f5652b994a8dc80e884f153e0c9cfd44c9328fe501b",
+          "observed_sha256": "cca8431ce6bc7243344c2f5652b994a8dc80e884f153e0c9cfd44c9328fe501b",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "services/data-hub/tests/test_order_amount_compare.py",
+          "expected_sha256": "e679dd1247e343b98d836f76f8529989712090b17d12971a07dbd3fb71cefbb1",
+          "observed_sha256": "e679dd1247e343b98d836f76f8529989712090b17d12971a07dbd3fb71cefbb1",
+          "matches_historical_manifest": true
+        }
+      ]
+    },
+    {
+      "id": "B_experience",
+      "historical_manifest": "docs/evidence/frontend-experience-20261105/source-manifest.json",
+      "file_count": 57,
+      "missing_count": 0,
+      "changed_count": 7,
+      "files": [
+        {
+          "path": "README.zh-CN.md",
+          "expected_sha256": "4854c1fad9d7704d906792a8c6709fe5e363d25fe2f529bc188cb54a152f3631",
+          "observed_sha256": "c21dbfd71b4f5ef876075423e695852ef157771575635501312d1a0923437d09",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "apps/console-web/src/App.vue",
+          "expected_sha256": "d55d8209ed0538410199b0db8b737c69e5a8e7d7f5532d1840ee5ff97e2ba75e",
+          "observed_sha256": "f1809d2cbcbfc89808d7df60375286d1f4aa3f692757e551b8df864647477fe2",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "apps/console-web/src/components/BusinessQueryForm.vue",
+          "expected_sha256": "6b102b3a8b378c6e3473643949d8508a40c1604ff99733227547c653ddd0a548",
+          "observed_sha256": "6b102b3a8b378c6e3473643949d8508a40c1604ff99733227547c653ddd0a548",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/components/FeedbackAudit.vue",
+          "expected_sha256": "3d4af2b8ba54ff02a82f79ebb30bb0dcf25ff73060640b6904750cb39c1d875f",
+          "observed_sha256": "3d4af2b8ba54ff02a82f79ebb30bb0dcf25ff73060640b6904750cb39c1d875f",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/components/LocalIdentityPicker.vue",
+          "expected_sha256": "42be903b1a9687c042908c8df905402aa82a203d448f5d184884a56ef552fe5f",
+          "observed_sha256": "42be903b1a9687c042908c8df905402aa82a203d448f5d184884a56ef552fe5f",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/components/OrderAmountCompare.vue",
+          "expected_sha256": "137574c2c3d47e671e576bd23718a7534d7ede7821c069c41087450968191bce",
+          "observed_sha256": "137574c2c3d47e671e576bd23718a7534d7ede7821c069c41087450968191bce",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/components/RunOutcome.vue",
+          "expected_sha256": "51b26d4a075a9b8e54a2b4594cbf0a4a1348c3c9f573ed18f9658c367e1c8db2",
+          "observed_sha256": "51b26d4a075a9b8e54a2b4594cbf0a4a1348c3c9f573ed18f9658c367e1c8db2",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/components/TrustedFeedbackMetrics.vue",
+          "expected_sha256": "d7ce4e294c86f84e0ba9caf09223eceb0de8f5c3554a1ed42ff5e6b6b1c91038",
+          "observed_sha256": "d7ce4e294c86f84e0ba9caf09223eceb0de8f5c3554a1ed42ff5e6b6b1c91038",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/components/WorkspaceLink.vue",
+          "expected_sha256": "df2c9b83bbb5726034d9d281633eabd11db1216a7313c0f381a057c1dd511d42",
+          "observed_sha256": "df2c9b83bbb5726034d9d281633eabd11db1216a7313c0f381a057c1dd511d42",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/demo-context.ts",
+          "expected_sha256": "3dafe1d52e6a146f20422f2b5f9870de2ee4ac6f557ffbfd78557ee0e21a8c2e",
+          "observed_sha256": "3dafe1d52e6a146f20422f2b5f9870de2ee4ac6f557ffbfd78557ee0e21a8c2e",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/experience-catalog.ts",
+          "expected_sha256": "46956b4c6d509eade013c0a56ead50e7dc1571b4ab327da599f433ffb18e24b6",
+          "observed_sha256": "46956b4c6d509eade013c0a56ead50e7dc1571b4ab327da599f433ffb18e24b6",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/order-amount-compare-query.ts",
+          "expected_sha256": "c9fea5a509fccf6a049c4273d70096f3776ceccc99f23f99994d5553b4560f64",
+          "observed_sha256": "c9fea5a509fccf6a049c4273d70096f3776ceccc99f23f99994d5553b4560f64",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/order-amount-compare-result.ts",
+          "expected_sha256": "2c182cf17ccd8e8f8b891ae302b6bd45682f47bf20dea7d4a52ff7e737270c92",
+          "observed_sha256": "2c182cf17ccd8e8f8b891ae302b6bd45682f47bf20dea7d4a52ff7e737270c92",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/platform.css",
+          "expected_sha256": "c6ca90c856272b84bc82aff83c82d0f5866b5c163c0d8d6eeb66712222a18ee6",
+          "observed_sha256": "e5e222f27b5f724b40eb141ead2ba259091e0807424a0e225031f8432c72fc7a",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "apps/console-web/src/router.ts",
+          "expected_sha256": "8100a23719d0d9c8ffb1b6752250665d306fb2a96dd4d354ccb0d81520d99b16",
+          "observed_sha256": "bbc89de637b6f5f94b3c7be8655f12d8d29faeff77be5da1b4c4deb794aa4eaa",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "apps/console-web/src/views/A2AHost.vue",
+          "expected_sha256": "b8ec9ee277403cc143980f1ad3b234d018d979f5dc629421642c82b9983ba593",
+          "observed_sha256": "b8ec9ee277403cc143980f1ad3b234d018d979f5dc629421642c82b9983ba593",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/A2ATask.vue",
+          "expected_sha256": "4c4cf544b0761c3097212f4037885700bad835defde575a9b0b75d57d519de5c",
+          "observed_sha256": "4c4cf544b0761c3097212f4037885700bad835defde575a9b0b75d57d519de5c",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/BusinessQueries.vue",
+          "expected_sha256": "5d089ff22a3e90258b5613c72ebc71dce5ff37528b6da7b07a221f96826f463e",
+          "observed_sha256": "5d089ff22a3e90258b5613c72ebc71dce5ff37528b6da7b07a221f96826f463e",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/BusinessScenarios.vue",
+          "expected_sha256": "dee8123d0f04070dcd20aaf947cfde4738d12f9e5fc5e61f6e1fdb77a3b805b3",
+          "observed_sha256": "dee8123d0f04070dcd20aaf947cfde4738d12f9e5fc5e61f6e1fdb77a3b805b3",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/Chat.vue",
+          "expected_sha256": "12f773b941dd738defb61a6cd983d51f0ac7d427d162ddd6cbe1a8ffc9f3948d",
+          "observed_sha256": "011bc64ce54238ce38833f477bf40a138e913e0577a73398c1998d6850c4cd19",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "apps/console-web/src/views/Evaluations.vue",
+          "expected_sha256": "833151ac743fcaa9111e04cda8f519914868047f650d1ccb2c096e9c0ae18a05",
+          "observed_sha256": "833151ac743fcaa9111e04cda8f519914868047f650d1ccb2c096e9c0ae18a05",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/ExperienceHome.vue",
+          "expected_sha256": "41f842fd6a21a42c78572e5f63034d5a1ac4686ddd493c8fe1b7fbea1b2713e0",
+          "observed_sha256": "41f842fd6a21a42c78572e5f63034d5a1ac4686ddd493c8fe1b7fbea1b2713e0",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/NodeControl.vue",
+          "expected_sha256": "d2916ad2942c1ede983cedb4b6e098b30de6a8fa18b85988d74fd52e420af1fe",
+          "observed_sha256": "d2916ad2942c1ede983cedb4b6e098b30de6a8fa18b85988d74fd52e420af1fe",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/ObservationInbox.vue",
+          "expected_sha256": "31645347fc37c00202c18da3a9116bb97b8e7cf48c6dc94a5306f4c20b919da0",
+          "observed_sha256": "31645347fc37c00202c18da3a9116bb97b8e7cf48c6dc94a5306f4c20b919da0",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/OrderAmountCompare.vue",
+          "expected_sha256": "9414da469c0964b46e7baa4e62133decdfe12a32c1dff13a0e438cc3adbc2f71",
+          "observed_sha256": "9414da469c0964b46e7baa4e62133decdfe12a32c1dff13a0e438cc3adbc2f71",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/OwnerOperations.vue",
+          "expected_sha256": "8272ff5c7cc1ec18bbb3a38b7f7c9997e23c9c955e7dff1b19577de85ce319e4",
+          "observed_sha256": "8272ff5c7cc1ec18bbb3a38b7f7c9997e23c9c955e7dff1b19577de85ce319e4",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/QueryWorkbench.vue",
+          "expected_sha256": "ef16b6114e641c38d0032ccc1acdfe957c3519e6062c088e6ad0137f3480650e",
+          "observed_sha256": "ef16b6114e641c38d0032ccc1acdfe957c3519e6062c088e6ad0137f3480650e",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/browser/order-amount-compare-incomplete.test.mjs",
+          "expected_sha256": "de22acba9881c2fa5df0e51e21c505aab2fe9705068842f8d430d508cee3c92c",
+          "observed_sha256": "de22acba9881c2fa5df0e51e21c505aab2fe9705068842f8d430d508cee3c92c",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/browser/order-amount-compare.test.mjs",
+          "expected_sha256": "f13462f0d9d633ec2eacb786f1e9984650671d1371474eaa5c3d317aac3213c6",
+          "observed_sha256": "f13462f0d9d633ec2eacb786f1e9984650671d1371474eaa5c3d317aac3213c6",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/experience-catalog.test.mjs",
+          "expected_sha256": "ed18915ea870eaba447d6930060c9cafb561ecc09c4958db21471cc5f282be28",
+          "observed_sha256": "ed18915ea870eaba447d6930060c9cafb561ecc09c4958db21471cc5f282be28",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/experience-links.test.mjs",
+          "expected_sha256": "a8e6e3679a3ebb8cfc4489dffeefd36a30cb12fb01f0e09ee746df5278d51174",
+          "observed_sha256": "a8e6e3679a3ebb8cfc4489dffeefd36a30cb12fb01f0e09ee746df5278d51174",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/order-amount-compare.test.mjs",
+          "expected_sha256": "2281096b56908f46d9dc0b89fcb889fb2bb36b073f6cf1ef536fa8c6db4176ea",
+          "observed_sha256": "2281096b56908f46d9dc0b89fcb889fb2bb36b073f6cf1ef536fa8c6db4176ea",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/vite.config.ts",
+          "expected_sha256": "8a9ef3193744acab9c31dcd8d31cdb990a940edd16b3943ea837582998aabc26",
+          "observed_sha256": "8a9ef3193744acab9c31dcd8d31cdb990a940edd16b3943ea837582998aabc26",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/portal-web/src/demo.ts",
+          "expected_sha256": "9853bc58e8232aa764a9b9a2ac992c0711aa5d518acd1e705196ca4f743108bb",
+          "observed_sha256": "9853bc58e8232aa764a9b9a2ac992c0711aa5d518acd1e705196ca4f743108bb",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/portal-web/src/query-candidate.ts",
+          "expected_sha256": "bcb8169b8fbeb5223968bc7c981a61813dd1396a9366016a3a1bd53bdfee42f7",
+          "observed_sha256": "bcb8169b8fbeb5223968bc7c981a61813dd1396a9366016a3a1bd53bdfee42f7",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/portal-web/src/router.ts",
+          "expected_sha256": "8771ffef4ee7847aa55050566b791714ec7f3a9d7ff1bece2e904e59d1f2d428",
+          "observed_sha256": "8771ffef4ee7847aa55050566b791714ec7f3a9d7ff1bece2e904e59d1f2d428",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/portal-web/src/views/AgentList.vue",
+          "expected_sha256": "58a61cc3e8cb7f2b7a409655ee86519c3ba7ae3205ec443c6ca3bc14db614245",
+          "observed_sha256": "58a61cc3e8cb7f2b7a409655ee86519c3ba7ae3205ec443c6ca3bc14db614245",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/portal-web/src/views/Queries.vue",
+          "expected_sha256": "9d83d608ba42204d09088f4b630b95734f6d50e61f937f58bcddb3627055eec4",
+          "observed_sha256": "9d83d608ba42204d09088f4b630b95734f6d50e61f937f58bcddb3627055eec4",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/portal-web/src/views/Scenarios.vue",
+          "expected_sha256": "fecc78a2bc116034d52dfd6a6f7c133102a9e525f7ab48ae46d9c1a45f399d72",
+          "observed_sha256": "fecc78a2bc116034d52dfd6a6f7c133102a9e525f7ab48ae46d9c1a45f399d72",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/portal-web/vite.config.ts",
+          "expected_sha256": "e9a6fee9d5ba69e9cb16785c704bf2cc94bcc9e4b54872abe76482f4444e571c",
+          "observed_sha256": "e9a6fee9d5ba69e9cb16785c704bf2cc94bcc9e4b54872abe76482f4444e571c",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/demo-preflight.mjs",
+          "expected_sha256": "352e595ab93b4962154bb77fafab6692dabebc85ef98a7e91a23f2b42e5e299a",
+          "observed_sha256": "352e595ab93b4962154bb77fafab6692dabebc85ef98a7e91a23f2b42e5e299a",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/experience-links.mjs",
+          "expected_sha256": "5e86a028549dec4c949709a72b18d1b44bc106c3c8320c30810ddc4dfab2aa44",
+          "observed_sha256": "5e86a028549dec4c949709a72b18d1b44bc106c3c8320c30810ddc4dfab2aa44",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/local_demo_f10.html",
+          "expected_sha256": "8fb12f032ab31cb4845715784c6ddadc3c2522595db3244d8da869c998d234f2",
+          "observed_sha256": "8fb12f032ab31cb4845715784c6ddadc3c2522595db3244d8da869c998d234f2",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/order_metrics_fixture.py",
+          "expected_sha256": "acbbb71af867e1b53028f085648c460a98340e3c4aceb2bd07c92d0a68181aad",
+          "observed_sha256": "acbbb71af867e1b53028f085648c460a98340e3c4aceb2bd07c92d0a68181aad",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/start_local_demo.mjs",
+          "expected_sha256": "0170cba1508686b1d77820cdabbb2893feee587228850dd9f77bf0cc49879514",
+          "observed_sha256": "0170cba1508686b1d77820cdabbb2893feee587228850dd9f77bf0cc49879514",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/start_platform_experience.mjs",
+          "expected_sha256": "ac74fc84f217957da2ca85b07fc517dd7f01c5c1caf5c32dd19a4f98301eddfb",
+          "observed_sha256": "ac74fc84f217957da2ca85b07fc517dd7f01c5c1caf5c32dd19a4f98301eddfb",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/tests/experience-links.test.mjs",
+          "expected_sha256": "53f0ec8817c5df5b5d37619e1243b79a227adcf3fb37ce90208389dc5683df4c",
+          "observed_sha256": "53f0ec8817c5df5b5d37619e1243b79a227adcf3fb37ce90208389dc5683df4c",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/tests/f10-manual-browser.test.mjs",
+          "expected_sha256": "58c7435f9f7e65d5c8d0ceaaa30269d1df7aff24c25d6362e046b7224c681672",
+          "observed_sha256": "58c7435f9f7e65d5c8d0ceaaa30269d1df7aff24c25d6362e046b7224c681672",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/tests/f10-portal-browser.test.mjs",
+          "expected_sha256": "cd46478db277eca4f7c3a48ddb9dcc0bf598a001a5519b415c574411163a4d88",
+          "observed_sha256": "cd46478db277eca4f7c3a48ddb9dcc0bf598a001a5519b415c574411163a4d88",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/tests/f10-portal-candidate.test.mjs",
+          "expected_sha256": "cdc105099367df413292a8329c8ec2604f89e5f90e57296e9133350552fe4fd9",
+          "observed_sha256": "cdc105099367df413292a8329c8ec2604f89e5f90e57296e9133350552fe4fd9",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/tests/platform-experience-browser.test.mjs",
+          "expected_sha256": "a08f1bbd63f622e9cf2c3a1372921061061c58ec804bf64f5eb49aa57d886624",
+          "observed_sha256": "dfeeef429b89310c8cd0c1761bd42d916118bbbe567ec8220f34c47609fafd09",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "scripts/verify_f10_portal_browser.mjs",
+          "expected_sha256": "11f6ee84509a297effb513e4562d646901a11d288a0a89e36f740c449a16213e",
+          "observed_sha256": "11f6ee84509a297effb513e4562d646901a11d288a0a89e36f740c449a16213e",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/verify_s12_browser.mjs",
+          "expected_sha256": "b20fb4bf1458ae94c916ff13c8acb67c662963b484d4f70f5a2e52c94e19fd3c",
+          "observed_sha256": "e5113a288bad35c26e644dfadf31b1160f6a3cb917e6ec58f2579b6745fe8c7c",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "scripts/verify_s12_workbench.py",
+          "expected_sha256": "328364bf5f4f8483ef7a85c47db1d2decc3026fc8eb40645b6f754bc2b191550",
+          "observed_sha256": "328364bf5f4f8483ef7a85c47db1d2decc3026fc8eb40645b6f754bc2b191550",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "services/data-hub/README.md",
+          "expected_sha256": "d00ad7e8575fa63504adeb15f7fd4e0920b0e1fddca131dd22796794024a7761",
+          "observed_sha256": "d00ad7e8575fa63504adeb15f7fd4e0920b0e1fddca131dd22796794024a7761",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "services/data-hub/src/data_hub/order_amount_compare.py",
+          "expected_sha256": "cca8431ce6bc7243344c2f5652b994a8dc80e884f153e0c9cfd44c9328fe501b",
+          "observed_sha256": "cca8431ce6bc7243344c2f5652b994a8dc80e884f153e0c9cfd44c9328fe501b",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "services/data-hub/tests/test_order_amount_compare.py",
+          "expected_sha256": "e679dd1247e343b98d836f76f8529989712090b17d12971a07dbd3fb71cefbb1",
+          "observed_sha256": "e679dd1247e343b98d836f76f8529989712090b17d12971a07dbd3fb71cefbb1",
+          "matches_historical_manifest": true
+        }
+      ]
+    },
+    {
+      "id": "C_prototype",
+      "historical_manifest": "docs/evidence/prototype-implementation-20261105/source-manifest.json",
+      "file_count": 35,
+      "missing_count": 0,
+      "changed_count": 5,
+      "files": [
+        {
+          "path": ".gitignore",
+          "expected_sha256": "8cd52319bfc13e4e3693c816076ccf48a137fe4b7d41f744d3d5afffb610c223",
+          "observed_sha256": "3da1d00384e311e29f7d3f027f8ea3b404dcfcaf54f92348ad8ffc10294d27f4",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "AGENTS.md",
+          "expected_sha256": "fbd97cd1313b82ceb44ffda6e8f7203181dd82f8d67ccca74221e6541264ce20",
+          "observed_sha256": "dd3757a392273107bb3b2a87d1fa19cdf584553e16f7de304d49b576f105ddd6",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "README.zh-CN.md",
+          "expected_sha256": "d8b3f1a2b2f4bc9e7401220ab8c2c4e6281d7b229081309fb920487f9c9b38a4",
+          "observed_sha256": "c21dbfd71b4f5ef876075423e695852ef157771575635501312d1a0923437d09",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "apps/console-web/src/App.vue",
+          "expected_sha256": "f1809d2cbcbfc89808d7df60375286d1f4aa3f692757e551b8df864647477fe2",
+          "observed_sha256": "f1809d2cbcbfc89808d7df60375286d1f4aa3f692757e551b8df864647477fe2",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/router.ts",
+          "expected_sha256": "bbc89de637b6f5f94b3c7be8655f12d8d29faeff77be5da1b4c4deb794aa4eaa",
+          "observed_sha256": "bbc89de637b6f5f94b3c7be8655f12d8d29faeff77be5da1b4c4deb794aa4eaa",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/platform.css",
+          "expected_sha256": "e5e222f27b5f724b40eb141ead2ba259091e0807424a0e225031f8432c72fc7a",
+          "observed_sha256": "e5e222f27b5f724b40eb141ead2ba259091e0807424a0e225031f8432c72fc7a",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/console-client.ts",
+          "expected_sha256": "f0a0144e9a490809e1567b41810b0d54f6ea5f75e1f2603eaad299faf9f402d7",
+          "observed_sha256": "f0a0144e9a490809e1567b41810b0d54f6ea5f75e1f2603eaad299faf9f402d7",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/design-navigation.ts",
+          "expected_sha256": "7189d43586366155bfb6f556309004376d9f5067201671d6770da4a62e411707",
+          "observed_sha256": "7189d43586366155bfb6f556309004376d9f5067201671d6770da4a62e411707",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/components/DemoToolbar.vue",
+          "expected_sha256": "d407e28238cebecb94f35e6ad487d347e5441a57ac80bf6b558bc6643293ce4c",
+          "observed_sha256": "d407e28238cebecb94f35e6ad487d347e5441a57ac80bf6b558bc6643293ce4c",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/Agents.vue",
+          "expected_sha256": "79fdbe3de6b845f14a8e80848a88168613f8227f147d3cadbb9bc7cac47a9b94",
+          "observed_sha256": "79fdbe3de6b845f14a8e80848a88168613f8227f147d3cadbb9bc7cac47a9b94",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/AgentBuilder.vue",
+          "expected_sha256": "f83829e5e4db47f61d2c6c35305377e84e1b7e93e129c06abc868b9b04569b6c",
+          "observed_sha256": "f83829e5e4db47f61d2c6c35305377e84e1b7e93e129c06abc868b9b04569b6c",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/AgentLifecycle.vue",
+          "expected_sha256": "fd85bccf55e5f74e991de61055633fc3f8a0034d197f9a94ed189c2273f16052",
+          "observed_sha256": "fd85bccf55e5f74e991de61055633fc3f8a0034d197f9a94ed189c2273f16052",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/Chat.vue",
+          "expected_sha256": "011bc64ce54238ce38833f477bf40a138e913e0577a73398c1998d6850c4cd19",
+          "observed_sha256": "011bc64ce54238ce38833f477bf40a138e913e0577a73398c1998d6850c4cd19",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/Audit.vue",
+          "expected_sha256": "dba0a5b3a4d7a6c70d456a41179733232eec835db6cab57e26cffe06f6793dfa",
+          "observed_sha256": "dba0a5b3a4d7a6c70d456a41179733232eec835db6cab57e26cffe06f6793dfa",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/src/views/DesignScope.vue",
+          "expected_sha256": "a7e497da10cdaba5745eac94c6a20d0aaf187c815bd7bdfe9452daf4ae20c2fe",
+          "observed_sha256": "a7e497da10cdaba5745eac94c6a20d0aaf187c815bd7bdfe9452daf4ae20c2fe",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/browser/management.html",
+          "expected_sha256": "4c26bd09223826e9f1153f4f14313efbaecd10dc3ef4924e710d97290cae7322",
+          "observed_sha256": "4c26bd09223826e9f1153f4f14313efbaecd10dc3ef4924e710d97290cae7322",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/browser/prototype-alignment.test.mjs",
+          "expected_sha256": "a85441d0b01de9f021c6964e732848ff1f43f484430769347769ac490034bafc",
+          "observed_sha256": "a85441d0b01de9f021c6964e732848ff1f43f484430769347769ac490034bafc",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/browser/e2e.test.mjs",
+          "expected_sha256": "2c35a4756f905a55986b353ec013932ad7bc68b7eb8eec0bc66c3d268ee0b749",
+          "observed_sha256": "2c35a4756f905a55986b353ec013932ad7bc68b7eb8eec0bc66c3d268ee0b749",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/browser/ticket-readonly-demo.test.mjs",
+          "expected_sha256": "9697d0d4d6e85e45a0debe43036fb76e431458701137feaeff6d869da34ba9cf",
+          "observed_sha256": "9697d0d4d6e85e45a0debe43036fb76e431458701137feaeff6d869da34ba9cf",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/browser/sales-readonly-demo.test.mjs",
+          "expected_sha256": "5f9b0ce4a06c8238580702c2d7c5ae8017291c6e6a5c49d04aaa761ea4deff5d",
+          "observed_sha256": "5f9b0ce4a06c8238580702c2d7c5ae8017291c6e6a5c49d04aaa761ea4deff5d",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "apps/console-web/tests/browser/order-metrics-demo.test.mjs",
+          "expected_sha256": "546559abf4e807fac4c70fa55f311ec33cdb09e93b67e52ba749895dba825c7f",
+          "observed_sha256": "546559abf4e807fac4c70fa55f311ec33cdb09e93b67e52ba749895dba825c7f",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/verify_s12_browser.mjs",
+          "expected_sha256": "e5113a288bad35c26e644dfadf31b1160f6a3cb917e6ec58f2579b6745fe8c7c",
+          "observed_sha256": "e5113a288bad35c26e644dfadf31b1160f6a3cb917e6ec58f2579b6745fe8c7c",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "scripts/tests/platform-experience-browser.test.mjs",
+          "expected_sha256": "dfeeef429b89310c8cd0c1761bd42d916118bbbe567ec8220f34c47609fafd09",
+          "observed_sha256": "dfeeef429b89310c8cd0c1761bd42d916118bbbe567ec8220f34c47609fafd09",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "docs/design/README.md",
+          "expected_sha256": "472db2fcc6209416590aa07dcf2c47c79a703217b0e104a8f0680594f2f056af",
+          "observed_sha256": "d01b9a03ed055c86a25240e99cb9e0a0aeeb8185d8f3d49b9bf5697701223b88",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+          "expected_sha256": "f0effe1dc3cff99c7272fb2066f9b5552ea92fcbfa43834ded8af99d5faaf2c7",
+          "observed_sha256": "f0effe1dc3cff99c7272fb2066f9b5552ea92fcbfa43834ded8af99d5faaf2c7",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "docs/design/acceptance-matrix.csv",
+          "expected_sha256": "ebe771b76321bf9c82ed0f49af92c7e8fb2d257fbefcbb83782e397b5f3add47",
+          "observed_sha256": "ebe771b76321bf9c82ed0f49af92c7e8fb2d257fbefcbb83782e397b5f3add47",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "docs/design/functional-gaps.md",
+          "expected_sha256": "ef3b84cc031d1658132f9af8292883654ad542670d1733d45c568eef989e9150",
+          "observed_sha256": "ef3b84cc031d1658132f9af8292883654ad542670d1733d45c568eef989e9150",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "docs/design/gap-register.json",
+          "expected_sha256": "f0d04699c0a727b1bf81cd03c654518c6cf10761838e3792d56b1028ac048b7a",
+          "observed_sha256": "f0d04699c0a727b1bf81cd03c654518c6cf10761838e3792d56b1028ac048b7a",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "docs/design/implementation-plan.md",
+          "expected_sha256": "e239fe20285093946766bd45ce3c767946a11dc9007fb2e5e912cfb4d7a4a5da",
+          "observed_sha256": "83283ffaef5dc52ece4f5f782f0ee2789791b141edf213548a144670123ee67c",
+          "matches_historical_manifest": false
+        },
+        {
+          "path": "docs/design/prototype-registry.json",
+          "expected_sha256": "8d2e7f0adcdc0aa6788b22a3bc7f8fc083d82ce4bdbb0048c3985f1ee78d45c6",
+          "observed_sha256": "8d2e7f0adcdc0aa6788b22a3bc7f8fc083d82ce4bdbb0048c3985f1ee78d45c6",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "docs/design/企业级AI能力平台_平台定位路线调研报告.docx",
+          "expected_sha256": "65f1ae77865c8baca997978fdc48d895802a97dc45444d4fb82b879700008e0a",
+          "observed_sha256": "65f1ae77865c8baca997978fdc48d895802a97dc45444d4fb82b879700008e0a",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "docs/design/企业级AI能力平台_开源项目与最佳实践调研报告.docx",
+          "expected_sha256": "f1c9408b69e1fce0416f4fd0d6c22d60ecbe7fc65d17ef045880c8b5c6256881",
+          "observed_sha256": "f1c9408b69e1fce0416f4fd0d6c22d60ecbe7fc65d17ef045880c8b5c6256881",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "docs/design/企业级AI能力平台_技术实现方案.docx",
+          "expected_sha256": "1babbc496de170e93573d9ce010f68bf3c98ae1e4f74c0ac26f546564bbbd832",
+          "observed_sha256": "1babbc496de170e93573d9ce010f68bf3c98ae1e4f74c0ac26f546564bbbd832",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "docs/design/企业级AI能力平台建设方案_V1.2.docx",
+          "expected_sha256": "6bf9f51aec76d696e225040c00a6aa825192e490a3a3cb388236dd0e0cd8e203",
+          "observed_sha256": "6bf9f51aec76d696e225040c00a6aa825192e490a3a3cb388236dd0e0cd8e203",
+          "matches_historical_manifest": true
+        },
+        {
+          "path": "docs/design/企业级AI能力平台技术架构图_V1.2.html",
+          "expected_sha256": "e537d0c651f1283b1fba5003ed3e365ad7ed8265cdfa99c754085428eeac818d",
+          "observed_sha256": "e537d0c651f1283b1fba5003ed3e365ad7ed8265cdfa99c754085428eeac818d",
+          "matches_historical_manifest": true
+        }
+      ]
+    }
+  ],
+  "candidate_union": [
+    {
+      "path": ".gitignore",
+      "sha256_at_review": "3da1d00384e311e29f7d3f027f8ea3b404dcfcaf54f92348ad8ffc10294d27f4",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256_at_review": "dd3757a392273107bb3b2a87d1fa19cdf584553e16f7de304d49b576f105ddd6",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "README.zh-CN.md",
+      "sha256_at_review": "c21dbfd71b4f5ef876075423e695852ef157771575635501312d1a0923437d09",
+      "historical_groups": [
+        "B_experience",
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/App.vue",
+      "sha256_at_review": "f1809d2cbcbfc89808d7df60375286d1f4aa3f692757e551b8df864647477fe2",
+      "historical_groups": [
+        "B_experience",
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/components/BusinessQueryForm.vue",
+      "sha256_at_review": "6b102b3a8b378c6e3473643949d8508a40c1604ff99733227547c653ddd0a548",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/components/DemoToolbar.vue",
+      "sha256_at_review": "d407e28238cebecb94f35e6ad487d347e5441a57ac80bf6b558bc6643293ce4c",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/components/FeedbackAudit.vue",
+      "sha256_at_review": "3d4af2b8ba54ff02a82f79ebb30bb0dcf25ff73060640b6904750cb39c1d875f",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/components/LocalIdentityPicker.vue",
+      "sha256_at_review": "42be903b1a9687c042908c8df905402aa82a203d448f5d184884a56ef552fe5f",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/components/OrderAmountCompare.vue",
+      "sha256_at_review": "137574c2c3d47e671e576bd23718a7534d7ede7821c069c41087450968191bce",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/components/RunOutcome.vue",
+      "sha256_at_review": "51b26d4a075a9b8e54a2b4594cbf0a4a1348c3c9f573ed18f9658c367e1c8db2",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/components/TrustedFeedbackMetrics.vue",
+      "sha256_at_review": "d7ce4e294c86f84e0ba9caf09223eceb0de8f5c3554a1ed42ff5e6b6b1c91038",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/components/WorkspaceLink.vue",
+      "sha256_at_review": "df2c9b83bbb5726034d9d281633eabd11db1216a7313c0f381a057c1dd511d42",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/console-client.ts",
+      "sha256_at_review": "f0a0144e9a490809e1567b41810b0d54f6ea5f75e1f2603eaad299faf9f402d7",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/demo-context.ts",
+      "sha256_at_review": "3dafe1d52e6a146f20422f2b5f9870de2ee4ac6f557ffbfd78557ee0e21a8c2e",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/design-navigation.ts",
+      "sha256_at_review": "7189d43586366155bfb6f556309004376d9f5067201671d6770da4a62e411707",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/experience-catalog.ts",
+      "sha256_at_review": "46956b4c6d509eade013c0a56ead50e7dc1571b4ab327da599f433ffb18e24b6",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/order-amount-compare-query.ts",
+      "sha256_at_review": "c9fea5a509fccf6a049c4273d70096f3776ceccc99f23f99994d5553b4560f64",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/order-amount-compare-result.ts",
+      "sha256_at_review": "2c182cf17ccd8e8f8b891ae302b6bd45682f47bf20dea7d4a52ff7e737270c92",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/platform.css",
+      "sha256_at_review": "e5e222f27b5f724b40eb141ead2ba259091e0807424a0e225031f8432c72fc7a",
+      "historical_groups": [
+        "B_experience",
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/router.ts",
+      "sha256_at_review": "bbc89de637b6f5f94b3c7be8655f12d8d29faeff77be5da1b4c4deb794aa4eaa",
+      "historical_groups": [
+        "A_amount",
+        "B_experience",
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/A2AHost.vue",
+      "sha256_at_review": "b8ec9ee277403cc143980f1ad3b234d018d979f5dc629421642c82b9983ba593",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/A2ATask.vue",
+      "sha256_at_review": "4c4cf544b0761c3097212f4037885700bad835defde575a9b0b75d57d519de5c",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/AgentBuilder.vue",
+      "sha256_at_review": "f83829e5e4db47f61d2c6c35305377e84e1b7e93e129c06abc868b9b04569b6c",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/AgentLifecycle.vue",
+      "sha256_at_review": "fd85bccf55e5f74e991de61055633fc3f8a0034d197f9a94ed189c2273f16052",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/Agents.vue",
+      "sha256_at_review": "79fdbe3de6b845f14a8e80848a88168613f8227f147d3cadbb9bc7cac47a9b94",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/Audit.vue",
+      "sha256_at_review": "dba0a5b3a4d7a6c70d456a41179733232eec835db6cab57e26cffe06f6793dfa",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/BusinessQueries.vue",
+      "sha256_at_review": "5d089ff22a3e90258b5613c72ebc71dce5ff37528b6da7b07a221f96826f463e",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/BusinessScenarios.vue",
+      "sha256_at_review": "dee8123d0f04070dcd20aaf947cfde4738d12f9e5fc5e61f6e1fdb77a3b805b3",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/Chat.vue",
+      "sha256_at_review": "011bc64ce54238ce38833f477bf40a138e913e0577a73398c1998d6850c4cd19",
+      "historical_groups": [
+        "A_amount",
+        "B_experience",
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/DesignScope.vue",
+      "sha256_at_review": "a7e497da10cdaba5745eac94c6a20d0aaf187c815bd7bdfe9452daf4ae20c2fe",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/Evaluations.vue",
+      "sha256_at_review": "833151ac743fcaa9111e04cda8f519914868047f650d1ccb2c096e9c0ae18a05",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/ExperienceHome.vue",
+      "sha256_at_review": "41f842fd6a21a42c78572e5f63034d5a1ac4686ddd493c8fe1b7fbea1b2713e0",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/NodeControl.vue",
+      "sha256_at_review": "d2916ad2942c1ede983cedb4b6e098b30de6a8fa18b85988d74fd52e420af1fe",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/ObservationInbox.vue",
+      "sha256_at_review": "31645347fc37c00202c18da3a9116bb97b8e7cf48c6dc94a5306f4c20b919da0",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/OrderAmountCompare.vue",
+      "sha256_at_review": "9414da469c0964b46e7baa4e62133decdfe12a32c1dff13a0e438cc3adbc2f71",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/OwnerOperations.vue",
+      "sha256_at_review": "8272ff5c7cc1ec18bbb3a38b7f7c9997e23c9c955e7dff1b19577de85ce319e4",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/src/views/QueryWorkbench.vue",
+      "sha256_at_review": "ef16b6114e641c38d0032ccc1acdfe957c3519e6062c088e6ad0137f3480650e",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/browser/e2e.test.mjs",
+      "sha256_at_review": "2c35a4756f905a55986b353ec013932ad7bc68b7eb8eec0bc66c3d268ee0b749",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/browser/management.html",
+      "sha256_at_review": "4c26bd09223826e9f1153f4f14313efbaecd10dc3ef4924e710d97290cae7322",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/browser/order-amount-compare-incomplete.test.mjs",
+      "sha256_at_review": "de22acba9881c2fa5df0e51e21c505aab2fe9705068842f8d430d508cee3c92c",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/browser/order-amount-compare.test.mjs",
+      "sha256_at_review": "f13462f0d9d633ec2eacb786f1e9984650671d1371474eaa5c3d317aac3213c6",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/browser/order-metrics-demo.test.mjs",
+      "sha256_at_review": "546559abf4e807fac4c70fa55f311ec33cdb09e93b67e52ba749895dba825c7f",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/browser/prototype-alignment.test.mjs",
+      "sha256_at_review": "a85441d0b01de9f021c6964e732848ff1f43f484430769347769ac490034bafc",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/browser/sales-readonly-demo.test.mjs",
+      "sha256_at_review": "5f9b0ce4a06c8238580702c2d7c5ae8017291c6e6a5c49d04aaa761ea4deff5d",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/browser/ticket-readonly-demo.test.mjs",
+      "sha256_at_review": "9697d0d4d6e85e45a0debe43036fb76e431458701137feaeff6d869da34ba9cf",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/experience-catalog.test.mjs",
+      "sha256_at_review": "ed18915ea870eaba447d6930060c9cafb561ecc09c4958db21471cc5f282be28",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/experience-links.test.mjs",
+      "sha256_at_review": "a8e6e3679a3ebb8cfc4489dffeefd36a30cb12fb01f0e09ee746df5278d51174",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/tests/order-amount-compare.test.mjs",
+      "sha256_at_review": "2281096b56908f46d9dc0b89fcb889fb2bb36b073f6cf1ef536fa8c6db4176ea",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/console-web/vite.config.ts",
+      "sha256_at_review": "8a9ef3193744acab9c31dcd8d31cdb990a940edd16b3943ea837582998aabc26",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/portal-web/src/demo.ts",
+      "sha256_at_review": "9853bc58e8232aa764a9b9a2ac992c0711aa5d518acd1e705196ca4f743108bb",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/portal-web/src/query-candidate.ts",
+      "sha256_at_review": "bcb8169b8fbeb5223968bc7c981a61813dd1396a9366016a3a1bd53bdfee42f7",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/portal-web/src/router.ts",
+      "sha256_at_review": "8771ffef4ee7847aa55050566b791714ec7f3a9d7ff1bece2e904e59d1f2d428",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/portal-web/src/views/AgentList.vue",
+      "sha256_at_review": "58a61cc3e8cb7f2b7a409655ee86519c3ba7ae3205ec443c6ca3bc14db614245",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/portal-web/src/views/Queries.vue",
+      "sha256_at_review": "9d83d608ba42204d09088f4b630b95734f6d50e61f937f58bcddb3627055eec4",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/portal-web/src/views/Scenarios.vue",
+      "sha256_at_review": "fecc78a2bc116034d52dfd6a6f7c133102a9e525f7ab48ae46d9c1a45f399d72",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "apps/portal-web/vite.config.ts",
+      "sha256_at_review": "e9a6fee9d5ba69e9cb16785c704bf2cc94bcc9e4b54872abe76482f4444e571c",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "docs/design/README.md",
+      "sha256_at_review": "d01b9a03ed055c86a25240e99cb9e0a0aeeb8185d8f3d49b9bf5697701223b88",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/V1.2企业级AI能力平台原型-2版.html",
+      "sha256_at_review": "f0effe1dc3cff99c7272fb2066f9b5552ea92fcbfa43834ded8af99d5faaf2c7",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/acceptance-matrix.csv",
+      "sha256_at_review": "ebe771b76321bf9c82ed0f49af92c7e8fb2d257fbefcbb83782e397b5f3add47",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/functional-gaps.md",
+      "sha256_at_review": "ef3b84cc031d1658132f9af8292883654ad542670d1733d45c568eef989e9150",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/gap-register.json",
+      "sha256_at_review": "f0d04699c0a727b1bf81cd03c654518c6cf10761838e3792d56b1028ac048b7a",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/implementation-plan.md",
+      "sha256_at_review": "83283ffaef5dc52ece4f5f782f0ee2789791b141edf213548a144670123ee67c",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/prototype-registry.json",
+      "sha256_at_review": "8d2e7f0adcdc0aa6788b22a3bc7f8fc083d82ce4bdbb0048c3985f1ee78d45c6",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/企业级AI能力平台_平台定位路线调研报告.docx",
+      "sha256_at_review": "65f1ae77865c8baca997978fdc48d895802a97dc45444d4fb82b879700008e0a",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/企业级AI能力平台_开源项目与最佳实践调研报告.docx",
+      "sha256_at_review": "f1c9408b69e1fce0416f4fd0d6c22d60ecbe7fc65d17ef045880c8b5c6256881",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/企业级AI能力平台_技术实现方案.docx",
+      "sha256_at_review": "1babbc496de170e93573d9ce010f68bf3c98ae1e4f74c0ac26f546564bbbd832",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/企业级AI能力平台建设方案_V1.2.docx",
+      "sha256_at_review": "6bf9f51aec76d696e225040c00a6aa825192e490a3a3cb388236dd0e0cd8e203",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "docs/design/企业级AI能力平台技术架构图_V1.2.html",
+      "sha256_at_review": "e537d0c651f1283b1fba5003ed3e365ad7ed8265cdfa99c754085428eeac818d",
+      "historical_groups": [
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "scripts/demo-preflight.mjs",
+      "sha256_at_review": "352e595ab93b4962154bb77fafab6692dabebc85ef98a7e91a23f2b42e5e299a",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/experience-links.mjs",
+      "sha256_at_review": "5e86a028549dec4c949709a72b18d1b44bc106c3c8320c30810ddc4dfab2aa44",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/local_demo_f10.html",
+      "sha256_at_review": "8fb12f032ab31cb4845715784c6ddadc3c2522595db3244d8da869c998d234f2",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/order_metrics_fixture.py",
+      "sha256_at_review": "acbbb71af867e1b53028f085648c460a98340e3c4aceb2bd07c92d0a68181aad",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/start_local_demo.mjs",
+      "sha256_at_review": "0170cba1508686b1d77820cdabbb2893feee587228850dd9f77bf0cc49879514",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/start_platform_experience.mjs",
+      "sha256_at_review": "ac74fc84f217957da2ca85b07fc517dd7f01c5c1caf5c32dd19a4f98301eddfb",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/tests/experience-links.test.mjs",
+      "sha256_at_review": "53f0ec8817c5df5b5d37619e1243b79a227adcf3fb37ce90208389dc5683df4c",
+      "historical_groups": [
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/tests/f10-manual-browser.test.mjs",
+      "sha256_at_review": "58c7435f9f7e65d5c8d0ceaaa30269d1df7aff24c25d6362e046b7224c681672",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/tests/f10-portal-browser.test.mjs",
+      "sha256_at_review": "cd46478db277eca4f7c3a48ddb9dcc0bf598a001a5519b415c574411163a4d88",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/tests/f10-portal-candidate.test.mjs",
+      "sha256_at_review": "cdc105099367df413292a8329c8ec2604f89e5f90e57296e9133350552fe4fd9",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/tests/platform-experience-browser.test.mjs",
+      "sha256_at_review": "dfeeef429b89310c8cd0c1761bd42d916118bbbe567ec8220f34c47609fafd09",
+      "historical_groups": [
+        "B_experience",
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "scripts/verify_f10_portal_browser.mjs",
+      "sha256_at_review": "11f6ee84509a297effb513e4562d646901a11d288a0a89e36f740c449a16213e",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "scripts/verify_s12_browser.mjs",
+      "sha256_at_review": "e5113a288bad35c26e644dfadf31b1160f6a3cb917e6ec58f2579b6745fe8c7c",
+      "historical_groups": [
+        "A_amount",
+        "B_experience",
+        "C_prototype"
+      ]
+    },
+    {
+      "path": "scripts/verify_s12_workbench.py",
+      "sha256_at_review": "328364bf5f4f8483ef7a85c47db1d2decc3026fc8eb40645b6f754bc2b191550",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "services/data-hub/README.md",
+      "sha256_at_review": "d00ad7e8575fa63504adeb15f7fd4e0920b0e1fddca131dd22796794024a7761",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "services/data-hub/src/data_hub/order_amount_compare.py",
+      "sha256_at_review": "cca8431ce6bc7243344c2f5652b994a8dc80e884f153e0c9cfd44c9328fe501b",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    },
+    {
+      "path": "services/data-hub/tests/test_order_amount_compare.py",
+      "sha256_at_review": "e679dd1247e343b98d836f76f8529989712090b17d12971a07dbd3fb71cefbb1",
+      "historical_groups": [
+        "A_amount",
+        "B_experience"
+      ]
+    }
+  ],
+  "excluded_historical_desktop_diagnostics": [
+    {
+      "path": "apps/desktop/native-candidate/tools/audit_g2_a.py",
+      "sha256_at_review": "38399892c1753bf4d177fa309fdccbe70e3a9548314667919b843d2d517eb8ad"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/audit_g2_a_apfs.py",
+      "sha256_at_review": "7e64fbe78b48c56c8f268903d25a6c9a50a877bd8dca3d5eee2f7e3d9d845694"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/diagnose_g2b_runtime.py",
+      "sha256_at_review": "e42ac4a6a97446023445e7fe7ec859f38f86ee87852c9b90327b2f59ed95f56a"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/download_g1.py",
+      "sha256_at_review": "1acdc8e4ba5a8981fa6a3f2ee67061e5138749218ef2e9d25c45962d4093fee7"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/g2b_ssl_preflight.py",
+      "sha256_at_review": "3494b3e3d65169dfd1db978c7f3cbf661160471f8ca1672fa3ad3ddf52a742f8"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/g2b_toolchain_preflight.py",
+      "sha256_at_review": "7d5446511e215a84bcdf7ed3ce97853ad2d1e091cb852e8b2f46cbc08960bd6b"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/inspect_sizes.py",
+      "sha256_at_review": "2c6eb5e1c86d7d8d83303e0eda38a1ca9235b29005c711505cdd1b0ce4b74fe4"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/probe_dyld_literals.py",
+      "sha256_at_review": "f2cdff80389ee3a2fbb39ec11c3c9dd975c0b2cdf175dbd0116a4bf978c97f1a"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/probe_dyld_paths.py",
+      "sha256_at_review": "ce5be2db58c28aad2de21e576f60b623a9ca760b86e03383b4eaf3ba6dbde169"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/probe_dyld_roots.py",
+      "sha256_at_review": "1b3cb3f2dfdac188fe4e2d0c64b3660941915aa23f49f64e16ce59bf1dea1941"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/probe_g2b.py",
+      "sha256_at_review": "b426041b45c612f962e52dabc22b50bee1e94e603ec6258739021ef438180eca"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/probe_g2b_cryptex.py",
+      "sha256_at_review": "2cf709c3b1647c7ee149cce2a41365f691d2dca3b9d5c8ec976c2add229fdefc"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/probe_g2b_exact.py",
+      "sha256_at_review": "a7e78c0951ea836784a9f82de3f7a626055c0c1766485c96400abce75bcb5c65"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/probe_g2b_fixed.py",
+      "sha256_at_review": "e69937ba1d1e04d79a8db316fd66d903edb791b15da3aba82aa6c6190cb1147a"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/probe_g2b_resources.py",
+      "sha256_at_review": "ddae415f56e5a04d5412045f6a1e3c8257a9c31d4ba4cc8a73fc602236badee9"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/probe_g2b_rss_tree.py",
+      "sha256_at_review": "d3f96ee62c4ab3c48e8687a23de213743b36dc469af60ec4ac7f21808c2a67b2"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/probe_runtime_reads.py",
+      "sha256_at_review": "abbe46135c1f406883c46fcc6785337ee00e7df53fa844e07999f9dcb1605d36"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/resolve_local_closure.py",
+      "sha256_at_review": "7ca0e6e4ca83b50bda2f08b07f2eddc692abcbd0d2a5e8fffc9fbc358a40d050"
+    },
+    {
+      "path": "apps/desktop/native-candidate/tools/resolve_metadata.py",
+      "sha256_at_review": "a312fc0b95af6323e45470c610bbe2e2fff641dd98d97cf8b3e45497c07d4471"
+    }
+  ],
+  "review_findings": [
+    {
+      "id": "R0-P1-001",
+      "priority": "P1",
+      "status": "open",
+      "owner": "frontend integration",
+      "file": "apps/console-web/src/views/AgentBuilder.vue",
+      "lines": [
+        35,
+        49
+      ],
+      "summary": "Saving metadata of an existing draft can replace absent tools with [] and custom core_tool_limit with 20, changing runtime semantics.",
+      "evidence": "services/runtime/src/runtime/assemble/assembler.py:202-203",
+      "fix": "Preserve absent versus explicit-empty tools and existing core limit unless explicitly edited; add regression."
+    }
+  ],
+  "delivery_recommendation": "Conditional continuation: fix R0-P1-001 and run final combined scoped verification; do not claim original manifests cover changed shared files. No commit/push approval inferred."
+}

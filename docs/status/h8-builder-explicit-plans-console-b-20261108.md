@@ -1,0 +1,15 @@
+# 精确聊天指令：非LLM草稿编译服务
+
+新增独立Console builder_explicit_plans.py，async compile_explicit(cmd,sid,request,op,baseline4,source_metadata)返回(DraftPayload,primitive evidence)。/set四字段、/merge config复用A严格parser/apply_fields；这是用户明确表单等价输入，不是修补任何模型响应。无新增API、proposal状态机、Agent保存、执行、审批或Runtime planner调用。旧V7/C96983/fresh14失败保持原结论。
+
+每次要求当前ADMIN、签名terminal human与owned target，前后复核真实Agent完整8字段摘要；source_metadata固定new_draft/agent_baseline/pending_proposal及实际baseline是否null、pending id/digest和实际Agent摘要。pending复用prepare_pending_revision重新校验完整payload、target、过期、真实基线及pending4 canonical相等；source变更HTTP409固定BUILDER_PENDING_PROPOSAL_CHANGED。身份401/403/404保持拒绝，不能空成功。
+
+/create只允许source_kind=new_draft、传入baseline4=None且实际Agent无/当前无pending，并在目录读取后再次检查。RAG复用当前human候选reader，用真实filename原文查询，严格要求完整metadata.filename精确等于指定名、mode唯一且完整profile_ref/pins通过原投影；零匹配最近文档绝不冒充命中，缺neural不降级keyword。model复用已验证session/model-profiles并匹配精确profile_id。模板仅产生空persona和实际模板完整model_alias/harness/config，后续用户/set与/merge继续修订，仍须root原子提案和人类确认保存。
+
+未知/缺模板、坏来源固定TemplateUnavailable(ExplicitCommandError)子类code=BUILDER_EXPLICIT_TEMPLATE_UNAVAILABLE，错误不包含literal/token/源message。evidence协议builder-explicit-user-command-v1、origin=explicit_user_command，当前tenant/subject/session/target与command/baseline/draft摘要；fresh_inference、native_model_called、native_schema_sampling、postprocessing_repair、executes_actions全部false，没有model_intent/模型原输出假证据。native_model_called指规划LLM；目录的既有神经索引核验仍可能重算Embedding，不能称零任何模型计算。
+
+22项定向通过（1.49秒，1既有Starlette warning），Ruff0，UTF8/NUL clean。覆盖两RAG模式/真实完整模板字段、空persona、模型精确选择、pending字面值及null/数组/扩展保留、不保存/不产生提案；不匹配filename/缺neural/坏pin/未知模型、不允许existing/pending create、实际source在异步读取期间被另一提案改变、角色/签名human/tenant/字段基线摘要/过期拒绝。Runtime目录为明确MockTransport，竞态另一个提案为故障注入，未调用LLM或目标Run，不替代C实际产品验收。
+
+日志builder-explicit-plans-frozen-final.log，冻结model/explicit-compiler-console-freeze-first.json：源码9b97f2cc…、专项测试9df63495…。root负责接入现turn/proposal事务与固定错误回执，C负责明确“精确指令，非模型”展示和真实链；本服务交付不代表全自然语言Builder准入。
+
+按root后续作用域要求，仅补证据model_call_scope='planning_llm'、planning_model_called=false、source_verification_may_run_neural_models=(command_kind为create_rag)，保留native_model_called=false但不声称所有模型零调用。22项复验通过（1.58秒），Ruff0；业务逻辑未改。最新冻结model/explicit-compiler-console-freeze-planning-scope.json，源码ef2ed3a2…、测试83cea15c…，日志builder-explicit-plans-planning-scope-final.log，首freeze原样保留。

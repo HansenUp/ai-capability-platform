@@ -1,0 +1,188 @@
+{
+  "batch": "r2-mainline-20261106",
+  "scenario": {
+    "agent": "one new synthetic Agent, mock/model-free, public pure text, no tools/skills/mounts",
+    "identity": "same verified human owner; separate authorized governance operator where required",
+    "approval_branch": "separate explicit tool-capable synthetic version/scenario; not a pure-text quality source"
+  },
+  "policy": "AGENTS highest priority and implementation-plan section14",
+  "conclusion": "本地代表场景主线及独立审批UI分支已通过；不是所有Agent/R2整体完成",
+  "legacy_results": "129 browser greens and prior bounded counts are historical component evidence, not this chain acceptance",
+  "items": [
+    {
+      "id": "create",
+      "operation": "创建配置",
+      "page": "/manage/builder",
+      "current_product": "可保存真实草稿；人设、mock harness、无工具/Skill/挂载、公有纯文本条件须明确。",
+      "test_substitution": "Builder现有browser多为HTTP契约；core-flow用seed(page)直接POST /console/agents，未走创建页面。",
+      "priority": "P0",
+      "required_exit": "提供可发现无模型纯文本场景配置，保存后携带Agent/version进入草稿试跑与预发布。",
+      "source": "apps/console-web/src/views/AgentBuilder.vue",
+      "status": "PASS_REAL_UI_LOCAL_REPRESENTATIVE_SCENARIO",
+      "author": "G",
+      "delivery_review": "已保存同一版本且身份scope一致、无dirty/busy/UNKNOWN时新增草稿调试入口；未保存复制版本无入口。",
+      "new_source": "apps/console-web/src/draft-entry-flow.ts",
+      "final_evidence": "docs/evidence/r2-mainline-20261106/mainline-quality-ui.json"
+    },
+    {
+      "id": "draft",
+      "operation": "草稿调试",
+      "page": "/manage/draft-debug?agent=…&version=…",
+      "current_product": "可真实登记/执行隔离Mock、读事件、本人ACK、固化私有调试样例。",
+      "test_substitution": "r2-core-flow真实UI覆盖，但起始草稿API建立；私有样例非正式质量capture。",
+      "priority": "P0",
+      "required_exit": "明确该样例不能充当正式来源，提供下一步0%预发布入口，不能放宽质量来源校验。",
+      "source": "apps/console-web/src/views/DraftDebug.vue",
+      "status": "PASS_REAL_UI_LOCAL_REPRESENTATIVE_SCENARIO",
+      "author": "G",
+      "delivery_review": "草稿出口绑定Agent/version/snapshot及本人ACK，未知/未决与其他锁禁出口；明确私有样例不是formal证据。",
+      "new_source": "apps/console-web/src/views/DraftDebug.vue",
+      "final_evidence": "docs/evidence/r2-mainline-20261106/mainline-quality-ui.json"
+    },
+    {
+      "id": "prerelease",
+      "operation": "0%评测预发布",
+      "page": "/manage/releases?agent=…&version=…",
+      "current_product": "既有后端允许0%且非空评测allowlist绕过对外放量质量闸门；前端可配置比例/白名单，技术首版鸡蛋不成立。",
+      "test_substitution": "backend integration直接/admin预发布；core生命周期用开发flag+100%，不是formal0%连续用户链。",
+      "priority": "P0",
+      "required_exit": "实际浏览器确认formal下0%+human主体白名单可达，文案引导且不误称正式放量；不新增门禁绕过。",
+      "source": "services/console-api/src/console_api/main.py:355",
+      "status": "PASS_REAL_UI_LOCAL_REPRESENTATIVE_SCENARIO",
+      "author": "C",
+      "delivery_review": "真实基线截图已复现旧blocked评测导致0%+白名单按钮误禁；现按钮复用requiresReleaseEvidence并新增只改表单的0%准备操作，后端策略未弱化。",
+      "new_source": "apps/console-web/src/release-handoff.ts",
+      "final_evidence": "docs/evidence/r2-mainline-20261106/mainline-quality-ui.json"
+    },
+    {
+      "id": "source",
+      "operation": "正式质量来源Run",
+      "page": "/manage/debug 或 /chat",
+      "current_product": "已发布版本可从工作台启动正式Run，Run页可读真实事件；正式quality来源仅completed/public/model-free/纯文本无工具及完整事件。",
+      "test_substitution": "quality integration用client POST /v1/runs构造；审批core另用s12-workbench API创建，不是同Agent纯文本路径。",
+      "priority": "P0",
+      "required_exit": "同主体白名单创建并等终态，携带run_id+真实last_seq进入评测；隔离Run拒绝仍保留。",
+      "source": "services/runtime/src/runtime/api/quality_capture.py:90",
+      "status": "PASS_REAL_UI_LOCAL_REPRESENTATIVE_SCENARIO",
+      "author": "D",
+      "delivery_review": "Chat/Runs新增仅当前完整completed Run到评测资源提示；版本取真实run.created，不取URL；身份/输入/失败/缺事件撤销入口。",
+      "new_source": "apps/console-web/src/run-quality-handoff.ts",
+      "final_evidence": "docs/evidence/r2-mainline-20261106/mainline-quality-ui.json"
+    },
+    {
+      "id": "capture",
+      "operation": "脱敏固化/冻结",
+      "page": "/manage/evaluations → QualityWorkbench",
+      "current_product": "页面已有预览、显式同意capture、私有dataset创建/读取/冻结和未知写读回。",
+      "test_substitution": "r2-quality-chain-ui以route.fulfill伪造全部quality响应，手填run_id/last_seq；不能证明真实来源接受。",
+      "priority": "P0",
+      "required_exit": "Run详情提供质量入口及授权重验；自动读取末seq而非让人猜；所有副作用保留显式同意。",
+      "source": "apps/console-web/src/components/QualityWorkbench.vue",
+      "status": "PASS_REAL_UI_LOCAL_REPRESENTATIVE_SCENARIO",
+      "author": "E",
+      "delivery_review": "接收仅资源query并显式应用身份/读取来源Run；真实末seq与版本取后端，capture策略原样重验；未知写跨身份保留不透明锁。",
+      "new_source": "apps/console-web/src/components/QualityWorkbench.vue",
+      "final_evidence": "docs/evidence/r2-mainline-20261106/mainline-quality-ui.json"
+    },
+    {
+      "id": "regression",
+      "operation": "候选回归",
+      "page": "/manage/evaluations",
+      "current_product": "已有显式执行与报告读取；真实回归固定数据集/配置快照、exact-text子Run和固定分母。",
+      "test_substitution": "UI测试手填版本和64位digest，mock报告；integration API构造真实digest后执行。",
+      "priority": "P0",
+      "required_exit": "通过授权保存版本选择读取权威digest；防跨Agent/版本/数据集，候选变化清旧同意与报告。",
+      "source": "services/runtime/tests/test_r2_quality_integration.py",
+      "status": "PASS_REAL_UI_LOCAL_REPRESENTATIVE_SCENARIO",
+      "author": "E/F",
+      "delivery_review": "显式读取当前签名human授权候选context，取得与regression相同算法的digest；不返回正文/token，不创建业务对象；页面变更/拒绝清旧资格。",
+      "new_source": "services/runtime/src/runtime/api/quality_context.py",
+      "final_evidence": "docs/evidence/r2-mainline-20261106/mainline-quality-ui.json"
+    },
+    {
+      "id": "promote",
+      "operation": "formal发布/灰度",
+      "page": "/manage/releases",
+      "current_product": "可读取formal评测、显式publish/canary，>0重新核验质量引用；0%桥与放量不同。",
+      "test_substitution": "现有真实core发布是developmentPass；quality-console多HTTP mock；未见同Agent从真实report到formal放量全UI证据。",
+      "priority": "P0",
+      "required_exit": "报告携quality引用+Agent/version到发布页，重新读取而非信任路由；发布失败/UNKNOWN不重放。",
+      "source": "apps/console-web/src/views/AgentLifecycle.vue",
+      "status": "PASS_REAL_UI_LOCAL_REPRESENTATIVE_SCENARIO",
+      "author": "C/E",
+      "delivery_review": "有效绑定报告才给返回发布链接；接收仅规范quality UUID且Agent/version精确匹配的一次提示，不自动检查或写；正比例仍真实重验。",
+      "new_source": "apps/console-web/src/release-handoff.ts",
+      "final_evidence": "docs/evidence/r2-mainline-20261106/mainline-quality-ui.json"
+    },
+    {
+      "id": "operate",
+      "operation": "运行与审批分支",
+      "page": "/manage/runs /manage/approvals",
+      "current_product": "真实Run读取、本人授权审批/收口能力已存在。无工具纯文本主线不会自然产生审批，应独立同业务场景工具版本分支。",
+      "test_substitution": "core审批用s12不同Agent且API建Run；不能算纯文本Agent连续主线。",
+      "priority": "P1",
+      "required_exit": "保持同Run跳转与身份重验；额外合成审批分支明确记录Agent/version/Run，勿给纯文本增加不兼容工具。",
+      "source": "apps/console-web/tests/browser/r2-core-flow.test.mjs",
+      "status": "PASS_REAL_UI_LOCAL_REPRESENTATIVE_SCENARIO",
+      "final_evidence": "docs/evidence/r2-mainline-20261106/mainline-approval-ui.json"
+    },
+    {
+      "id": "govern",
+      "operation": "审计与回滚",
+      "page": "/manage/audit /manage/releases",
+      "current_product": "已有审计详情安全前后值与版本回滚；回滚需有效历史目标，单版本无法证明。",
+      "test_substitution": "现存局部测试不构成同Agent双版本formal质量、发布、回滚证据。",
+      "priority": "P1",
+      "required_exit": "第二个真实版本重复回归/放量后回滚旧可用版本；审计定位准确资源，撤权与未知结果先读回。",
+      "source": "apps/console-web/src/views/AgentLifecycle.vue",
+      "status": "PASS_REAL_UI_LOCAL_REPRESENTATIVE_SCENARIO",
+      "final_evidence": "docs/evidence/r2-mainline-20261106/mainline-quality-ui.json"
+    }
+  ],
+  "dependencies": [
+    "configuration → draft evidence → existing 0% evaluator-only prerelease",
+    "0% + allowlisted verified owner → formal completed Run → capture preview/confirm",
+    "capture → private dataset freeze → authoritative candidate digest → regression/report",
+    "report reference + same version → formal >0 release/canary → runtime readback",
+    "second qualified version → rollback; explicit tool branch → approval/audit"
+  ],
+  "verification": {
+    "final_real_UI_cases": 2,
+    "passed": 2,
+    "failed": 0,
+    "same_agent_dual_version_quality_chain": true,
+    "approval_branch_separate_tool_candidate": true,
+    "API_or_DB_business_substitution": false,
+    "mock_ui_tests_are_separate": true,
+    "scope": "local synthetic public/model-free single-text quality; not general tool/retrieval/provider quality",
+    "evidence": [
+      "docs/evidence/r2-mainline-20261106/mainline-ui-final.log",
+      "docs/evidence/r2-mainline-20261106/mainline-quality-ui.json",
+      "docs/evidence/r2-mainline-20261106/mainline-approval-ui.json"
+    ]
+  },
+  "real_baseline": {
+    "evidence": "docs/evidence/r2-mainline-20261106/baseline-ui.json",
+    "passed_through": "UI创建/配置/保存草稿/进入formal发布页",
+    "observed_blocker": "缺证据只读重算后，0%+显式白名单仍被发布按钮误禁",
+    "business_write_source": "UI only; onlyPOST /console/agents before blocker",
+    "API_or_DB_business_substitution": false
+  },
+  "review_stage": "A C/G入口定向独审；D/E/F依据作者报告和接口交接映射，不冒称全源码独审",
+  "baseline_reproduction": {
+    "evidence": "docs/evidence/r2-mainline-20261106/shots/baseline-prepublish-block.png",
+    "actual_image_reviewed": true,
+    "finding": "0%+human:alice visible, publish button disabled beside old blocked evaluation; real UI defect, not backend deadlock"
+  },
+  "fixture_review": {
+    "source": "scripts/verify_s12_workbench.py and scripts/start_r2_mainline_fixture.mjs",
+    "conclusion": "profile requires disposable migrated serve/browser mode; 1/1 thresholds isolated, seeds precede formal switch before ready; does not establish browser business chain",
+    "full_ui_test": "B author still implementing; r2-mainline-ui.test.mjs absent at A review, no test verdict inferred"
+  },
+  "remaining_scope_limits": [
+    "Formal capture rejects tool/retrieval/attachment/real-model sources",
+    "Approval tool0% candidate is not a general tool quality release",
+    "Console local dev operator and Runtime synthetic signed actors, not production IdP",
+    "Test-only min1/rate1; deployed defaults unchanged"
+  ]
+}
