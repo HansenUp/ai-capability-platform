@@ -389,7 +389,12 @@ async def test_migrate_function_on_fresh_sqlite(tmp_path: Path) -> None:
         await db.migrate(eng)
         await db.migrate(eng)  # 重复执行为空操作
         async with eng.connect() as conn:
-            assert (await conn.execute(text("SELECT version_num FROM alembic_version"))).scalar_one() == "0022"
+            from alembic.script import ScriptDirectory
+
+            from runtime.state.db import alembic_config
+
+            head = ScriptDirectory.from_config(alembic_config()).get_current_head()
+            assert (await conn.execute(text("SELECT version_num FROM alembic_version"))).scalar_one() == head
             tables = await conn.run_sync(lambda connection: set(inspect(connection).get_table_names()))
             assert {
                 "t_run",
@@ -437,8 +442,13 @@ def test_python_m_runtime_migrate(tmp_path: Path) -> None:
     assert r.returncode == 0, r.stderr
     eng = create_engine(f"sqlite:///{path}")
     try:
+        from alembic.script import ScriptDirectory
+
+        from runtime.state.db import alembic_config
+
+        head = ScriptDirectory.from_config(alembic_config()).get_current_head()
         with eng.connect() as conn:
-            assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0022"
+            assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == head
             assert {
                 "t_run",
                 "t_run_input",

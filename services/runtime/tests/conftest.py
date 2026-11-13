@@ -57,6 +57,10 @@ os.environ["TOOL_RESULT_OFFLOAD_TOKENS"] = "20"
 # 会话级 TestClient 的进程内 Worker（InMemory）也运行 reaper（S7 评审 #1）；周期扫描会接走其他用例故意留在 working 的
 # 持久化 Run（如审批后关闭自动续跑、等用例自己 /resume 的 Run），因此测试期把间隔调到实际不触发。reaper 用例用自己的 Worker。
 os.environ["REAPER_S"] = "3600"
+# 重索引后台 worker（F4）默认关闭：会话级 TestClient 的 app 会在自己的事件循环启动 worker，与各用例
+# 自建 app 的循环冲突（跨循环接管会抛 attached to a different loop）。需要 worker 的用例自行
+# start_worker/stop_worker（见 test_rag_kb_reindex.py）。
+os.environ.setdefault("RUNTIME_REINDEX_POLL_S", "0")
 # 统一出站客户端（S9.6，runtime.net）按白名单精确匹配：测试里假网关 / 假 IdP / 假 Console 的主机名（请求实际由注入的
 # MockTransport 应答，不出网）登记进白名单；越界拒绝本身由 evals/security/test_s9_egress 覆盖。
 os.environ["EGRESS_ALLOWLIST"] = ",".join(
