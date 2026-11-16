@@ -38,7 +38,9 @@ def base_url() -> str:
 
 async def _service_token(c: httpx.AsyncClient) -> str | None:
     global _token
-    token_url = os.environ.get("CONSOLE_OIDC_TOKEN_URL")
+    # 网关专用令牌端点可单独覆盖：为空即关闭服务凭据换来（开发态网关按终端用户令牌鉴权）；
+    # 未设置时回落到 CONSOLE_OIDC_TOKEN_URL（与其它服务客户端共用 IdP）。
+    token_url = os.environ.get("CONSOLE_GATEWAY_TOKEN_URL", os.environ.get("CONSOLE_OIDC_TOKEN_URL"))
     secret = os.environ.get("CONSOLE_GATEWAY_CLIENT_SECRET") or os.environ.get("CONSOLE_CLIENT_SECRET")
     if not token_url or not secret:
         return None

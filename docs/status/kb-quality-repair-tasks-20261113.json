@@ -1,0 +1,397 @@
+{
+ "schema_version": 1,
+ "id": "kb-quality-repair-eight-issues-20261113",
+ "prepared_on": "2026-11-13",
+ "timezone": "Asia/Shanghai",
+ "status": "in_progress_p1_wave1",
+ "execution_started": true,
+ "owner": "coding agent B (primary)",
+ "plan": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md",
+ "prompt": "docs/design/kb-quality-repair-agent-b-prompt-20261113.txt",
+ "scope": "8 issues only; P1 before P2; final integrated acceptance",
+ "max_active_subagents": 3,
+ "parallel_roles": {
+  "B1": "backend author",
+  "B2": "frontend author",
+  "B3": "independent criteria/review"
+ },
+ "baseline": {
+  "head_at_preparation": "c23fedc1cc9ac426a2a7a81bc78dc66154274860",
+  "current_plan_section": 57,
+  "review_source_candidate": "candidate16 historical review binding, not current rollback target",
+  "note": "F3/F4/section57 changes must be preserved; line numbers may move",
+  "source_sha256": {
+   "services/runtime/src/runtime/rag/kb.py": "09fd23cec816e6ca2ce08bc2dab8823cc1cf792d3d951486762408450701b8c4",
+   "services/runtime/src/runtime/api/rag_kb_v1.py": "e91cea79f2d1e889c44c3b3e80bf735dc7b29b928f290c6a64d5361ed44047b0",
+   "services/console-api/src/console_api/rag_mounts.py": "b1f21121c5f7f199f7c1cdea5785cb3ea3db77ab917738920957677380f74dc3",
+   "apps/console-web/src/rag-kb.ts": "4663aca457c23331326a9d280fe53383ed5583f40635471f2d04d83f4d1e118e",
+   "apps/console-web/src/views/RagKnowledge.vue": "a5f6c51a61634a7b56426ca2e6d836cb33e2fce20743402090965a8262ef034d",
+   "apps/console-web/src/components/RagKbManager.vue": "94065dfdc756760af94514e651082a94ba8217df5bdce035a938c2cebff754c4",
+   "apps/console-web/src/components/RagKbIngestWizard.vue": "dc23a332de67c3046a5e720ec8b70df72a7a7d7b688609c2d92659698d3168a1",
+   "apps/console-web/src/components/RagKbRecallWorkbench.vue": "13f540b3b30b6a832ccac1c03e5c91e4ba46346a6caea7d48fcc3743be4a8dd1",
+   "docs/runbooks/weekly-builder-demo-20261113.md": "3e864fbb41832a37ab23e43eba5e83e22775b0c0b7ae1c5eac1cd5738edcc708"
+  }
+ },
+ "files": {
+  "docs/design/kb-quality-repair-eight-issues-plan-20261113.md": "0b606ff6b77767319b99af55c8ba14a76a288b2b2879feea799ede81fd40b1cd",
+  "docs/design/kb-quality-repair-agent-b-prompt-20261113.txt": "c8adb6d44985d7b4d6b1c2ab51588c2e98062e54e05618e38f26875c27bee5a6"
+ },
+ "phase": "accepted_eight_issues_api_level_bounded",
+ "p1_gate": {
+  "status": "opened_p2",
+  "b3_review": "docs/status/kb-quality-repair-p1-review-b3-20261113.{json,md}",
+  "verdict": "QR01/QR02/QR03/QR04/QR05 全 PASS；79 条冻结断言逐条核对（22 before-FAIL 全翻转 / 17 正例 PASS + 1 NOT_COVERED / 39 反例全 PASS）；最小阻塞项无",
+  "conditions": {
+   "1": "MET",
+   "2": "MET（披露工具局限）",
+   "3": "MET",
+   "4": "MET",
+   "5": "PARTIAL（E4 页面级留统一验收）",
+   "6": "MET（账本已回写）"
+  },
+  "post_gate_fix": "B3 I-01（实质/medium）已由父修复：draft_service 保存路径只传待保存 config 载荷、不声明版本绑定（首存“新建版本+KB挂载”曾 422）；新增 console-api 回归 test_rag_kb_gate_snapshot.py 3 项；console-api 2885 passed（仅剩既有 h8）"
+ },
+ "tasks": [
+  {
+   "id": "QR01",
+   "priority": "P1",
+   "title": "KB风险门禁不同源",
+   "owner": "B1",
+   "depends_on": [],
+   "status": "accepted_b3_review",
+   "evidence": [],
+   "review": null,
+   "acceptance_spec": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md (section3 QR01)",
+   "wave": 1,
+   "slice_note": "与 QR03 合并为 validate_reference 口径统一切片"
+  },
+  {
+   "id": "QR02",
+   "priority": "P1",
+   "title": "身份切换旧数据/迟到响应",
+   "owner": "B2",
+   "depends_on": [],
+   "status": "accepted_b3_review",
+   "evidence": [],
+   "review": null,
+   "acceptance_spec": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md (section3 QR02)",
+   "wave": 2,
+   "impl_evidence": "docs/evidence/kb-quality-repair-20261113/b2-frontend/wave2-qr02.md"
+  },
+  {
+   "id": "QR03",
+   "priority": "P1",
+   "title": "子集/追加使旧版本失效",
+   "owner": "B1",
+   "depends_on": [
+    "QR01"
+   ],
+   "status": "accepted_b3_review",
+   "evidence": [],
+   "review": null,
+   "acceptance_spec": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md (section3 QR03)",
+   "wave": 1,
+   "slice_note": "与 QR03 合并为 validate_reference 口径统一切片",
+   "impl_evidence": "docs/evidence/kb-quality-repair-20261113/b1-backend/wave1-qr03-qr01.md"
+  },
+  {
+   "id": "QR04",
+   "priority": "P1",
+   "title": "删除破坏旧版与回滚",
+   "owner": "B1",
+   "depends_on": [
+    "QR03"
+   ],
+   "status": "accepted_b3_review",
+   "evidence": [],
+   "review": null,
+   "acceptance_spec": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md (section3 QR04)",
+   "wave": 2,
+   "impl_evidence": "docs/evidence/kb-quality-repair-20261113/b1-backend/wave1-qr03-qr01.md",
+   "notes": "稳定码 KB_DOCUMENT_REFERENCED(409)+引用版本清单(含retired)+action引导；拒绝零行删除+1条denied审计；删除成功推进KB revision(N7判定)+reindex写行前短事务复核；迁移0、无软删除。已知：删除端点全仓无调用方(前端无入口)，故该缺陷原本仅在API级可达；残余极短竞态窗口已披露"
+  },
+  {
+   "id": "QR05",
+   "priority": "P1",
+   "title": "预览样本误当完整文档集",
+   "owner": "B2",
+   "depends_on": [
+    "QR02"
+   ],
+   "status": "accepted_b3_review",
+   "evidence": [],
+   "review": null,
+   "acceptance_spec": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md (section3 QR05)",
+   "wave": 1,
+   "impl_evidence": "docs/evidence/kb-quality-repair-20261113/b2-frontend/wave1-qr05.md",
+   "parent_verified": "前端全量 1218 passed（基线 1209 +9）父已独立复跑；build 见 B2 报告待父复核"
+  },
+  {
+   "id": "QR06",
+   "priority": "P2",
+   "title": "非法摘要busy锁死",
+   "owner": "B2",
+   "depends_on": [
+    "P1_GATE"
+   ],
+   "status": "accepted_b3_review",
+   "evidence": [],
+   "review": null,
+   "acceptance_spec": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md (section3 QR06)",
+   "wave": 3,
+   "impl_evidence": "docs/evidence/kb-quality-repair-20261113/b2-frontend/wave3-qr06.md",
+   "notes": "busy 复位覆盖 7 类失败；未知（无响应的网络中断/超时）持锁+只读收口不重发；R-8 文件内栅栏已补（QR02-B-recall 由 FAIL 转 PASS）；同根检查覆盖 create/save/freeze/load/recall/compare"
+  },
+  {
+   "id": "QR07",
+   "priority": "P2",
+   "title": "演示证据范围不实",
+   "owner": "B主agent+B3",
+   "depends_on": [
+    "P1_GATE"
+   ],
+   "status": "accepted_b3_review",
+   "evidence": [],
+   "review": null,
+   "acceptance_spec": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md (section3 QR07)",
+   "wave": 3,
+   "impl_summary": "§10 阴性速演两条纠正：HB04 的 CAS 409 标注为 API 探针（expected_revision=99），双标签页 UI 流程标为未实测/待验；C04 的 409/403 纠正为 /tool-compatibility 只读 GET（该场景 6 个 write 不含这两次），保存被拒形式标为未实测。证据均对应原始 live.json/smoke-record。"
+  },
+  {
+   "id": "QR08",
+   "priority": "P2",
+   "title": "最新候选/runbook适用范围不一致",
+   "owner": "B主agent+B2+B3",
+   "depends_on": [
+    "P1_GATE"
+   ],
+   "status": "accepted_b3_review",
+   "evidence": [],
+   "review": null,
+   "acceptance_spec": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md (section3 QR08)",
+   "wave": 3,
+   "impl_summary": "§0 版本口径重写：历史 HB 阶段零改动仅对 candidate12 成立；C批/R-KB/F3/F4/本轮修复均为真实增量；candidate16 仅覆盖 C批，F3/F4/§57/本轮修复无固定候选（候选创建剥离为 8 项后独立交付）。新增 §0.1 Skill 链证据分档表（评测零执行/挂载非 Builder 勾选/TTL=0/dev 条件/签名无读回/日志为空），并把 F3-SKL-03 由\"未覆盖\"改为 PARTIAL 准确表述。"
+  }
+ ],
+ "final_gate": {
+  "eight_issues": {
+   "QR01": "PASS",
+   "QR02": "PASS",
+   "QR03": "PASS",
+   "QR04": "PASS",
+   "QR05": "PASS",
+   "QR06": "PASS",
+   "QR07": "PASS",
+   "QR08": "PASS"
+  },
+  "b3_verdict": "8 PASS / 0 PARTIAL / 0 FAIL（P2 review: docs/status/kb-quality-repair-p2-review-b3-20261113.{json,md}）",
+  "scope_note": "8 项达成限于「本地合成 + 有界」；final_gate.requires_actual_product_flow 与 requires_new_frozen_candidate 仍未满足 ⇒ **不等于统一验收通过**",
+  "open_issues": [
+   {
+    "id": "I-P2-01",
+    "severity": "low",
+    "status": "fixed",
+    "note": "runbook 低报 candidate16 覆盖范围（实为 R-KB批，非仅 C批）→ 已改"
+   },
+   {
+    "id": "I-P2-02",
+    "severity": "medium",
+    "status": "recorded_as_residual",
+    "note": "QR06 的 pendingRegression 为组件本地态、无持久化 → 切身份/重进后未知回归在 UI 侧等同遗忘；交叉身份台账需 manager 侧接入（本轮不改）"
+   },
+   {
+    "id": "I-P2-03",
+    "severity": "low",
+    "status": "recorded_as_residual",
+    "note": "4xx 一律判确定拒绝，408/429 未并入 unknown"
+   },
+   {
+    "id": "I-P2-04",
+    "severity": "low",
+    "status": "recorded_as_residual",
+    "note": "before 复现脚本落在 /tmp 不可复跑"
+   }
+  ],
+  "residuals": [
+   "E4 页面级（QR02/04/05/06：390/键盘/DOM）",
+   "跨标签页 预览→建索引 间增删文档（R-3）",
+   "QR04 复核→提交极短窗口",
+   "QR04 删除端点无页面入口（仅 API 级可验）",
+   "408/429 不入 unknown",
+   "未知写只读恢复为人工路径（I-P2-02）",
+   "定时轮询/重索引进度 UI",
+   "F3-SKL-03 真实评测回放与 Builder 勾选（本轮外）",
+   "候选创建（按父裁定剥离至 8 项后独立交付）"
+  ],
+  "unified_acceptance": "accepted_api_level_bounded（见 unified_acceptance）"
+ },
+ "excluded_false_positive": "Upload does not increment KB revision; do not file initial upload revision409 as confirmed defect",
+ "authorization": "existing local synthetic boundary; no new automation/production/paid/notification/commit/push without explicit new authority",
+ "recheck": {
+  "date": "2026-11-13",
+  "report": "docs/status/project-recheck-20261113.md",
+  "head_and_nine_reviewed_files_unchanged": true,
+  "repair_tasks_started": false,
+  "decision": "retain8issues/P1beforeP2; update factual failure baseline/finalcandidate/Skill follow-up/risk",
+  "current_quality_exit_risk": "HIGH",
+  "historical_candidate12_demo_risk": "MEDIUM in original bounded scope only",
+  "reported_remaining_failures": {
+   "semantic_product": 15,
+   "neural_generation_environment": 5
+  },
+  "failure_counts_require_original_log_check": true,
+  "next_after_eight": "independently plan real Skill evaluation and Builder page select/save; do not start feature expansion during repair"
+ },
+ "started_at": "2026-11-13T16:30:00+08:00",
+ "startup_check": {
+  "head": "c23fedc1cc9ac426a2a7a81bc78dc66154274860",
+  "uncommitted_preserved": [
+   "ROJECT_STATUS.md",
+   "docs/design/implementation-plan.md",
+   "docs/status/project-state.json",
+   "docs/status/weekly-builder-tasks-20261110.json",
+   "docs/design/kb-quality-repair-agent-b-prompt-20261113.txt",
+   "docs/design/kb-quality-repair-eight-issues-plan-20261113.md",
+   "docs/status/kb-quality-repair-tasks-20261113.json",
+   "docs/status/project-recheck-20261113.md"
+  ],
+  "note": "工作区 8 条未提交改动（4 文档 + 4 新计划/账本/recheck/prompt）全部保留，在此基础上追加，不覆盖他人改动",
+  "stale_process_cleanup": "终止上一轮 14:53 启动的陈旧全量回归（pytest services/runtime，日志 0 字节，1h 未完成）；full4 结论作废，当前基线以定向套件 + 后续验证为准",
+  "baseline_failure_policy": "按 project-state.open_regressions 最新更正：contract_openapi 12 项已修（非既有）；当前未关闭=公共语义矩阵 9 + v8 import revision 6（产品缺口 15）+ neural/生成约 5（环境）；不写全量清零，不 skip/弱断言",
+  "active_lanes": {
+   "parent": "primary B（共享入口/SDK/迁移/全局/最终 runbook）",
+   "B1": "后端作者（kb.py/rag_kb_v1.py + 专用测试）",
+   "B2": "前端作者（KB 组件/adapter + 专用前端测试）",
+   "B3": "独立判据/审计（不写被审生产代码）"
+  },
+  "no_other_agent_authors": "除本批三路外无其他活跃作者；陈旧 pytest 已终止"
+ },
+ "parent_decisions": {
+  "priority_order": "QR05 → QR03 → QR01 → QR02 → QR04 → QR06 → QR07/QR08（阻断优先；P1 全过仍为 P2 闸门）",
+  "qr01_qr03_merged": "QR01 与 QR03 改同一函数 validate_reference → 合并为一个「口径统一」切片，一次改一次测（B1）",
+  "qr04_policy": "采用 (a) 保守方案：默认拒绝删除仍被版本引用的成员（409 + 引用版本 + 可操作说明），并提供「先建不含该文档的新版本」引导；不改存储、不引入软删除",
+  "qr02_abort_semantics": "验收口径改为「请求中止 + 身份/目标代次栅栏 + 迟到响应丢弃」；不要求物理断连（前端不可达）",
+  "qr08_scope": "本轮只做文档与事实校准 + 明确标注未验项；新建固定候选剥离为 8 项全绿后的独立交付动作",
+  "qr02_page_evidence": "页面级证据集中到最终统一验收；P1 闸门用组件级反例（受控延迟 HTTP + 身份切换）",
+  "qr01_agent_authority": "保存预检以「待保存 agent 版本快照」为权威；/match 与预检共用同一快照获取函数；补伪造/缺失快照不得降级跳过反例",
+  "waves": {
+   "wave1": "QR05(B2) + QR03/QR01 合并切片(B1) + B3 冻结 P1 五项反例",
+   "wave2": "QR02(B2) + QR04(B1) + B3 独审 wave1",
+   "wave3": "QR06(B2) + QR07/QR08(parent 合并，B3 独审) → 统一验收"
+  }
+ },
+ "parent_rulings": [
+  {
+   "id": "R-1",
+   "topic": "QR05-B5 是否要求预览请求携带 document_ids",
+   "ruling": "否。B3 判据 QR05-B5 原文为「预览与建索引必须使用同一文档过滤口径（应统一或显式绑定）」；B2 将之读作「必须传 document_ids」属误读。当前两侧均为全库口径即满足 B5，无需改判据、无需改实现。若将来改为按 uploads 过滤，必须两侧同源改造并证明不丢失历史成员（否则与 QR03/重索引冲突）。",
+   "decided_by": "primary B",
+   "at": "2026-11-13T17:05:00+08:00"
+  },
+  {
+   "id": "R-2",
+   "topic": "QR05-N4（移除上传→旧预览失效）与 QR05-B4（重索引历史文档不在 uploads）在纯状态上不可区分",
+   "ruling": "张力真实存在，采纳 B2 的序列化口径：N4 判定为「取得预览之后上传集合发生变化」（由预览时记录的上下文签名 bindPreview 判定），而非「当前 uploads 不含某历史文档」。N5（服务端未提供完整文档集字段→不可判定）与 B4（字段存在且 document_count=3→放行）在纯状态上可区分，N5 判据无需修改。B2 的 bindPreview 方案作为前端侧合同采纳。",
+   "decided_by": "primary B",
+   "at": "2026-11-13T17:05:00+08:00"
+  },
+  {
+   "id": "R-3",
+   "topic": "QR05 已知残差",
+   "ruling": "跨标签页在「预览→建索引」之间增删文档，前端不可见（KB revision 不随上传递增，CAS 挡不住）。本轮记为已知残差，不改判据；后续以「预览 token/文档摘要 + 建索引回传校验」解决。B3 终局应把它列为未覆盖项而非 FAIL。",
+   "decided_by": "primary B",
+   "at": "2026-11-13T17:05:00+08:00"
+  },
+  {
+   "id": "R-4",
+   "topic": "B3 C1：QR01-P3 与父政策冲突（纯引用 config 是否 200）",
+   "ruling": "采纳 B3 sidecar 收窄：带**有效 agent 快照**时保留默认语义；**无绑定/缺失快照必须拒绝**（增补 QR01-P5）。父政策本意即「缺快照不得降级跳过风险检查」，与收窄一致。判据 v1 不改写，以 sidecar 为准。",
+   "decided_by": "primary B",
+   "at": "2026-11-13T17:20:00+08:00"
+  },
+  {
+   "id": "R-5",
+   "topic": "B3 C2：legacy /v1/rag/validate 的 KB 分派仍无 agent 快照（可被直接调用绕过）",
+   "ruling": "要求同源，不豁免。扩大 B1 认领至 `services/runtime/src/runtime/api/rag_validation.py` 的 **KB 分派分支**（仅该分支，legacy 单文档路径不动），使其与新 `/v1/rag/kb/validate` 共用同一 `kb.agent_snapshot` 解析与风险约束；若确实无法取得快照（调用方未提供 agent 上下文），必须 fail-closed 拒绝而非跳过。",
+   "decided_by": "primary B",
+   "at": "2026-11-13T17:20:00+08:00"
+  },
+  {
+   "id": "R-6",
+   "topic": "B3 F1（high）：/match 把无 X-KB-Code 的完整性 409 回落成 KB_UNAUTHORIZED",
+   "ruling": "必修（属 QR03 域，父已独立核实：`code = (exc.headers or {}).get('X-KB-Code','KB_UNAUTHORIZED')`）。两项要求：①完整性/成员类拒绝必须携带稳定 code（如 KB_VERSION_INCOMPLETE），不得依赖 header 缺失回落；②match 不得把无码异常伪装为 KB_UNAUTHORIZED（应回落为中性 KB_REJECTED 或如实透传）。修后 QR03 的 before/after 必须在 /match 上可见真实 code。",
+   "decided_by": "primary B",
+   "at": "2026-11-13T17:20:00+08:00"
+  },
+  {
+   "id": "R-7",
+   "topic": "B3 F3/F4：无 agent 时预算上限取请求体 config（可自报抬高）；getattr(agent,'config',None) or {} 使伪造对象退化为 public 放行",
+   "ruling": "纳入 QR01 修复范围（B1）：预算上限来源必须与风险判定同源（快照优先）；伪造/空壳 agent 对象不得退化为 public/无工具放行，须按缺失快照处理并拒绝。",
+   "decided_by": "primary B",
+   "at": "2026-11-13T17:20:00+08:00"
+  },
+  {
+   "id": "R-8",
+   "topic": "B2 报 QR02-B-recall / QR02-B-workbench 与「本轮禁改 RagKbRecallWorkbench.vue」冲突",
+   "ruling": "接受**行为口径**：身份/目标切换时 Manager 置 detail=null 使工作台与向导卸载（v-if）+ :key（代次+KB+版本）强制重建，组件本地 ref 随卸载销毁，B5/N2 的行为要求已满足；判据的**文件内静态检查**（是否含 watcher/AbortController）推迟到 QR06 波次——届时随 QR06 修复在同一文件内补栅栏并恢复静态检查。B3 独审按行为口径核对，不得因静态缺项判 FAIL，但须列为「待 QR06 收敛」。",
+   "decided_by": "primary B",
+   "at": "2026-11-13T18:10:00+08:00"
+  },
+  {
+   "id": "R-9",
+   "topic": "Console 侧 KB 门禁必须随 R-4 同步（B1 报硬阻塞）",
+   "ruling": "已由父侧实施（跨服务合同，父独占）：`rag_mounts.validate_config/_validate_kb_config` 增加 `agent` 快照参数并只在 KB 路径放入 body；`draft_service`（保存，传待保存草稿快照）、`main.py` publish（传已读版本快照）、`builder_rag_profiles`（会话链无可解析版本→传 `{config}` 载荷）全部接线。legacy 单文档 `_validate_config` 保持 `{config}` 不变（父曾误伤已修复）。console-api 全量 2882 passed（仅剩既有 h8 一项）。",
+   "decided_by": "primary B",
+   "at": "2026-11-13T18:10:00+08:00"
+  },
+  {
+   "id": "R-10",
+   "topic": "B2 报 QR02-B-workbench 静态表达式不可证伪",
+   "ruling": "成立。原表达式 `(\"props.token\" in file) AND (\"watch([query,mode\" in file)` 在任何正确实现中都恒真，无法通过实现翻转。改为结构/行为口径：①存在 token/身份 watcher（flush:'sync'）；②clearAll 覆盖 recall / cmp / evalsets / regressionReceipt / pendingCases；③adapter 调用经 kbFenced（令牌不直传 props.token）；④onBeforeUnmount 释放栅栏。B2 已按此实现，B3 终局按此口径判定并在 sidecar 记录判据修订（v1 不改写）。",
+   "decided_by": "primary B",
+   "at": "2026-11-13T19:20:00+08:00"
+  }
+ ],
+ "parent_verified": {
+  "console_web": "1237 passed + build",
+  "console_api": "2885 passed（仅既有 h8）",
+  "runtime_kb": "40 passed"
+ },
+ "unified_acceptance": {
+  "status": "accepted_api_level_bounded（页面级部分）",
+  "report": "docs/status/kb-quality-repair-acceptance-20261113.md",
+  "api_chain": "docs/evidence/kb-quality-repair-20261113/api/live.json（QR05/QR01/QR03/QR04 全 PASS；真实 fixture runtime + 签名 JWT + 持久化）",
+  "page_evidence": "docs/evidence/kb-quality-repair-20261113/page/kb-list-alice.png（身份核验 + KB 列表含本批对象：文档数3/v2/挂载0）",
+  "page_limit": "IAB 不支持文件选择器 → 页面 DOM 级多文档上传全链未做；由真实后端 API 链覆盖；不宣称 PASS_PRODUCT",
+  "combined_regression": {
+   "runtime_kb": "40 passed",
+   "console_api": "2885 passed（1 既有 h8）",
+   "console_web": "1237 passed + build",
+   "migrations_orm": "24 passed；schema diff=0；head 0025"
+  },
+  "new_defects_fixed": [
+   "I-Q-01 QR04 409 结构化体被 HTTPException str(detail)+CONFLICT 破坏（父·真实后端验收发现）",
+   "I-01 首存新建版本+KB挂载 422（B3 P1 独审发现）"
+  ],
+  "existing_failures": [
+   "公共语义矩阵 9 + v8 6（产品缺口，未触碰）",
+   "neural/生成约 5（本机环境）",
+   "console h8 1（前批 WIP）"
+  ],
+  "new_regressions": 0,
+  "frozen_candidate": "未创建（按评审结论剥离；candidate16 覆盖到 R-KB 批，不含 F3/F4/§57/本轮修复）",
+  "final_full_regression": {
+   "command": ".venv/bin/python -m pytest services/runtime/tests/ -q",
+   "result": "20 failed / 4769 passed / 7 skipped（33m41s）",
+   "breakdown": {
+    "semantic_matrix_independent_c": "9（NL→工具规划产品缺口，未触碰）",
+    "semantic_matrix_v8_import_revision": "6（同族，未触碰）",
+    "r2_rag_neural_quality": "3（本机 neural 环境）",
+    "r2_rag_neural_security": "1（本机 neural 环境）",
+    "r2_rag_generation_quality": "1（本机生成模型环境）"
+   },
+   "delta_vs_baseline": "与本批开始前记录一致（15 产品缺口 + 5 环境 = 20）；**本批新增回归 0**",
+   "note": "本批修复未触碰语义矩阵/neural 路径；全量与定向套件（KB 40 passed）互不冲突"
+  }
+ }
+}

@@ -53,7 +53,9 @@ async def _validate_config(config: dict[str, Any], op: Operator, request: Reques
     return token
 
 
-async def _validate_kb_config(config: dict[str, Any], op: Operator, request: Request, *, timeout: float = 5) -> str | None:
+async def _validate_kb_config(
+    config: dict[str, Any], op: Operator, request: Request, *, agent: dict[str, Any] | None = None, timeout: float = 5
+) -> str | None:
     """R-KB mounts validate through the KB authority (POST /v1/rag/kb/validate): authorization,
     drift, budget and risk rejections carry stable KB_* codes and a denial audit row there."""
     if "synthetic_rag_kb" not in config:
@@ -65,7 +67,9 @@ async def _validate_kb_config(config: dict[str, Any], op: Operator, request: Req
             result = await client.post(
                 _runtime_base() + "/v1/rag/kb/validate",
                 headers={"Authorization": "Bearer " + token},
-                json={"config": config},
+                # R-4（QR01）：保存/发布预检必须带上「待保存 agent 版本快照」，否则 runtime
+                # 以 KB_AGENT_SNAPSHOT_REQUIRED fail-closed 拒绝（不再用请求体自报 config 判风险）。
+                json={"config": config} | ({"agent": agent} if agent is not None else {}),
             )
     except httpx.HTTPError as exc:
         raise HTTPException(502, "knowledge base authorization source unavailable") from exc
@@ -95,9 +99,13 @@ async def _validate_kb_config(config: dict[str, Any], op: Operator, request: Req
     return token
 
 
-async def validate_config(config: dict[str, Any], op: Operator, request: Request, *, timeout: float = 5) -> str | None:
+async def validate_config(
+    config: dict[str, Any], op: Operator, request: Request, *, agent: dict[str, Any] | None = None, timeout: float = 5
+) -> str | None:
+    """RAG/KB 挂载保存与发布门禁。``agent`` = 待保存的 agent 版本快照（id/version/config），
+    KB 引用必须携带（R-4/QR01），legacy 单文档 RAG 不受影响。"""
     if "synthetic_rag_kb" in config:
-        return await _validate_kb_config(config, op, request, timeout=timeout)
+        return await _validate_kb_config(config, op, request, agent=agent, timeout=timeout)
     reference = config.get("synthetic_rag")
     generation = reference.get("generation") if isinstance(reference, dict) else None
     if isinstance(generation, dict) and generation.get("policy") == "bounded-cited-chat-json-14b-v4":

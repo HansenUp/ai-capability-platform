@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "updated_at": "2026-11-13T09:30:00+00:00",
- "phase": "f3_skl03_partial_verdict_recorded",
+ "updated_at": "2026-11-13T20:40:00+08:00",
+ "phase": "kb_quality_repair_eight_issues_accepted_api_level_bounded",
  "execution_policy": "主agent＋最多3子agent；定向作者实现、交叉独立审查、集中回归与固定候选复现",
  "design_baseline": {
   "path": "docs/design/V1.2企业级AI能力平台原型-2版.html",
@@ -3002,5 +3002,51 @@
   "evidence": "docs/evidence/.../capability-factory-f3/skill-fullchain/parent-e2e/（39 api json）",
   "parent_reproduced": "是（--out /tmp 重跑同样走通；manifest_sha256 每次不同=签名含signed_at，同源对账为运行内一致）",
   "next": "补 Builder 可选集/勾选保存 leg + 真实评测回放（需 Console+模型 lane）→ 方可 PASS_API_LEVEL"
+ },
+ "quality_repair_handoff": {
+  "id": "kb-quality-repair-eight-issues-20261113",
+  "status": "planned_for_agent_B_not_dispatched",
+  "prepared_on": "2026-11-13",
+  "plan": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md",
+  "prompt": "docs/design/kb-quality-repair-agent-b-prompt-20261113.txt",
+  "ledger": "docs/status/kb-quality-repair-tasks-20261113.json",
+  "priorities": {
+   "P1": 5,
+   "P2": 3
+  },
+  "execution_started": false,
+  "p1_before_p2": true,
+  "max_active_subagents": 3,
+  "final_acceptance_required": true,
+  "latest_recheck": "docs/status/project-recheck-20261113.md",
+  "current_quality_exit_risk": "HIGH"
+ },
+ "kb_quality_repair": {
+  "batch": "KB 质量修复 8 项（QR01–QR08）",
+  "verdict": "8 PASS（B3 终局）；统一验收 accepted_api_level_bounded",
+  "acceptance": "docs/status/kb-quality-repair-acceptance-20261113.md",
+  "api_chain": "真实 fixture runtime + 签名 JWT：QR01/QR03/QR04/QR05 全 PASS",
+  "page": "/manage/knowledge 身份核验 + KB 列表渲染（截图）；DOM 级多文档上传受 IAB 不支持文件选择器限制未做",
+  "new_defects_fixed": [
+   "I-Q-01 QR04 409 结构化体（父·真实后端）",
+   "I-01 首存新建版本+KB挂载 422（B3）"
+  ],
+  "new_regressions": 0,
+  "existing_failures": [
+   "语义矩阵 9+6（产品缺口）",
+   "neural/生成约 5（环境）",
+   "console h8 1（WIP）"
+  ],
+  "frozen_candidate": "未创建（按评审结论剥离；candidate16 覆盖到 R-KB 批）",
+  "residuals": [
+   "E4 页面 DOM",
+   "跨标签页 R-3",
+   "QR04 极短窗口",
+   "QR04 无页面入口",
+   "408/429",
+   "QR06 未知回归组件本地态",
+   "轮询/重索引 UI",
+   "F3-SKL-03 回放与勾选"
+  ]
  }
 }

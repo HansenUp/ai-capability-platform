@@ -36,6 +36,19 @@ def fixture_egress(environ: Mapping[str, str]) -> str:
     fixture if an explicitly enabled provider lacks its independent allowlist.
     """
     defaults = ["http://idp.test"]
+    # 显式回环放行口（R2_EGRESS_EXTRA）：本机合成验收需要 Console → 自建能力网关时使用。
+    # 只接受回环 origin（127.0.0.1 / localhost / ::1），非回环项一律忽略——不扩大出站面，
+    # 也不改变默认夹具"除 idp.test 外全关"的语义。
+    for item in (environ.get("R2_EGRESS_EXTRA") or "").split(","):
+        item = item.strip().rstrip("/")
+        if not item:
+            continue
+        try:
+            parsed = urlsplit(item)
+        except ValueError:
+            continue
+        if parsed.scheme in {"http", "https"} and parsed.hostname in {"127.0.0.1", "localhost", "::1"}:
+            defaults.append(item)
     if not (environ.get("RUNTIME_EXTERNAL_VALIDATION_ENABLED") == "1"
             and environ.get("RUNTIME_EXTERNAL_SEMANTIC_VALIDATION") == "1"):
         return ",".join(defaults)

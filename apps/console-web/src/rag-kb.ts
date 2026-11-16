@@ -10,7 +10,8 @@
  * 三态纪律（沿 gateway-catalog.ts 口径）：404/405/501=unavailable（B2未接，如实呈现，无数据）；
  * 其他非2xx/网络失败/形状无效=failed（不自动重试、不采用旧结果）；本文件不含任何KB常量行。
  */
-export type KbRead<T>={kind:'ok';value:T}|{kind:'unavailable';message:string}|{kind:'failed';message:string};
+/** failed 的 `status`：HTTP 状态码（有响应时）。缺少 status = 无响应（网络中断/中止/超时）→ 写结果**未知**。 */
+export type KbRead<T>={kind:'ok';value:T}|{kind:'unavailable';message:string}|{kind:'failed';message:string;status?:number};
 
 const object=(value:unknown):Record<string,unknown>|null=>!value||typeof value!=='object'||Array.isArray(value)?null:value as Record<string,unknown>;
 const text=(value:unknown,limit:number):string|null=>typeof value==='string'&&value.length<=limit?value:null;
@@ -107,15 +108,24 @@ export function parseKbDetail(value:unknown):KbDetail{
  return {kb,documents:documents.map(parseKbDocument),versions:versions.map(parseKbIndexVersion),evalsets:evalsets.map(parseKbEvalSet)};
 }
 
-/** 向导步骤2预览（服务端真实切分，R-KB-02"预览非假"防线在 parseKbPreview/previewMatches 双侧）。 */
+/** 向导步骤2预览（服务端真实切分，R-KB-02"预览非假"防线在 parseKbPreview/previewMatches 双侧）。
+ *  `items` 只是服务端前 `limit` 块样本（默认8）：**完整文档集只能用服务端 `document_count` 表达**，
+ *  禁止从样本块反推文档集合（QR05：首文档>8块时第二文档不在样本，会把合法多文档流程永久判失效）。 */
 export interface KbPreviewChunk{kb_doc_id:string;filename:string;ordinal:number;start:number;end:number;text:string;sha256:string}
-export interface KbPreview{kb_id:string;chunking:KbChunking;chunking_version:string;total_chunks:number;items:KbPreviewChunk[]}
+export interface KbPreview{kb_id:string;chunking:KbChunking;chunking_version:string;total_chunks:number;document_count:number|null;items:KbPreviewChunk[]}
 export function parseKbPreview(value:unknown):KbPreview{
  const row=object(value);if(!row)throw new Error('KB切分预览格式无效');
  const kbId=uuid(row.kb_id),chunkingVersion=text(row.chunking_version,64),total=int(row.total_chunks,1,512);
  const items=Array.isArray(row.items)?row.items:[];
  if(kbId===null||chunkingVersion===null||total===null||items.length<1)throw new Error('KB切分预览字段无效');
- return {kb_id:kbId,chunking:parseKbChunking(row.chunking),chunking_version:chunkingVersion,total_chunks:total,items:items.map(parseKbPreviewChunk)};
+ // 完整文档集计数：服务端未下发时如实为null（下游=不可判定，不得判"匹配"）；下发了就必须是合法计数。
+ const documentCount=row.document_count===undefined?null:int(row.document_count,1,8);
+ if(row.document_count!==undefined&&documentCount===null)throw new Error('KB切分预览完整文档集字段无效（document_count须为1-8整数）');
+ const chunks=items.map(parseKbPreviewChunk);
+ if(chunks.length>total)throw new Error('KB切分预览样本块数超过total_chunks（服务端计数与样本不一致）');
+ const sampleDocuments=new Set(chunks.map(chunk=>chunk.kb_doc_id));
+ if(documentCount!==null&&sampleDocuments.size>documentCount)throw new Error('KB切分预览完整文档集与样本块不一致（样本文档数超过document_count）');
+ return {kb_id:kbId,chunking:parseKbChunking(row.chunking),chunking_version:chunkingVersion,total_chunks:total,document_count:documentCount,items:chunks};
 }
 export function parseKbPreviewChunk(value:unknown):KbPreviewChunk{
  const row=object(value);if(!row)throw new Error('KB预览块格式无效');
@@ -281,19 +291,40 @@ export function parseKbRegressionReceipt(value:unknown):KbRegressionReceipt{
 // ---- 四步向导状态机（纯函数；"未预览不建索引/预览签名随配置失效"为可测不变量） ----
 
 export interface WizardUpload{filename:string;bytes:number;status:'parsed'|'failed';error?:string;kb_doc_id?:string}
-export interface WizardState{step:1|2|3|4;uploads:WizardUpload[];chunking:KbChunking;preview:KbPreview|null;previewConfirmed:boolean;model:KbEmbeddingModel|null;builtVersion:KbIndexVersion|null}
+/** 预览绑定：向导取得预览时记录"本次上传上下文"（签名）+服务端完整文档集/块数回显。
+ *  只用于判定预览是否仍对应同一文档集与内容；不代替服务端完整文档集（后者以 document_count 为准）。
+ *  说明：无绑定的旧/外部状态只能按服务端完整集判定——纯函数无法区分"删除本次上传的文档"与
+ *  "重索引时已有文档本就不在本次uploads中"（两者服务端计数关系相同，见QR05验收的既有KB重索引用例），
+ *  故删除/内容变化检测依赖 bindPreview（真实向导路径始终写入）。 */
+export interface PreviewBinding{uploads:string;document_count:number|null;total_chunks:number}
+export interface WizardState{step:1|2|3|4;uploads:WizardUpload[];chunking:KbChunking;preview:KbPreview|null;previewBinding:PreviewBinding|null;previewConfirmed:boolean;model:KbEmbeddingModel|null;builtVersion:KbIndexVersion|null}
 export const defaultWizardChunking:KbChunking={strategy:'char-fixed',size:512,overlap:64};
-export function createWizardState(chunking:KbChunking=defaultWizardChunking):WizardState{return {step:1,uploads:[],chunking,preview:null,previewConfirmed:false,model:null,builtVersion:null};}
+export function createWizardState(chunking:KbChunking=defaultWizardChunking):WizardState{return {step:1,uploads:[],chunking,preview:null,previewBinding:null,previewConfirmed:false,model:null,builtVersion:null};}
 export function wizardUploadsSignature(uploads:WizardUpload[]):string{return JSON.stringify(uploads.map(upload=>[upload.filename,upload.bytes,upload.status,upload.kb_doc_id??null]));}
 export function wizardChunkingSignature(chunking:KbChunking):string{return JSON.stringify([chunking.strategy,chunking.size,chunking.overlap]);}
-/** 预览必须与当前文档集+切分配置完全一致；任一变化即预览失效（不可用于建索引）。 */
+/** 取得预览成功后调用：把预览与当前上传上下文绑定（组件与测试走同一路径，不另造绑定）。 */
+export function bindPreview(state:WizardState,preview:KbPreview):PreviewBinding{
+ return {uploads:wizardUploadsSignature(state.uploads),document_count:preview.document_count,total_chunks:preview.total_chunks};
+}
+export type PreviewMismatchCode='no-preview'|'server-document-set-missing'|'chunking-changed'|'server-document-set-inconsistent'|'preview-binding-mismatch'|'uploads-changed';
+export interface PreviewMismatch{code:PreviewMismatchCode;reason:string}
+/** 预览与当前状态的差异（null=可继续）。完整文档集只认服务端 `document_count`：
+ *  缺失即"不可判定"（不得判匹配）；上传数超过服务端完整集=口径矛盾；已有绑定则集合/内容/预览对象变化一律失效。 */
+export function previewMismatch(state:WizardState,preview:KbPreview|null):PreviewMismatch|null{
+ if(!preview)return {code:'no-preview',reason:'尚未获得服务端真实切分预览'};
+ if(preview.document_count===null||preview.document_count===undefined)return {code:'server-document-set-missing',reason:'预览响应缺少服务端完整文档集字段（document_count），无法判定预览是否覆盖全部文档；本次不可判定，必须重新预览（不得视为已确认）'};
+ if(wizardChunkingSignature(preview.chunking)!==wizardChunkingSignature(state.chunking))return {code:'chunking-changed',reason:'切分配置与预览不一致，请在当前配置下重新预览'};
+ const uploaded=state.uploads.filter(upload=>upload.status==='parsed'&&!!upload.kb_doc_id).length;
+ if(uploaded>preview.document_count)return {code:'server-document-set-inconsistent',reason:'本次已上传文档数（'+uploaded+'）超过服务端预览的完整文档集（'+preview.document_count+'）：请重新预览'};
+ const binding=state.previewBinding;
+ if(!binding)return null; // 未记录绑定：以服务端完整集为准（删除/内容变化检测只能靠绑定，见PreviewBinding说明）
+ if(binding.document_count!==preview.document_count||binding.total_chunks!==preview.total_chunks)return {code:'preview-binding-mismatch',reason:'预览对象与文档集绑定不一致（预览已被替换）：请重新预览'};
+ if(binding.uploads!==wizardUploadsSignature(state.uploads))return {code:'uploads-changed',reason:'文档集已变化（新增/删除/内容重传）：原预览失效，请重新预览'};
+ return null;
+}
+/** 预览必须与当前文档集（服务端完整计数+本次上传绑定）及切分配置一致；任一变化或不可判定即不可用于建索引。 */
 export function previewMatchesState(state:WizardState,preview:KbPreview|null):boolean{
- if(!preview)return false;
- if(wizardChunkingSignature(preview.chunking)!==wizardChunkingSignature(state.chunking))return false;
- const expected=new Set<string>(state.uploads.filter(upload=>upload.status==='parsed'&&!!upload.kb_doc_id).map(upload=>upload.kb_doc_id as string));
- const actual=new Set(preview.items.map(item=>item.kb_doc_id));
- if(expected.size!==actual.size||[...expected].some(id=>!actual.has(id)))return false;
- return true;
+ return previewMismatch(state,preview)===null;
 }
 export interface WizardBlock{step:1|2|3|4;reason:string}
 /** 各步放行条件；返回null=可进入下一步/建索引。步骤4回执就绪前不可宣称完成。 */
@@ -307,8 +338,9 @@ export function wizardBlocked(state:WizardState):WizardBlock|null{
  if(state.step===2){
   if(!state.uploads.length||state.uploads.some(upload=>upload.status!=='parsed'))return {step:2,reason:'步骤1文档集不完整，请返回重传'};
   if(!state.preview)return {step:2,reason:'必须先调用真实切分预览，未经预览不能配置下一步'};
-  if(!previewMatchesState(state,state.preview))return {step:2,reason:'文档集或切分配置已变化，原预览失效；请重新预览'};
-  if(!state.previewConfirmed)return {step:2,reason:'请在预览面板核对前N块后显式确认，才能继续'};
+  const mismatch=previewMismatch(state,state.preview);
+  if(mismatch)return {step:2,reason:mismatch.reason+'（未经重新预览确认不能继续）'};
+  if(!state.previewConfirmed)return {step:2,reason:'请在预览面板核对服务端完整文档集与切分块后显式确认，才能继续'};
   return null;
  }
  if(state.step===3){
@@ -323,8 +355,9 @@ export function wizardBlocked(state:WizardState):WizardBlock|null{
 export function wizardBuildGuard(state:WizardState):string|null{
  if(!state.uploads.length||state.uploads.some(upload=>upload.status!=='parsed'||!upload.kb_doc_id))return '步骤1未完成：文档集不完整';
  if(!state.preview)return '未预览：建索引前必须先获得服务端真实切分预览';
- if(!previewMatchesState(state,state.preview))return '预览已失效：文档集或切分配置变化后必须重新预览并确认';
- if(!state.previewConfirmed)return '未确认：请在步骤2核对预览块并显式确认';
+ const mismatch=previewMismatch(state,state.preview);
+ if(mismatch)return '预览已失效：'+mismatch.reason;
+ if(!state.previewConfirmed)return '未确认：请在步骤2核对服务端完整文档集与预览块后显式确认';
  if(!state.model||!state.model.available)return '未选模型：请返回步骤3从锁定目录选择可用Embedding模型';
  return null;
 }
@@ -348,11 +381,11 @@ async function kbErrorDetail(response:Response):Promise<string>{
 async function kbRead<T>(path:string,context:KbRequestContext,parse:(raw:unknown)=>T,method:'GET'|'POST'|'PUT'='GET',body?:unknown,timeoutMs?:number):Promise<KbRead<T>>{
  let response:Response;
  try{response=await kbFetch(path,{method,body:body===undefined?undefined:JSON.stringify(body)},context,timeoutMs);}
- catch{return {kind:'failed',message:'知识库API请求失败或中断；未采用任何旧结果，未自动重试。'};}
+ catch{return {kind:'failed',message:'知识库API请求失败或中断；未采用任何旧结果，未自动重试。'};} // 无 status=结果未知（未拿到响应）
  if(NOT_ROUTED.includes(response.status as 404|405|501))return {kind:'unavailable',message:'KB API 未接（HTTP '+response.status+'；B2落地前如实呈现，本动作不可用，无占位数据）。'};
- if(!response.ok){const detail=await kbErrorDetail(response);return {kind:'failed',message:'HTTP '+response.status+(detail?'：'+detail:'：请求未通过，未采用旧结果。')};}
+ if(!response.ok){const detail=await kbErrorDetail(response);return {kind:'failed',message:'HTTP '+response.status+(detail?'：'+detail:'')+'：请求未通过，未采用旧结果。',status:response.status};}
  try{return {kind:'ok',value:parse(await response.json())};}
- catch(e){return {kind:'failed',message:(e instanceof Error?e.message:'KB响应形状无效，未采用。')};}
+ catch(e){return {kind:'failed',message:(e instanceof Error?e.message:'KB响应形状无效，未采用。'),status:response.status};} // 2xx 但形状无效：服务端已执行，结果不可采信=未知
 }
 const kbListParser=(raw:unknown):KbSummary[]=>{const rows=Array.isArray(raw)?raw:(object(raw)?.items??null);if(!rows||!Array.isArray(rows))throw new Error('KB列表信封无效');return rows.map(parseKbSummary);};
 
@@ -533,4 +566,168 @@ export function kbFixHref(kbId:string,code:string):string{
  if(!uuid(kbId))return '/manage/knowledge';
  const target=code==='KB_UNAUTHORIZED'?'authorize':code==='KB_INDEX_NOT_READY'||code==='KB_FINGERPRINT_DRIFT'?'index':'';
  return '/manage/knowledge?'+new URLSearchParams({kb:kbId,...(target?{action:target}:{})}).toString();
+}
+
+// ---- 身份/目标代次栅栏（QR02）：身份或目标一变，旧代次的在途请求既被中止也不得被采用 ----
+
+/** 一次请求的发起上下文：代次+身份令牌+AbortSignal。令牌只保存在内存，不落盘/不入日志。 */
+export interface KbFenceScope{generation:number;token:string;aborted:boolean;signal:AbortSignal}
+export interface KbGenerationFence{
+ readonly generation:number;
+ readonly token:string;
+ /** 捕获当前代次（每次发起请求前调用）。 */
+ scope():KbFenceScope;
+ /** 该 scope 的响应是否仍可被采用（代次/身份一致且未被中止）。 */
+ accepts(scope:KbFenceScope):boolean;
+ /** 身份（令牌/租户载体）变化：代次递增、中止在途、返回是否真的变了。 */
+ updateIdentity(token:string):boolean;
+ /** 目标（KB/文档）变化：代次递增、中止在途，返回是否真的变了。 */
+ updateTarget(targetKey:string|null):boolean;
+ readonly targetKey:string|null;
+ /** 页面卸载：中止在途（不再复活）。 */
+ dispose():void;
+}
+/**
+ * 身份代次栅栏：单计数器覆盖身份与目标两级变化——任一变即令旧代次的响应失效。
+ * 仅做"逻辑取消 + 迟到响应丢弃"（父政策：不要求物理断连；mock/代理忽略 abort 时仍由代次栅栏丢弃）。
+ */
+export function createKbGenerationFence(initialToken=''):KbGenerationFence{
+ let generation=1,token=initialToken,targetKey:string|null=null,controller=new AbortController();
+ const rotate=()=>{controller.abort();controller=new AbortController();};
+ return {
+  get generation(){return generation;},
+  get token(){return token;},
+  get targetKey(){return targetKey;},
+  scope(){return {generation,token,aborted:controller.signal.aborted,signal:controller.signal};},
+  accepts(scope){return !scope.signal.aborted&&scope.generation===generation&&scope.token===token;},
+  updateIdentity(next){
+   if(next===token)return false;
+   generation+=1;token=next;targetKey=null;rotate();
+   return true;
+  },
+  updateTarget(next){
+   if(next===targetKey)return false;
+   generation+=1;targetKey=next;rotate();
+   return true;
+  },
+  dispose(){rotate();},
+ };
+}
+export type KbFencedRead<T>=KbRead<T>|{kind:'stale';message:string};
+/**
+ * 带代次栅栏的调用：只用发起时的令牌/信号；响应到达后若代次或身份已变（或已被中止）→ `stale`：
+ * 既不采用成功结果，也不把错误挂到新身份上；不自动重试、不补拉。调用方必须显式处理 `stale`。
+ */
+export async function kbFenced<T>(fence:KbGenerationFence,run:(context:{token:string;signal:AbortSignal})=>Promise<KbRead<T>>):Promise<KbFencedRead<T>>{
+ const scope=fence.scope();
+ let read:KbRead<T>;
+ try{read=await run({token:scope.token,signal:scope.signal});}
+ catch{return fence.accepts(scope)?{kind:'failed',message:'知识库API请求失败或中断；未采用任何旧结果，未自动重试。'}:{kind:'stale',message:'身份或目标已变化：该请求结果已丢弃（不采用、不重发）。'};}
+ if(!fence.accepts(scope))return {kind:'stale',message:'身份或目标已变化：该响应已丢弃（不采用、不重发、不当作已发生）。'};
+ return read;
+}
+
+// ---- 已派发写的未知结果台账（QR02-N5）：只记录、不重发；切身份不重放 ----
+
+export type KbWriteKind='create'|'access'|'rollback'|'upload'|'build-index';
+export interface KbUnknownWrite{key:string;kind:KbWriteKind;request_id:string|null;target:string|null;detail:string}
+export interface KbWriteLedger{
+ /** 派发写时登记（key 建议用请求幂等 id；无服务端 request_id 时用本地生成 id）。 */
+ start(input:{key:string;kind:KbWriteKind;request_id?:string|null;target?:string|null;detail?:string}):void;
+ /** 已获得确定结果（成功/明确拒绝）：出账。 */
+ settle(key:string):void;
+ /** 结果未知（迟到/中止/代次失效）：转入未知台账，绝不重发。 */
+ abandon(key:string):KbUnknownWrite|null;
+ /** 身份或目标变化：把所有在途写转未知（返回本次新增条目）。 */
+ abandonAll():KbUnknownWrite[];
+ /** 本人只读核对后收口。 */
+ acknowledge(key:string):void;
+ readonly unknown:readonly KbUnknownWrite[];
+ readonly inflight:readonly string[];
+ clear():void;
+}
+export function createKbWriteLedger():KbWriteLedger{
+ const inflight=new Map<string,{kind:KbWriteKind;request_id:string|null;target:string|null;detail:string}>();
+ const unknown=new Map<string,KbUnknownWrite>();
+ const toUnknown=(key:string)=>{const row=inflight.get(key);if(!row)return null;inflight.delete(key);const entry:KbUnknownWrite={key,...row};unknown.set(key,entry);return entry;};
+ return {
+  start(input){inflight.set(input.key,{kind:input.kind,request_id:input.request_id??null,target:input.target??null,detail:input.detail??''});},
+  settle(key){inflight.delete(key);},
+  abandon(key){return toUnknown(key);},
+  abandonAll(){const added:KbUnknownWrite[]=[];for(const key of [...inflight.keys()]){const entry=toUnknown(key);if(entry)added.push(entry);}return added;},
+  acknowledge(key){unknown.delete(key);},
+  get unknown(){return [...unknown.values()];},
+  get inflight(){return [...inflight.keys()];},
+  clear(){inflight.clear();unknown.clear();},
+ };
+}
+
+// ---- 质量回归提交（QR06）：提交前完整校验 + 异步 catch/finally + 未知写锁语义 ----
+
+export interface KbRegressionForm{agent_version:string;expected_config_digest:string;consent:boolean}
+export interface KbRegressionUnknownPending{evalset_id:string;request_id:string}
+/** 组件端口：busy 只表达"正在提交"；未知结果用 unknown 保留原 request 绑定与写锁（不重发）。 */
+export interface KbRegressionPorts{
+ busy:(evalsetId:string)=>void;
+ idle:()=>void;
+ error:(message:string)=>void;
+ notice:(message:string)=>void;
+ stale:(message:string)=>void;
+ unknown:(pending:KbRegressionUnknownPending,message:string)=>void;
+ receipt:(row:KbRegressionReceipt|null)=>void;
+}
+export interface KbRegressionDeps{
+ fence:KbGenerationFence;
+ requestId?:()=>string;
+ call?:(evalsetId:string,body:{request_id:string;agent_version:string;expected_config_digest:string;consent:boolean},context:KbRequestContext)=>Promise<KbRead<KbRegressionReceipt>>;
+}
+export type KbRegressionOutcome={kind:'blocked';reason:string}|{kind:'ok';receipt:KbRegressionReceipt}|{kind:'unknown';request_id:string}|{kind:'rejected';message:string}|{kind:'stale'};
+const KB_REGRESSION_STALE='身份或目标已变化：上一次回归提交的结果未确认，本次不会重发；请在当前身份重新核对状态。';
+const digestHex=/^[a-f0-9]{64}$/;
+/** 提交前完整校验（置 busy 之前）：返回可读原因或 null。空/非hex/长度不符/含空格/未冻结/未consent 一律本地拒绝。 */
+export function validateKbRegressionSubmit(evalset:{evalset_id?:string;state?:string}|null|undefined,form:KbRegressionForm):string|null{
+ if(!evalset||!uuid(evalset.evalset_id))return '评测集标识无效：请先读取评测集再发起回归。';
+ if(evalset.state!=='frozen')return '仅已冻结的评测集可发起质量回归：请先冻结该评测集。';
+ const version=typeof form?.agent_version==='string'?form.agent_version.trim():'';
+ if(!version||version.length>32)return 'Agent版本须为1-32字符（既有回归链same-Agent语义）。';
+ const digest=typeof form?.expected_config_digest==='string'?form.expected_config_digest:'';
+ if(!digest)return '候选配置摘要不能为空：请填入已保存候选的64位hex配置摘要。';
+ if(/\s/.test(digest))return '候选配置摘要不得包含空格或换行：请填64位小写hex。';
+ if(!digestHex.test(digest))return digest.length!==64?('候选配置摘要须恰好64位hex（当前 '+digest.length+' 位）。'):'候选配置摘要只能包含0-9/a-f（64位小写hex）。';
+ if(form.consent!==true)return '须显式勾选consent确认后才可发起质量回归。';
+ return null;
+}
+/**
+ * 发起质量回归（QR06 单点）：校验→busy→一次派发→分类收口。
+ * 分类：stale=身份/目标已变（丢弃，不重发、不显示旧回执）；4xx/未接=确定拒绝（可重试）；
+ * 无 status（网络中断/超时/中止）或 5xx/2xx形状无效=**结果未知**→保留原 request 与写锁，只读核对后收口。
+ * `finally` 只复位"正在提交"标志，绝不把未知写当成"未发生"。
+ */
+export async function submitKbRegression(evalset:KbEvalSet,form:KbRegressionForm,ports:KbRegressionPorts,deps:KbRegressionDeps):Promise<KbRegressionOutcome>{
+ const reason=validateKbRegressionSubmit(evalset,form);
+ if(reason){ports.error(reason);return {kind:'blocked',reason};}
+ const request_id=deps.requestId?deps.requestId():crypto.randomUUID();
+ const call=deps.call??startKbEvalRegression;
+ let localError:string|null=null; // 适配器同步抛错=未派发（本地校验），与"已派发但无响应"区分
+ ports.receipt(null);
+ ports.busy(evalset.evalset_id);
+ try{
+  const read=await kbFenced(deps.fence,({token,signal})=>{
+   try{return call(evalset.evalset_id,{request_id,agent_version:form.agent_version.trim(),expected_config_digest:form.expected_config_digest,consent:true},{token,signal});}
+   catch(e){localError=e instanceof Error?e.message:String(e);throw e;}
+  });
+  if(localError!==null){ports.error(localError+'（本地校验未通过：本请求未派发，可修正后重试。）');return {kind:'rejected',message:localError};}
+  if(read.kind==='stale'){ports.stale(KB_REGRESSION_STALE);return {kind:'stale'};}
+  if(read.kind==='ok'){
+   ports.receipt(read.value);
+   ports.notice('回归已提交至既有质量链：regression '+read.value.regression_id+'（'+read.value.status+'）。');
+   return {kind:'ok',receipt:read.value};
+  }
+  if(read.kind==='unavailable'){ports.error(read.message);return {kind:'rejected',message:read.message};}
+  const status=read.status;
+  if(typeof status==='number'&&status>=400&&status<500){ports.error(read.message+'（未冻结或绑定不满足时由服务端拒绝，如实呈现。）');return {kind:'rejected',message:read.message};}
+  const message='回归提交结果未知（请求 '+request_id+'）：未自动重发、也未当作未发生。请按原请求到既有质量回归/报告视图只读核对，确认后在本页收口。';
+  ports.unknown({evalset_id:evalset.evalset_id,request_id},message);
+  return {kind:'unknown',request_id};
+ }finally{ports.idle();}
 }

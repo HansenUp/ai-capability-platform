@@ -4,10 +4,13 @@
      显式consent+agent版本+配置摘要，跳既有报告视图）。打分/高亮/参数回显全部以服务端响应为准并经
      parseKbRecall 严格回验；无命中/低分如实展示，不伪造；未冻结发起回归由服务端拒绝并如实呈现。
      F4：新增 A/B 对比区（同一 query 两套参数/可跨索引版本并排真实召回 + 服务端集合差异），
-     两侧结果均经 parseKbRecallCompare 严格回验，差异计数与两侧结果条数必须一致（否则判形状无效）。 -->
+     两侧结果均经 parseKbRecallCompare 严格回验，差异计数与两侧结果条数必须一致（否则判形状无效）。
+     QR06：回归提交前完整校验（置busy前）、异步动作一律 catch/finally（同步throw/4xx/5xx/超时都不锁busy）；
+     结果未知（网络中断/超时/5xx/响应形状无效）按原 request 保留写锁并只读核对收口，不重发、不当未发生。
+     R-8：文件内身份/目标代次栅栏（token 或 KB 变化即中止在途并由栅栏丢弃迟到成功/错误）。 -->
 <script setup lang="ts">
-import {computed,ref,watch} from 'vue';
-import {createKbEvalSet,editKbEvalSet,fetchKbEvalSets,freezeKbEvalSet,highlightSegments,kbEvalCaseInput,kbRegressionHref,recallKb,recallKbCompare,startKbEvalRegression,type KbEvalCaseInput,type KbEvalSet,type KbIndexVersion,type KbRecall,type KbRecallCompare,type KbRecallHit,type KbRecallParams,type KbSummary} from '../rag-kb';
+import {computed,onBeforeUnmount,ref,watch} from 'vue';
+import {createKbEvalSet,createKbGenerationFence,editKbEvalSet,fetchKbEvalSets,freezeKbEvalSet,highlightSegments,kbEvalCaseInput,kbFenced,kbRegressionHref,recallKb,recallKbCompare,startKbEvalRegression,submitKbRegression,type KbEvalCaseInput,type KbEvalSet,type KbIndexVersion,type KbRecall,type KbRecallCompare,type KbRecallHit,type KbRecallParams,type KbRegressionUnknownPending,type KbSummary} from '../rag-kb';
 
 interface PendingCase extends KbEvalCaseInput{filename:string}
 const props=defineProps<{token:string;kb:KbSummary;versions:KbIndexVersion[]}>();
@@ -20,37 +23,59 @@ const pendingCases=ref<PendingCase[]>([]);
 const newEvalsetName=ref(''),newEvalsetAgent=ref(''),createBusy=ref(false);
 const regressionBusy=ref(''),regressionVersion=ref(''),regressionDigest=ref(''),regressionConsent=ref(false);
 const regressionReceipt=ref<{regression_id:string;status:string;href:string}|null>(null);
+const pendingRegression=ref<KbRegressionUnknownPending|null>(null);
 const activeVersions=computed(()=>props.versions.filter(row=>row.status==='active'||row.version===props.kb.active_version));
 const effectiveVersion=computed(()=>version.value===''?(props.kb.active_version??props.versions[0]?.version??null):version.value);
 const recallParams=computed<KbRecallParams>(()=>({mode:mode.value,k:k.value,threshold:threshold.value,rrf_k:rrfK.value}));
-watch(()=>props.kb.kb_id,()=>{recall.value=null;evalsets.value=null;regressionReceipt.value=null;version.value='';pendingCases.value=[];error.value='';message.value='';evalsetError.value='';});
+// 身份/目标代次（R-8）：token 或 KB 变化即中止在途请求；迟到成功/错误都由栅栏丢弃，不复活旧数据。
+const fence=createKbGenerationFence(props.token);
+/** A/B 对比（F4）：右侧参数与结果；差异计数由服务端给出并经严格回验。 */
+const cmpMode=ref<KbRecallParams['mode']>('hybrid'),cmpK=ref(3),cmpThreshold=ref(0),cmpRrfK=ref(60),cmpVersion=ref<number|''>('');
+const cmp=ref<KbRecallCompare|null>(null),cmpBusy=ref(false),cmpError=ref('');
+const cmpParams=computed<KbRecallParams>(()=>({mode:cmpMode.value,k:cmpK.value,threshold:cmpThreshold.value,rrf_k:cmpRrfK.value}));
+watch([cmpMode,cmpK,cmpThreshold,cmpRrfK,cmpVersion],()=>{cmp.value=null;});
+const errText=(e:unknown)=>e instanceof Error?e.message:String(e);
+/** 清空工作台全部身份相关状态（召回/对比/评测集/回归回执/未知锁/待保存用例/错误）。 */
+function clearAll(){
+ recall.value=null;cmp.value=null;cmpError.value='';
+ evalsets.value=null;evalsetError.value='';
+ regressionReceipt.value=null;pendingRegression.value=null;
+ version.value='';pendingCases.value=[];
+ error.value='';message.value='';
+ busy.value=false;cmpBusy.value=false;evalsetBusy.value=false;createBusy.value=false;regressionBusy.value='';
+}
+watch(()=>props.token,next=>{if(fence.updateIdentity(next))clearAll();},{flush:'sync'});
+watch(()=>props.kb.kb_id,next=>{fence.updateTarget(next);clearAll();});
+onBeforeUnmount(()=>{fence.dispose();});
 watch([query,mode,k,threshold,rrfK,version],()=>{recall.value=null;});
 const segmentsOf=(hit:KbRecallHit)=>highlightSegments(hit.text,hit.spans);
 async function runRecall(){
  const text=query.value.trim();
  if(busy.value||!text)return;
  busy.value=true;error.value='';message.value='';regressionReceipt.value=null;
- const read=await recallKb(props.kb.kb_id,{...recallParams.value,query:text,...(effectiveVersion.value!==null?{version:effectiveVersion.value}:{})},{token:props.token});
- busy.value=false;
- if(read.kind!=='ok'){error.value=read.message;return;}
- recall.value=read.value;
- message.value=read.value.matched?'检索完成：'+read.value.results.length+'条真实命中（分数/高亮来自服务端）。':'本次查询没有命中（如实展示，不伪造结果）。';
+ try{
+  const read=await kbFenced(fence,context=>recallKb(props.kb.kb_id,{...recallParams.value,query:text,...(effectiveVersion.value!==null?{version:effectiveVersion.value}:{})},context));
+  if(read.kind==='stale')return; // 迟到成功/错误一律丢弃
+  if(read.kind!=='ok'){error.value=read.message;return;}
+  recall.value=read.value;
+  message.value=read.value.matched?'检索完成：'+read.value.results.length+'条真实命中（分数/高亮来自服务端）。':'本次查询没有命中（如实展示，不伪造结果）。';
+ }catch(e){error.value=errText(e);}
+ finally{busy.value=false;}
 }
 /** A/B 对比（F4）：右侧参数与结果；差异计数由服务端给出并经严格回验。 */
-const cmpMode=ref<KbRecallParams['mode']>('hybrid'),cmpK=ref(3),cmpThreshold=ref(0),cmpRrfK=ref(60),cmpVersion=ref<number|''>('');
-const cmp=ref<KbRecallCompare|null>(null),cmpBusy=ref(false),cmpError=ref('');
-const cmpParams=computed<KbRecallParams>(()=>({mode:cmpMode.value,k:cmpK.value,threshold:cmpThreshold.value,rrf_k:cmpRrfK.value}));
-watch([cmpMode,cmpK,cmpThreshold,cmpRrfK,cmpVersion],()=>{cmp.value=null;});
 async function runCompare(){
  const text=query.value.trim();
  if(cmpBusy.value||!text)return;
  cmpBusy.value=true;cmpError.value='';
  const leftVersion=effectiveVersion.value!==null?effectiveVersion.value:undefined;
  const rightVersion=cmpVersion.value===''?leftVersion:cmpVersion.value;
- const read=await recallKbCompare(props.kb.kb_id,text,{...recallParams.value,...(leftVersion!==undefined?{version:leftVersion}:{})},{...cmpParams.value,...(rightVersion!==undefined?{version:rightVersion}:{})},{token:props.token});
- cmpBusy.value=false;
- if(read.kind!=='ok'){cmpError.value=read.message;return;}
- cmp.value=read.value;
+ try{
+  const read=await kbFenced(fence,context=>recallKbCompare(props.kb.kb_id,text,{...recallParams.value,...(leftVersion!==undefined?{version:leftVersion}:{})},{...cmpParams.value,...(rightVersion!==undefined?{version:rightVersion}:{})},context));
+  if(read.kind==='stale')return;
+  if(read.kind!=='ok'){cmpError.value=read.message;return;}
+  cmp.value=read.value;
+ }catch(e){cmpError.value=errText(e);}
+ finally{cmpBusy.value=false;}
 }
 function addCase(hit:KbRecallHit){
  try{
@@ -64,57 +89,79 @@ function removeCase(index:number){pendingCases.value=pendingCases.value.filter((
 async function loadEvalsets(){
  if(evalsetBusy.value)return;
  evalsetBusy.value=true;evalsetError.value='';
- const read=await fetchKbEvalSets(props.kb.kb_id,{token:props.token});
- evalsetBusy.value=false;
- if(read.kind!=='ok'){evalsetError.value=read.message;return;}
- evalsets.value=read.value;
+ try{
+  const read=await kbFenced(fence,context=>fetchKbEvalSets(props.kb.kb_id,context));
+  if(read.kind==='stale')return;
+  if(read.kind!=='ok'){evalsetError.value=read.message;return;}
+  evalsets.value=read.value;
+ }catch(e){evalsetError.value=errText(e);}
+ finally{evalsetBusy.value=false;}
 }
 async function createEvalset(){
  if(createBusy.value)return;
  if(!pendingCases.value.length){evalsetError.value='请先从召回结果保存至少一条用例';return;}
  createBusy.value=true;evalsetError.value='';
- const read=await createKbEvalSet(props.kb.kb_id,{request_id:crypto.randomUUID(),name:newEvalsetName.value,agent_id:newEvalsetAgent.value,kb_version:effectiveVersion.value??1,cases:pendingCases.value.map(({filename:_filename,...input})=>input)},{token:props.token});
- createBusy.value=false;
- if(read.kind!=='ok'){evalsetError.value=read.message;return;}
- message.value='评测集已创建（draft，rev'+read.value.revision+'）；可继续编辑或显式冻结。';
- pendingCases.value=[];newEvalsetName.value='';
- await loadEvalsets();emit('evalsets-changed');
+ try{
+  const read=await kbFenced(fence,context=>createKbEvalSet(props.kb.kb_id,{request_id:crypto.randomUUID(),name:newEvalsetName.value,agent_id:newEvalsetAgent.value,kb_version:effectiveVersion.value??1,cases:pendingCases.value.map(({filename:_filename,...input})=>input)},context));
+  if(read.kind==='stale')return;
+  if(read.kind!=='ok'){evalsetError.value=read.message;return;}
+  message.value='评测集已创建（draft，rev'+read.value.revision+'）；可继续编辑或显式冻结。';
+  pendingCases.value=[];newEvalsetName.value='';
+  await loadEvalsets();emit('evalsets-changed');
+ }catch(e){evalsetError.value=errText(e);} // 同步throw（本地参数校验）也必须有可读出口
+ finally{createBusy.value=false;}
 }
 async function saveCasesTo(evalset:KbEvalSet){
  if(createBusy.value||evalset.state!=='draft'||!pendingCases.value.length)return;
  createBusy.value=true;evalsetError.value='';
- const read=await editKbEvalSet(evalset.evalset_id,{request_id:crypto.randomUUID(),expected_revision:evalset.revision,name:evalset.name,cases:pendingCases.value.map(({filename:_filename,...input})=>input)},{token:props.token});
- createBusy.value=false;
- if(read.kind!=='ok'){evalsetError.value=read.message+'（冻结后不可改，请创建新评测集）';return;}
- message.value='已全量替换该draft评测集用例（rev'+read.value.revision+'）。';
- pendingCases.value=[];
- await loadEvalsets();emit('evalsets-changed');
+ try{
+  const read=await kbFenced(fence,context=>editKbEvalSet(evalset.evalset_id,{request_id:crypto.randomUUID(),expected_revision:evalset.revision,name:evalset.name,cases:pendingCases.value.map(({filename:_filename,...input})=>input)},context));
+  if(read.kind==='stale')return;
+  if(read.kind!=='ok'){evalsetError.value=read.message+'（冻结后不可改，请创建新评测集）';return;}
+  message.value='已全量替换该draft评测集用例（rev'+read.value.revision+'）。';
+  pendingCases.value=[];
+  await loadEvalsets();emit('evalsets-changed');
+ }catch(e){evalsetError.value=errText(e);}
+ finally{createBusy.value=false;}
 }
 async function freezeEvalset(evalset:KbEvalSet){
  if(evalsetBusy.value)return;
  evalsetBusy.value=true;evalsetError.value='';
- const read=await freezeKbEvalSet(evalset.evalset_id,{request_id:crypto.randomUUID(),expected_revision:evalset.revision},{token:props.token});
- evalsetBusy.value=false;
- if(read.kind!=='ok'){evalsetError.value=read.message;return;}
- message.value='评测集已冻结（digest '+read.value.evalset_digest+'；物化为既有QualityDataset '+read.value.dataset_id+'）；冻结后不可追加或修改。';
- await loadEvalsets();emit('evalsets-changed');
+ try{
+  const read=await kbFenced(fence,context=>freezeKbEvalSet(evalset.evalset_id,{request_id:crypto.randomUUID(),expected_revision:evalset.revision},context));
+  if(read.kind==='stale')return;
+  if(read.kind!=='ok'){evalsetError.value=read.message;return;}
+  message.value='评测集已冻结（digest '+read.value.evalset_digest+'；物化为既有QualityDataset '+read.value.dataset_id+'）；冻结后不可追加或修改。';
+  await loadEvalsets();emit('evalsets-changed');
+ }catch(e){evalsetError.value=errText(e);}
+ finally{evalsetBusy.value=false;}
 }
+/** 跑质量回归（QR06）：校验/派发/unknown 收口全部收敛在 rag-kb.ts::submitKbRegression（单点，可单测）。 */
 async function runRegression(evalset:KbEvalSet){
- if(regressionBusy.value||evalset.state!=='frozen')return;
- regressionBusy.value=evalset.evalset_id;error.value='';regressionReceipt.value=null;
- const read=await startKbEvalRegression(evalset.evalset_id,{request_id:crypto.randomUUID(),agent_version:regressionVersion.value,expected_config_digest:regressionDigest.value.trim(),consent:regressionConsent.value},{token:props.token});
- regressionBusy.value='';
- if(read.kind!=='ok'){error.value=read.message+'（未冻结或绑定不满足时由服务端拒绝，如实呈现）';return;}
- const href=kbRegressionHref(read.value);
- regressionReceipt.value={regression_id:read.value.regression_id,status:read.value.status,href};
- message.value='回归已提交至既有质量链：regression '+read.value.regression_id+'（'+read.value.status+'）。';
+ if(regressionBusy.value||pendingRegression.value)return;
+ error.value='';message.value='';regressionReceipt.value=null;
+ await submitKbRegression(evalset,{agent_version:regressionVersion.value,expected_config_digest:regressionDigest.value,consent:regressionConsent.value},{
+  busy:id=>{regressionBusy.value=id;},
+  idle:()=>{regressionBusy.value='';},
+  error:text=>{error.value=text;},
+  notice:text=>{message.value=text;},
+  stale:text=>{error.value=text;pendingRegression.value=null;},
+  unknown:(pending,text)=>{pendingRegression.value=pending;error.value=text;},
+  receipt:row=>{regressionReceipt.value=row?{regression_id:row.regression_id,status:row.status,href:kbRegressionHref(row)}:null;},
+ },{fence,requestId:()=>crypto.randomUUID(),call:startKbEvalRegression});
 }
+/** 未知写收口：本人已在既有回归/报告链只读核对后释放写锁（不重发原请求）。 */
+function acknowledgeRegression(){if(!pendingRegression.value)return;pendingRegression.value=null;error.value='';message.value='已按原 request 只读核对并收口；本页未重发任何回归请求。';}
 </script>
 <template>
  <section class="panel" aria-label="召回测试工作台">
   <div class="section-heading"><h3>召回测试工作台 · {{props.kb.name}}</h3><button type="button" :disabled="evalsetBusy" @click="loadEvalsets">读取评测集</button></div>
-  <p class="muted">分数、高亮span、模式与参数回显均来自服务端检索响应并严格回验；关键词/向量为合成或本地模型确定性计算，非生产语义检索。</p>
+  <p class="muted">分数、高亮span、模式与参数回显均来自服务端检索响应并严格回验；关键词/向量为合成或本地模型确定性计算，非生产语义检索。身份或目标KB变化会立即清空本工作台全部结果。</p>
   <p v-if="error" role="alert" class="error">{{error}}</p><p v-if="message" role="status">{{message}}</p>
+  <section v-if="pendingRegression" class="citation" aria-label="回归提交结果未知">
+   <p role="alert" class="error">回归提交结果未知（评测集 {{pendingRegression.evalset_id}} · 请求 {{pendingRegression.request_id}}）：未自动重发，也未当作未发生。请按原请求到既有质量回归/报告视图只读核对。</p>
+   <button type="button" @click="acknowledgeRegression">已只读核对，收口</button>
+  </section>
   <fieldset :disabled="busy">
    <div class="form-grid">
     <label>检索问题<input v-model="query" maxlength="2000" placeholder="输入测试query" /></label>
@@ -201,7 +248,7 @@ async function runRegression(evalset:KbEvalSet){
      <td>
       <button v-if="evalset.state==='draft'" type="button" :disabled="createBusy||!pendingCases.length" @click="saveCasesTo(evalset)">替换保存用例</button>
       <button v-if="evalset.state==='draft'" type="button" :disabled="evalsetBusy" @click="freezeEvalset(evalset)">冻结</button>
-      <button v-if="evalset.state==='frozen'" type="button" :disabled="regressionBusy===evalset.evalset_id||!regressionVersion.trim()||!regressionDigest.trim()||!regressionConsent" @click="runRegression(evalset)">{{regressionBusy===evalset.evalset_id?'回归中…':'跑质量回归'}}</button>
+      <button v-if="evalset.state==='frozen'" type="button" :disabled="regressionBusy===evalset.evalset_id||!!pendingRegression||!regressionVersion.trim()||!regressionDigest.trim()||!regressionConsent" @click="runRegression(evalset)">{{regressionBusy===evalset.evalset_id?'回归中…':(pendingRegression?'结果未确认（先收口）':'跑质量回归')}}</button>
      </td>
     </tr>
    </tbody></table></div>
@@ -214,6 +261,7 @@ async function runRegression(evalset:KbEvalSet){
      <label>候选配置摘要（64位hex，来自已保存候选debug-readiness）<input v-model="regressionDigest" maxlength="64" /></label>
     </div>
     <label class="check"><input v-model="regressionConsent" type="checkbox" />我确认对冻结评测集发起质量回归（走既有固化/回归/报告链，政策不变）</label>
+    <p class="muted">提交前本地校验：摘要须为恰好64位小写hex（不含空格）、须选冻结评测集、须显式consent；校验不通过不发请求。冻结/绑定不满足时由服务端拒绝，如实呈现。</p>
    </fieldset>
    <section v-if="regressionReceipt" aria-label="回归回执" class="citation">
     <p>回归 {{regressionReceipt.regression_id}} · 状态 {{regressionReceipt.status}}（既有质量回归链执行；报告政策不变）</p>

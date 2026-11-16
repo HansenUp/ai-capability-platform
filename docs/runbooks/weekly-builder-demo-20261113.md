@@ -1,6 +1,12 @@
 # 本周交付演示 Runbook（2026-11-13 目标交付）
 
-适用：本地合成环境（候选12冻结源 + 后续 C批/R-KB批/F3批增量，候选16为最新权威；全程零生产代码改动）。执行人：任何按步骤操作的用户；无需改数据库、无需脚本代办业务步骤。全部演示链在产品页面完成；夹具只做环境初始化。
+适用：本地合成环境。**版本与增量口径（QR08 校准，勿再引用"全程零生产代码改动"）**：
+- **历史 HB 阶段**（HBO0–HB07 及 candidate12 收窄演示包）：当时的工作区生产源码与 candidate12 **逐字节一致**，该阶段的"零生产代码改动"仅对它自己成立；
+- **后续 C批 / R-KB批 / F3批 / F4批 及本轮 KB 质量修复（QR01–QR08）均为真实生产代码增量**，不是零改动；
+- **固定候选状态**：`candidate16`（archive `6dca5abb…`，2286 文件）覆盖到 **R-KB批**（其 manifest 含 `rag/kb.py`、`api/rag_kb_v1.py`、`0024_rag_kb_v1.py`，scope 自述 candidate15 **plus** KB 对象），**不含 F3/F4/计划§57 及本轮 KB 质量修复**（按评审结论，候选创建剥离为 8 项全绿后的独立交付动作，见 `docs/status/kb-quality-repair-tasks-20261113.json`）。
+- **因此**：本 runbook 的"已验"结论必须按路线分别标注其对应候选/源码，不得把任一旧候选当成"当前全部代码"。
+
+执行人：任何按步骤操作的用户；无需改数据库、无需脚本代办业务步骤。全部演示链在产品页面完成；夹具只做环境初始化。
 
 ## 0. 支持范围（先读）
 
@@ -12,9 +18,24 @@
 - **路线F RAG 知识库工厂全链**（R-KB批，12/12 PASS_API_LEVEL）：KB 一等对象、多文档摄取、切分预览、不可变索引版本 v1/v2、四模式召回工作台、EvalSet 冻结→既有质量回归、真版本回滚、D8 挂载契约、Run 回答带引用、撤权/漂移阴性。由此 **表单侧 typed RAG 配置（D8 契约）与知识库建设**从"不在范围"移入已验有界范围。
 - **路线G 能力工厂 F3**（PASS_API_LEVEL 有界）：MCP Schema 同步与参数级 diff 评审、调用测试台（真实回环 HTTP、写级 dry_run 声明、不是 Run）、Skill 沙箱试跑（有 scripts 真实隔离执行、无 scripts 如实不可执行）。
 
+### 0.1 Skill 链证据分档与成立条件（演示时必须照此表述，QR07/QR08）
+
+| 环节 | 实际证据类型 | 不得宣称 |
+|---|---|---|
+| 录入 / 沙箱 / 双人审批（禁自批）/ listed / 吊销失败关闭 | 真实 HTTP + 真实状态机 + 真实签名（API 级，E2E `skill-fullchain/parent-e2e`） | — |
+| **"评测回放"** | **仅回执一致性门**：`items[].passed` 由脚本硬编码全 pass、链上**零用例执行**；网关只核了"每用例一次 + 重算 pass_rate + 阈值" | 不得称"已做真实评测/模型回放" |
+| **挂载** | Runtime `POST /admin/agents` **直写 `config.skills`** → 发布经网关 `/skills/resolve` 冻结 `skills_lock` | 不得称"Builder 第3步可选集勾选保存" |
+| **"吊销即时"** | 依赖脚本注入 **`SKILL_REVOCATION_TTL_S=0`**（每检必拉吊销列表）；默认值 30s | 不得用 TTL=0 承诺默认即时撤权 |
+| **合成 `run_ref` 被接受** | 依赖 **`GATEWAY_ENV=dev`**（生产会强制 `langfuse:` 前缀） | 不得称生产同语义 |
+| 平台签名 | 仅由 Runtime 验签成功**间接**证明；**无 `manifest.sig`/`kid` 读回证据** | 不得称"已核对签名 kid/mfa"（`mfa` 无对应实现） |
+| 运行期差异 | MockHarness + `load_skill` 渐进披露（`skills` 分区 51 vs 0 tokens、`tool.result.skill.sha256` 同源） | 不得称"真实 LLM 指令跟随差异" |
+| 日志类证据 | `runtime.log` 0 字节、`gateway.log` 仅 1 行 | 不得引用日志作为证据 |
+
 不在本演示范围（修订后）：通用自由NL/任意文本、全量390审计、跨租户/注入产品页级计证、远端RAG、真实业务/付费/生产。
 
-仍未覆盖（按批次如实保留，勿在演示中口头补齐）：F3-SKL-03 Skill 真实全链（eval 回放→异人审批→listed→挂载→运行行为差异→revoke）、F3-MCP-04 准入侧 SCHEMA_STALE 产品级、页面 PASS_PRODUCT 取证、PDF/OCR 与多格式摄取（F4）、A/B 对比与重索引队列（F4）、neural 模型 KB 路径页面级（本机 503 未验）、selected 工具正式质量回归整链与页面三态卡显式选 selected（C-SEL-01 历史 PARTIAL 记录保留）。
+**档位与未达项（按批次如实保留，勿在演示中口头补齐）**：
+- **F3-SKL-03 = PARTIAL**（不是"未做"，也不是 PASS）：链路本体（录入→沙箱→评测门→异人审批→listed→lock→运行期差异→吊销失败关闭）已取证到 API 级，但 **(a) 评测回执为零执行的本地合成数据**、**(b) 挂载由 Runtime admin 直写 `config.skills`，未经 Builder 第3步可选集→人工勾选保存**。判定见 `docs/status/capability-factory-f3-skl03-final-verdict-20261113.md`。
+- 仍未覆盖/未达：F3-MCP-04 准入侧 `SCHEMA_STALE` 产品级、页面 PASS_PRODUCT 取证、PDF/OCR 与多格式摄取（F4）、定时轮询与重索引进度 UI、neural 模型 KB 路径页面级（本机 503 未验）、selected 工具正式质量回归整链与页面三态卡显式选 selected（C-SEL-01 历史 PARTIAL 记录保留）。
 
 ## 1. 环境启动（约2分钟）
 
@@ -154,8 +175,10 @@ R2_FIXTURE_LIFETIME_SECONDS=3600 node scripts/start_r2_governed_replay_fixture.m
 
 ## 10. 阴性出口速演（M4，5分钟）
 
-1. **CAS 409**：两个标签页打开同一草稿，A保存后B再保存 → 409 "draft revision conflict; read the current draft before saving again"（HB04已实测，服务端真实拒绝）。
-2. **Schema漂移409 / 撤权403**：按C04场景（工具Schema变更后旧指纹保存→409；撤权后保存→403），证据 `section48-ui-c04-owner-01`。
+1. **CAS 409（API 级已实测；双标签页 UI 流程未实测）**：已验的是 **API 探针**——对 `POST {console}/agents` 以陈旧 `expected_revision=99` 提交 → 409 `draft revision conflict; read the current draft before saving again`（服务端 CAS 真实拒绝，证据 `hb04-smoke/smoke-record.json` 的 `api_cas_probe`）。
+   **未实测**：两个标签页同时打开同一草稿、A 保存后 B 再保存的 **UI 流程**。现场若演示该流程，属**待验步骤**，不得引用 HB04 冒充 UI 已测。
+2. **Schema 漂移 409 / 撤权 403（只读兼容性查询；非保存拒绝）**：已验的是 **只读 GET** `/console/agents/{id}/versions/{v}/tool-compatibility?expected_catalog_digest=…` 与 Builder 会话同名端点——旧 digest → 409、撤权 → 403（证据 `section48-ui-c04-owner-01/case/live.json` 的 receipts；该场景 6 个 write 中不含这两次）。
+   **未实测**：以"**保存**被拒"形式复现（`POST /console/agents` 因旧指纹/撤权返回 409/403）。如需该证据须新冻结场景并留当前原始回执。
 3. **能力目录撤权/下架阴性**：见§6 第8–9步（准入 403 + Run 派发点 403 + Run 集合不变）。
 4. **KB 撤权/回滚漂移阴性**：见§7 第9步（Run failed `KB_UNAUTHORIZED` / `KB_VERSION_RETIRED`）。
 5. 未知/取消/超时出口：见§11索引中S48-05八切片异常矩阵。

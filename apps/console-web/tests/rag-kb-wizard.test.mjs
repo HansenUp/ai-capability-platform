@@ -4,12 +4,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {moduleUrl} from './support/compile-query-modules.mjs';
 const mod=await import(moduleUrl(new URL('../src/rag-kb.ts',import.meta.url)));
-const {createWizardState,wizardBlocked,wizardBuildGuard,previewMatchesState,wizardUploadsSignature,kbChunkingInput,createKb,defaultWizardChunking}=mod;
+const {createWizardState,wizardBlocked,wizardBuildGuard,previewMatchesState,bindPreview,wizardUploadsSignature,kbChunkingInput,createKb,defaultWizardChunking}=mod;
 
 const UUID='a0b1c2d3-e4f5-4607-8809-0a1b2c3d4e5f',UUID2='b1c2d3e4-f5a4-4607-8809-0a1b2c3d4e5f';
 const upload=(kb_doc_id,filename='a.txt')=>({filename,bytes:100,status:'parsed',kb_doc_id});
 const chunking={strategy:'char-fixed',size:512,overlap:64};
-const previewOf=(uploads,over={})=>({kb_id:UUID,chunking,chunking_version:'kb-chunking-v2-char-fixed512-ov64',total_chunks:uploads.length,items:uploads.map((u,i)=>({kb_doc_id:u.kb_doc_id,filename:u.filename,ordinal:0,start:0,end:5,text:'退货退款政策',sha256:'a'.repeat(64)})),...over});
+// 服务端真实形状：items仅为前limit块样本，完整文档集以document_count表达（QR05）
+const previewOf=(uploads,over={})=>({kb_id:UUID,chunking,chunking_version:'kb-chunking-v2-char-fixed512-ov64',total_chunks:uploads.length,document_count:uploads.length,items:uploads.map((u,i)=>({kb_doc_id:u.kb_doc_id,filename:u.filename,ordinal:0,start:0,end:5,text:'退货退款政策',sha256:'a'.repeat(64)})),...over});
+/** 走真实向导路径：预览成功即绑定当前上传上下文。 */
+const withPreview=(state,preview)=>({...state,preview,previewBinding:bindPreview(state,preview)});
 const model={source:'synthetic-feature-hash256',label:'合成',dimensions:256,available:true,fingerprint:'a'.repeat(64)};
 const version={kb_id:UUID,version:1,status:'active',chunking,chunking_version:'kb-chunking-v2-char-fixed512-ov64',embedding:{source:'synthetic-feature-hash256',dimensions:256,fingerprint:'a'.repeat(64)},chunk_count:2,index_digest:'a'.repeat(64),documents:[],reason:'initial',created_at:'t'};
 
@@ -26,7 +29,7 @@ test('预览必经：未预览→阻断；预览未确认→阻断；确认后�
  const state=createWizardState();state.step=2;state.uploads=[upload(UUID)];
  assert.match(wizardBlocked(state).reason,/必须先调用真实切分预览/);
  assert.match(wizardBuildGuard(state),/未预览/);
- state.preview=previewOf(state.uploads);
+ state.preview=previewOf(state.uploads);state.previewBinding=bindPreview(state,state.preview);
  assert.match(wizardBlocked(state).reason,/显式确认/);
  assert.match(wizardBuildGuard(state),/未确认/);
  state.previewConfirmed=true;
@@ -37,7 +40,7 @@ test('预览必经：未预览→阻断；预览未确认→阻断；确认后�
 });
 test('预览失效：切分配置或文档集变化后必须重新预览（旧预览不可用于建索引）',()=>{
  const state=createWizardState();state.step=2;state.uploads=[upload(UUID)];
- state.preview=previewOf(state.uploads);state.previewConfirmed=true;
+ state.preview=previewOf(state.uploads);state.previewBinding=bindPreview(state,state.preview);state.previewConfirmed=true;
  assert.equal(previewMatchesState(state,state.preview),true);
  const resized={...state,chunking:{strategy:'paragraph',size:768,overlap:0},preview:{...state.preview,chunking:{strategy:'paragraph',size:768,overlap:0}}};
  assert.equal(previewMatchesState(resized,resized.preview),true); // 预览随配置同步更新则有效
@@ -46,13 +49,20 @@ test('预览失效：切分配置或文档集变化后必须重新预览（旧�
  assert.match(wizardBuildGuard({...state,chunking:changedChunking.chunking}),/预览已失效/);
  const addedDocs={...state,uploads:[...state.uploads,upload(UUID2,'b.md')]};
  assert.equal(previewMatchesState(addedDocs,state.preview),false); // 文档集变→失效
- const stalePreview={...state.preview,items:state.preview.items.filter(item=>item.kb_doc_id===UUID)};
- const removedDocs={...state,uploads:state.uploads.slice(0,1),preview:previewOf([upload(UUID2)])};
- assert.equal(previewMatchesState(removedDocs,removedDocs.preview),false); // 预览含未在库文档→失效
- assert.match(wizardBuildGuard(removedDocs),/预览已失效|未预览/);
+ // 删除文档（同一切分/同一服务端计数口径下不能再放行）：必须重新预览
+ const twoDocs={...state,uploads:[upload(UUID),upload(UUID2,'b.md')]};
+ const twoBound=withPreview(twoDocs,previewOf(twoDocs.uploads));
+ assert.equal(previewMatchesState(twoBound,twoBound.preview),true);
+ const removedDocs={...twoBound,uploads:[upload(UUID)]};
+ assert.equal(previewMatchesState(removedDocs,removedDocs.preview),false);
+ assert.match(wizardBuildGuard({...removedDocs,previewConfirmed:true,model}),/预览已失效/);
+ // 换预览但不重新绑定：完整集计数与本次上传数矛盾→失效（不得沿用旧绑定放行）
+ const swapped={...twoBound,preview:previewOf([upload(UUID2)])};
+ assert.equal(previewMatchesState(swapped,swapped.preview),false);
+ assert.match(wizardBuildGuard({...swapped,previewConfirmed:true,model}),/预览已失效|未预览/);
 });
 test('步骤3：未选模型/模型不可用均阻断；步骤4：未就绪不宣称完成',()=>{
- const state=createWizardState();state.step=3;state.uploads=[upload(UUID)];state.preview=previewOf(state.uploads);state.previewConfirmed=true;
+ const state=createWizardState();state.step=3;state.uploads=[upload(UUID)];state.preview=previewOf(state.uploads);state.previewBinding=bindPreview(state,state.preview);state.previewConfirmed=true;
  assert.match(wizardBlocked(state).reason,/选择 Embedding 模型/);
  state.model={...model,available:false};
  assert.match(wizardBlocked(state).reason,/不可用/);
@@ -66,7 +76,7 @@ test('步骤3：未选模型/模型不可用均阻断；步骤4：未就绪不�
 test('建索引守卫组合：任一前置缺失都拒绝（预览→确认→模型→显式建索引链）',()=>{
  const state=createWizardState();state.uploads=[upload(UUID)];
  assert.match(wizardBuildGuard(state),/未预览/);
- state.preview=previewOf(state.uploads);
+ state.preview=previewOf(state.uploads);state.previewBinding=bindPreview(state,state.preview);
  assert.match(wizardBuildGuard(state),/未确认/);
  state.previewConfirmed=true;
  assert.match(wizardBuildGuard(state),/未选模型/);

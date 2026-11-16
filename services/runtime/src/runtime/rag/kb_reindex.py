@@ -195,6 +195,18 @@ async def _build(session: AsyncSession, job: KbReindexJob) -> int:
             raise KbError("KB_DOCUMENT_UNAVAILABLE", "knowledge base document unavailable")
     chunking = kb.ChunkingConfig.model_validate(job.chunking_json)
     built = kb.build_version_index(row.kb_id, documents, chunking, job.embedding_model, job.neural_models)
+    # QR04-N7 竞态守卫（写入前复核，独立短事务读取已提交状态）：
+    #   1) KB revision 仍是入队时的值 —— 删除/授权等破坏性变更会递增它；
+    #   2) 即将冻结的每个成员仍然存在。
+    # 任一不成立就抛稳定码让 job 显式 failed，绝不写出"少了成员"的新版本，也不产生悬空引用。
+    async with db.SessionLocal() as probe:
+        fresh_revision = await probe.scalar(select(RagKb.revision).where(RagKb.kb_id == job.kb_id))
+        present = {document.kb_doc_id for document in await kb.load_documents(probe, job.kb_id)}
+    if fresh_revision != job.expected_kb_revision:
+        raise KbError("KB_REVISION_CHANGED", "knowledge base changed while the job was running; re-read and enqueue again")
+    missing = [snapshot["kb_doc_id"] for snapshot in built.documents if snapshot["kb_doc_id"] not in present]
+    if missing:
+        raise KbError("KB_DOCUMENT_UNAVAILABLE", "a selected document was removed while the job was running")
     previous = list((await session.scalars(select(RagKbIndexVersion).where(RagKbIndexVersion.kb_id == row.kb_id))).all())
     version_number = max((item.version for item in previous), default=0) + 1
     version = RagKbIndexVersion(

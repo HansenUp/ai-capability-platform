@@ -6,7 +6,10 @@ import type {Operator} from '../console-client';
 import {consoleRequest} from '../console-client';
 
 interface Finding { rule?: string; rule_id?: string; severity?: string; path?: string; file?: string; line?: number; message?: string }
-interface SkillRow { name: string; version: string; status: string; manifest_sha256?: string | null; scan_report?: { passed?: boolean; rules_version?: string; findings?: Finding[] } | null; eval?: { run_ref?: string | null; pass_rate?: number | null; items?: unknown[] } | null; submitted_by?: string | null; reviewed_by?: string | null }
+interface SkillRow { name: string; version: string; status: string; manifest_sha256?: string | null; scan_report?: { passed?: boolean; rules_version?: string; findings?: Finding[] } | null;
+ /** Console 转发 GET /skills 的实际行形状：扫描摘要压平为 scan（只给 findings_count，不返回逐条发现）。 */
+ scan?: { passed?: boolean; rules_version?: string; findings_count?: number } | null;
+ eval?: { run_ref?: string | null; pass_rate?: number | null; items?: unknown[] } | null; submitted_by?: string | null; reviewed_by?: string | null }
 
 const props=defineProps<{op:Operator;token:string}>();
 const status=ref(''),list=ref<SkillRow[]|null>(null),busy=ref(false),error=ref(''),open=ref<string|null>(null);
@@ -17,13 +20,19 @@ const listed=ref(false);
 const key=(s:SkillRow)=>`${s.name}@${s.version}`;
 const pct=(r?:number|null)=>r===null||r===undefined?'—':`${Math.round(r*1000)/10}%`;
 const findings=(s:SkillRow)=>s.scan_report?.findings??[];
+// Console 转发 GET /skills 的行把扫描摘要压平为 scan（只有 findings_count，无逐条发现）。
+const scanPassed=(s:SkillRow)=>s.scan_report?s.scan_report.passed:s.scan?.passed;
+const scanRules=(s:SkillRow)=>s.scan_report?.rules_version??s.scan?.rules_version;
+const findingCount=(s:SkillRow)=>s.scan_report?.findings?.length??s.scan?.findings_count??0;
 async function load(){
  if(busy.value)return;
  busy.value=true;error.value='';list.value=null;open.value=null;
  try{
   const query=status.value?`?status=${encodeURIComponent(status.value)}`:'';
   const value=await consoleRequest<unknown>(props.op,'/skills'+query,'GET');
-  const rows=Array.isArray(value)?value:[];
+  // 权威回复是 {items:[…]} 信封（Console 转发网关 GET /skills）；旧实现只接受裸数组，目录因此恒判空。
+  const envelope=value as {items?:unknown}|null;
+  const rows=Array.isArray(value)?value:(envelope&&Array.isArray(envelope.items)?envelope.items:[]);
   list.value=rows.map(row=>{
    const r=row as SkillRow;
    if(!r||typeof r.name!=='string'||typeof r.version!=='string'||typeof r.status!=='string')throw new Error('Skill目录行格式无效，未采用。');
@@ -48,7 +57,7 @@ async function load(){
       <tr>
         <td>{{ s.name }}@{{ s.version }}<div v-if="s.manifest_sha256" style="font-size:11px;color:#8f959e">{{ s.manifest_sha256.slice(0,12) }}</div></td>
         <td><b :style="{ color: ['scan_failed','eval_failed','revoked'].includes(s.status) ? '#d83931' : s.status === 'listed' ? '#2ea121' : '#1f2329' }">{{ s.status }}</b></td>
-        <td><template v-if="s.scan_report">{{ s.scan_report.passed ? '通过' : '未通过' }} · {{ findings(s).length }} 项</template><template v-else>—</template></td>
+        <td><template v-if="s.scan_report||s.scan">{{ scanPassed(s) ? '通过' : '未通过' }} · {{ findingCount(s) }} 项<span v-if="scanRules(s)" style="font-size:11px;color:#8f959e"> · {{ scanRules(s) }}</span></template><template v-else>—</template></td>
         <td><template v-if="s.eval">{{ pct(s.eval.pass_rate) }}<span v-if="s.eval.items"> · {{ s.eval.items.length }} 条</span></template><template v-else>—</template></td>
         <td>{{ s.submitted_by ?? '—' }}</td>
         <td><button :disabled="busy" @click="open = open === key(s) ? null : key(s)">{{ open === key(s) ? '收起' : '详情' }}</button></td>

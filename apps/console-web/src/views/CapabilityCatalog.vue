@@ -8,6 +8,7 @@ import CapabilityCatalogTools from '../components/CapabilityCatalogTools.vue';
 import CapabilityCatalogSkills from '../components/CapabilityCatalogSkills.vue';
 import CapabilityCatalogKnowledge from '../components/CapabilityCatalogKnowledge.vue';
 import {useRoute} from 'vue-router';
+import {useDemoTokens} from '../demo-token';
 
 const route=useRoute();
 const TABS=[{id:'tools',label:'工具（MCP）'},{id:'skills',label:'Skill'},{id:'knowledge',label:'知识库'}] as const;
@@ -15,6 +16,7 @@ type TabId=typeof TABS[number]['id'];
 const saved=(()=>{try{return JSON.parse(localStorage.getItem('console.operator')??'null');}catch{return null;}})();
 const op=reactive<{user:string;role:string;tenant:string}>(saved??{user:'ops',role:'TENANT_ADMIN',tenant:'default'});
 const token=ref(''),ragToken=ref('');
+useDemoTokens(token,ragToken); // 本地隔离演示：按所选演示主体预填令牌，仍需点各自的读取/登记动作
 const tab=ref<TabId>(route.query.tab==='skills'||route.query.tab==='knowledge'?(route.query.tab as TabId):'tools');
 watch(op,()=>{try{localStorage.setItem('console.operator',JSON.stringify(op));}catch{}},{flush:'sync'});
 const adminHint=computed(()=>['TENANT_ADMIN','PLATFORM_ADMIN'].includes(op.role));

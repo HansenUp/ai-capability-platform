@@ -1,27 +1,35 @@
 <!-- R-KB批（B1路）四步摄取向导：多文件上传(TXT/MD)→切分配置+真实预览（未预览/未确认不建索引）→
      Embedding模型选择（锁定目录+维度+指纹）→建不可变索引版本→就绪。状态机=src/rag-kb.ts 纯函数（可单测）；
-     全部API经 rag-kb.ts 单点；三态如实（未接=无数据），无假预览、无前端打分。 -->
+     全部API经 rag-kb.ts 单点；三态如实（未接=无数据），无假预览、无前端打分。
+     QR02：令牌（身份）或目标KB变化即递增代次、中止在途请求并清空向导进度；迟到响应由代次栅栏丢弃，
+     写结果未知时如实上报父级台账（不重发、不当未发生）。 -->
 <script setup lang="ts">
-import {computed,ref,watch} from 'vue';
-import {buildKbIndexVersion,createWizardState,defaultWizardChunking,fetchKbEmbeddingModels,kbChunkingInput,previewKbChunking,uploadKbDocument,wizardBlocked,wizardBuildGuard,wizardStepLabels,wizardUploadsSignature,previewMatchesState,type KbEmbeddingModel,type KbIndexVersion,type KbPreview,type KbSummary,type WizardState} from '../rag-kb';
+import {computed,onBeforeUnmount,ref,watch} from 'vue';
+import {bindPreview,buildKbIndexVersion,createKbGenerationFence,createWizardState,defaultWizardChunking,fetchKbEmbeddingModels,kbChunkingInput,kbFenced,previewKbChunking,previewMismatch,uploadKbDocument,wizardBlocked,wizardBuildGuard,wizardStepLabels,wizardUploadsSignature,type KbEmbeddingModel,type KbIndexVersion,type KbPreview,type KbSummary,type PreviewBinding,type WizardState} from '../rag-kb';
 
 interface UploadRow{filename:string;bytes:number;status:'parsed'|'failed';error?:string;kb_doc_id?:string;decoded?:string;pending:boolean}
 const props=defineProps<{token:string;kb:KbSummary}>();
-const emit=defineEmits<{(e:'version-built',version:KbIndexVersion):void}>();
+const emit=defineEmits<{(e:'version-built',version:KbIndexVersion):void;(e:'write-start',payload:{request_id:string;kind:'upload'|'build-index';target:string;detail:string}):void;(e:'write-settled',payload:{request_id:string;outcome:'known'|'unknown'}):void}>();
 const step=ref<1|2|3|4>(1),uploads=ref<UploadRow[]>([]);
 const chunking=ref(defaultWizardChunking);
 const chunkingForm=ref({strategy:defaultWizardChunking.strategy as string,size:String(defaultWizardChunking.size),overlap:String(defaultWizardChunking.overlap)});
-const preview=ref<KbPreview|null>(null),previewConfirmed=ref(false),model=ref<KbEmbeddingModel|null>(null);
+const preview=ref<KbPreview|null>(null),previewBinding=ref<PreviewBinding|null>(null),previewConfirmed=ref(false),model=ref<KbEmbeddingModel|null>(null);
 const models=ref<KbEmbeddingModel[]|null>(null),built=ref<KbIndexVersion|null>(null);
 const busy=ref(false),error=ref(''),message=ref('');
 const labels=wizardStepLabels();
-const state=computed<WizardState>(()=>({step:step.value,uploads:uploads.value,chunking:chunking.value,preview:preview.value,previewConfirmed:previewConfirmed.value,model:model.value,builtVersion:built.value}));
+const state=computed<WizardState>(()=>({step:step.value,uploads:uploads.value,chunking:chunking.value,preview:preview.value,previewBinding:previewBinding.value,previewConfirmed:previewConfirmed.value,model:model.value,builtVersion:built.value}));
 const blocked=computed(()=>wizardBlocked(state.value));
 const buildGuard=computed(()=>wizardBuildGuard(state.value));
-const previewStale=computed(()=>!previewMatchesState(state.value,preview.value));
+// 预览与当前文档集/切分配置的差异：完整文档集只认服务端 document_count，缺失即不可判定（不判匹配）。
+const previewIssue=computed(()=>previewMismatch(state.value,preview.value));
 const pendingOf=(upload:UploadRow):boolean=>upload.pending;
-function reset(){step.value=1;uploads.value=[];chunking.value=defaultWizardChunking;chunkingForm.value={strategy:defaultWizardChunking.strategy,size:String(defaultWizardChunking.size),overlap:String(defaultWizardChunking.overlap)};preview.value=null;previewConfirmed.value=false;model.value=null;models.value=null;built.value=null;error.value='';message.value='';}
-watch(()=>props.kb.kb_id,reset);
+// 身份代次栅栏：token（租户载体）或KB目标变化即中止在途预览/上传/建索引并清空向导进度。
+const fence=createKbGenerationFence(props.token);
+const staleNotice='身份或目标已变化：本次结果已丢弃，未采用、未重发；请按当前身份重新开始。';
+function reset(){step.value=1;uploads.value=[];chunking.value=defaultWizardChunking;chunkingForm.value={strategy:defaultWizardChunking.strategy,size:String(defaultWizardChunking.size),overlap:String(defaultWizardChunking.overlap)};preview.value=null;previewBinding.value=null;previewConfirmed.value=false;model.value=null;models.value=null;built.value=null;busy.value=false;error.value='';message.value='';}
+watch(()=>props.token,next=>{if(fence.updateIdentity(next))reset();},{flush:'sync'});
+watch(()=>props.kb.kb_id,next=>{fence.updateTarget(next);reset();});
+onBeforeUnmount(()=>{fence.dispose();});
 watch(()=>wizardUploadsSignature(uploads.value),()=>{previewConfirmed.value=false;});
 watch(chunkingForm,()=>{try{const next=kbChunkingInput(chunkingForm.value);if(JSON.stringify(next)!==JSON.stringify(chunking.value)){chunking.value=next;previewConfirmed.value=false;}}catch{/* 表单未合法时保留旧配置，提交前再校验 */}},{deep:true});
 async function decode(file:File):Promise<string>{
@@ -50,9 +58,14 @@ async function uploadAll(){
  busy.value=true;error.value='';message.value='';
  for(const upload of uploads.value){
   if(upload.status!=='parsed'||upload.kb_doc_id||upload.decoded===undefined)continue;
+  const content=upload.decoded;
   upload.pending=true;
-  const read=await uploadKbDocument(props.kb.kb_id,{request_id:crypto.randomUUID(),filename:upload.filename,content:upload.decoded,format:/\.md$/i.test(upload.filename)?'md':'txt'},{token:props.token});
+  const requestId=crypto.randomUUID();
+  emit('write-start',{request_id:requestId,kind:'upload',target:props.kb.kb_id,detail:'上传文档 '+upload.filename});
+  const read=await kbFenced(fence,({token,signal})=>uploadKbDocument(props.kb.kb_id,{request_id:requestId,filename:upload.filename,content,format:/\.md$/i.test(upload.filename)?'md':'txt'},{token,signal}));
   upload.pending=false;
+  if(read.kind==='stale'){emit('write-settled',{request_id:requestId,outcome:'unknown'});busy.value=false;error.value=staleNotice;return;}
+  emit('write-settled',{request_id:requestId,outcome:'known'});
   if(read.kind==='ok'){upload.kb_doc_id=read.value.kb_doc_id;}
   else{upload.status='failed';upload.error=read.message;}
  }
@@ -66,16 +79,23 @@ async function runPreview(){
  if(busy.value)return;
  try{chunking.value=kbChunkingInput(chunkingForm.value);}catch(e){error.value=String(e);return;}
  busy.value=true;error.value='';message.value='';
- const read=await previewKbChunking(props.kb.kb_id,chunking.value,{token:props.token});
+ const read=await kbFenced(fence,({token,signal})=>previewKbChunking(props.kb.kb_id,chunking.value,{token,signal}));
+ if(read.kind==='stale'){busy.value=false;return;} // 迟到预览不得回填到新身份/新目标
  busy.value=false;
- if(read.kind!=='ok'){error.value=read.message;preview.value=null;previewConfirmed.value=false;return;}
- preview.value=read.value;previewConfirmed.value=false;
- message.value='已获取服务端真实切分预览（共'+read.value.total_chunks+'块，展示前'+read.value.items.length+'块）；确认后方可建索引。';
+ if(read.kind!=='ok'){error.value=read.message;preview.value=null;previewBinding.value=null;previewConfirmed.value=false;return;}
+ preview.value=read.value;
+ // 完整文档集来自服务端 document_count；同时绑定本次上传上下文，供后续变化判定（不从样本块推断）。
+ previewBinding.value=bindPreview(state.value,read.value);
+ previewConfirmed.value=false;
+ message.value=read.value.document_count===null
+  ?'已获取服务端真实切分预览（共'+read.value.total_chunks+'块，样本前'+read.value.items.length+'块），但响应未提供完整文档集计数：本次不可判定，不能继续。'
+  :'已获取服务端真实切分预览（完整文档集'+read.value.document_count+'篇，共'+read.value.total_chunks+'块，样本前'+read.value.items.length+'块）；确认后方可建索引。';
 }
 async function loadModels(){
  if(busy.value)return;
  busy.value=true;error.value='';
- const read=await fetchKbEmbeddingModels({token:props.token});
+ const read=await kbFenced(fence,({token,signal})=>fetchKbEmbeddingModels({token,signal}));
+ if(read.kind==='stale'){busy.value=false;return;}
  busy.value=false;
  if(read.kind!=='ok'){error.value=read.message;return;}
  models.value=read.value;
@@ -86,7 +106,12 @@ async function buildIndex(){
  if(guard){error.value=guard;return;}
  const chosen=model.value!;
  busy.value=true;error.value='';message.value='';
- const read=await buildKbIndexVersion(props.kb.kb_id,{request_id:crypto.randomUUID(),expected_kb_revision:props.kb.revision,chunking:chunking.value,embedding_source:chosen.source,...(chosen.models?{neural_models:chosen.models}:{})},{token:props.token});
+ const requestId=crypto.randomUUID();
+ const target=props.kb.kb_id;
+ emit('write-start',{request_id:requestId,kind:'build-index',target,detail:'按已确认预览建索引版本'});
+ const read=await kbFenced(fence,({token,signal})=>buildKbIndexVersion(target,{request_id:requestId,expected_kb_revision:props.kb.revision,chunking:chunking.value,embedding_source:chosen.source,...(chosen.models?{neural_models:chosen.models}:{})},{token,signal}));
+ if(read.kind==='stale'){emit('write-settled',{request_id:requestId,outcome:'unknown'});busy.value=false;error.value=staleNotice;return;}
+ emit('write-settled',{request_id:requestId,outcome:'known'});
  busy.value=false;
  if(read.kind!=='ok'){error.value=read.message;return;}
  built.value=read.value;
@@ -126,10 +151,10 @@ function goNext(){
      <label>重叠（≥0 且小于块大小）<input v-model="chunkingForm.overlap" type="number" min="0" max="512" /></label>
     </div>
     <button type="button" :disabled="busy" @click="runPreview">调取服务端真实切分预览</button>
-    <span v-if="preview&&previewStale" role="alert" class="error">文档集或切分配置已变化，原预览失效；须重新预览。</span>
-    <section v-if="preview&&!previewStale" aria-label="切分预览面板" class="citation">
-     <p>切分版本标识 {{preview.chunking_version}} · 共 {{preview.total_chunks}} 块（展示前 {{preview.items.length}} 块，边界/sha256由服务端计算）</p>
-     <label class="check"><input v-model="previewConfirmed" type="checkbox" />我已核对以下真实预览块，确认按此配置建索引</label>
+    <p v-if="preview&&previewIssue" role="alert" class="error">原预览不可用：{{previewIssue.reason}}。</p>
+    <section v-if="preview&&!previewIssue" aria-label="切分预览面板" class="citation">
+     <p>切分版本标识 {{preview.chunking_version}} · 服务端完整文档集 {{preview.document_count}} 篇 · 共 {{preview.total_chunks}} 块（样本仅展示前 {{preview.items.length}} 块，边界/sha256由服务端计算；完整文档集以服务端计数为准，不由样本推断）</p>
+     <label class="check"><input v-model="previewConfirmed" type="checkbox" />我已核对服务端完整文档集与以下真实预览块，确认按此配置建索引</label>
      <details v-for="chunk in preview.items" :key="chunk.kb_doc_id+':'+chunk.ordinal">
       <summary>{{chunk.filename}} · 块{{chunk.ordinal}} · 字符{{chunk.start}}–{{chunk.end}}</summary>
       <p class="mono">{{chunk.sha256}}</p><pre>{{chunk.text}}</pre>

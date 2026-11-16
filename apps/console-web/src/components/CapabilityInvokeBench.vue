@@ -3,31 +3,39 @@
      原始结果 / 脱敏预览切换 + 耗时 + 审计引用。写级必须显式声明 dry_run（能力未声明 supports_dry_run 则不可发起）。
      测试台不是 Run：不创建 Run/RunEvent/ToolOperation；试跑标记由服务端强制附加。 -->
 <script setup lang="ts">
-import {computed,ref,watch} from 'vue';
+import {computed,reactive,ref,watch} from 'vue';
 import type {Operator} from '../console-client';
 import {fetchInvokeTests,invokeGate,runInvokeTest,schemaFormFields,type F3Read,type InvokeTestOutcome,type InvokeTestRecord} from '../capability-f3';
-import {fetchCapabilityCatalog,type CatalogCapability,type CatalogRead} from '../gateway-catalog';
+import {fetchAgentVisibleTools,type AgentVisibleTool,type CatalogRead} from '../gateway-catalog';
+import {useDemoTokens} from '../demo-token';
 
 const props=defineProps<{op:Operator;token:string}>();
-const caps=ref<CatalogRead<CatalogCapability[]>|null>(null);
+const caps=ref<CatalogRead<AgentVisibleTool[]>|null>(null);
+// 试跑台与目录页一样是**按 Agent 的第一级发现投影**（网关 GET /capabilities 需 subject+agent）。
+const discover=reactive({subject:'',agent:''});
 const selectedId=ref('');
 const argsText=ref('{}');
 const dryRun=ref(false);
 const userToken=ref('');
+useDemoTokens(userToken); // 本地隔离演示：预填演示主体令牌（仍须显式点“发起试跑”）
 const outcome=ref<F3Read<InvokeTestOutcome>|null>(null);
 const audits=ref<F3Read<InvokeTestRecord[]>|null>(null);
 const showRaw=ref(false);
 const busy=ref(false);
 const issue=ref('');
 
-const rows=computed(()=>caps.value?.kind==='ok'?caps.value.value.filter(c=>c.status==='published'):[]);
-const selected=computed(()=>rows.value.find(c=>c.id===selectedId.value)??null);
+const rows=computed(()=>caps.value?.kind==='ok'?caps.value.value:[]);
+const selected=computed(()=>rows.value.find(c=>c.capability_id===selectedId.value)??null);
 const fields=computed(()=>selected.value?schemaFormFields(selected.value.input_schema):[]);
 const gate=computed(()=>selected.value?invokeGate(selected.value,dryRun.value):null);
 const auditRows=computed(()=>audits.value?.kind==='ok'?audits.value.value:[]);
 const message=(read:F3Read<unknown>|CatalogRead<unknown>|null)=>read&&read.kind!=='ok'?read.message:'';
 
-async function loadCaps(){busy.value=true;issue.value='';try{caps.value=await fetchCapabilityCatalog(props.op,props.token);}finally{busy.value=false;}}
+async function loadCaps(){
+ const subject=discover.subject.trim(),agent=discover.agent.trim();
+ if(!subject||!agent){caps.value=null;issue.value='请先填发现主体（如 human:alice）与目标 Agent；能力条目按该 Agent 的 core 绑定投影。';return;}
+ busy.value=true;issue.value='';try{caps.value=await fetchAgentVisibleTools(props.op,props.token,{subject,agent});}finally{busy.value=false;}
+}
 async function loadAudits(){
  if(!selectedId.value){issue.value='请先选择能力。';return;}
  busy.value=true;try{audits.value=await fetchInvokeTests(selectedId.value,props.op);}finally{busy.value=false;}
@@ -53,19 +61,23 @@ watch(selectedId,()=>{outcome.value=null;audits.value=null;issue.value='';argsTe
     <div class="form-grid">
       <label>终端用户令牌（网关以用户身份判定 PDP，仅内存）<input v-model="userToken" type="password" autocomplete="off" maxlength="4096" /></label>
     </div>
-    <button :disabled="busy" @click="loadCaps">读取已发布能力</button>
+    <div class="form-grid">
+      <label>发现主体<input v-model="discover.subject" maxlength="128" placeholder="subject，如 human:alice" /></label>
+      <label>目标 Agent<input v-model="discover.agent" maxlength="64" placeholder="agent_id" /></label>
+    </div>
+    <button :disabled="busy" @click="loadCaps">读取该 Agent 可见能力</button>
     <p v-if="message(caps)" role="alert">{{message(caps)}}</p>
     <label v-if="rows.length" class="block">选择能力
       <select v-model="selectedId" :disabled="busy">
         <option value="">— 请选择 —</option>
-        <option v-for="c in rows" :key="c.id" :value="c.id">{{c.name}}（{{c.risk_level}}）· {{c.id}}</option>
+        <option v-for="c in rows" :key="c.capability_id" :value="c.capability_id">{{c.name}}（{{c.risk_level}}）· {{c.capability_id}}</option>
       </select>
     </label>
-    <p v-else-if="caps&&caps.kind==='ok'" class="muted">目录中没有已发布能力；请先在下方登记并发布。</p>
+    <p v-else-if="caps&&caps.kind==='ok'" class="muted">该 Agent 当前没有可见的 core 能力条目；可能尚未绑定或未发布（不推断全库为空）。</p>
 
     <div v-if="selected" style="margin-top:10px">
       <p class="muted">{{selected.description}}</p>
-      <p class="muted">风险 {{selected.risk_level}} · 分级 {{selected.data_class}} · dry-run {{selected.supports_dry_run?'声明支持':'未声明'}} · 幂等键 {{selected.requires_idempotency_key?'必需':'不要求'}} · 连接器 {{selected.connector??'按 system 匹配'}}</p>
+      <p class="muted">风险 {{selected.risk_level}} · 分级 {{selected.data_class}} · dry-run {{selected.supports_dry_run?'声明支持':'未声明'}} · 幂等键 {{selected.requires_idempotency_key?'必需':'不要求'}} · 连接器 {{selected.system||'按 system 匹配'}}</p>
       <div v-if="fields.length" class="form-grid">
         <label v-for="f in fields" :key="f.name">{{f.label}}<span v-if="f.required" style="color:#d83931"> *</span>
           <span class="muted" style="font-size:12px">（{{f.type}}）{{f.description?'：'+f.description:''}}</span>

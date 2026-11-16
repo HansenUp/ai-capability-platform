@@ -3,6 +3,7 @@ import {computed,onBeforeUnmount,ref,watch} from 'vue';
 import {onBeforeRouteLeave,onBeforeRouteUpdate,useRoute} from 'vue-router';
 import RagKbManager from '../components/RagKbManager.vue';
 import RagSearchStages from '../components/RagSearchStages.vue';
+import {useDemoTokens} from '../demo-token';
 import {decodeRagFile,definiteRagRejection,parseRagEvaluationCatalog,type RagEvaluationCatalog,parseRagGenerativeCatalog,type RagGenerativeCatalog,parseRagModelCatalog,type RagModelCatalog,parseRagChunks,parseRagDocument,parseRagIdentity,parseRagSearch,ragSearchReference,ragMountHref,sameRagAccess,type RagAccess,type RagChunk,type RagDocument,type RagIdentity,type RagSearch,type RagSearchOptions} from '../rag-knowledge';
 const route=useRoute();
 const kbTab=ref<'kb'|'legacy'>('kb'),kbToken=ref('');
@@ -11,6 +12,7 @@ watch(()=>route.query.kb,value=>{const kb=typeof value==='string'&&/^[a-f0-9-]{3
 const tokenInput=ref(''),identity=ref<RagIdentity|null>(null),busy=ref(false),error=ref(''),message=ref('');
 const filename=ref(''),fileText=ref(''),consent=ref(false),documents=ref<RagDocument[]>([]),listed=ref(false),selected=ref<RagDocument|null>(null),chunks=ref<RagChunk[]>([]),query=ref(''),search=ref<RagSearch|null>(null);
 const sourceVerified=ref(false),managementId=ref('');
+useDemoTokens(tokenInput, kbToken); // 本地隔离演示：预填演示主体令牌；仍须点“核验身份”后才读取
 const mode=ref<RagSearchOptions['mode']>('keyword'),rerank=ref(false),modelSource=ref<'synthetic'|'pretrained'>('synthetic'),models=ref<RagModelCatalog|null>(null);
 const answerMode=ref<'extractive'|'generative'>('extractive'),generator=ref<RagGenerativeCatalog|null>(null);
 const evaluationMode=ref<'legacy'|'faithfulness'>('legacy'),evaluator=ref<RagEvaluationCatalog|null>(null);

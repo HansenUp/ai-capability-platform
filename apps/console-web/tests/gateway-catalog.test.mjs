@@ -81,3 +81,27 @@ test('无假数据：adapter不含任何目录常量；不可用态不带占位�
  assert.doesNotMatch(source,/ticket\.get'|'ticket\.search/,'adapter不得内嵌工具白名单常量（fallback只在selected-admission显式标注）');
  await withFetch(async()=>status(404),async()=>{const read=await fetchCapabilityCatalog(op);assert.equal(read.kind,'unavailable');assert.equal('value'in read&&Array.isArray(read.value)?read.value.length:-1,-1,'unavailable不得携带value');})();
 });
+
+// ---- 第一级发现投影（网关 GET /capabilities 的 tools 信封）----
+// 反例锚定：把 {subject,agent,tools:[]} 当 {items:[]} 解析 → 目录恒空；缺 subject/agent 的裸请求被后端 422。
+test('fetchAgentVisibleTools：解析 tools 信封并逐行严格校验', async () => {
+  const { fetchAgentVisibleTools } = await import(moduleUrl(new URL('../src/gateway-catalog.ts', import.meta.url)));
+  const calls = [];
+  const row = { capability_id: 'cap.ticket.get', name: 'ticket.get', description: '查询工单', input_schema: {}, risk_level: 'read', data_class: 'public', tenant: 'default', system: 'ticket', supports_dry_run: false, requires_idempotency_key: false };
+  globalThis.fetch = async (url) => { calls.push(String(url)); return status(200, { subject: 'human:alice', agent: 'demo', tools: [row], limit: 20 }); };
+  const read = await fetchAgentVisibleTools(op, 'tok', { subject: 'human:alice', agent: 'demo' });
+  assert.equal(read.kind, 'ok');
+  assert.deepEqual(read.value.map((r) => r.name), ['ticket.get']);
+  assert.match(calls[0], /subject=human%3Aalice/);
+  assert.match(calls[0], /agent=demo/);
+
+  globalThis.fetch = async () => status(200, { subject: 'human:alice', agent: 'demo', tools: [{ name: 'x' }] });
+  const invalid = await fetchAgentVisibleTools(op, 'tok', { subject: 'human:alice', agent: 'demo' });
+  assert.equal(invalid.kind, 'failed'); // 行缺 capability_id/risk_level/data_class → 不猜
+  assert.match(invalid.message, /无效/);
+
+  globalThis.fetch = async () => status(200, { items: [] });
+  const wrongEnvelope = await fetchAgentVisibleTools(op, 'tok', { subject: 'human:alice', agent: 'demo' });
+  assert.equal(wrongEnvelope.kind, 'failed'); // items 信封不是发现投影的权威形状
+  assert.match(wrongEnvelope.message, /信封无效/);
+});

@@ -292,7 +292,9 @@ async def profile(sid: str, body: ProfileInput, request: Request, op: Operator =
                 invalid()
     # Existing validation checks full RagConfig + current-human document/index/
     # model pins. This is neither /search nor generation, and writes nothing.
-    await rag_mounts.validate_config(config, op, request, timeout=75)
+    # 会话链 profile 尚无 agent 版本行：传「待保存 config」作为快照载荷（payload 允许无 id/version），
+    # 仍然 fail-closed——不给快照载荷时 runtime 直接 422。
+    await rag_mounts.validate_config(config, op, request, agent={"config": config}, timeout=75)
     if body.generation_policy is not None:
         await _identity(token, op)
     projected = {

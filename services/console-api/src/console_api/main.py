@@ -399,7 +399,11 @@ async def publish(agent_id: str, version: str, body: PublishIn, op: Operator, re
         if "synthetic_rag" in (v.config or {}) or "synthetic_rag_kb" in (v.config or {}):
             if request is None:
                 raise HTTPException(403, "RAG publication requires terminal human authorization")
-            user_token = await rag_mounts.validate_config(v.config, op, request)
+            # 与保存路径一致：只传**服务端读出的**待发布 config 作为快照载荷，不声明 agent_id/version 绑定。
+            # Console 的版本行在 Console DB，Runtime 的 /v1/rag/kb/validate 无法解析该绑定
+            # （实测 422 "declared agent version binding does not resolve"），跨服务绑定校验不可用；
+            # 权威性由「config 取自服务端版本行而非请求体」保证。
+            user_token = await rag_mounts.validate_config(v.config, op, request, agent={"config": v.config or {}})
         if builder_execution_preflight_v1.publish_gate_required({"config": v.config or {}}):
             if request is None:
                 raise HTTPException(403, "selected tool publication requires terminal human authorization")

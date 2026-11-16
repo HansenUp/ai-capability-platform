@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from runtime.api.auth import Principal, current_principal
 from runtime.quality.routes import QualityRoute
 from runtime.rag.ingestion import allowed, authorized_document, current_human
+from runtime.rag.kb import AgentSnapshotPayload
 from runtime.rag.models import RagDocument
 from runtime.rag.retrieval import RagError, config_of, retrieve
 from runtime.state import db
@@ -23,6 +24,9 @@ router = APIRouter(prefix="/v1/rag", tags=["Local synthetic RAG"], route_class=Q
 class Validate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     config: dict[str, Any]
+    # Optional so the legacy single-document contract is unchanged; required in practice by the
+    # KB dispatch below (fail-closed when absent). Same request shape as /v1/rag/kb/validate (R-5).
+    agent: AgentSnapshotPayload | None = None
 
 
 class Search(Validate):
@@ -50,9 +54,34 @@ async def validate(body: Validate, principal: Principal = Depends(current_princi
             kb_reference = kb.reference_of(body.config)
         except kb.KbError as exc:
             raise HTTPException(409, f"{exc.code}: {exc}") from exc
-        if kb_reference is not None:  # R-KB dispatch: KB mounts validate through the KB authority (B2 handoff ①)
+        if kb_reference is not None:
+            # R-KB dispatch (B2 handoff ①) now shares the KB authority's snapshot resolver and
+            # risk constraints (R-5): a caller that cannot produce a snapshot is rejected
+            # fail-closed instead of bypassing the gate. Legacy single-document path below is
+            # untouched.
             async with db.SessionLocal() as session:
-                return await kb.validate_reference(session, principal, body.config)
+                try:
+                    snapshot = await kb.require_agent_snapshot(
+                        session,
+                        principal,
+                        body.agent.agent_id if body.agent is not None else None,
+                        body.agent.version if body.agent is not None else None,
+                        pending_config=body.agent.config if body.agent is not None else None,
+                    )
+                    return await kb.validate_reference(session, principal, body.config, agent=snapshot)
+                except HTTPException as exc:
+                    code = (exc.headers or {}).get("X-KB-Code", "KB_REJECTED")
+                    session.add(
+                        kb.denial_audit(
+                            principal,
+                            code,
+                            body.config,
+                            agent_id=body.agent.agent_id if body.agent is not None else None,
+                            agent_version=body.agent.version if body.agent is not None else None,
+                        )
+                    )
+                    await session.commit()
+                    raise HTTPException(exc.status_code, exc.detail, headers={"X-KB-Code": code}) from exc
     try:
         reference = config_of(body.config)
         if reference is None:

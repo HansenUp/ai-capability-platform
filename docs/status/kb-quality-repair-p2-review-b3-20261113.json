@@ -1,0 +1,130 @@
+{
+ "schema_version": 1,
+ "id": "kb-quality-repair-p2-review-b3-20261113",
+ "role": "B3 independent review lane (non-author)",
+ "reviewed_at": "2026-11-13T19:45:00+08:00",
+ "timezone": "Asia/Shanghai",
+ "batch": "kb-quality-repair-eight-issues-20261113",
+ "scope": "P2=QR06/QR07/QR08 独审 + QR01–QR08 终局判定",
+ "criteria": {
+  "p1_v1": "docs/status/kb-quality-repair-p1-criteria-b3-20261113.json (未改写)",
+  "sidecar1": "...-addendum1.md (C1: QR01-P3 收窄 + QR01-P5)",
+  "sidecar2": "...-addendum2.md (R-10: QR02-B-workbench 改为结构口径)",
+  "qr06_qr08_criteria": "B3 未为 QR06–QR08 冻结独立判据组（P1 期只冻结 QR01–QR05）；本波按计划§3 + 父本轮验收清单 + 账本 parent_rulings 判定"
+ },
+ "reviewed_source": {
+  "apps/console-web/src/components/RagKbRecallWorkbench.vue": "b62cb6c47fdd537296e6baf7e92fb0c7671d9bcfe2e0c030b0053509b5ce17f3",
+  "apps/console-web/src/rag-kb.ts": "781fa2cd0e4dcb12c570ff64edb651b0ce8deb382188538971c93c4dae99d399",
+  "docs/runbooks/weekly-builder-demo-20261113.md": "工作区当前版本（git diff：+27/-4）",
+  "note": "前两项 SHA 与 B2 报告一致（B3 复算）"
+ },
+ "independent_runs": {
+  "frontend": {"command": "cd apps/console-web && node --test tests/*.test.mjs", "result": "tests 1237 / pass 1237 / fail 0 / skipped 0 (11.7s)", "matches_author_claim": true},
+  "runtime_directed": {"command": ".venv/bin/python -m pytest services/runtime/tests/test_kb_quality_repair_p1.py services/runtime/tests/test_rag_kb_v1.py services/runtime/tests/test_rag_kb_reindex.py services/runtime/tests/test_rag_kb_recall_compare.py -q", "result": "40 passed (11.1s)", "matches_author_claim": true},
+  "not_run_by_b3": ["npm run build", "console-api 全量 2882"]
+ },
+ "items": {
+  "QR06": {
+   "verdict": "PASS",
+   "title": "非法回归摘要同步异常造成 busy 锁死（含 R-8 文件内栅栏收敛）",
+   "checks": [
+    {"id": "QR06-C1", "requirement": "不合法输入不派发（校验在置 busy 之前）", "verdict": "PASS", "evidence": "rag-kb.ts::submitKbRegression 首行即 validateKbRegressionSubmit(...)，reason 非空时 ports.error + return {kind:'blocked'} —— 未调用 ports.busy、未生成 request_id、未调用 adapter；validateKbRegressionSubmit 逐项校验 evalset_id(uuid)/state==='frozen'/agent_version 1-32/摘要非空、无空白、64 位小写 hex/consent===true；测试 11 例断言“派发计数 0 且 busy 从未置位”"},
+    {"id": "QR06-C2", "requirement": "7 类失败 busy 全部复位", "verdict": "PASS", "evidence": "唯一 busy 置位点在 try 之前、唯一复位在 finally{ports.idle()}；覆盖：①非法输入(不经 busy) ②同步 throw（localError 分支在 finally 内正常返回）③4xx→rejected ④5xx→unknown ⑤无 status（网络/超时/中止）→unknown ⑥2xx 形状无效→unknown ⑦stale→stale；测试断言“busy 置位 1 次 / 复位 1 次”逐类平衡"},
+    {"id": "QR06-C3", "requirement": "未知结果不得被当“未发生”", "verdict": "PASS (有界)", "evidence": "无 status / 5xx / 2xx 形状无效 → ports.unknown({evalset_id,request_id}) 持锁；runRegression 入口 `if(regressionBusy||pendingRegression)return`；按钮禁用；顶部 aria 区显示原 request_id 与“未自动重发，也未当作未发生”；acknowledgeRegression 只清锁不提交；测试断言 fetch 调用数仍为 1。有界：锁为组件本地态、无持久化、不上报父级台账（见 I-P2-02）"},
+    {"id": "QR06-C4", "requirement": "finally 只复位 transient busy，不吞未知", "verdict": "PASS", "evidence": "finally 仅有 ports.idle()；unknown 分支在 finally 之前完成 ports.unknown 登记；两者互不覆盖（源码 39-58 行）"},
+    {"id": "QR06-C5", "requirement": "R-8：工作台文件内身份栅栏", "verdict": "PASS", "evidence": "watch(props.token,{flush:'sync'}) + clearAll；watch(props.kb.kb_id)；onBeforeUnmount→fence.dispose()；全部 adapter 调用经 kbFenced 的 context（不直传 props.token）；RagKbRecallWorkbench.vue SHA 13f540b3…→b62cb6c4…"},
+    {"id": "QR06-C6", "requirement": "同根动作（evalset 增改/冻结/列表/召回/对比）不再锁 busy", "verdict": "PASS", "evidence": "loadEvalsets/createEvalset/saveCasesTo/freezeEvalset/runRecall/runCompare 均 try…finally{busy 复位}，且 stale 分支先返回不赋值（63/78/98/112/125/137 行）"},
+    {"id": "QR06-C7", "requirement": "不削弱既有行为（回归链政策/文案不变）", "verdict": "PASS", "evidence": "仍调用既有 startKbEvalRegression（同一 quality_regressions.Start 语义）；rag-kb-ui-wiring 既有文案断言未改；新增 9 例、变更既有测试 0（B3 核 git diff 无既有断言删改）"}
+   ],
+   "residuals": ["4xx 不区分 408/429（408 语义上可能“服务端已执行”，429 一般未执行）——当前一律判确定拒绝，保守性不足一档（I-P2-03）", "未知写只读恢复为人工路径（无服务端按 request 查询回归的端点）", "未知锁在身份切换时被 clearAll 清除且不上报父级台账（I-P2-02）"]
+  },
+  "QR07": {
+   "verdict": "PASS",
+   "title": "演示步骤把证据范围写大（HB04 / C04）",
+   "checks": [
+    {"id": "QR07-C1", "requirement": "HB04 的 CAS 409 标为 API 探针 expected_revision=99", "verdict": "PASS", "evidence": "runbook §10 条目1 原文：“已验的是 **API 探针**——对 POST {console}/agents 以陈旧 expected_revision=99 提交 → 409 draft revision conflict…”；对照 `hb04-smoke/smoke-record.json` 的 api_cas_probe：steps[1]={action:'upsert with expected_revision=99 (stale)', status:409, detail:'draft revision conflict; read the current draft before saving again'} —— 逐字一致"},
+    {"id": "QR07-C2", "requirement": "HB04 标“双标签页 UI 未实测”", "verdict": "PASS", "evidence": "runbook §10 条目1 次段：“**未实测**：两个标签页同时打开同一草稿、A 保存后 B 再保存的 UI 流程…不得引用 HB04 冒充 UI 已测”；证据侧 ui_walkthrough 仅含 agents list/builder form/step1 校验/step2/step4 保存，无双标签页步骤 —— 与“未实测”一致"},
+    {"id": "QR07-C3", "requirement": "C04 的 409/403 标为只读 GET /tool-compatibility", "verdict": "PASS", "evidence": "runbook §10 条目2 原文：“已验的是 **只读 GET** /console/agents/{id}/versions/{v}/tool-compatibility?expected_catalog_digest=… 与 Builder 会话同名端点——旧 digest → 409、撤权 → 403”；对照 `section48-ui-c04-owner-01/case/live.json` 四条回执 path_and_query 全部含 `/tool-compatibility?expected_catalog_digest=…`（form-stale-schema409 / assistant-stale-schema409 / form-revoked-binding403 / assistant-revoked-binding403）"},
+    {"id": "QR07-C4", "requirement": "“只读”定性有路由依据（不是推测）", "verdict": "PASS", "evidence": "console-api `builder_tool_compatibility_api_v1.py:12 @router.get(\"/agents/{agent_id}/versions/{version}/tool-compatibility\")`、`builder_tool_compatibility_v1.py:183 @router.get(\"/{session_id}/tool-compatibility\")` —— 该路径仅 GET，无 POST，故 409/403 必为只读查询"},
+    {"id": "QR07-C5", "requirement": "“该场景 6 个 write 中不含这两次”", "verdict": "PASS", "evidence": "live.json writes 恰 6 条：form-none-r1、create-session、assistant-inherit-proposal、human-inherit-confirm-r2、form-selected-r3、human-explicit-none-r4 —— 均为 POST /console/agents 或 /console/builder/...（非 tool-compatibility）"},
+    {"id": "QR07-C6", "requirement": "C04 标“保存被拒未实测”", "verdict": "PASS", "evidence": "runbook §10 条目2 次段：“**未实测**：以‘保存被拒’形式复现（POST /console/agents 因旧指纹/撤权返回 409/403）…须新冻结场景并留当前原始回执”"},
+    {"id": "QR07-C7", "requirement": "旧事实未改 / 未测试项不称 PASS", "verdict": "PASS", "evidence": "git diff 显示 §10 仅改写这 2 条（+6/-2 行），其余条目（3/4/5）一字未动；两条改写均以“已验/未实测”分列，无 PASS 字样；无新增证据回填成旧 HB04/C04 已发生"}
+   ],
+   "issues": []
+  },
+  "QR08": {
+   "verdict": "PASS",
+   "title": "runbook 版本与增量范围不一致",
+   "checks": [
+    {"id": "QR08-C1", "requirement": "删除“全程零生产代码改动”错误表述", "verdict": "PASS", "evidence": "git diff 首段：旧“（候选12冻结源 + 后续…；全程零生产代码改动）”整句被替换为“**版本与增量口径（QR08 校准，勿再引用\"全程零生产代码改动\"）**”；全文 grep 该短语仅命中第 3 行的禁止性引用"},
+    {"id": "QR08-C2", "requirement": "区分历史 HB 零改动 vs 后续真实增量", "verdict": "PASS", "evidence": "第 4 行：“历史 HB 阶段（HBO0–HB07 及 candidate12 收窄演示包）…该阶段的‘零生产代码改动’仅对它自己成立”；第 5 行：“C批 / R-KB批 / F3批 / F4批 及本轮 KB 质量修复（QR01–QR08）均为真实生产代码增量，不是零改动”"},
+    {"id": "QR08-C3", "requirement": "写明 F3/F4/§57/本轮修复无固定候选", "verdict": "PASS", "evidence": "第 6 行：“F3/F4/计划§57 及本轮修复尚无固定候选（…候选创建剥离为 8 项全绿后的独立交付动作）”；B3 复核 candidate16 manifest：无 `runtime/rag/kb_reindex.py`（F4）、无 `capability_factory` 模块（F3）→ 声明成立"},
+    {"id": "QR08-C4", "requirement": "candidate16 的覆盖范围陈述准确", "verdict": "PARTIAL", "evidence": "runbook 称“`candidate16` 只覆盖到 C批（archive 6dca5abb…）”。archive 前缀与 manifest `archive_sha256=6dca5abbccf3f6b6…` 一致；但 manifest files（2286 项）**包含** R-KB批产物：`services/runtime/src/runtime/rag/kb.py`、`api/rag_kb_v1.py`、`migrations/versions/0024_rag_kb_v1.py`、`tests/test_rag_kb_v1.py`，且 scope 自述为“RAG knowledge-base factory (candidate16): candidate15 plus KB first-class object…”。→ 实际覆盖到 **R-KB批**，不只 C批；runbook 低报了一档（见 I-P2-01）"},
+    {"id": "QR08-C5", "requirement": "§0.1 逐条覆盖 6 项成立条件", "verdict": "PASS", "evidence": "表格 8 行逐条命中：评测“零用例执行/硬编码全 pass”（第 26 行）、挂载“Runtime admin 直写 config.skills，非 Builder 勾选”（27）、TTL=0 且默认 30s（28）、GATEWAY_ENV=dev 且生产强制 langfuse 前缀（29）、签名仅间接证明且无 manifest.sig/kid 读回（30）、日志 runtime.log 0 字节/gateway.log 1 行（32）；另有运行期差异（31）"},
+    {"id": "QR08-C6", "requirement": "F3-SKL-03 = PARTIAL 而非“未覆盖”", "verdict": "PASS", "evidence": "第 37 行：“**F3-SKL-03 = PARTIAL**（不是‘未做’，也不是 PASS）…(a) 评测回执为零执行的本地合成数据、(b) 挂载由 Runtime admin 直写 config.skills，未经 Builder 第3步可选集→人工勾选保存”，并指向 `capability-factory-f3-skl03-final-verdict-20261113.md`"},
+    {"id": "QR08-C7", "requirement": "每条路径标页面/后端实际验过；成立条件披露", "verdict": "PASS", "evidence": "§0 第 15 行：“均为**页面走查 + 服务端 API 级证据，未做浏览器 PASS_PRODUCT 取证**”；路线 E/F/G 分别标 PASS_WITH_PARTIAL / PASS_API_LEVEL；§0.1 披露 TTL=0 / GATEWAY_ENV=dev 等环境前提"}
+   ],
+   "issues": ["I-P2-01"]
+  }
+ },
+ "issues": [
+  {"id": "I-P2-01", "class": "表述（低报，非过度宣称）", "severity": "low", "items": ["QR08"], "title": "runbook 称 candidate16“只覆盖到 C批”，实际含 R-KB批", "detail": "candidate16 manifest（2286 文件）含 rag/kb.py、api/rag_kb_v1.py、migrations/versions/0024_rag_kb_v1.py、tests/test_rag_kb_v1.py，scope 自述为 candidate15 + KB first-class object；同时不含 kb_reindex.py（F4）与 capability_factory（F3）。正确表述应为“candidate16 覆盖到 R-KB批（含 C批与 KB 工厂），不含 F3/F4/§57 及本轮修复”。", "impact": "不会造成过度宣称（方向是低报），但会让读者误以为路线 F（RAG 工厂 12/12 PASS_API_LEVEL）无固定候选，破坏“每条路径对应候选”的可追溯性；且与本文件第 6 行“不得把任一旧候选当成当前全部代码”的自我要求不一致。", "required_action": "父在最终统一验收前改一词（C批 → R-KB批）并保持 archive 前缀；无需动证据。", "blocks_unified_acceptance": false},
+  {"id": "I-P2-02", "class": "实质（低-中）", "severity": "medium", "items": ["QR06"], "title": "未知回归写的锁不持久、不上报父级台账，身份切换后永久丢失", "detail": "`pendingRegression` 是 RagKbRecallWorkbench 组件本地 ref：①无 localStorage/sessionStorage/服务端记录；②`clearAll()`（身份或目标变化）会清空它；③组件不上报 `RagKbManager` 的 `unknownWrites` 台账（该组件只 emit `evalsets-changed`）。因此“未知写不得当未发生”仅在同一身份、同一挂载期内成立；用户切身份或重进页面后，页面不再提示该未知回归（写可能已执行）。", "why_it_matters": "父要求的核心是“未知 ≠ 未发生”。当前实现对**跨身份/重载**后的场景实质等同于“忘记”，只剩服务端质量回归记录作为唯一痕迹（用户需自行到既有回归/报告视图发现）。B2 §7.3 只披露“切身份会清掉锁”，未披露“不会在其他入口再出现”。", "required_action": "记入未覆盖/残差并在最终验收披露；后续可把 workbench 未知写上报父级 ledger（父级已有该机制）或落 sessionStorage。", "blocks_unified_acceptance": false},
+  {"id": "I-P2-03", "class": "残差", "severity": "low", "items": ["QR06"], "title": "4xx 一律判“确定拒绝”，不区分 408/429", "detail": "`submitKbRegression` 以 `400<=status<500` 判 rejected（可重试、不持锁）。408（请求超时）在语义上服务端可能仍执行；429 一般未执行。当前端点语义为“未通过即未创建”，故风险低，但属保守性缺口。", "required_action": "父已知项；建议后续把 408 并入 unknown 族。", "blocks_unified_acceptance": false},
+  {"id": "I-P2-04", "class": "证据形态", "severity": "low", "items": ["QR06"], "title": "B2 的 before 复现脚本与 QR02 静态对比脚本未入库", "detail": "报告 §8 指向 `/tmp/qr06-before/repro.mjs`、`/tmp/qr02-frozen/eval.py`（一次性，仓库外）。before 事实因此不可由后续任何人复跑，只能依赖报告叙述；after 侧有 `tests/rag-kb-workbench-busy.test.mjs`（9 例）可复跑。", "required_action": "不阻断；建议后续把 before 复现最小化为仓内测试（如以 `KbRead` 注入模拟旧控制流）。", "blocks_unified_acceptance": false}
+ ],
+ "final_verdict_8_items": {
+  "all_achieved": true,
+  "scope_qualifier": "达成限于“本地合成 + 有界范围”下的 8 项问题断言；**不等于**账本 final_gate 通过（真实产品页面全链与新固定候选仍未完成）",
+  "items": [
+   {"id": "QR01", "verdict": "PASS", "basis": "P1 独审：无快照 422 / 风险族 409 / /match 同源 / 预算只取快照；R-4/R-5/R-7 落实", "unresolved": ["I-01 Console 首保存+挂载真实链路待验（P1 review）"]},
+   {"id": "QR02", "verdict": "PASS", "basis": "P1 行为口径 PASS；P2 起文件内栅栏补齐（RagKbRecallWorkbench.vue b62cb6c4…），按 R-10 结构口径 PASS（见 sidecar2）", "unresolved": ["E4 页面级", "Builder AgentBuilder.vue KB 区无栅栏（范围外）"]},
+   {"id": "QR03", "verdict": "PASS", "basis": "version_members 统一口径；三完整性码；/match 中性兜底；execution 收敛", "unresolved": ["mount-contract 不做完整性重算（已披露）"]},
+   {"id": "QR04", "verdict": "PASS", "basis": "引用即拒 + 未引用真删 + 撤权仍拒 + 竞态显式失败", "unresolved": ["复核→提交极短窗口", "无页面删除入口（API 级才能验）"]},
+   {"id": "QR05", "verdict": "PASS", "basis": "完整集只认 document_count；bindPreview 单点绑定；guard 未放宽", "unresolved": ["跨标签页（R-3）", "E4 390/键盘"]},
+   {"id": "QR06", "verdict": "PASS", "basis": "校验前置不派发；7 类失败 busy 平衡；unknown 持锁不重发；finally 只复位 transient", "unresolved": ["I-P2-02 未知锁不持久/不上报", "I-P2-03 408/429", "人工只读恢复"]},
+   {"id": "QR07", "verdict": "PASS", "basis": "HB04 API 探针 expected_revision=99 与 UI 未实测分列；C04 只读 GET /tool-compatibility 与保存被拒未实测分列；两处均与原始证据逐字对齐", "unresolved": []},
+   {"id": "QR08", "verdict": "PASS", "basis": "零改动错误表述已删；历史 vs 增量分列；F3/F4/§57/本轮无候选已写；§0.1 六项条件齐；SKL-03=PARTIAL", "unresolved": ["I-P2-01 candidate16 覆盖范围低报（C批→应为 R-KB批）"]}
+  ],
+  "counts": {"PASS": 8, "PARTIAL": 0, "FAIL": 0}
+ },
+ "uncovered_and_residuals": [
+  {"id": "U-01", "item": "E4 页面级", "detail": "QR02/QR04/QR05/QR06 的真实产品页面操作未取证：390 宽、键盘可达、DOM 级“旧数据不可见”、页面级删除策略、页面级回归 busy/unknown 提示。本报告不得被引用为“产品页已验”。"},
+  {"id": "U-02", "item": "跨标签页残差（R-3）", "detail": "“预览→建索引”之间在另一标签页增删文档，前端不可见；KB revision 不随上传递增，CAS 挡不住。"},
+  {"id": "U-03", "item": "QR04 复核→提交极短窗口", "detail": "kb_reindex 复核用独立会话，但复核到提交之间仍有窗口；JSON 成员无法建外键（需新表/迁移，政策禁止）。后果是可能留下一个 KB_MEMBER_MISSING 永久不可用的版本，非静默错误。"},
+  {"id": "U-04", "item": "QR04 删除端点无页面入口", "detail": "apps/console-web/src 与 services/console-api/src 对 KB 文档删除端点零调用 → 删除策略只能在 API 级验证。"},
+  {"id": "U-05", "item": "4xx 不含 408/429 区分", "detail": "见 I-P2-03。"},
+  {"id": "U-06", "item": "未知写的只读恢复为人工路径", "detail": "页面只提供原 request_id + 引导到既有质量回归/报告视图核对 + “已只读核对，收口”；无服务端按 request 查询回归的端点。叠加 I-P2-02：切换身份后该线索在 UI 侧不再出现。"},
+  {"id": "U-07", "item": "定时轮询 / 重索引进度 UI", "detail": "F4 队列已有 API 与 worker 守卫，但页面无进度轮询（runbook §0 已列未覆盖）。"},
+  {"id": "U-08", "item": "F3-SKL-03 真实评测回放与 Builder 勾选", "detail": "本轮外；按 runbook §0.1 与 final-verdict 保持 PARTIAL，不得升为 PASS。"},
+  {"id": "U-09", "item": "新固定候选创建", "detail": "按父裁定剥离为 8 项全绿后的独立交付动作；候选16 不含 F3/F4/§57/本轮修复，故当前“最新代码”无冻结候选。"},
+  {"id": "U-10", "item": "I-01（P1 阶段遗留）", "detail": "Console「新建草稿版本 + KB 挂载」首次保存可能 422；未由 B3 构造场景验证。"}
+ ],
+ "unified_acceptance_recommendation": {
+  "recommend": true,
+  "statement": "建议进入统一验收（真实页面全链 + 新固定候选），但验收前建议先做 3 件低成本收口：①I-P2-01 改一词（candidate16 覆盖到 R-KB批）；②I-01 用真实 Console 保存路径验证“新建+挂载”；③账本回写 8 项 status/证据。",
+  "gate_status": {
+   "eight_items_achieved": true,
+   "ledger_final_gate": "not_started",
+   "missing_for_final_gate": ["requires_actual_product_flow=true（真实页面全链未做）", "requires_new_frozen_candidate=true（无覆盖 F3/F4/§57/本轮的新候选）", "known_baseline_failures_must_be_disclosed（15 项语义产品缺口 + ~5 neural/生成环境失败仍需分项对照）"]
+  },
+  "explicitly_not_claimed": [
+   "未宣称产品页面已验或统一验收通过。",
+   "未宣称 candidate16 = 当前全部代码（恰相反：不含 F3/F4/§57/本轮）。",
+   "未宣称 F3-SKL-03 已 PASS（保持 PARTIAL）。",
+   "未宣称 R2/平台整体完成。"
+  ]
+ },
+ "discipline": {
+  "modified_production_code": false,
+  "modified_criteria_v1": false,
+  "modified_other_evidence": false,
+  "files_written": [
+   "docs/status/kb-quality-repair-p2-review-b3-20261113.json (new)",
+   "docs/status/kb-quality-repair-p2-review-b3-20261113.md (new)",
+   "docs/status/kb-quality-repair-p1-criteria-b3-20261113-addendum2.md (new, sidecar 2)"
+  ],
+  "commit_or_push": false,
+  "boundary": "仅本地合成；未联网；未调用付费模型"
+ }
+}

@@ -1,0 +1,286 @@
+{
+ "schema_version": 1,
+ "id": "kb-quality-repair-p1-review-b3-20261113",
+ "role": "B3 independent review lane (non-author)",
+ "reviewed_at": "2026-11-13T19:05:00+08:00",
+ "timezone": "Asia/Shanghai",
+ "batch": "kb-quality-repair-eight-issues-20261113",
+ "criteria_frozen": "docs/status/kb-quality-repair-p1-criteria-b3-20261113.json (v1, unmodified) + addendum1 (C1 sidecar)",
+ "reviewed_source_sha256": {
+  "services/runtime/src/runtime/rag/kb.py": "1830d3905b376ba69f3d17ab67de716160b90c9e6edd1394efe1ce744d9c2dff",
+  "services/runtime/src/runtime/api/rag_kb_v1.py": "94541d15d136fbb38a75087a8308fee4df58e31fa45791f5fc87290b63f3dcce",
+  "services/runtime/src/runtime/api/rag_validation.py": "835d3f08f029e31368716e1715cd534bf31a00180d89dc009fca3ecaf4f72aa4",
+  "services/runtime/src/runtime/rag/execution.py": "5a4c464c081328c4fcc19e3d36ce0f594478966af2aa5815470cab5cc02ee79a",
+  "apps/console-web/src/rag-kb.ts": "fde3003f9731152bb5c8beb4435b98d40b6e4095ba1e6bace728672c38faea0f",
+  "apps/console-web/src/components/RagKbManager.vue": "d5d737cf7fde9d608d3dc719587d13ed839033a10e0cc2d24e4ec2078dd71381",
+  "apps/console-web/src/components/RagKbIngestWizard.vue": "a1c39a632eb3a98aba72743d7d435f38d3d6f5cc6ebbc2624f90bff5bd2f489d",
+  "apps/console-web/src/components/RagKbRecallWorkbench.vue": "13f540b3b30b6a832ccac1c03e5c91e4ba46346a6caea7d48fcc3743be4a8dd1 (=baseline, unmodified)"
+ },
+ "sha_note": "B1 报告记录的变更后 SHA 与本表的前四项一致（kb.py 1830d390…、rag_kb_v1.py 94541d15…、rag_validation.py 835d3f08…、execution.py 5a4c464c…）；B2 报告与后三项一致。工作区另有 B2 波一 QR05 与波二 QR02 叠加，故 rag-kb.ts 为最终值 fde3003f…。",
+ "verification_runs": {
+  "backend_directed": {
+   "command": ".venv/bin/python -m pytest services/runtime/tests/test_kb_quality_repair_p1.py services/runtime/tests/test_rag_kb_v1.py services/runtime/tests/test_rag_kb_reindex.py services/runtime/tests/test_rag_kb_recall_compare.py -q",
+   "result": "40 passed, 1 warning in 8.10s",
+   "independent_of_author_claim": "由 B3 亲自执行，结果与父/作者所述一致"
+  },
+  "frontend": {
+   "command": "cd apps/console-web && node --test tests/*.test.mjs",
+   "result": "tests 1228 / pass 1228 / fail 0 / skipped 0",
+   "independent_of_author_claim": "由 B3 亲自执行"
+  },
+  "not_run_by_b3": [
+   "console-api 2882 passed（父所述）：B3 未重跑（耗时且非本 lane 定向），改为读源码核对 R-9 接线与一次静态检索（services/**、apps/** 中 KB 删除端点零调用）。",
+   "npm run build（B2 所述）：B3 未重跑。"
+  ]
+ },
+ "method": {
+  "not_trusting_author_claims": "报告中每条“达成”均由 B3 打开修复后源码定位函数体，并核对作者测试断言体是否非空/非弱断言；B3 未修改任何被审文件。",
+  "before_after_reversal": "22 条 before_fail 的翻转由“源码机制 + 定向测试断言体 + 作者测试实跑”三方对齐认定。B3 冻结的静态探针（probe-backend-baseline.py）为 baseline 源码形态专用，在重构后多条静态断言输出失真，故**未**作为 after 证据（见 I-07）；QR05 的纯函数判据另行以 worktree 复算（见 qr05_worktree_recheck）。",
+  "gate_basis": "以父裁定 R-1..R-9 为准解释判据（尤其 R-1 B5 同源、R-2 N4 序列化、R-3 残差、R-4 无快照须拒、R-6 完整性码不得伪装、R-8 工作台行为口径）。"
+ },
+ "parent_ruling_compliance": [
+  {"id": "R-1", "verdict": "PASS", "evidence": "预览与建索引两侧均为全库口径：rag-kb.ts::previewKbChunking 发 {chunking}、RagKbIngestWizard::buildIndex 不带 document_ids；按 R-1 即满足 QR05-B5"},
+  {"id": "R-2", "verdict": "PASS", "evidence": "rag-kb.ts::previewMismatch 用 previewBinding.uploads 与 wizardUploadsSignature 比对（取得预览之后集合是否变化），B4 由服务端 document_count 放行；二者在纯状态上可区分"},
+  {"id": "R-3", "verdict": "ACKNOWLEDGED_AS_RESIDUAL", "evidence": "跨标签页增删文档不上调 KB revision（上传不递增），本批不改判据 → 列入 uncovered"},
+  {"id": "R-4", "verdict": "PASS", "evidence": "kb.require_agent_snapshot：pending_config None → 422 KB_AGENT_SNAPSHOT_REQUIRED；validate_reference agent is None → 422 REQUIRED；空壳 pending → 422 REQUIRED；非 dict → 422 INVALID"},
+  {"id": "R-5", "verdict": "PASS", "evidence": "rag_validation.py KB 分派改调 kb.require_agent_snapshot + kb.denial_audit；legacy 单文档路径未动（test_r5 断言 legacy 无 agent 仍 200）"},
+  {"id": "R-6", "verdict": "PASS", "evidence": "kb._integrity 统一带 X-KB-Code（KB_MEMBER_MISSING/KB_CONTENT_DRIFT/KB_INTEGRITY_MISMATCH）；load_version 补 KB_INDEX_NOT_READY；/match 兜底改中性 KB_REJECTED"},
+  {"id": "R-7", "verdict": "PASS", "evidence": "kb.retrieval_limit_of(agent) 签名不含 config；validate_reference 的 limit 只取该函数；伪造/空壳走 A.1 拒绝"},
+  {"id": "R-8", "verdict": "PASS (行为口径)", "evidence": "RagKbManager.clearAll() 清 detail → <RagKbRecallWorkbench v-if=\"detail&&detail.kb.active_version\"> 卸载；workbenchKey/wizardKey = 代次+KB(+版本) 强制重建；RagKbRecallWorkbench.vue SHA 与 baseline 相同（未改）。文件内静态栅栏列为待 QR06 收敛"},
+  {"id": "R-9", "verdict": "PASS (接线) / 附带风险 I-01", "evidence": "rag_mounts._validate_kb_config 只在 KB 路径塞 agent；draft_service 传 {agent_id,version,config}=待保存草稿；main.publish 传已读版本；builder_rag_profiles 传 {config}；legacy _validate_config 仍 {config}"}
+ ],
+ "items": {
+  "QR01": {
+   "verdict": "PASS",
+   "gate": "通过",
+   "before_fail": [
+    {"id": "QR01-B1", "verdict": "PASS", "flip": "无 agent 的 /v1/rag/kb/validate：200 → 422 KB_AGENT_SNAPSHOT_REQUIRED；带 confidential+ticket.get 快照：200 → 409 KB_RISK_EXCEEDED", "evidence": "kb.py::validate_reference（agent is None → reject REQUIRED；agent_config.get('data_class','public') != 'public' → KB_RISK_EXCEEDED；tools 不在 ([], DEFAULT_TOOLS) → 同码）；test_kb_quality_repair_p1.py::test_r4_missing_or_hollow_snapshot_is_rejected、::test_r4_p3_valid_snapshot_keeps_documented_defaults"},
+    {"id": "QR01-B2", "verdict": "PASS", "flip": "旧 /v1/rag/validate 的 KB 分派：200 → 与 KB 预检同码（409 KB_RISK_EXCEEDED / 422 REQUIRED）", "evidence": "rag_validation.py KB 分派调 kb.require_agent_snapshot + kb.validate_reference(agent=snapshot) + kb.denial_audit；test_r5_legacy_validate_dispatch_is_same_source（两侧同状态同码，且 legacy 单文档仍 200）"},
+    {"id": "QR01-B3", "verdict": "PASS", "flip": "伪造/空壳 agent：{}(pending) → 422 REQUIRED；无 config 属性的鸭子对象 → 422 INVALID", "evidence": "kb.py::validate_reference（not isinstance(agent_config, dict) → KB_AGENT_SNAPSHOT_INVALID；source=='pending' and not agent_config → KB_AGENT_SNAPSHOT_REQUIRED）；test_r4 的 unit/ghost/hollow 三条断言"},
+    {"id": "QR01-B4", "verdict": "PASS", "note": "原 HTTP 可观测形态（无 agent 自报预算抬高上限）已不可达：无 agent 直接 422，且 retrieval_limit_of 签名已无 config 参数 → 失败模式被结构性移除（更强，非更弱）", "evidence": "kb.py::retrieval_limit_of(agent) 仅读 getattr(agent,'config')；validate_reference 内 limit=retrieval_limit_of(agent)；test_r7_budget_source_and_match_consistency（快照预算=1 + 请求体自报 1e9 → 409；请求体自报 1 而快照无 limits → 200）"}
+   ],
+   "positive": [
+    {"id": "QR01-P1", "verdict": "PASS", "evidence": "test_r4_p3（public+tools=[] → 200）与 test_rag_kb_v1.py::test_contract_and_validate_and_match_denials（带 preflight_agent 的 200 + contract.version_fingerprint == digest）"},
+    {"id": "QR01-P2", "verdict": "PASS", "evidence": "test_r4_p3（tools=['echo'] → 200）"},
+    {"id": "QR01-P3", "verdict": "PASS (按 R-4 / sidecar C1 的 P3' 读法)", "evidence": "test_r4_p3 首条：agent={'synthetic_rag_kb': reference}（无 data_class/tools 键）→ 200；默认 public+DEFAULT_TOOLS 只在快照内生效"},
+    {"id": "QR01-P4", "verdict": "PASS", "evidence": "/match 改调 kb.agent_snapshot（同一解析器），两侧同一 validate_reference；test_r7（clean 两侧放行；risky 两侧同 KB_RISK_EXCEEDED；失真绑定 → KB_AGENT_SNAPSHOT_MISMATCH）"}
+   ],
+   "negative": [
+    {"id": "QR01-N1", "verdict": "PASS", "evidence": "data_class='confidential' → 409 KB_RISK_EXCEEDED（test_r4_p3 变体循环 + test_r7）"},
+    {"id": "QR01-N2", "verdict": "PASS", "evidence": "变体 ('confidential','Confidential','PRIVATE',' public ','internal') 全部 409（test_r4_p3 循环断言）"},
+    {"id": "QR01-N3", "verdict": "PASS", "evidence": "falsy data_class → 409（test_r4_p3）；源码 != 'public' 不做归一化"},
+    {"id": "QR01-N4", "verdict": "PASS", "evidence": "tools='echo' 字符串 → 409（test_r4_p3）"},
+    {"id": "QR01-N5", "verdict": "PASS", "evidence": "tools=['echo','ticket.get'] → 409（test_r4_p3）"},
+    {"id": "QR01-N6", "verdict": "PASS", "evidence": "缺失 → 422 REQUIRED；半绑定（仅 agent_id）→ 422；声明但不解析 → 422 INVALID；已固定版本被失真快照覆盖 → 409 MISMATCH（test_r4 + test_r7）"},
+    {"id": "QR01-N7", "verdict": "PASS", "evidence": "kb.denial_audit 每次拒绝一行、zero_side_effects=true；test_r4 断言 rows 全为 true 且 revision/版本数不变、未新建 agent 行；rag_kb_v1.validate 仅在 except 分支 add 一次"},
+    {"id": "QR01-N8", "verdict": "PASS", "evidence": "retrieval_limit_of(agent) 无 config 形参；请求体 context_metering 不再参与（test_r7 第二条：自报 1 仍 200 证明被忽略）"}
+   ],
+   "invariants": [
+    {"rule": "执行期 _kb_agent_constraints 未被删/放宽", "verdict": "PASS", "evidence": "execution.py 改动仅成员解析收敛（kb.verify_version(row, await kb.version_members(...))）；_kb_agent_constraints 四重约束原样在"},
+    {"rule": "既有拒绝码语义/状态码不变", "verdict": "PASS", "evidence": "KB_UNAUTHORIZED/INDEX_NOT_READY/FINGERPRINT_DRIFT/VERSION_RETIRED/BUDGET_EXCEEDED 位置与码未变；新增码仅 AGENT_SNAPSHOT_* 族"},
+    {"rule": "旧 synthetic_rag 门禁不变", "verdict": "PASS", "evidence": "rag_validation.py legacy 单文档分支未改；test_r5 断言无 agent 的 legacy 仍 200"},
+    {"rule": "拒绝 fail-closed（无 200+警告）", "verdict": "PASS", "evidence": "validate_reference 所有拒绝走 reject() 抛 HTTPException"}
+   ],
+   "issues": ["I-01", "I-08"],
+   "note": "QR01-B1 的翻转形态是 200→422（缺快照）与 200→409（缺风险约束），不是单一 409；这是 R-4 的直接后果，按 parent_rulings 判定为达成。"
+  },
+  "QR02": {
+   "verdict": "PASS",
+   "gate": "通过（按 R-8 行为口径）",
+   "before_fail": [
+    {"id": "QR02-B1", "verdict": "PASS", "evidence": "RagKbManager.vue:45 watch(props.token,{flush:'sync'}) → fence.updateIdentity + ledger.abandonAll + clearAll()；rag-kb.ts::createKbGenerationFence.updateIdentity（代次++、abort、轮换控制器）；tests/rag-kb-identity-fence.test.mjs（10/10）"},
+    {"id": "QR02-B2", "verdict": "PASS", "evidence": "kbFenced 在 accepts(scope)=false 时返回 {kind:'stale'}，成功分支同路径丢弃；Manager 每个调用首句 if(read.kind==='stale')return（70/84/102/118/130/143/159 行）"},
+    {"id": "QR02-B3", "verdict": "PASS", "evidence": "kbFenced catch 分支：scope 失效返回 stale（不产生 failed），同身份真实失败仍 failed（测试“迟到 403 不挂新身份”+“同身份真实失败仍如实 failed”）"},
+    {"id": "QR02-B4", "verdict": "PASS", "evidence": "create() stale → createBusy=false + 错误提示 return（不 loadList/openDetail）；refreshDetail() stale return 在 refreshVersions 之前（103 行先于 114 行）"},
+    {"id": "QR02-B5", "verdict": "PASS (行为)", "evidence": "clearAll 置 detail=null → <RagKbRecallWorkbench v-if=\"detail&&detail.kb.active_version\" :key=workbenchKey> 卸载；组件本地 ref 随卸载销毁；RagKbRecallWorkbench.vue 未改（SHA=baseline），文件内 watcher 待 QR06"}
+   ],
+   "positive": [
+    {"id": "QR02-P1", "verdict": "PASS", "evidence": "identity-fence 测试：Bob 令牌读取显示 Bob 自己的库（P1）；后端 404/403 语义未变"},
+    {"id": "QR02-P2", "verdict": "PASS", "evidence": "updateIdentity(同 token)=false / updateTarget(同 kb)=false → 不清空（测试“同身份重复应用/刷新不清空”）"},
+    {"id": "QR02-P3", "verdict": "PASS", "evidence": "openDetail 先 fence.updateTarget(kb_id)；refreshDetail 另有数据级核对 read.value.kb.kb_id!==kbId → 丢弃（105 行）；测试“旧 KB 迟到详情不覆盖新目标”"}
+   ],
+   "negative": [
+    {"id": "QR02-N1", "verdict": "PASS (有界)", "evidence": "clearAll 清的是六组数据本身（非隐藏 token 字段）；但 node 侧无真实 DOM，DOM 级断言留 E4"},
+    {"id": "QR02-N2", "verdict": "PASS", "evidence": "clearAll 覆盖 list/detail+detailRead+selectedKb/versions+versionsRead/rollback*/access 三表单+消息/showWizard/detailSection/create*"},
+    {"id": "QR02-N3", "verdict": "PASS", "evidence": "identity-fence 测试的 mock fetch 故意忽略 AbortSignal，迟到响应仍 stale；accepts 同时校验 signal.aborted 与代次/令牌"},
+    {"id": "QR02-N4", "verdict": "PASS", "evidence": "stale 分支均直接 return（不重试/不补拉）；测试断言切身份后 fetch 调用数不增加"},
+    {"id": "QR02-N5", "verdict": "PASS", "evidence": "createKbWriteLedger：identity/target 变化 → abandonAll() 转 unknown，不重发；未知台账在页面顶部呈现“不自动重发/不当未发生”；wizard 以 write-start/write-settled(unknown) 上报"},
+    {"id": "QR02-N6", "verdict": "PASS", "evidence": "kbFenced 的 stale 返回同时阻断成功与错误赋值；测试断言 error==='' 且 Bob 已加载列表不变"},
+    {"id": "QR02-N7", "verdict": "PASS", "evidence": "watcher {flush:'sync'} + clearAll 同步执行 → 同一 tick 旧数据不可见（测试断言同 tick 失效）"}
+   ],
+   "invariants": [
+    {"rule": "凭据不落盘/不入日志", "verdict": "PASS", "evidence": "token 仅在组件内存与 fence 内；未新增持久化"},
+    {"rule": "前端清理不替代服务端校验", "verdict": "PASS", "evidence": "runtime 侧 ACL/撤权语义未改"},
+    {"rule": "旧单文档链 generation/abort 不被改写", "verdict": "PASS", "evidence": "RagKnowledge.vue SHA 与 baseline 相同 a5f6c51a…"}
+   ],
+   "issues": ["I-02b-未覆盖（Builder AgentBuilder.vue KB 挂载区无栅栏，B2 自述）"],
+   "residuals": ["网络级未知写按 failed 呈现（adapter 三态粒度，B2 §7.3 披露）", "同身份同目标并发刷新非 latest-wins（不构成跨身份泄漏）", "RagKbRecallWorkbench.vue 文件内无 watcher → 待 QR06"]
+  },
+  "QR03": {
+   "verdict": "PASS",
+   "gate": "通过",
+   "before_fail": [
+    {"id": "QR03-B1", "verdict": "PASS", "flip": "子集版本预检 409 无码 KB_REJECTED → 200", "evidence": "kb.version_members 按 row.documents 成员集与顺序解析；validate_reference 改 verify_version(row, await version_members(...))；test_qr03_subset_version_survives_unrelated_library_documents（document_count==1、validate 200、match mountable、recall 只含 A）"},
+    {"id": "QR03-B2", "verdict": "PASS", "flip": "追加无关文档后同一冻结引用 409 → 200 且 digest/成员/chunks/recall 逐字不变", "evidence": "同一测试追加 C 后再次 200、version_fingerprint==digest_before、results 字节相同"},
+    {"id": "QR03-B3", "verdict": "PASS", "evidence": "execution.py::kb_expected 收敛为 kb.verify_version(row, await kb.version_members(session,row))（diff 仅成员解析一处），Run 路径不再被全库校验拦截"},
+    {"id": "QR03-B4", "verdict": "PASS", "flip": "/match 把完整性 409 显示为 KB_UNAUTHORIZED → 真实码；无码异常 → 中性 KB_REJECTED", "evidence": "kb._integrity 统一带 X-KB-Code；load_version 补 KB_INDEX_NOT_READY；match 兜底默认改 'KB_REJECTED'；test_r6_match_reports_integrity_code_not_unauthorized（断言 KB_MEMBER_MISSING 且 != KB_UNAUTHORIZED）、test_r6_match_neutral_fallback_for_codeless_rejection（monkeypatch 注入无 header 409 → KB_REJECTED）"}
+   ],
+   "positive": [
+    {"id": "QR03-P1", "verdict": "PASS", "evidence": "test_qr03_subset_*：validate 200、recall 只含 A"},
+    {"id": "QR03-P2", "verdict": "PASS", "evidence": "同测试：追加 C 后 revision/digest/recall 不变"},
+    {"id": "QR03-P3", "verdict": "PASS", "evidence": "test_qr03_new_version_takes_effect_on_its_own_member_set：v2 成员=新集合、v1 转 KB_VERSION_RETIRED、v1 digest 未重算"},
+    {"id": "QR03-P4", "verdict": "PASS", "evidence": "test_r5 断言 legacy 单文档 /v1/rag/validate 无 agent 仍 200（protocol synthetic-rag-v1）"}
+   ],
+   "negative": [
+    {"id": "QR03-N1", "verdict": "PASS", "evidence": "改 content → 409 KB_CONTENT_DRIFT；只改 content_sha256 → KB_CONTENT_DRIFT（test_qr03_member_tamper_drift_and_missing_are_rejected）"},
+    {"id": "QR03-N2", "verdict": "PASS", "evidence": "verify_version 先比对 member set（顺序不同 → KB_INTEGRITY_MISMATCH），再比对 documents/chunks/digest"},
+    {"id": "QR03-N3", "verdict": "PASS", "evidence": "物理删除成员 → version_members 抛 KB_MEMBER_MISSING；不静默按子集放行（同测试 + match 用例）"},
+    {"id": "QR03-N4", "verdict": "PASS", "evidence": "validate_reference 在完整性之前判 row.index_digest != reference.index_digest → KB_FINGERPRINT_DRIFT；不能按 version 号放行"},
+    {"id": "QR03-N5", "verdict": "PASS", "evidence": "三条拒绝后 _version_digest(kb_id,1) 均等于原 digest（测试显式断言）；拒绝路径只读不写"},
+    {"id": "QR03-N6", "verdict": "PASS", "evidence": "validate_reference 仍调用 verify_version（未变 no-op）；单元级篡改仍抛（N1/N2 用例即证据）"},
+    {"id": "QR03-N7", "verdict": "PASS", "evidence": "构建 v2 后 v1 → KB_VERSION_RETIRED；rollback 后 v2 → KB_VERSION_RETIRED（test_qr03_new_version_*）"},
+    {"id": "QR03-N8", "verdict": "PASS", "evidence": "version_members 统一用于 detail(656)/rollback(672)/recall(843)/recall-compare(868)/validate/execution；F4 worker 不校验冻结版本（构建新版本 + 自有竞态守卫），未长出第二套完整性规则"}
+   ],
+   "invariants": [
+    {"rule": "版本行 write-once（仅 status 迁移）", "verdict": "PASS", "evidence": "无任何写回 payload/digest 的路径；拒绝路径只读"},
+    {"rule": "digest 绑定 kb_id+chunking+documents+chunks+embedding", "verdict": "PASS", "evidence": "kb._fingerprint 未改"},
+    {"rule": "无关文档不影响已固定版本", "verdict": "PASS", "evidence": "QR03-P2 字节级断言"},
+    {"rule": "INDEX_NOT_READY/FINGERPRINT_DRIFT/VERSION_RETIRED 判定顺序语义不变", "verdict": "PASS", "evidence": "validate_reference 顺序未变；既有 test_rag_kb_v1.py 12 例仍全绿"}
+   ],
+   "issues": ["I-09"],
+   "residuals": ["mount-contract 端点仍不做完整性重算（B1 §5.1）：不构成挂载授权，随后 /validate 会拒；未列入 N8 清单故不判 FAIL"]
+  },
+  "QR04": {
+   "verdict": "PASS",
+   "gate": "通过（含 1 条已披露有界残差）",
+   "before_fail": [
+    {"id": "QR04-B1", "verdict": "PASS", "flip": "删除被引用成员 200 {removed:true} → 409 KB_DOCUMENT_REFERENCED + referenced_versions[{version,status}] + action", "evidence": "rag_kb_v1.py::remove_document（kb.referencing_versions 单一权威，含 retired 版本，version 升序）；test_qr04_b1_b2_referenced_member_is_refused_and_version_stays_reproducible（body 形状/清单/action/行仍在/重复删除同码）"},
+    {"id": "QR04-B2", "verdict": "PASS", "flip": "删除后 detail/rollback 409 → 拒绝删除后 detail 200、rollback 200、digest 不变、recall 字节一致", "evidence": "同一测试断言 version_view 200、_version_digest 不变、rollback 200、after_recall.results 相同"}
+   ],
+   "positive": [
+    {"id": "QR04-P1", "verdict": "PASS", "evidence": "test_qr04_p1_p2_n3_unreferenced_documents_are_really_deleted：未引用文档 200 + revision+1 + 行消失（_row_exists is None）"},
+    {"id": "QR04-P2", "verdict": "PASS", "evidence": "同测试：子集建版后不在成员集的 doc_b 可删；另 doc_c 可删（非“有版本即一律拒”）"},
+    {"id": "QR04-P3", "verdict": "PASS", "evidence": "拒绝后 detail/rollback/digest/recall 完整（B2 断言组）"}
+   ],
+   "negative": [
+    {"id": "QR04-N1", "verdict": "PASS", "evidence": "409 + header X-KB-Code + body.code/message/kb_id/kb_doc_id/referenced_versions/action；排除 404/500/200-with-warning（断言具体形状）"},
+    {"id": "QR04-N2", "verdict": "PASS", "evidence": "第二次删除仍 409 且同码、行仍在（重复删除断言 + denied==2）"},
+    {"id": "QR04-N3", "verdict": "PASS", "evidence": "无软删除：DELETE 后 session.get(RagKbDocument)=None；无新列/新表/迁移"},
+    {"id": "QR04-N4", "verdict": "PASS", "evidence": "跨 KB 删除 → 404（test_qr04_n4_n5_authorization_unchanged）"},
+    {"id": "QR04-N5", "verdict": "PASS", "evidence": "bob 可读 200 / 删除 404"},
+    {"id": "QR04-N6", "verdict": "PASS", "evidence": "test_qr04_n6_revocation_still_blocks_retained_history：撤权后 detail/version/recall 404、validate 403 KB_UNAUTHORIZED、match KB_UNAUTHORIZED；历史保留但不授予读权限"},
+    {"id": "QR04-N7", "verdict": "PASS (有界)", "evidence": "kb_reindex._build：revision 复核 + 独立 probe 会话复核成员存在性 → KB_REVISION_CHANGED / KB_DOCUMENT_UNAVAILABLE，job failed 且零版本行（测试两条路径）；剩余“复核→提交”极短窗口已如实披露（见 I-02）"},
+    {"id": "QR04-N8", "verdict": "PASS", "evidence": "拒绝路径仅写 1 条 denied 审计（zero_side_effects=true），无内容副本；文档行数不变"}
+   ],
+   "invariants": [
+    {"rule": "删除不得使任何版本不可复现", "verdict": "PASS", "evidence": "引用即拒 + 拒绝后 P3 复现断言"},
+    {"rule": "仅 owner 可删；消费授权不授予删除", "verdict": "PASS", "evidence": "owned_kb + N4/N5 用例"},
+    {"rule": "每次尝试留审计", "verdict": "PASS", "evidence": "denied/removed 各一行"},
+    {"rule": "不新增永久留存/擦除政策", "verdict": "PASS", "evidence": "无迁移、无新表、无软删除"}
+   ],
+   "issues": ["I-02", "I-03"],
+   "residuals": ["删除现在推进 KB revision（additive 响应字段 revision）：B3 复核 apps/console-web/src 与 services/console-api/src 对 KB 文档删除端点零调用 → 无既有调用方受影响", "复核→提交极短竞态窗口"]
+  },
+  "QR05": {
+   "verdict": "PASS",
+   "gate": "通过（P4/E4 未覆盖，按闸门定义不阻塞）",
+   "before_fail": [
+    {"id": "QR05-B1", "verdict": "PASS", "flip": "两文档(首文档 11 块)+确认 → 步骤2 拒绝 → 放行", "evidence": "rag-kb.ts::previewMismatch 以服务端 document_count 为完整集，不再从 items 推断；test 反例1（document_count=2、样本全来自 A → previewMatchesState true、wizardBlocked null、buildGuard null）"},
+    {"id": "QR05-B2", "verdict": "PASS", "evidence": "同上 buildGuard null 断言"},
+    {"id": "QR05-B3", "verdict": "PASS", "evidence": "previewMatchesState = (previewMismatch===null)；无样本集推断分支"},
+    {"id": "QR05-B4", "verdict": "PASS", "evidence": "test '既有KB重索引：已有文档不在本次uploads中时预览仍有效'；uploaded>document_count 才判不一致"},
+    {"id": "QR05-B5", "verdict": "PASS (按 R-1)", "evidence": "previewKbChunking 发 {chunking}、buildIndex 不带 document_ids → 两侧同为全库口径"},
+    {"id": "QR05-B6", "verdict": "PASS", "evidence": "parseKbPreview 现返回 document_count（缺省=null）；向导展示“服务端完整文档集 N 篇”"},
+    {"id": "QR05-B7", "verdict": "PASS (按 R-2)", "evidence": "previewMismatch 在 binding.uploads !== wizardUploadsSignature(state.uploads) 时返回 uploads-changed；测试反例2（移除一个已上传文档 → false + 原因“重新预览”）"}
+   ],
+   "positive": [
+    {"id": "QR05-P1", "verdict": "PASS", "evidence": "test 反例1 端到端（state→放行）；HTTP 侧真实 preview/build 一致性由 test_rag_kb_v1.py::test_preview_is_real_chunking_and_matches_final_chunks 覆盖"},
+    {"id": "QR05-P2", "verdict": "PASS", "evidence": "同 bucket：预览块与最终索引块逐字对应（chunk_document 单一实现路径）"},
+    {"id": "QR05-P3", "verdict": "PASS", "evidence": "test '既有KB重索引…不强制重传、不产生重复业务写'"},
+    {"id": "QR05-P4", "verdict": "NOT_COVERED", "evidence": "390 宽/键盘/真实页面属 E4，父政策推迟到最终统一验收；P1 闸门只要求 E1+E2+E3"}
+   ],
+   "negative": [
+    {"id": "QR05-N1", "verdict": "PASS", "evidence": "wizardBlocked/wizardBuildGuard 仍在且更强：未预览/不一致/未确认各自拒绝（源码 + 既有 rag-kb-wizard/ui-wiring 测试）"},
+    {"id": "QR05-N2", "verdict": "PASS", "evidence": "previewMismatch chunking-changed 分支；测试反例4"},
+    {"id": "QR05-N3", "verdict": "PASS", "evidence": "uploaded>document_count → server-document-set-inconsistent；测试反例2 新增文档断言"},
+    {"id": "QR05-N4", "verdict": "PASS", "evidence": "binding.uploads 变化 → uploads-changed；测试反例2 移除文档断言（基线此路径为漏放）"},
+    {"id": "QR05-N5", "verdict": "PASS", "evidence": "document_count 缺失 → server-document-set-missing（“不可判定，必须重新预览”）；parseKbPreview 保留 null；测试反例5 断言 wizardBlocked/buildGuard 均拒绝"},
+    {"id": "QR05-N6", "verdict": "PASS", "evidence": "parseKbPreview：chunks.length>total_chunks → 抛错；sampleDocuments.size>document_count → 抛错；document_count 非 1-8 整数 → 抛错（测试“严格校验document_count形状/与样本一致性”）"},
+    {"id": "QR05-N7", "verdict": "PASS", "evidence": "参数/上传变化不自动重取预览；previewConfirmed 由 watch 置 false；失效由 mismatch 判定"},
+    {"id": "QR05-N8", "verdict": "PASS (有界)", "evidence": "RagKbIngestWizard 仅 1 处 bindPreview（runPreview 成功后 88 行）；无渲染期重算。注意：未记录绑定的预览按服务端计数放行（previewMismatch 的 !binding → null），产品内唯一生产者总绑定 → 有界（I-04）"}
+   ],
+   "invariants": [
+    {"rule": "未预览/未确认不得建索引", "verdict": "PASS", "evidence": "wizardBuildGuard 四条"},
+    {"rule": "预览边界/sha 由服务端计算", "verdict": "PASS", "evidence": "parseKbPreviewChunk 严格校验 end-start 与文本长度"},
+    {"rule": "预览与建索引同一实现路径", "verdict": "PASS", "evidence": "两侧同为全库 chunk_inventory（R-1）"},
+    {"rule": "重索引不产生重复业务写", "verdict": "PASS", "evidence": "B4 测试"}
+   ],
+   "issues": ["I-04", "I-10"],
+   "residuals": ["跨标签页在预览→建索引之间增删文档前端不可见（R-3 已裁定为已知残差）"]
+  }
+ },
+ "verdict_counts": {
+  "before_fail": {"total": 22, "PASS": 22, "PARTIAL": 0, "FAIL": 0},
+  "positive": {"total": 18, "PASS": 17, "NOT_COVERED": 1},
+  "negative": {"total": 39, "PASS": 39, "FAIL": 0},
+  "total_assertions": 79
+ },
+ "issues": [
+  {"id": "I-01", "class": "实质", "severity": "medium", "title": "Console 保存「新建草稿版本 + KB 挂载」首次保存可能被 422 拦", "detail": "draft_service.save_draft 校验发生在 _write_draft 之前，且传入 agent={agent_id:body.agent_id, version:body.version, config:body.config}（声明绑定）。kb.agent_snapshot 对声明但解析不到的绑定抛 KB_AGENT_SNAPSHOT_INVALID(422)。新建版本行此刻尚不存在 → 首次保存（expected_revision=0 建档）若已带 KB 挂载会被拒；编辑既有 draft 不受影响。", "why_not_a_criteria_fail": "QR01-N6 明确要求“声明了绑定但查不到版本 → 拒绝”，runtime 行为符合判据；问题在 Console 侧的绑定声明时机。", "evidence": ["draft_service.py:128-130（校验先于 _write_draft）", "_write_draft 内 v is None → 创建版本行", "kb.agent_snapshot: stored is None → KB_AGENT_SNAPSHOT_INVALID", "services/console-api 测试中 synthetic_rag_kb 零命中 → 该路径无测试覆盖"], "required_action": "父用真实 Console 保存路径验证（新建 + 带挂载）；若确认 422，最小修复=首次保存不声明 version 绑定（仅传 config，source=pending）或先建 draft 再挂载。", "blocks_p2": false},
+  {"id": "I-02", "class": "实质", "severity": "low", "title": "QR04-N7 复核→提交极短竞态窗口", "detail": "kb_reindex._build 在独立会话复核 revision 与成员存在后，到本事务提交之间仍有窗口；JSON 成员无法建外键（需新表/迁移，父政策禁止）。若删除恰在该窗口提交，可能产生引用已删成员的版本行。", "impact_analysis": "该版本此后详情/召回/挂载/执行全部 KB_MEMBER_MISSING fail-closed（不会返回错误内容），但会留下一个永久不可用版本，并使该成员的后续删除被 KB_DOCUMENT_REFERENCED 阻止（只能靠新建版本缓解）。属“留下卡住状态”而非“静默错误”。", "evidence": ["kb_reindex.py _build 复核段", "test_qr04_n7 两条路径（REVISION_CHANGED / DOCUMENT_UNAVAILABLE）"], "blocks_p2": false},
+  {"id": "I-03", "class": "未覆盖", "severity": "medium", "title": "QR04 无产品页面入口（删除文档）", "detail": "apps/console-web/src 与 services/console-api/src 对 KB 文档删除端点零调用 —— 删除策略只能在 API 层验证，用户无法在页面完成“删除被引用成员被拒”的业务操作。", "impact": "不影响 P1 判据（QR04 判据未要求 UI），但与计划§4.2“真实用户主线经页面完成”冲突；页面级 E4 不可验。", "required_action": "父决定是否在 P2 或后续补 UI；本轮记为未覆盖项。", "blocks_p2": false},
+  {"id": "I-04", "class": "表述/边界", "severity": "low", "title": "QR05 未绑定预览按服务端完整集放行", "detail": "previewMismatch 在 state.previewBinding 缺失时直接返回 null（判有效），此时“删除上传”检测依赖绑定而不可用。产品内唯一预览生产者（RagKbIngestWizard.runPreview）总是 bindPreview，故当前有界；任何新增预览来源都会静默丢失去除检测。B2 已把测试名改为“未记录绑定的历史/外部预览按服务端完整集判定”，属显式披露。", "required_action": "建议后续把“必须绑定”升为不变量（或在 wizardBuildGuard 加 binding 必需）。", "blocks_p2": false},
+  {"id": "I-05", "class": "表述", "severity": "low", "title": "B1 报告自述前后不一致（test_rag_kb_v1.py 是否改动）", "detail": "§1 表称该文件“未改动（与 HEAD 一致）”，同文档 A.0 表又列其 SHA 从 ff8c9ecd… 变为 f8650c67… 并称“契约变更适配”。前者属较早段落的陈述，后者为追加切片事实；同一文件出现两种互相矛盾的结论，易被误读为“未改测试”。", "evidence": ["wave1-qr03-qr01.md §1 表 vs A.0 表"], "blocks_p2": false},
+  {"id": "I-06", "class": "证据形态", "severity": "low", "title": "kb_reindex.py SHA 表述自相矛盾", "detail": "B.0 表对 kb_reindex.py 写“本段前 = 本段后 …（diff 仅 12 行，故摘要相同纯属巧合）”。12 行 diff 不可能使 SHA-256 相同；该备注是错误推理。实际该文件确有新增竞态守卫（B3 已核 _build 复核段）。", "required_action": "以实际 git diff 复算替换该表述；不影响实现结论。", "blocks_p2": false},
+  {"id": "I-07", "class": "证据形态", "severity": "low", "title": "B3 冻结静态探针不能作为 after 证据", "detail": "p1-criteria/probe-backend-baseline.py 的断言按 baseline 源码形态编写（如“remove_document 不含 RagKbIndexVersion/docs”）。重构后这些静态检查输出已失真（QR04-B1 仍打印旧结论），若被当作 after 证据会得出错误结论。B3 已弃用其为 after 证据，改以源码审计 + 定向测试断言体 + 实跑为准；本次 review 中未写入任何 worktree 静态结果文件。", "required_action": "后续如需自动前后对比，应重写为行为级探针（HTTP/纯函数），不要复用形态正则。", "blocks_p2": false},
+  {"id": "I-08", "class": "边界", "severity": "low", "title": "已持久化 config={} 的 agent 版本仍按默认 public/echo 通过风险判定", "detail": "空壳拒绝仅对 source=='pending'（无绑定 + 空 config）生效；/match 读到的 stored 空 config 版本按默认语义判定并通过。这与 execution.py 的默认语义一致，不构成放松，但意味着一个“未声明任何工具与数据等级”的已发布版本可挂 KB。", "required_action": "父确认这是期望语义即可；若要更严，需要求快照显式包含 data_class/tools。", "blocks_p2": false},
+  {"id": "I-09", "class": "残差", "severity": "low", "title": "mount-contract 端点不做完整性重算", "detail": "GET /kbs/{id}/mount-contract 仍只返回元数据；对已篡改成员仍给契约，随后 /validate 会 409。B1 §5.1 已披露并给出可选加强。不在 B3 N8 清单内。", "blocks_p2": false},
+  {"id": "I-10", "class": "未覆盖", "severity": "low", "title": "QR05 跨标签页残差（R-3）", "detail": "预览→建索引之间跨标签页增删文档前端不可见；KB revision 不随上传递增，CAS 挡不住。按 R-3 记为已知残差，不判 FAIL。", "blocks_p2": false}
+ ],
+ "uncovered": [
+  "页面级 E4：QR02/QR04/QR05 的真实产品页面操作（390 宽、键盘、DOM 级不可见性）——按父政策推迟到最终统一验收；本报告不得被引用为“产品页已验”。",
+  "跨标签页残差（R-3）：预览→建索引之间的跨标签页增删。",
+  "QR04 竞态极短窗口（I-02）。",
+  "RagKbRecallWorkbench.vue 文件内栅栏：待 QR06 与同文件修复一并收敛（R-8）；当前以父级卸载 + :key 重建满足行为要求。",
+  "Console 首保存 + KB 挂载真实链路（I-01）：B3 未跑 console-api 全量，也未构造该场景；需父验证。",
+  "Builder AgentBuilder.vue 的 KB 挂载区（fetchKbMatchItems/preflightKbMount）未加身份栅栏（B2 §7.6 自述，不在 QR02 范围）。",
+  "console-api 2882 passed 与 npm run build：B3 未独立重跑。"
+ ],
+ "gate_conclusion": {
+  "open_p2": true,
+  "verdict": "P1 可开放 P2",
+  "conditions": [
+   {"n": 1, "condition": "五项全部单项通过", "status": "MET", "detail": "QR01/QR02/QR03/QR04/QR05 均判通过；唯一未覆盖项 QR05-P4 属 E4，闸门定义已将它列在最终验收"},
+   {"n": 2, "condition": "B3 在修复后 SHA 上重跑探针并逐条翻转", "status": "MET_EQUIVALENT", "detail": "冻结静态探针为 baseline 形态专用、重构后失真，B3 未按原样重跑（I-07）；改以逐条源码定位 + 作者测试断言体审阅 + 40/1228 实跑完成等价核对，22/22 before_fail 均确认翻转"},
+   {"n": 3, "condition": "7 条基线不变量仍成立", "status": "MET", "detail": "执行期 _kb_agent_constraints、三处按成员过滤、verify_version 逐项比对、未预览/未确认拒绝、切分变化失效、新增失效、11 块>limit8 触发条件——全部复核仍在"},
+   {"n": 4, "condition": "无单边修复（正例与反例成对）", "status": "MET", "detail": "QR04 引用必拒/未引用可删成对通过；QR05 放行与失效成对；QR01 放行与各拒绝码成对；QR03 子集放行与篡改拒绝成对"},
+   {"n": 5, "condition": "证据绑定 source SHA 与时间", "status": "PARTIAL", "detail": "B1/B2 报告已列前后 SHA；但问卷中 kb_reindex.py 的 SHA 表述自相矛盾（I-06），且 B1 报告对 test_rag_kb_v1.py 是否改动前后不一致（I-05）。属可即时修正的证据形态问题，不改变实现结论"},
+   {"n": 6, "condition": "账本记录 before/after SHA、步骤、原结果、修复摘要、证据路径、B3 结论", "status": "NOT_YET", "detail": "账本 phase 仍为 p1_in_progress_qr04、p1_gate.status=not_started；需父在采纳本报告后回写（B3 不改账本/他人文件）"}
+  ],
+  "minimal_blockers_for_p2": [],
+  "conditions_to_close_before_final_acceptance": [
+   "I-01：用真实 Console 保存路径验证“新建版本 + KB 挂载”；若 422 则做最小修复（不声明未持久化的绑定）。",
+   "I-03：决定 QR04 是否补页面删除入口（否则页面级验收不含删除策略）。",
+   "I-05 / I-06：修正 B1 报告中两处自相矛盾的证据表述。",
+   "账本回写（条件 6）与 p1_gate.status 置位。"
+  ],
+  "explicitly_not_claimed": [
+   "未宣称产品页面已验（E4 未做）。",
+   "未宣称 Console 全量 2882 与前端 build 由 B3 复核。",
+   "未宣称 QR06–QR08 有任何进展；本报告不预判 P2。",
+   "未宣称 R2/平台整体完成。"
+  ]
+ },
+ "discipline": {
+  "modified_production_code": false,
+  "modified_criteria": false,
+  "modified_other_evidence": false,
+  "files_written": [
+   "docs/status/kb-quality-repair-p1-review-b3-20261113.json (new)",
+   "docs/status/kb-quality-repair-p1-review-b3-20261113.md (new)"
+  ],
+  "commit_or_push": false,
+  "no_credentials_printed": true,
+  "boundary": "仅本地合成；未联网、未调用付费模型、未部署"
+ }
+}

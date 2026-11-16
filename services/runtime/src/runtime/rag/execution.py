@@ -107,9 +107,9 @@ async def kb_expected(
                 raise RagError("KB_INDEX_NOT_READY", "knowledge base index version not built")
             if row.index_digest != reference.index_digest:
                 raise RagError("KB_FINGERPRINT_DRIFT", "knowledge base index fingerprint drifted; re-pin the current version")
-            documents = await kb.load_documents(session, reference.kb_id)
-            member = [item for item in documents if item.kb_doc_id in {snapshot["kb_doc_id"] for snapshot in row.documents}]
-            kb.verify_version(row, member)
+            # Single member-resolution path (QR03): the version's own frozen member set/order,
+            # so this stays byte-identical to validate/recall/rollback (no second implementation).
+            kb.verify_version(row, await kb.version_members(session, row))
             mode = "hybrid" if (row.vector_index is not None or row.neural_index is not None) else "keyword"
             payload = kb.recall(row, kb.RecallRequest(query=query, mode=mode, k=reference.top_k))
     except HTTPException as exc:

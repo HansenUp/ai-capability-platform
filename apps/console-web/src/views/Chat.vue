@@ -8,6 +8,7 @@ import {approvalInboxPage, type ApprovalInboxRow} from "../approval-inbox";
 import {approvalHistoryPage,expiryObserved,visibleUsage,type ExpiryPending} from "../approval-surface";
 import {persistedPreview,pendingDeadline} from "../approval-evidence";
 import { useRoute } from "vue-router";
+import { useDemoTokens } from "../demo-token";
 import TaskGuide from "../components/TaskGuide.vue";
 import RunOutcome from "../components/RunOutcome.vue";
 import ContextMeter from "../components/ContextMeter.vue";
@@ -93,6 +94,8 @@ async function applyPortal() {
 }
 const demo = inject(demoContextKey, null);
 const identity = reactive({ mode: "token", token: "", subject: "human:alice", tenant: "default" });
+// 本地隔离演示：预填演示主体令牌（仍需点“应用身份并清空旧数据”，不自动应用、不写存储）。
+useDemoTokens(computed({ get: () => identity.token, set: (value: string) => { identity.token = value; } }));
 const credentials = ref<Record<string, string>>({});
 const applied = ref(false), busy = ref(false), uncertain = ref(false), authorizationLost=ref(false);
 const activeIdentity = ref("");

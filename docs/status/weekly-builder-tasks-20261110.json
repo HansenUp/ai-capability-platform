@@ -963,7 +963,7 @@
    "not_claimed": "full weekly/R2/selected execution quality"
   }
  },
- "updated_at": "2026-11-13T06:30:00+00:00",
+ "updated_at": "2026-11-13T20:40:00+08:00",
  "integration_history_checkpoints": [
   {
    "archived_at": "2026-11-10T07:19:41.873896+00:00",
@@ -1783,5 +1783,38 @@
   },
   "fix_plan": "测试侧对齐新语义且不削弱证明：改用无写工具的 agent（或显式空 selected 集合）走原校验路径；断言从单纯状态码改为「被拒 + 数据库中无 attempt 行」，保留失败预览不可绕过的本质证明；不改产品闸门、不降 fail-closed",
   "status": "open（1/4 已修）"
+ },
+ "quality_repair_handoff": {
+  "id": "kb-quality-repair-eight-issues-20261113",
+  "status": "planned_for_agent_B_not_dispatched",
+  "prepared_on": "2026-11-13",
+  "plan": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md",
+  "prompt": "docs/design/kb-quality-repair-agent-b-prompt-20261113.txt",
+  "ledger": "docs/status/kb-quality-repair-tasks-20261113.json",
+  "priorities": {
+   "P1": 5,
+   "P2": 3
+  },
+  "execution_started": false,
+  "p1_before_p2": true,
+  "max_active_subagents": 3,
+  "final_acceptance_required": true,
+  "latest_recheck": "docs/status/project-recheck-20261113.md",
+  "current_quality_exit_risk": "HIGH"
+ },
+ "kb_quality_repair_batch": {
+  "id": "kb-quality-repair-eight-issues-20261113",
+  "owner": "primary B + B1/B2/B3",
+  "title": "KB 质量修复 8 项（QR01–QR08）",
+  "plan": "docs/design/kb-quality-repair-eight-issues-plan-20261113.md",
+  "ledger": "docs/status/kb-quality-repair-tasks-20261113.json",
+  "acceptance": "docs/status/kb-quality-repair-acceptance-20261113.md",
+  "status": "accepted_api_level_bounded",
+  "verdict": "8 PASS / 0 PARTIAL / 0 FAIL（B3 独立终局）",
+  "evidence": "docs/evidence/kb-quality-repair-20261113/{api,page,p1-criteria,b1-backend,b2-frontend}",
+  "new_defects_fixed": 2,
+  "new_regressions": 0,
+  "frozen_candidate": "未创建（按评审结论剥离）",
+  "note": "P1 闸门→P2 顺序执行；父独占共享入口/Console 跨服务接线/runbook；F3-SKL-03 与本批无关的 PARTIAL 保持"
  }
 }

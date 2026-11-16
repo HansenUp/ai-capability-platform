@@ -22,7 +22,7 @@ import math
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Any, Literal, NoReturn
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -324,8 +324,58 @@ async def load_documents(session: AsyncSession, kb_id: str) -> list[RagKbDocumen
 async def load_version(session: AsyncSession, kb_id: str, version: int) -> RagKbIndexVersion:
     row = await session.get(RagKbIndexVersion, (kb_id, version), populate_existing=True)
     if row is None:
-        raise HTTPException(404, "knowledge base index version unavailable")
+        # Stable code so callers such as /match never have to invent a reason for this 404 (R-6).
+        raise HTTPException(
+            404, "knowledge base index version unavailable", headers={"X-KB-Code": "KB_INDEX_NOT_READY"}
+        )
     return row
+
+
+def _integrity(code: str, message: str) -> HTTPException:
+    """409 carrying a stable ``X-KB-Code`` so every caller (API/audit/match) keeps the cause."""
+    return HTTPException(409, message, headers={"X-KB-Code": code})
+
+
+async def referencing_versions(session: AsyncSession, kb_id: str, kb_doc_id: str) -> list[RagKbIndexVersion]:
+    """Versions (active AND retired) whose frozen member snapshot contains ``kb_doc_id`` (QR04).
+
+    Policy (a): an immutable version is reproducible only while every recorded member exists, so a
+    referenced member must not be deleted. This lookup is the single authority for that decision
+    (the delete endpoint and the reindex race guard both rely on the same frozen snapshots).
+    """
+    rows = list(
+        (
+            await session.scalars(
+                select(RagKbIndexVersion)
+                .where(RagKbIndexVersion.kb_id == kb_id)
+                .order_by(RagKbIndexVersion.version)
+            )
+        ).all()
+    )
+    return [row for row in rows if any(snapshot.get("kb_doc_id") == kb_doc_id for snapshot in row.documents)]
+
+
+async def version_members(session: AsyncSession, row: RagKbIndexVersion) -> list[RagKbDocument]:
+    """Resolve a frozen version's member documents by ITS OWN snapshot set and order (QR03).
+
+    An immutable version is defined by the members recorded in ``row.documents``: documents
+    added to (or left over in) the library afterwards must never change or invalidate it.
+    Completeness is NOT relaxed — a missing member is a stable 409 (``KB_MEMBER_MISSING``),
+    never a silent subset, and the stored digest is never rebuilt to "repair" the version.
+    """
+    documents = await load_documents(session, row.kb_id)
+    by_id = {document.kb_doc_id: document for document in documents}
+    member_ids: list[str] = []
+    for snapshot in row.documents:
+        member_id = snapshot.get("kb_doc_id")
+        if not isinstance(member_id, str):
+            raise _integrity("KB_INTEGRITY_MISMATCH", "knowledge base index version member list is corrupted")
+        member_ids.append(member_id)
+    if not member_ids or len(set(member_ids)) != len(member_ids):
+        raise _integrity("KB_INTEGRITY_MISMATCH", "knowledge base index version member list is corrupted")
+    if any(member_id not in by_id for member_id in member_ids):
+        raise _integrity("KB_MEMBER_MISSING", "knowledge base index version references removed documents")
+    return [by_id[member_id] for member_id in member_ids]
 
 
 # ---- immutable index version construction and verification ----
@@ -469,23 +519,34 @@ def build_version_index(
 
 
 def verify_version(row: RagKbIndexVersion, documents: list[RagKbDocument]) -> None:
-    """Recompute the whole version from immutable member content; any drift is a 409."""
+    """Recompute the whole version from immutable member content; any drift is a 409.
+
+    ``documents`` must be the version's own member set (see ``version_members``): unrelated
+    library documents are not part of an already-frozen version (QR03). Rejections keep a
+    stable code so the denial trail distinguishes a removed member (``KB_MEMBER_MISSING``)
+    from content/digest drift (``KB_CONTENT_DRIFT``) and from index-payload corruption
+    (``KB_INTEGRITY_MISMATCH``). The stored digest is never recomputed to "repair" a version.
+    """
+    frozen_ids = [snapshot["kb_doc_id"] for snapshot in row.documents]
+    current_ids = [document.kb_doc_id for document in documents]
+    if current_ids != frozen_ids:
+        code = "KB_MEMBER_MISSING" if sorted(current_ids) != sorted(frozen_ids) else "KB_INTEGRITY_MISMATCH"
+        raise _integrity(code, "knowledge base index version member set does not match the frozen snapshot")
     try:
         chunking = ChunkingConfig.model_validate(row.chunking)
         expected = build_version_index(row.kb_id, documents, chunking, row.embedding["source"], row.embedding.get("models"))
     except KbError as exc:
-        raise HTTPException(409, f"{exc.code}: knowledge base index integrity mismatch") from exc
+        raise _integrity("KB_INTEGRITY_MISMATCH", f"{exc.code}: knowledge base index integrity mismatch") from exc
+    if canonical(expected.documents) != canonical(row.documents) or canonical(expected.chunks) != canonical(row.chunks):
+        raise _integrity("KB_CONTENT_DRIFT", "knowledge base index member content drifted from the frozen snapshot")
     if (
-        canonical(expected.chunks) != canonical(row.chunks)
-        or canonical(expected.documents) != canonical(row.documents)
-        or expected.index_digest != row.index_digest
+        expected.index_digest != row.index_digest
         or expected.chunking_version != row.chunking_version
         or canonical(expected.embedding) != canonical(row.embedding)
         or canonical(expected.vector_index) != canonical(row.vector_index)
         or canonical(expected.neural_index) != canonical(row.neural_index)
-        or [document.kb_doc_id for document in documents] != [snapshot["kb_doc_id"] for snapshot in row.documents]
     ):
-        raise HTTPException(409, "knowledge base index integrity mismatch")
+        raise _integrity("KB_INTEGRITY_MISMATCH", "knowledge base index integrity mismatch")
 
 
 # ---- recall: real scoring with stage reuse from runtime.rag.ranking / vectors ----
@@ -819,6 +880,158 @@ def retrieval_limit(config: dict[str, Any] | None) -> int:
     return value if isinstance(value, int) and value > 0 else RETRIEVAL_DEFAULT_BUDGET
 
 
+DEFAULT_TOOLS = ["echo"]
+
+
+class AgentSnapshotPayload(BaseModel):
+    """待保存的 agent 版本快照的请求形状（R-4/R-5 单一契约，两个入口共用）。
+
+    - ``config``：该版本的完整 config（data_class / tools / context_metering）；风险与预算只从这里取；
+    - ``agent_id``/``version``：可选的版本绑定；一旦声明就必须解析到该版本（伪造/不可解析绑定拒绝），
+      已固定的非草稿版本不允许被失真快照覆盖。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+    agent_id: str | None = Field(default=None, min_length=1, max_length=64)
+    version: str | None = Field(default=None, min_length=1, max_length=32)
+    config: dict[str, Any] = Field(default_factory=dict)
+
+
+def risk_signature(config: dict[str, Any] | None) -> tuple[Any, str]:
+    """The two existing risk rules as a comparable signature (QR01: one rule set, two gates).
+
+    ``data_class`` defaults to public and ``tools`` to the ``["echo"]`` baseline exactly as
+    the accept/reject rules below do; the signature exists so a pending save snapshot and a
+    stored immutable version can be compared without inventing a second policy.
+    """
+    value = config or {}
+    return (value.get("data_class", "public"), canonical(value.get("tools", DEFAULT_TOOLS)))
+
+
+def retrieval_limit_of(agent: Any) -> int:
+    """Retrieval budget from the authoritative agent snapshot ONLY (QR01-B4 / N8 / R-7).
+
+    The same source as the risk rules: a request body can never raise (nor lower) the ceiling
+    by self-reporting ``context_metering`` — only the agent version snapshot decides. When the
+    snapshot carries no explicit limit the frozen default applies.
+    """
+    agent_config = getattr(agent, "config", None)
+    return retrieval_limit(agent_config if isinstance(agent_config, dict) else None)
+
+
+@dataclass(frozen=True)
+class AgentSnapshot:
+    """Authoritative agent-version snapshot for a KB gate decision (QR01).
+
+    ``source`` distinguishes the provenance so callers (and ``validate_reference``) can tell a
+    binding-confirmed snapshot from a bare pending shell:
+
+    - ``stored``: read from the persisted ``t_agent_version`` row (Builder /match);
+    - ``pending-bound``: the version being saved, with a ``(agent_id, version)`` binding that
+      resolved in the store;
+    - ``pending``: the version being saved, without a binding (a brand-new draft that the
+      runtime store cannot know yet).
+
+    Risk fields are read from ``config`` — never invented from defaults — and only the
+    ``stored``/``pending-bound`` sources are backed by a persisted version.
+    """
+
+    agent_id: str | None
+    version: str | None
+    config: dict[str, Any]
+    source: Literal["pending", "pending-bound", "stored"]
+
+
+async def _stored_agent(session: AsyncSession, principal: Principal, agent_id: str, version: str) -> Any:
+    return await session.scalar(
+        select(db.AgentVersion).where(
+            db.AgentVersion.tenant_id == principal.tenant_id,
+            db.AgentVersion.agent_id == agent_id,
+            db.AgentVersion.version == version,
+        )
+    )
+
+
+async def agent_snapshot(
+    session: AsyncSession,
+    principal: Principal,
+    agent_id: str | None,
+    version: str | None,
+    *,
+    pending_config: dict[str, Any] | None = None,
+) -> AgentSnapshot | None:
+    """Single snapshot authority shared by save preflight, /match and the legacy entry (QR01).
+
+    ``pending_config`` is the agent-version snapshot being saved. Rules (B3 criteria QR01-N6):
+
+    - a declared ``(agent_id, version)`` binding MUST resolve; otherwise the request is a
+      forged/unknown binding and is rejected instead of falling back to a permissive check;
+    - an already immutable (non-draft) stored version must not be shadowed by a diverging
+      pending snapshot → ``KB_AGENT_SNAPSHOT_MISMATCH``;
+    - a draft row may legitimately be replaced by the pending snapshot (that is the save);
+    - returns ``None`` only when nothing at all was supplied (no pending config, no stored
+      row), so callers decide fail-closed explicitly.
+    """
+    declared = bool(agent_id) or bool(version)
+    if declared and not (agent_id and version):
+        raise KbError("KB_AGENT_SNAPSHOT_INVALID", "agent snapshot binding requires both agent_id and version")
+    if pending_config is not None:
+        if not isinstance(pending_config, dict):
+            raise KbError("KB_AGENT_SNAPSHOT_INVALID", "pending agent version snapshot must be an object")
+        if declared:
+            stored = await _stored_agent(session, principal, str(agent_id), str(version))
+            if stored is None:
+                raise KbError("KB_AGENT_SNAPSHOT_INVALID", "declared agent version binding does not resolve")
+            if stored.status != "draft" and risk_signature(stored.config) != risk_signature(pending_config):
+                raise KbError(
+                    "KB_AGENT_SNAPSHOT_MISMATCH",
+                    "pending agent version snapshot contradicts the immutable stored version",
+                )
+            return AgentSnapshot(agent_id, version, pending_config, "pending-bound")
+        return AgentSnapshot(agent_id, version, pending_config, "pending")
+    if not declared:
+        return None
+    stored = await _stored_agent(session, principal, str(agent_id), str(version))
+    if stored is None:
+        return None
+    return AgentSnapshot(str(agent_id), str(version), stored.config or {}, "stored")
+
+
+async def require_agent_snapshot(
+    session: AsyncSession,
+    principal: Principal,
+    agent_id: str | None = None,
+    version: str | None = None,
+    *,
+    pending_config: dict[str, Any] | None = None,
+) -> AgentSnapshot:
+    """Fail-closed snapshot resolution for every KB preflight entry point (R-4 / R-5).
+
+    A missing snapshot is ``422 KB_AGENT_SNAPSHOT_REQUIRED`` (request contract violation), never
+    "judge whatever the request body claims". Snapshot shape/forgery codes keep their own
+    stable identifiers. Used by ``/v1/rag/kb/validate`` and the legacy ``/v1/rag/validate``
+    KB dispatch so the two gates share one resolver.
+    """
+    if pending_config is None:
+        raise HTTPException(
+            422,
+            "knowledge base mount validation requires the agent version snapshot being saved",
+            headers={"X-KB-Code": "KB_AGENT_SNAPSHOT_REQUIRED"},
+        )
+    try:
+        snapshot = await agent_snapshot(session, principal, agent_id, version, pending_config=pending_config)
+    except KbError as exc:
+        status = 422 if exc.code == "KB_AGENT_SNAPSHOT_INVALID" else 409
+        raise HTTPException(status, str(exc), headers={"X-KB-Code": exc.code}) from exc
+    if snapshot is None:  # unreachable with a pending config; kept as an explicit fail-closed guard
+        raise HTTPException(
+            422,
+            "knowledge base mount validation requires the agent version snapshot being saved",
+            headers={"X-KB-Code": "KB_AGENT_SNAPSHOT_REQUIRED"},
+        )
+    return snapshot
+
+
 async def validate_reference(
     session: AsyncSession,
     principal: Principal,
@@ -829,20 +1042,51 @@ async def validate_reference(
 ) -> dict[str, Any]:
     """One validate path for Builder match display AND save preflight (Q5 same source).
 
-    Order: reference shape -> KB visible/active/authorized -> version exists and is
-    complete -> fingerprint drift -> agent contract requirements -> retrieval budget.
+    Order: reference shape -> authoritative agent snapshot -> KB visible/active/authorized
+    -> version exists and is complete -> fingerprint drift -> agent contract requirements
+    -> retrieval budget -> frozen member set/integrity.
     Rejections raise HTTPException with a stable KB_* code (R-KB-10/12) and call
     ``on_deny(code, detail)`` when provided so callers persist the denial trail.
+
+    QR01 (R-4/R-7): risk constraints are never skipped and are read ONLY from the agent
+    version snapshot. ``agent`` is mandatory: a missing snapshot is ``KB_AGENT_SNAPSHOT_REQUIRED``
+    (never "judge the request body's own claims"), a structurally hollow pending snapshot is
+    the same rejection, and a forged/unresolvable binding is ``KB_AGENT_SNAPSHOT_INVALID``.
+    The retrieval budget uses the same snapshot as its single source.
+    QR03: completeness is checked against the version's own frozen members, so unrelated
+    library documents never invalidate an already-fixed version.
     """
 
-    def reject(code: str, detail: str, status: int = 409, extra: dict[str, Any] | None = None) -> None:
+    def reject(code: str, detail: str, status: int = 409, extra: dict[str, Any] | None = None) -> NoReturn:
         if on_deny is not None:
             on_deny(code, {"config_key": "synthetic_rag_kb", **(extra or {})})
         raise HTTPException(status, detail, headers={"X-KB-Code": code})
 
-    reference = reference_of(config)
+    try:
+        reference = reference_of(config)
+    except KbError as exc:  # shape errors are stable 422s, not a 500 through the API layer
+        reject(exc.code, str(exc), 422)
     if reference is None:
         reject("KB_REFERENCE_INVALID", "knowledge base mount reference required", 422)
+    if agent is None:
+        reject(
+            "KB_AGENT_SNAPSHOT_REQUIRED",
+            "knowledge base mount validation requires the agent version snapshot being saved",
+            422,
+            extra={"agent_snapshot": "missing"},
+        )
+    agent_config = getattr(agent, "config", None)
+    if not isinstance(agent_config, dict):
+        reject("KB_AGENT_SNAPSHOT_INVALID", "agent version snapshot shape is invalid", 422, extra={"agent_snapshot": "invalid"})
+    if getattr(agent, "source", None) == "pending" and not agent_config:
+        # Hollow shell: nothing about the version being saved, and no binding to resolve it.
+        # Treat exactly like a missing snapshot (R-7) instead of defaulting to public/echo.
+        reject(
+            "KB_AGENT_SNAPSHOT_REQUIRED",
+            "knowledge base mount validation requires a nonempty agent version snapshot",
+            422,
+            extra={"agent_snapshot": "empty"},
+        )
     kb = await session.get(RagKb, reference.kb_id, populate_existing=True)
     if kb is None or kb.tenant_id != principal.tenant_id:
         reject("KB_UNAUTHORIZED", "knowledge base unavailable", 404)
@@ -859,13 +1103,11 @@ async def validate_reference(
         # Rollback/version evolution retired this version: saved references fail closed
         # (SCHEMA_STALE-family semantics, R-KB-06/10), never silently resolve elsewhere.
         reject("KB_VERSION_RETIRED", "the referenced knowledge base index version is retired; re-pin an active version")
-    if agent is not None:
-        agent_config = getattr(agent, "config", None) or {}
-        if agent_config.get("data_class", "public") != "public":
-            reject("KB_RISK_EXCEEDED", "knowledge base mounts require public-data agents")
-        if agent_config.get("tools", ["echo"]) not in ([], ["echo"]):
-            reject("KB_RISK_EXCEEDED", "knowledge base mounts require model-free agents without extra tools")
-    limit = retrieval_limit(getattr(agent, "config", None) or config)
+    if agent_config.get("data_class", "public") != "public":
+        reject("KB_RISK_EXCEEDED", "knowledge base mounts require public-data agents")
+    if agent_config.get("tools", DEFAULT_TOOLS) not in ([], DEFAULT_TOOLS):
+        reject("KB_RISK_EXCEEDED", "knowledge base mounts require model-free agents without extra tools")
+    limit = retrieval_limit_of(agent)
     cost = context_cost_estimate(row, reference.top_k)
     if cost > limit:
         reject(
@@ -874,9 +1116,62 @@ async def validate_reference(
             409,
             extra={"cost_tokens": cost, "retrieval_budget": limit},
         )
-    documents = await load_documents(session, reference.kb_id)
-    verify_version(row, documents)
+    try:
+        documents = await version_members(session, row)
+        verify_version(row, documents)
+    except HTTPException as exc:
+        # Route integrity rejections through on_deny so the denial trail keeps a stable code.
+        reject((exc.headers or {}).get("X-KB-Code", "KB_INTEGRITY_MISMATCH"), str(exc.detail), exc.status_code)
     return {"protocol": "synthetic-kb-mount-v1", "reference": reference.model_dump(), "contract": mount_contract(row)}
+
+
+DENIAL_ACTION = "rag.kb.validate_denied"
+DENIAL_PROTOCOL = "kb-validate-denied-v1"
+
+
+def denial_audit(
+    principal: Principal,
+    code: str,
+    config: dict[str, Any] | None = None,
+    *,
+    agent_id: str | None = None,
+    agent_version: str | None = None,
+) -> db.Audit:
+    """One readable denial row per rejected KB preflight (C-SEL-12 / QR01-N7).
+
+    Shared by ``/v1/rag/kb/validate`` and the legacy ``/v1/rag/validate`` KB dispatch so both
+    entry points leave the same audit shape (stable code + binding digest + zero side effects).
+    """
+    detail: dict[str, Any] = {"config_key": "synthetic_rag_kb", "reason_code": code}
+    try:
+        reference = reference_of(config)
+    except KbError:
+        reference = None
+    if reference is not None:
+        detail.update(kb_id=reference.kb_id, version=reference.version, index_digest=reference.index_digest)
+    if agent_id is not None or agent_version is not None:
+        detail.update(agent_id=agent_id, agent_version=agent_version, agent_snapshot="pending")
+        if agent_id and agent_version:
+            detail.update(agent_binding="declared")
+    payload = {
+        "protocol": DENIAL_PROTOCOL,
+        "reason_code": code,
+        "purpose": "kb_mount_validate",
+        "tenant_id": principal.tenant_id,
+        "subject": principal.subject,
+        "zero_side_effects": True,
+        **detail,
+    }
+    return db.Audit(
+        actor=principal.subject,
+        act=principal.actor,
+        tenant_id=principal.tenant_id,
+        auth_method=principal.auth_method,
+        action=DENIAL_ACTION,
+        object="ragkb:" + str(detail.get("kb_id") or "unknown"),
+        result="denied",
+        detail=payload,
+    )
 
 
 MATCH_HINTS = {
@@ -887,4 +1182,10 @@ MATCH_HINTS = {
     "KB_FINGERPRINT_DRIFT": "重新固定版本：索引指纹已漂移",
     "KB_VERSION_RETIRED": "重新固定版本：所引索引版本已被回滚/演进退役",
     "KB_REFERENCE_INVALID": "修正挂载引用：引用形状不完整",
+    "KB_AGENT_SNAPSHOT_REQUIRED": "补齐Agent版本快照：保存预检必须带待保存版本的 config（缺失/空壳不接受）",
+    "KB_AGENT_SNAPSHOT_INVALID": "修正Agent版本快照：快照 config 形状非法或声明的版本绑定解析不到",
+    "KB_AGENT_SNAPSHOT_MISMATCH": "核对Agent版本：快照与已固定版本的风险配置不一致",
+    "KB_MEMBER_MISSING": "修复知识库成员：索引版本引用的文档已被删除",
+    "KB_CONTENT_DRIFT": "重新建索引：成员内容或摘要与冻结版本不一致",
+    "KB_INTEGRITY_MISMATCH": "重新建索引：索引载荷与冻结版本不一致",
 }

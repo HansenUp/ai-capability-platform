@@ -172,7 +172,9 @@ async function readJson<T>(path:string,op:Operator,token:string|undefined,parse:
 /** 写三态：转发未接=unavailable（未发出任何变更或已明确被拒）；2xx=ok；其余=failed（结果未知，不自动重试）。 */
 async function writeJson<T>(path:string,method:'POST'|'PUT'|'DELETE',body:unknown,op:Operator,token:string|undefined,parse:(raw:unknown)=>T):Promise<CatalogRead<T>>{
  let response:Response;
- try{response=await catalogFetch(path,{method,body:body===undefined?undefined:JSON.stringify(body)},op,token);}
+ // fetch 对字符串 body 默认 text/plain，FastAPI 会按“缺 JSON body”判 422；写请求必须显式声明 application/json。
+ try{response=await catalogFetch(path,{method,body:body===undefined?undefined:JSON.stringify(body),
+   ...(body===undefined?{}:{headers:{'Content-Type':'application/json'}})},op,token);}
  catch{return {kind:'failed',message:'目录写入失败或中断；结果未知，请只读核对服务端状态，未自动重试。'};}
  if(NOT_FORWARDED.includes(response.status as 404|405|501))return {kind:'unavailable',message:'目录转发路由未接（HTTP '+response.status+'；B2契约接入前该动作不可用）。'};
  if(!response.ok){const detail=await errorDetail(response);return {kind:'failed',message:'HTTP '+response.status+(detail?'：'+detail:'：变更被拒绝或结果未知；请只读核对。')};}
@@ -187,6 +189,33 @@ const capabilityList=(raw:unknown):CatalogCapability[]=>{
 };
 /** 目录能力列表（B2转发 GET /capabilities；TODO(B2-contract)）。 */
 export function fetchCapabilityCatalog(op:Operator,token?:string):Promise<CatalogRead<CatalogCapability[]>>{return readJson('/capabilities',op,token,capabilityList);}
+/** 第一级发现投影行（网关 to_tool_spec + tenant/system）：只有工具语义字段，没有目录状态/版本。 */
+export interface AgentVisibleTool { capability_id: string; name: string; description: string; input_schema: Record<string, unknown>; risk_level: 'read' | 'write_low' | 'write_high'; data_class: string; tenant: string; system: string; supports_dry_run: boolean; requires_idempotency_key: boolean }
+function visibleToolList(raw: unknown): AgentVisibleTool[] {
+ const body = raw as {tools?: unknown} | null;
+ if (!body || !Array.isArray(body.tools)) throw new Error('能力目录列表信封无效（缺少 tools 数组）');
+ return body.tools.map((row) => {
+  const r = row as Record<string, unknown>;
+  const id = typeof r.capability_id === 'string' && r.capability_id ? r.capability_id : null;
+  const name = typeof r.name === 'string' && r.name ? r.name : null;
+  const risk = r.risk_level === 'read' || r.risk_level === 'write_low' || r.risk_level === 'write_high' ? r.risk_level : null;
+  const dc = typeof r.data_class === 'string' && r.data_class ? r.data_class : null;
+  if (!id || !name || !risk || !dc) throw new Error('能力目录行字段无效，未采用。');
+  return { capability_id: id, name, risk_level: risk, data_class: dc,
+   description: typeof r.description === 'string' ? r.description : '',
+   input_schema: (r.input_schema && typeof r.input_schema === 'object' ? r.input_schema : {}) as Record<string, unknown>,
+   tenant: typeof r.tenant === 'string' ? r.tenant : '', system: typeof r.system === 'string' ? r.system : '',
+   supports_dry_run: r.supports_dry_run === true, requires_idempotency_key: r.requires_idempotency_key === true };
+ });
+}
+/** 按 Agent 的第一级发现投影（网关 GET /capabilities 必须带 subject+agent）：目录页「该 Agent 可见工具」。
+    与 fetchCapabilityCatalog 分开，避免改动 C-CAP-05 selected 目录既有契约。 */
+export function fetchAgentVisibleCapabilities(op:Operator,token:string|undefined,target:{subject:string;agent:string}):Promise<CatalogRead<CatalogCapability[]>>{
+ const query=new URLSearchParams({subject:target.subject,agent:target.agent});
+ return readJson('/capabilities?'+query.toString(),op,token,capabilityList);}
+export function fetchAgentVisibleTools(op:Operator,token:string|undefined,target:{subject:string;agent:string}):Promise<CatalogRead<AgentVisibleTool[]>>{
+ const query=new URLSearchParams({subject:target.subject,agent:target.agent});
+ return readJson('/capabilities?'+query.toString(),op,token,visibleToolList);}
 /** 能力登记 upsert（B2转发 POST /capabilities；TODO(B2-contract)）。 */
 export function upsertCapability(input:CapabilityUpsertInput,op:Operator,token?:string):Promise<CatalogRead<CatalogCapability>>{return writeJson('/capabilities','POST',input,op,token,parseCatalogCapability);}
 

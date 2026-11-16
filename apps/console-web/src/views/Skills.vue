@@ -4,6 +4,7 @@
      开发态以 X-Console-* 头表示操作者（与 Agent 页共用）；审批人用户令牌只保存在内存，不落浏览器存储。 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import { useDemoTokens } from "../demo-token";
 import SkillSandbox from '../components/SkillSandbox.vue';
 import { submitSkillPackage } from '../gateway-catalog';
 
@@ -17,6 +18,8 @@ interface SkillVersion {
   status: string;
   manifest_sha256?: string | null;
   scan_report?: { passed?: boolean; rules_version?: string; findings?: Finding[] } | null;
+  /** Console 转发 GET /skills 的行把扫描摘要压平为 scan（只有 findings_count）。 */
+  scan?: { passed?: boolean; rules_version?: string; findings_count?: number } | null;
   eval?: { run_ref?: string | null; pass_rate?: number | null; items?: unknown[] } | null;
   submitted_by?: string | null;
   reviewed_by?: string | null;
@@ -74,7 +77,12 @@ async function load() {
   const current = generation;
   const q = status.value ? `?status=${encodeURIComponent(status.value)}` : "";
   const result = await call<SkillVersion[]>("GET", `/skills${q}`, undefined, current);
-  if (current === generation) list.value = Array.isArray(result) ? result : [];
+  if (current === generation) {
+    // 权威回复是 {items:[…]} 信封（Console 转发网关 GET /skills）；只接受裸数组会恒判空。
+    const envelope = result as unknown as { items?: unknown } | null;
+    list.value = Array.isArray(result) ? result
+      : envelope && Array.isArray(envelope.items) ? (envelope.items as SkillVersion[]) : [];
+  }
 }
 
 /** 按名称与版本查询单个版本（列表接口不可用或需刷新单行时）。 */
@@ -122,6 +130,7 @@ const pct = (r?: number | null) => (r === null || r === undefined ? "—" : `${M
 /** C1（C-CAP-02）：Skill 录入入口。multipart 源包（未签名 tgz）经 Console 转发网关 POST /skills（TODO(B2-contract)）：
  *  服务端安全解包→frontmatter解析→静态扫描→scanned/scan_failed，回执如实展示；评测/审批沿用本页既有状态机。 */
 const submitterToken = ref(""); // 提交人用户令牌（X-AI-User-Token，仅内存；网关以它归因 submitted_by）
+useDemoTokens(reviewerToken, submitterToken); // 本地隔离演示：预填演示主体令牌，仍需各自显式提交
 const packageFile = ref<File | null>(null);
 const submitBusy = ref(false);
 const submitMsg = ref("");
@@ -183,7 +192,7 @@ onBeforeUnmount(() => { invalidate(); reviewerToken.value = ""; });
         <td>{{ s.name }}@{{ s.version }}<div v-if="s.manifest_sha256" style="font-size:11px;color:#8f959e">{{ s.manifest_sha256.slice(0, 12) }}</div></td>
         <td><b :style="{ color: ['scan_failed', 'eval_failed', 'revoked'].includes(s.status) ? '#d83931' : s.status === 'listed' ? '#2ea121' : '#1f2329' }">{{ s.status }}</b></td>
         <td>
-          <template v-if="s.scan_report">{{ s.scan_report.passed ? "通过" : "未通过" }} · {{ findingsOf(s).length }} 项 · 规则 {{ s.scan_report.rules_version ?? "—" }}</template>
+          <template v-if="s.scan_report || s.scan">{{ (s.scan_report ? s.scan_report.passed : s.scan?.passed) ? "通过" : "未通过" }} · {{ s.scan_report ? findingsOf(s).length : (s.scan?.findings_count ?? 0) }} 项 · 规则 {{ s.scan_report?.rules_version ?? s.scan?.rules_version ?? "—" }}</template>
           <template v-else>—</template>
         </td>
         <td>

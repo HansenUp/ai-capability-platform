@@ -224,7 +224,9 @@ async function f3Read<T>(path:string,op:Operator,parse:(raw:unknown)=>T):Promise
 }
 async function f3Write<T>(path:string,method:'POST',body:unknown,op:Operator,parse:(raw:unknown)=>T,userToken?:string):Promise<F3Read<T>>{
  let response:Response;
- try{response=await f3Fetch(path,{method,body:body===undefined?undefined:JSON.stringify(body)},op,userToken);}
+ // fetch 对字符串 body 默认 text/plain，FastAPI 会按“缺 JSON body”判 422（页面曾因此一律失败）。
+ try{response=await f3Fetch(path,{method,body:body===undefined?undefined:JSON.stringify(body),
+   ...(body===undefined?{}:{headers:{'Content-Type':'application/json'}})},op,userToken);}
  catch{return {kind:'failed',message:'请求失败或中断；结果未知，请只读核对服务端审计，未自动重试。'};}
  if(NOT_FORWARDED.includes(response.status as 404|405|501))
   return {kind:'unavailable',message:'F3 转发路由未接（HTTP '+response.status+'）；该动作不可用，未产生变更。'};

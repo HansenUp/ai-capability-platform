@@ -16,6 +16,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -46,6 +47,7 @@ from runtime.rag.kb import (
     owned_kb,
     validate_reference,
     verify_version,
+    version_members,
 )
 from runtime.rag.kb import (
     recall as kb_recall,
@@ -54,8 +56,8 @@ from runtime.state import db
 
 router = APIRouter(prefix="/v1/rag/kb", tags=["Local synthetic knowledge-base factory"], route_class=QualityRoute)
 
-DENIAL_ACTION = "rag.kb.validate_denied"
-DENIAL_PROTOCOL = "kb-validate-denied-v1"
+DENIAL_ACTION = kb.DENIAL_ACTION
+DENIAL_PROTOCOL = kb.DENIAL_PROTOCOL
 
 
 def _audit(principal: Principal, action: str, object_: str, result: str, detail: dict[str, Any]) -> db.Audit:
@@ -69,19 +71,6 @@ def _audit(principal: Principal, action: str, object_: str, result: str, detail:
         result=result,
         detail=detail,
     )
-
-
-def _denial_entry(principal: Principal, code: str, detail: dict[str, Any]) -> db.Audit:
-    payload = {
-        "protocol": DENIAL_PROTOCOL,
-        "reason_code": code,
-        "purpose": "kb_mount_validate",
-        "tenant_id": principal.tenant_id,
-        "subject": principal.subject,
-        "zero_side_effects": True,
-        **detail,
-    }
-    return _audit(principal, DENIAL_ACTION, "ragkb:" + str(detail.get("kb_id") or "unknown"), "denied", payload)
 
 
 # ---- KB CRUD ----
@@ -380,18 +369,82 @@ async def list_documents(kb_id: UUID, principal: Principal = Depends(current_pri
 
 
 @router.delete("/kbs/{kb_id}/documents/{kb_doc_id}")
-async def remove_document(kb_id: UUID, kb_doc_id: UUID, principal: Principal = Depends(current_principal)) -> dict[str, Any]:
-    """Remove a member document. Existing index versions keep their frozen snapshots and stay reproducible."""
+async def remove_document(kb_id: UUID, kb_doc_id: UUID, principal: Principal = Depends(current_principal)) -> Any:
+    """Remove a member document — QR04 policy (a): referenced members are refused, not deleted.
+
+    Index versions are immutable snapshots whose recorded members must keep existing for the
+    version to stay reproducible. A document that is still a member of ANY version (active or
+    retired) is therefore rejected with 409 ``KB_DOCUMENT_REFERENCED`` + the referencing version
+    list + actionable guidance, and nothing is deleted. A document no version references is
+    physically deleted (no soft delete / no stored content copy / no extra table), and the KB
+    revision advances so in-flight builds bound to the old document set fail explicitly
+    (``KB_REVISION_CHANGED``) instead of silently freezing a smaller member set.
+
+    Authorization is unchanged: only the owner can delete (consumers get 404), and revoking KB
+    access still blocks reading the retained history — retention never grants read access.
+    """
     current_human(principal)
     async with db.SessionLocal() as session:
         row = await owned_kb(session, principal, str(kb_id))
         document = await session.get(RagKbDocument, str(kb_doc_id))
         if document is None or document.kb_id != row.kb_id:
             raise HTTPException(404, "knowledge base document unavailable")
+        referencing = await kb.referencing_versions(session, row.kb_id, document.kb_doc_id)
+        if referencing:
+            versions = [{"version": item.version, "status": item.status} for item in referencing]
+            # One audit row per rejected attempt, no content copy (QR04-N8).
+            session.add(
+                _audit(
+                    principal,
+                    "rag.kb.document.remove",
+                    f"ragkb:{row.kb_id}",
+                    "denied",
+                    {
+                        "kb_doc_id": document.kb_doc_id,
+                        "filename": document.filename,
+                        "reason_code": "KB_DOCUMENT_REFERENCED",
+                        "referenced_versions": versions,
+                        "zero_side_effects": True,
+                    },
+                )
+            )
+            await session.commit()
+            # 结构化拒绝体：HTTPException 会经全局 handler 把 dict detail 转成 str 并覆写 code=CONFLICT
+            # （真实后端验收 I-Q-01 发现），故直接返回 JSONResponse 保留 {code, referenced_versions, action}。
+            return JSONResponse(
+                status_code=409,
+                content={
+                    "code": "KB_DOCUMENT_REFERENCED",
+                    "message": (
+                        f"document '{document.filename}' is referenced by {len(versions)} immutable index "
+                        "version(s) and cannot be removed"
+                    ),
+                    "kb_id": row.kb_id,
+                    "kb_doc_id": document.kb_doc_id,
+                    "filename": document.filename,
+                    "referenced_versions": versions,
+                    "action": (
+                        "build a new index version that excludes this document first "
+                        "(POST /v1/rag/kb/kbs/{kb_id}/index-versions with document_ids not containing it), "
+                        "then remove the document"
+                    ),
+                },
+                headers={"X-KB-Code": "KB_DOCUMENT_REFERENCED"},
+            )
+        filename = document.filename
         await session.delete(document)
-        session.add(_audit(principal, "rag.kb.document.remove", f"ragkb:{row.kb_id}", "removed", {"kb_doc_id": str(kb_doc_id)}))
+        row.revision += 1  # the build input set changed: stale expected_kb_revision must fail, not drift
+        session.add(
+            _audit(
+                principal,
+                "rag.kb.document.remove",
+                f"ragkb:{row.kb_id}",
+                "removed",
+                {"kb_doc_id": str(kb_doc_id), "filename": filename, "revision": row.revision},
+            )
+        )
         await session.commit()
-        return {"kb_id": row.kb_id, "kb_doc_id": str(kb_doc_id), "removed": True}
+        return {"kb_id": row.kb_id, "kb_doc_id": str(kb_doc_id), "removed": True, "revision": row.revision}
 
 
 # ---- wizard step 2: stateless chunking preview (same implementation path as index build) ----
@@ -602,13 +655,8 @@ async def version_detail(kb_id: UUID, version: int, principal: Principal = Depen
     async with db.SessionLocal() as session:
         row = await authorized_kb(session, principal, str(kb_id))
         item = await load_version(session, row.kb_id, version)
-        documents = await load_documents(session, row.kb_id)
-        member_documents = [
-            document for document in documents if document.kb_doc_id in {snapshot["kb_doc_id"] for snapshot in item.documents}
-        ]
-        if len(member_documents) != len(item.documents):
-            raise HTTPException(409, "knowledge base index version references removed documents")
-        verify_version(item, member_documents)
+        # QR03: verify against THIS version's frozen member set/order, never the whole library.
+        verify_version(item, await version_members(session, item))
         return {**_version_view(item), "documents": item.documents, "chunks": item.chunks}
 
 
@@ -624,13 +672,7 @@ async def rollback_version(kb_id: UUID, version: int, principal: Principal = Dep
     async with db.SessionLocal() as session:
         row = await owned_kb(session, principal, str(kb_id))
         target = await load_version(session, row.kb_id, version)
-        documents = await load_documents(session, row.kb_id)
-        member_documents = [
-            document for document in documents if document.kb_doc_id in {snapshot["kb_doc_id"] for snapshot in target.documents}
-        ]
-        if len(member_documents) != len(target.documents):
-            raise HTTPException(409, "knowledge base rollback target references removed documents; it is not reproducible")
-        verify_version(target, member_documents)  # completeness precheck before any transition
+        verify_version(target, await version_members(session, target))  # completeness precheck before any transition
         versions = list((await session.scalars(select(RagKbIndexVersion).where(RagKbIndexVersion.kb_id == row.kb_id))).all())
         before = {item.version: item.status for item in versions}
         retired: list[int] = []
@@ -801,13 +843,7 @@ async def recall(kb_id: UUID, body: kb.RecallRequest, principal: Principal = Dep
         if version is None:
             raise HTTPException(409, "knowledge base has no index version yet; build one first")
         item = await load_version(session, row.kb_id, version)
-        documents = await load_documents(session, row.kb_id)
-        member_documents = [
-            document for document in documents if document.kb_doc_id in {snapshot["kb_doc_id"] for snapshot in item.documents}
-        ]
-        if len(member_documents) != len(item.documents):
-            raise HTTPException(409, "knowledge base index version references removed documents")
-        verify_version(item, member_documents)
+        verify_version(item, await version_members(session, item))
         try:
             return kb_recall(item, body)
         except KbError as exc:
@@ -832,13 +868,7 @@ async def recall_compare(kb_id: UUID, body: kb.CompareRequest, principal: Princi
             if version in cache:
                 return cache[version]
             item = await load_version(session, row.kb_id, version)
-            documents = await load_documents(session, row.kb_id)
-            member_documents = [
-                document for document in documents if document.kb_doc_id in {snapshot["kb_doc_id"] for snapshot in item.documents}
-            ]
-            if len(member_documents) != len(item.documents):
-                raise HTTPException(409, "knowledge base index version references removed documents")
-            verify_version(item, member_documents)
+            verify_version(item, await version_members(session, item))
             cache[version] = item
             return item
 
@@ -1171,22 +1201,51 @@ async def contract(
 class ValidateBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     config: dict[str, Any]
+    agent: kb.AgentSnapshotPayload | None = None
+
+
+async def _snapshot_or_reject(
+    session: Any, principal: Principal, body: kb.AgentSnapshotPayload | None
+) -> kb.AgentSnapshot:
+    """Resolve the authoritative snapshot through the shared fail-closed resolver (R-4/R-5).
+
+    ``kb.require_agent_snapshot`` rejects a missing snapshot with ``KB_AGENT_SNAPSHOT_REQUIRED``
+    instead of letting the request body speak for the agent. Snapshot shape/forgery codes keep
+    their own stable identifiers.
+    """
+    if body is None:
+        return await kb.require_agent_snapshot(session, principal)
+    return await kb.require_agent_snapshot(
+        session, principal, body.agent_id, body.version, pending_config=body.config
+    )
 
 
 @router.post("/validate")
 async def validate(body: ValidateBody, principal: Principal = Depends(current_principal)) -> dict[str, Any]:
     """Save-preflight authority for KB mounts. Every rejection writes one denial audit row
-    (stable KB_* code + binding digest, C-SEL-12 semantics) before failing closed."""
+    (stable KB_* code + binding digest, C-SEL-12 semantics) before failing closed.
+
+    QR01 (R-4/R-7): risk and retrieval budget are read ONLY from the agent version snapshot
+    being saved (``agent.config``); a missing or hollow snapshot is rejected with
+    ``KB_AGENT_SNAPSHOT_REQUIRED`` rather than falling back to the request body, and a declared
+    agent binding must resolve. Defaults (public + ["echo"]) apply only *inside* a valid
+    snapshot, as B3's P3' requires.
+    """
     async with db.SessionLocal() as session:
         try:
-            result = await validate_reference(session, principal, body.config)
+            snapshot = await _snapshot_or_reject(session, principal, body.agent)
+            result = await validate_reference(session, principal, body.config, agent=snapshot)
         except HTTPException as exc:
             code = (exc.headers or {}).get("X-KB-Code", "KB_REJECTED")
-            detail: dict[str, Any] = {"config_key": "synthetic_rag_kb", "reason_code": code}
-            reference = kb.reference_of(body.config)
-            if reference is not None:
-                detail.update(kb_id=reference.kb_id, version=reference.version, index_digest=reference.index_digest)
-            session.add(_denial_entry(principal, code, detail))
+            session.add(
+                kb.denial_audit(
+                    principal,
+                    code,
+                    body.config,
+                    agent_id=body.agent.agent_id if body.agent is not None else None,
+                    agent_version=body.agent.version if body.agent is not None else None,
+                )
+            )
             await session.commit()
             raise HTTPException(exc.status_code, exc.detail, headers={"X-KB-Code": code}) from exc
         return result
@@ -1201,17 +1260,13 @@ async def match(
     """Builder step-3 data plane: per-KB ✅/❌ from the SAME validate path as save preflight (Q5).
 
     Metadata (id/name) is tenant-visible; content access and mountability are decided by
-    validate_reference per KB, producing the four frozen reason codes plus fix hints.
+    validate_reference per KB, producing the frozen reason codes plus fix hints. The agent
+    snapshot comes from ``kb.agent_snapshot`` — the same resolver the save preflight uses
+    (QR01), so the two gates cannot drift apart again.
     """
     current_human(principal)
     async with db.SessionLocal() as session:
-        agent = await session.scalar(
-            select(db.AgentVersion).where(
-                db.AgentVersion.tenant_id == principal.tenant_id,
-                db.AgentVersion.agent_id == agent_id,
-                db.AgentVersion.version == agent_version,
-            )
-        )
+        agent = await kb.agent_snapshot(session, principal, agent_id, agent_version)
         if agent is None:
             raise HTTPException(404, "agent version unavailable")
         kbs = list(
@@ -1229,12 +1284,15 @@ async def match(
                 item.update({"mountable": False, "reason_code": "KB_INDEX_NOT_READY", "reason": kb.MATCH_HINTS["KB_INDEX_NOT_READY"]})
                 items.append(item)
                 continue
-            current = await load_version(session, row.kb_id, version_row)
-            reference = kb.KbReference(kb_id=row.kb_id, version=version_row, index_digest=current.index_digest)
             try:
+                current = await load_version(session, row.kb_id, version_row)
+                reference = kb.KbReference(kb_id=row.kb_id, version=version_row, index_digest=current.index_digest)
                 result = await validate_reference(session, principal, reference.config(), agent=agent)
             except HTTPException as exc:
-                code = (exc.headers or {}).get("X-KB-Code", "KB_UNAUTHORIZED")
+                # R-6: never disguise a codeless rejection as "unauthorized". Every rejection
+                # path in version_members/verify_version/load_version carries a stable code;
+                # the neutral fallback only covers unforeseen sites and keeps them honest.
+                code = (exc.headers or {}).get("X-KB-Code", "KB_REJECTED")
                 item.update({"mountable": False, "reason_code": code, "reason": kb.MATCH_HINTS.get(code, code)})
             else:
                 item.update(

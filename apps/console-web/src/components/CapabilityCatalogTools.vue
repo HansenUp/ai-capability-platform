@@ -7,13 +7,13 @@ import {computed,reactive,ref,watch} from 'vue';
 import type {Operator} from '../console-client';
 import CapabilityInvokeBench from './CapabilityInvokeBench.vue';
 import CapabilitySchemaSync from './CapabilitySchemaSync.vue';
-import {activateMcpVersion,capabilityUpsertInput,deleteAgentBinding,fetchAgentBindings,fetchCapabilityCatalog,fetchConnectorDetail,fetchConnectors,mcpRegistrationInput,probeMcpServer,putAgentBinding,registerMcpServer,upsertCapability,type CatalogBinding,type CatalogCapability,type CatalogConnector,type CatalogConnectorDetail,type CatalogRead} from '../gateway-catalog';
+import {activateMcpVersion,capabilityUpsertInput,deleteAgentBinding,fetchAgentBindings,fetchAgentVisibleTools,fetchConnectorDetail,fetchConnectors,mcpRegistrationInput,probeMcpServer,putAgentBinding,registerMcpServer,upsertCapability,type AgentVisibleTool,type CatalogBinding,type CatalogCapability,type CatalogConnector,type CatalogConnectorDetail,type CatalogRead} from '../gateway-catalog';
 
 const props=defineProps<{op:Operator;token:string}>();
 const isAdmin=computed(()=>['TENANT_ADMIN','PLATFORM_ADMIN'].includes(props.op.role));
 
 let generation=0;
-const caps=ref<CatalogRead<CatalogCapability[]>|null>(null);
+const visible=ref<CatalogRead<AgentVisibleTool[]>|null>(null);
 const connectors=ref<CatalogRead<CatalogConnector[]>|null>(null);
 const detail=ref<CatalogRead<CatalogConnectorDetail[]>|null>(null);
 const detailName=ref('');
@@ -23,18 +23,21 @@ const probeResult=ref<CatalogRead<CatalogConnectorDetail>|null>(null);
 const activateResult=ref<CatalogRead<CatalogConnectorDetail>|null>(null);
 const upsertResult=ref<CatalogRead<CatalogCapability>|null>(null);
 const bindResult=ref<CatalogRead<CatalogBinding>|null>(null);
-const busy=ref(false),issue=ref('');
+const busy=ref(false),issue=ref(''),capsError=ref('');
 const openCap=ref<string|null>(null);
 const reg=reactive({name:'',endpoint:'',protocol:'streamable-http',auth_type:'inherit',system:'',version:'1'});
 const upsert=reactive({id:'',name:'',description:'',risk_level:'read',data_class:'internal',system:'',owner:'',version:'',connector:'',compensate_tool:''});
 const bindForm=reactive({agent:'',capability:'',kind:'core' as 'core'|'discoverable'});
+// 能力条目读取是**按 Agent 的第一级发现投影**（网关 GET /capabilities 必须带 subject+agent）：
+// 不再发送无主体的裸列表请求（后端按契约 422 拒绝，页面曾因此永远读不到条目）。
+const discover=reactive({subject:'',agent:''});
 
-function invalidate(){generation++;caps.value=null;connectors.value=null;detail.value=null;detailName.value='';bindings.value=null;regResult.value=null;probeResult.value=null;activateResult.value=null;upsertResult.value=null;bindResult.value=null;openCap.value=null;issue.value='';busy.value=false;}
+function invalidate(){generation++;visible.value=null;connectors.value=null;detail.value=null;detailName.value='';bindings.value=null;regResult.value=null;probeResult.value=null;activateResult.value=null;upsertResult.value=null;bindResult.value=null;openCap.value=null;issue.value='';busy.value=false;}
 watch(()=>[props.op.user,props.op.role,props.op.tenant,props.token],invalidate);
-const rows=computed(()=>caps.value&&caps.value.kind==='ok'?caps.value.value:[]);
+const rows=computed(()=>visible.value&&visible.value.kind==='ok'?visible.value.value:[]);
 const connectorRows=computed(()=>connectors.value&&connectors.value.kind==='ok'?connectors.value.value:[]);
 const badMessage=(read:CatalogRead<unknown>|null):string=>read&&read.kind!=='ok'?read.message:'';
-const capsMessage=computed(()=>badMessage(caps.value));
+const capsMessage=computed(()=>badMessage(visible.value));
 const connectorsMessage=computed(()=>badMessage(connectors.value));
 const detailMessage=computed(()=>badMessage(detail.value));
 interface Note{ok:boolean;text:string}
@@ -91,7 +94,12 @@ async function run<T>(apply:(read:CatalogRead<T>)=>void,action:()=>Promise<Catal
  catch(e){if(current===generation)issue.value=String(e);}
  finally{if(current===generation)busy.value=false;}
 }
-async function loadCapabilities(){const g=generation;await run(read=>{if(g===generation)caps.value=read;},()=>fetchCapabilityCatalog(props.op,props.token));}
+async function loadCapabilities(){
+ const subject=discover.subject.trim(),agent=discover.agent.trim();
+ if(!subject||!agent){visible.value=null;issue.value='';capsError.value='请先填写发现主体（subject，如 human:alice）与目标 Agent；能力条目按该 Agent 的 core 绑定投影，未发起读取。';return;}
+ capsError.value='';
+ const g=generation;await run(read=>{if(g===generation)visible.value=read;},()=>fetchAgentVisibleTools(props.op,props.token,{subject,agent}));
+}
 async function loadConnectors(){const g=generation;await run(read=>{if(g===generation){connectors.value=read;detail.value=null;detailName.value='';}},()=>fetchConnectors(props.op,props.token));}
 async function toggleDetail(name:string){
  if(detailName.value===name){detailName.value='';detail.value=null;return;}
@@ -126,18 +134,18 @@ async function submitCapability(){
  await run(read=>{if(g===generation)upsertResult.value=read;},()=>upsertCapability(input,props.op,props.token));
  if(g===generation&&isOkRead(upsertResult.value))await loadCapabilities();
 }
-async function bind(c:CatalogCapability){
+async function bind(c:AgentVisibleTool){
  if(!bindForm.agent.trim()){bindResult.value={kind:'failed',message:'请先填写要绑定的 Agent ID。'};return;}
- bindForm.capability=c.id;bindResult.value=null;const g=generation;
- await run(read=>{if(g===generation)bindResult.value=read;},()=>putAgentBinding(bindForm.agent.trim(),c.id,bindForm.kind,props.op,props.token));
+ bindForm.capability=c.capability_id;bindResult.value=null;const g=generation;
+ await run(read=>{if(g===generation)bindResult.value=read;},()=>putAgentBinding(bindForm.agent.trim(),c.capability_id,bindForm.kind,props.op,props.token));
 }
 /** 撤权（C-CAP-09 页面动作）：解除该 Agent 的能力绑定；网关 published 过滤仍是发现/执行面权威。 */
-async function unbind(c:CatalogCapability){
+async function unbind(c:AgentVisibleTool){
  if(!bindForm.agent.trim()){bindResult.value={kind:'failed',message:'请先填写要撤权的 Agent ID。'};return;}
- if(!confirm(`解除 ${bindForm.agent.trim()} 与 ${c.id} 的 ${bindForm.kind} 绑定？该操作即时生效（执行面每次调用仍由策略判定）。`))return;
- bindForm.capability=c.id;bindResult.value=null;const g=generation;
- await run(read=>{if(g===generation)bindResult.value=read.kind==='ok'?{kind:'ok',value:{agent_id:bindForm.agent.trim(),capability_id:c.id,kind:bindForm.kind}}:read as never;},
-  ()=>deleteAgentBinding(bindForm.agent.trim(),c.id,bindForm.kind,props.op,props.token));
+ if(!confirm(`解除 ${bindForm.agent.trim()} 与 ${c.capability_id} 的 ${bindForm.kind} 绑定？该操作即时生效（执行面每次调用仍由策略判定）。`))return;
+ bindForm.capability=c.capability_id;bindResult.value=null;const g=generation;
+ await run(read=>{if(g===generation)bindResult.value=read.kind==='ok'?{kind:'ok',value:{agent_id:bindForm.agent.trim(),capability_id:c.capability_id,kind:bindForm.kind}}:read as never;},
+  ()=>deleteAgentBinding(bindForm.agent.trim(),c.capability_id,bindForm.kind,props.op,props.token));
  if(g===generation)await loadBindings();
 }
 async function loadBindings(){
@@ -196,22 +204,25 @@ async function loadBindings(){
   </section>
 
   <section class="panel" aria-label="能力条目目录">
-    <div class="list-summary"><h3>能力条目（工具）</h3><div><button :disabled="busy" @click="loadCapabilities">读取能力目录</button></div></div>
+    <div class="list-summary"><h3>能力条目（工具）</h3><div>
+      <label>发现主体<input v-model="discover.subject" maxlength="128" placeholder="subject，如 human:alice" style="width:180px" /></label>
+      <label>目标 Agent<input v-model="discover.agent" maxlength="64" placeholder="agent_id" style="width:160px" /></label>
+      <button :disabled="busy" @click="loadCapabilities">读取该 Agent 可见工具</button></div></div>
+    <p class="muted">第一级发现投影：该 Agent 的 core 绑定中已发布、且当前主体租户可见的能力（网关 tools 信封）；不是全库清单，状态/版本请用连接器详情与下方登记动作核对。</p>
+    <p v-if="capsError" role="alert">{{capsError}}</p>
     <p v-if="capsMessage" role="alert">{{capsMessage}}</p>
-    <p v-else-if="!caps" class="muted">尚未读取。列表行来自网关权威目录存储（cg_capability），无前端常量数据。</p>
-    <div v-else-if="rows.length" class="table-scroll" tabindex="0"><table><thead><tr><th>工具 / 能力ID</th><th>状态</th><th>风险 / 分级</th><th>版本</th><th>系统 / Owner</th><th>操作</th></tr></thead><tbody>
-      <template v-for="c in rows" :key="c.id">
+    <p v-else-if="!visible" class="muted">尚未读取。请填发现主体与目标 Agent 后点“读取该 Agent 可见工具”。</p>
+    <div v-else-if="rows.length" class="table-scroll" tabindex="0"><table><thead><tr><th>工具 / 能力ID</th><th>风险 / 分级</th><th>系统 / 租户</th><th>写规范</th><th>操作</th></tr></thead><tbody>
+      <template v-for="c in rows" :key="c.capability_id">
         <tr>
-          <td><strong>{{c.name}}</strong><small class="block muted">{{c.id}}</small></td>
-          <td><span class="badge" :class="c.status==='published'?'published':c.status==='retired'?'retired':'warning'">{{c.status}}</span></td>
+          <td><strong>{{c.name}}</strong><small class="block muted">{{c.capability_id}}</small></td>
           <td>{{c.risk_level}} / {{c.data_class}}</td>
-          <td>{{c.version}}</td>
-          <td>{{c.system||'—'}}<small class="block muted">{{c.owner||'未登记'}}</small></td>
-          <td class="row-actions"><button :disabled="busy" @click="openCap=openCap===c.id?null:c.id">{{openCap===c.id?'收起':'详情'}}</button></td>
+          <td>{{c.system||'—'}}<small class="block muted">{{c.tenant||'—'}}</small></td>
+          <td>dry-run {{c.supports_dry_run?'支持':'不支持'}}<small class="block muted">幂等键 {{c.requires_idempotency_key?'必需':'不要求'}}</small></td>
+          <td class="row-actions"><button :disabled="busy" @click="openCap=openCap===c.capability_id?null:c.capability_id">{{openCap===c.capability_id?'收起':'详情'}}</button></td>
         </tr>
-        <tr v-if="openCap===c.id"><td colspan="6" style="background:#f7f8fa">
-          <p>{{c.description}}</p>
-          <p class="muted">dry-run {{c.supports_dry_run?'支持':'不支持'}} · 幂等键 {{c.requires_idempotency_key?'必需':'不要求'}} · 补偿工具 {{c.compensate_tool??'无'}} · 连接器 {{c.connector??'按system匹配'}} · 租户 {{c.tenant}} · 行版本 {{c.row_version}}</p>
+        <tr v-if="openCap===c.capability_id"><td colspan="5" style="background:#f7f8fa">
+          <p>{{c.description||'（无描述）'}}</p>
           <details><summary>input_schema</summary><pre>{{JSON.stringify(c.input_schema,null,2)}}</pre></details>
           <div v-if="isAdmin" style="margin-top:8px">
             <h4>绑定授权（section48）</h4>
@@ -229,7 +240,7 @@ async function loadBindings(){
         </td></tr>
       </template>
     </tbody></table></div>
-    <p v-else class="muted">目录为空：尚未登记任何能力条目。可经下方"登记能力条目"写入。</p>
+    <p v-else class="muted">该 Agent 当前没有可见的 core 能力条目：可能尚未绑定、未发布或租户不可见（不推断全库为空）。</p>
   </section>
 
   <section class="panel" aria-label="登记能力条目">

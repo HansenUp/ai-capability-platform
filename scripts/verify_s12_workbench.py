@@ -703,6 +703,11 @@ def main() -> None:
                 CONSOLE_CLIENT_SECRET=uuid.uuid4().hex,
                 CONSOLE_OIDC_TOKEN_URL=os.environ["JWT_ISSUER"] + "/protocol/openid-connect/token",
             )
+            # 外部自建网关（CONSOLE_GATEWAY_URL 指向夹具外的 capability-gateway，GATEWAY_ENV=dev）按终端
+            # 用户令牌鉴权，不需要服务凭据；显式关闭 Console→网关的服务令牌换取，避免向夹具内不可达的
+            # IdP 端点取令牌（那会让每次网关调用都 502）。网关仍自行校验/授权，不放宽任何鉴权。
+            if os.environ.get("CONSOLE_GATEWAY_URL"):
+                os.environ["CONSOLE_GATEWAY_TOKEN_URL"] = ""
             from console_api import runtime_client
             from console_api.main import app as console_app
             if os.environ.get("RUNTIME_BUILDER_MANAGED") == "1":

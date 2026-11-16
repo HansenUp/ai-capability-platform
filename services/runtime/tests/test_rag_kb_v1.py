@@ -530,10 +530,21 @@ def test_contract_and_validate_and_match_denials(setup):
     ).json()
     assert spoof["context_cost_estimate_tokens"] == contract["context_cost_estimate_tokens"] and spoof["risk_level"] == "read"
 
-    # validate: accepted mount (v1 is the active version right after the first build)
-    accepted = http.post("/v1/rag/kb/validate", headers=headers(setup), json={"config": {"synthetic_rag_kb": reference}})
+    # validate: accepted mount (v1 is the active version right after the first build).
+    # R-4: the save preflight now REQUIRES the agent version snapshot being saved; the risk
+    # and retrieval-budget rules are read from it (never from the request body's own claims).
+    preflight_agent = {"config": {"tools": []}}
+    accepted = http.post(
+        "/v1/rag/kb/validate",
+        headers=headers(setup),
+        json={"config": {"synthetic_rag_kb": reference}, "agent": preflight_agent},
+    )
     assert accepted.status_code == 200, accepted.text
     assert accepted.json()["contract"]["version_fingerprint"] == detail["index_digest"]
+
+    # R-4/QR01-P5: without a snapshot the preflight is rejected (was 200 before the fix)
+    no_snapshot = http.post("/v1/rag/kb/validate", headers=headers(setup), json={"config": {"synthetic_rag_kb": reference}})
+    assert no_snapshot.status_code == 422 and no_snapshot.headers.get("X-KB-Code") == "KB_AGENT_SNAPSHOT_REQUIRED"
 
     # subset build retires v1 naturally: referencing the now-retired v1 fails closed
     documents = http.get(f"/v1/rag/kb/kbs/{kb_id}/documents", headers=headers(setup)).json()["items"]
@@ -543,8 +554,10 @@ def test_contract_and_validate_and_match_denials(setup):
     assert subset_contract["context_cost_estimate_tokens"] < contract["context_cost_estimate_tokens"]
 
     # denial family: each rejection leaves one audit row with a stable code
-    def denial(config, expected_code):
-        response = http.post("/v1/rag/kb/validate", headers=headers(setup), json={"config": config})
+    def denial(config, expected_code, agent=None):
+        response = http.post(
+            "/v1/rag/kb/validate", headers=headers(setup), json={"config": config, "agent": agent or preflight_agent}
+        )
         assert response.status_code in (403, 404, 409, 422), response.text
         assert response.headers.get("X-KB-Code") == expected_code
         return response
@@ -554,11 +567,10 @@ def test_contract_and_validate_and_match_denials(setup):
     denial({"synthetic_rag_kb": reference | {"version": 7}}, "KB_INDEX_NOT_READY")
     denial({"synthetic_rag_kb": reference | {"index_digest": "a" * 64}}, "KB_FINGERPRINT_DRIFT")
     denial(
-        {
-            "synthetic_rag_kb": {"kb_id": kb_id, "version": 2, "index_digest": v2_digest, "top_k": 3},
-            "context_metering": {"limits": {"retrieval": 1}},
-        },
+        {"synthetic_rag_kb": {"kb_id": kb_id, "version": 2, "index_digest": v2_digest, "top_k": 3}},
         "KB_BUDGET_EXCEEDED",
+        # R-7: the retrieval budget authority is the agent snapshot, not the request config
+        agent={"config": {"tools": [], "context_metering": {"limits": {"retrieval": 1}}}},
     )
     denial({"synthetic_rag_kb": reference}, "KB_VERSION_RETIRED")  # v1 was retired by the v2 build
 

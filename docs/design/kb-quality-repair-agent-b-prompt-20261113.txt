@@ -1,0 +1,33 @@
+你是接任主coding agent B。用户要求修复质量审查列出的8项问题：先P1，再P2，保持最多3个子agent并行，最后统一验收并更新任务账本。
+
+工作区：/Users/mahansen/Work/ai-platform/ai-capability-platform
+先读取最新AGENTS.md、PROJECT_STATUS.md、docs/status/project-state.json、docs/design/implementation-plan.md，然后完整读：
+- docs/design/kb-quality-repair-eight-issues-plan-20261113.md
+- docs/status/kb-quality-repair-tasks-20261113.json
+
+当前工作区已到F3/F4和计划第57节，不能退回候选16；16只是上一轮审查源基线。runbook也已部分升级，请按最新事实校准旧问题，不重复开发。先记录HEAD/diff/环境/现有作者和活跃lane，不覆盖别人的提交或未提交改动。
+
+分3路：B1唯一负责KB后端QR01/03/04；B2唯一负责前端QR02/05，P1闸门通过后做QR06；B3只写独立判据/测试/审计，先冻结P1反例并非作者审查，P2阶段核QR06–08。你独占共享入口/SDK/迁移/全局及最终runbook合并（QR07/08）。同文件唯一作者，实际模型/真实产品验收单lane。额度不足要如实报告，先做可做的基线/判据；不要声称3路在运行，也不擅自换单路实施。
+
+必须先完成P1五项：
+QR01 保存预检不传agent导致KB风险约束跳过（相同非法config预检200、agent校验409）。
+QR02 身份切换后KB列表/详情/正文/召回及迟到旧响应未清。
+QR03 subset版本/追加无关文档后，冻结引用因用全库文档重验而409。
+QR04 成员物理删除使旧版本详情与回滚409，违背可复现承诺；默认阻止删除仍被版本引用的成员，若改存储先由你冻结契约。
+QR05 预览首8块被误当完整文档集，首文档较长时合法多文档流程被永久挡住。
+五项定向正反例及独立复核通过、账本记证后，才开放P2：QR06非法回归摘要同步throw导致busy永锁；QR07纠正C04只读GET拒绝误称保存拒绝、API CAS误称双标签页UI已测；QR08把runbook绑定实际最终候选，纠正增量开发仍声称零代码改动，区分历史/当前及API/页面/合成执行证据。
+
+不要仅改文档或放松guard。要保风险拒绝、完整性、权限撤销、unknown不重发、原回执/快照/旧FAIL。上传revision假设已被排除，不新增此伪问题。详情、具体修复边界与验收案例都在计划文件，必须遵守。
+
+最终必须实际验证：当前页面KB多文档上传→完整预览确认→建版召回→合法Agent挂载/保存/实际model-free Run引用；subset/追加与删除政策不破坏已承诺版本；身份切换/迟到响应/非法摘要可恢复，风险配置直接预检和保存均拒绝；必要EvalSet/回归及原回执恢复。夹具只初始化，不能API/DB脚本代办页面业务步骤冒PASS_PRODUCT。无模型纯测试、受控HTTP和真实后端/页面证据分别归档。
+
+先定向再组合，重验legacy RAG/selected/F3/F4和迁移ORM一致性；最终创建下一可用编号的固定候选，不改旧包。既有contract_openapi/公共语义/neural等失败按基线披露，不skip或降阈值刷绿。B3逐项独审后你统一验收，再更新本批机器账本、唯一周账本及PROJECT_STATUS/state/implementation-plan/acceptance-matrix，给出8项完成/未达与证据、剩余和交付风险。
+
+仅本地合成及原明确授权范围；不自动接真实业务/其他远端/付费/生产/正式通知，不自行提交推送。凭据仅环境/进程，不入源码/文档/日志。旧automation保持PAUSED，不新开窗口或后台自动化。不要只回复建议，也不要重复申请已有授权；先完成启动核对与三路文件认领，然后按计划持续执行。
+
+启动前最新复核补充（必须优先于本prompt中概括的旧失败口径）：
+- 完整阅读计划§7与docs/status/project-recheck-20261113.md。HEAD和9个审查文件未变、8任务仍planned；无需重建问题清单。
+- 保留P1五项→独审闸门→P2三项。当前KB质量准出风险HIGH；原候选12演示MEDIUM不得套用到新KB代码。
+- 最新open_regressions已纠正contract_openapi归属并记录修复，不再把12项当既有未修；当前记录剩公共语义9+v8同族6产品缺口、neural/生成约5环境项，先原日志核对，再分层披露，不称全量清零。
+- 最终冻结必须包含当前F3/F4/第57节及本次修复，不回滚16、不借旧包证明最新代码。
+- F3-SKL-03真实评测与Builder页面勾选保存仍PARTIAL。本轮QR07/08必须正确标注；完成8项后再独立规划这两条P1出口，不插入PDF/OCR等扩展，不把未评测硬编码回执称已真实回放。
